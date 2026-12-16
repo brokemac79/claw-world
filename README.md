@@ -3,7 +3,7 @@
 [V9 walkthrough, screenshots and synthetic tests](docs/v9/README.md)
 **Build a private, living 3D headquarters for OpenClaw.** A separate community World lets owners opt into a shared street without showing the inside of their installation. Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
-![Fictional Personal Assistant HQ with four rooms at night](docs/assistant.png)
+![The fictional 17-room London HQ at night](docs/v9/fresh.png)
 
 ## Try it in two commands
 
@@ -14,9 +14,11 @@ npm --prefix hq ci --ignore-scripts
 npm --prefix hq run demo
 ```
 
-Open **http://127.0.0.1:18818/**. Pick **Layouts** → Developer or Content Creator, step inside a room, drag to look around, then **Edit room**. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate. The showroom runs on fictional data only. Stop with **Ctrl+C**.
+Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pick **G** → **Engineering**, drag to look around, then try **Replay last night**. **Edit HQ** opens the designer; **Building** returns to the street. Saved layouts open in the editor. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate. The showroom runs on fictional data only. Stop with **Ctrl+C**.
 
-**39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Four rooms to a wing; more rooms add wings. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
+**39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Choose **Layouts** in the editor; each editor wing shows up to four rooms. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
+
+**Offline showroom:** with both root and HQ dependencies installed, run `node scripts/showroom.mjs` and open `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
 
 ## Connect your own OpenClaw
 
