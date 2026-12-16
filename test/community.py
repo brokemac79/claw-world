@@ -1,12 +1,13 @@
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
 from urllib.parse import urlsplit
-import sys
-root='http://127.0.0.1:18817'
+import sys,os
+root=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:18817'
+assert urlsplit(root).hostname=='127.0.0.1'
 out=Path('screens');out.mkdir(exist_ok=True)
 errors=[]
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/snap/bin/chromium',args=['--enable-unsafe-swiftshader'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/snap/bin/chromium'),args=['--enable-unsafe-swiftshader'])
  a=b.new_page(viewport={'width':390,'height':844})
  a.set_default_timeout(11000)
  a.on('pageerror',lambda e:errors.append(str(e)))
@@ -40,7 +41,22 @@ with sync_playwright() as pw:
   click('#walk');click('#venues');click('button:text-is("Discord Plaza →")');click('a.story')
   a.wait_for_url('**#story-0');a.wait_for_timeout(1700);cap('fix')
   assert 'Discord' in a.locator('body').inner_text() or 'Issue' in a.locator('body').inner_text(),a.locator('body').inner_text()[:500]
-  a.goto(root+'/tour#hq');a.frame_locator('#interior iframe').locator('.bay').first.wait_for(state='attached',timeout=32000);cap('sample-hq')
+  a.emulate_media(reduced_motion='reduce')
+  a.set_default_timeout(90000)
+  a.goto(root);click('#lights')
+  a.get_by_role('link',name='Explore HQ',exact=True).click()
+  frame=a.frame_locator('#interior iframe')
+  expect(frame.locator('body[data-ready=yes]')).to_be_visible(timeout=90000)
+  expect(frame.locator('#cutaway[data-view=building] .cell')).to_have_count(17,timeout=90000)
+  assert frame.locator('#scene').evaluate("c=>!!c.getContext('webgl2')")
+  cap('sample-hq');print('17-room WebGL London ready')
+  frame.locator('.deck-key').first.click()
+  expect(frame.locator('#cutaway[data-view=floor] .cell:visible')).to_have_count(2)
+  print('Rooftop entered');click('#return')
+  expect(a.locator('#interior iframe')).to_have_count(0)
+  expect(a.locator('body')).to_contain_text('London')
+  a.set_default_timeout(15000)
+  a.emulate_media(reduced_motion='no-preference')
   a.goto(root);a.goto(root+'/tour#film');v=a.locator('#player video').first;v.wait_for(state='attached')
   v.evaluate("el=>new Promise((ok,fail)=>{el.muted=true;if(el.readyState>=1)ok(true);else{el.onloadedmetadata=()=>ok(true);el.onerror=()=>fail(el.error.message)}})")
   print('movie',v.evaluate('el=>[el.videoWidth,el.videoHeight,el.duration]'),flush=True)

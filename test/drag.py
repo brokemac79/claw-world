@@ -1,10 +1,10 @@
 """Regression test for held globe drags. Use with a running trial."""
 from playwright.sync_api import sync_playwright
-import sys,math
+import sys,math,os
 origin=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:18817'
 candidate=sys.argv[2] if len(sys.argv)>2 else None
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/snap/bin/chromium',args=['--enable-unsafe-swiftshader'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/snap/bin/chromium'),args=['--enable-unsafe-swiftshader'])
  for width in (1366,390):
   a=b.new_page(viewport={'width':width,'height':850},reduced_motion='reduce')
   errors=[]

@@ -41,11 +41,23 @@ $('close').onclick=()=>dlg.close()
 dlg.onclose=()=>{if(!dlg.open){content.replaceChildren();if(location.hash.startsWith('#plot-')||location.hash==='#setup')history.replaceState(null,'','/#city-'+view.key)}}
 async function api(name,data){
  const bound=session&&(data||['export','review'].includes(name))?session:null
- const response=await fetch('/api/'+name,{headers:{...(bound?{'X-World-Session':bound}:{}),...(ticket?{Authorization:'Bearer '+ticket}:{}),...(data?{'Content-Type':'application/json'}:{})},method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(8000)})
- const res=await response.json()
- if(bound&&bound!==session)throw Error('Session changed. Refresh before continuing.')
- if(!response.ok)throw Error(res.error||'Could not connect.')
- return res
+ const headers={...(bound?{'X-World-Session':bound}:{}),...(ticket?{Authorization:'Bearer '+ticket}:{}),...(data?{'Content-Type':'application/json'}:{})}
+ const options={headers,method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(12000)}
+ let result,after=''
+ for(let i=0;i<20;i++){
+  const response=await fetch('/api/'+name+after,options)
+  const res=await response.json()
+  if(bound&&bound!==session)throw Error('Session changed. Refresh before continuing.')
+  if(!response.ok)throw Error(res.error||'Could not connect.')
+  if(name==='directory'&&!Array.isArray(res))throw Error('Directory unavailable.')
+  if(!i)result=res
+  else if(name==='export')result.reports.push(...res.reports)
+  else result.push(...res)
+  const next=response.headers.get('X-World-Next')
+  if(!next)return result
+  after='?after='+encodeURIComponent(next)
+ }
+ throw Error('Too many results for this preview. Contact the operator.')
 }
 function download(obj,name){
  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.click()
@@ -123,7 +135,7 @@ for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{
 function street(){
  const people=group(view),nation=places[view.country].name
  const country=rows.filter(r=>towns[r.city].country===view.country)
- $('country').textContent=nation+'  /  '+count(country.length,'HQ')
+ $('country').textContent=ready?nation+'  /  '+count(country.length,'HQ'):nation
  $('town').textContent=view.name
  const online=people.filter(r=>r.online).length
  $('occupancy').textContent=!ready?'Directory unavailable':restricted&&!me?'Members only':people.length?count(people.length,'building')+' · '+online+(trial?' signalling':' online'):'No listed buildings'
@@ -321,7 +333,9 @@ function manage(){
  },'danger')
 }
 async function leave(action){
- await api(action,{});ticket='';sessionStorage.removeItem('cw-trial');dlg.close();await sync();toast(action==='delete'?'Account deleted.':'Signed out.')
+ await api(action,{})
+ activeCode=session=me=null;ticket='';sessionStorage.removeItem('cw-trial')
+ dlg.close();await refresh();toast(action==='delete'?'Account deleted.':'Signed out.')
 }
 async function review(){
  const reports=await api('review')
@@ -382,7 +396,8 @@ function pair(){
 async function sync(){
  const n=++generation
  const info=await api('me')
- const entries=info.restricted&&!info.me?[]:await api('directory')
+ // A directory outage must not prevent sign-out, withdrawal, export or erasure.
+ const entries=info.restricted&&!info.me?[]:await api('directory').catch(()=>null)
  if(n!==generation)return
  const changed=JSON.stringify([info,entries])!==last
  if(!changed&&ready)return
@@ -390,14 +405,14 @@ async function sync(){
  if(lost)activeCode=null
  session=info.session
  if(info.mode!=='trial'&&ticket){ticket='';sessionStorage.removeItem('cw-trial')}
- last=JSON.stringify([info,entries]);ready=true
- me=info.me;trial=info.mode==='trial';rows=entries;indexRows();restricted=info.restricted;contact=info.contact
+ last=JSON.stringify([info,entries]);ready=entries!==null
+ me=info.me;trial=info.mode==='trial';rows=entries??[];indexRows();restricted=info.restricted;contact=info.contact
  if(lost&&dlg.open){dlg.close();toast('Session ended.')}
  $('account').disabled=false;$('account').textContent=me?'My HQ':trial?'Try it':'Sign in'
  $('mode').textContent=trial?'Preview':restricted?'Members':'Community'
- $('online').textContent=restricted&&!me?'Sign in to view members':count(rows.filter(r=>r.online).length,trial?'test signal':'HQ')+(trial?'':' online')
+ $('online').textContent=!ready?'Directory unavailable':restricted&&!me?'Sign in to view members':count(rows.filter(r=>r.online).length,trial?'test signal':'HQ')+(trial?'':' online')
  $('intro').textContent=trial?'Explore 54 cities or try a building for two hours. Sample streets are fictional.':'Choose a virtual city. Interiors stay on your device.'
- $('total').textContent='54 cities · '+count(rows.length,'listing')
+ $('total').textContent=!ready?'Directory unavailable':'54 cities · '+count(rows.length,'listing')
  list();street()
  if(visiting&&dlg.open){
   const next=rows.find(r=>r.plot===visiting)
@@ -499,7 +514,7 @@ function showPlot(plot){
  const item=rows.find(r=>r.plot===plot)
  if(item){choose(towns[item.city]);block=blockOf(item);walk(true);visit(item)}
  else if(restricted&&!me){sessionStorage.setItem('cw-plot',plot);account()}
- else toast('This building is not listed.')
+ else toast(ready?'This building is not listed.':'Directory unavailable.')
 }
 route()
 window.addEventListener('hashchange',async()=>{await refresh();route()})

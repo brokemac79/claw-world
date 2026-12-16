@@ -82,13 +82,13 @@ test('preview cannot enrol a real device, rejects cross-origin writes and unknow
  assert.equal((await route(host+'/api/me')).status,503)
 })
 test('public feed refresh is leased; a failed fetch leaves the prior edition intact',async()=>{
- const {db,api}=setup();await api('me')
+ const {db,api,tick}=setup();await api('me')
  let calls=0
  const provider=async url=>{
   if(url.endsWith('/latest')){calls++;return Response.json({tag_name:'v1',published_at:new Date().toISOString(),body:'- News'})}
   return Response.json([])
  }
- const now=Date.now()
+ const now=tick(0)
  await Promise.all([refresh(db,now,provider),refresh(db,now,provider)])
  assert.equal(calls,1)
  await refresh(db,now+610000,async()=>{throw Error('offline')})

@@ -1,3 +1,4 @@
+import {boundedText,fail,json,page,pageSize,reportOffset,serve} from './operations.mjs'
 import {refresh} from './feed.mjs'
 const day=86400000,minute=60000
 const encode=s=>new TextEncoder().encode(s)
@@ -9,8 +10,6 @@ async function identity(secret,id){
  const h=await crypto.subtle.importKey('raw',encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
  return b64(await crypto.subtle.sign('HMAC',h,encode('github:'+id)))
 }
-function fail(status,message){throw Object.assign(new Error(message),{status})}
-const json=(body,status=200)=>Response.json(body,{status,headers:{'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}})
 async function body(req){
  if(req.headers.get('content-type')!=='application/json')fail(415,'Expected JSON')
  let raw=''
@@ -42,6 +41,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const url=new URL(req.url),path=url.pathname,origin=url.origin,get=req.method==='GET',post=req.method==='POST'
  if(!path.startsWith('/api/')&&!path.startsWith('/auth/'))return env.ASSETS.fetch(req)
  const db=env.DB
+ const probe=get&&path==='/api/ready'
  const stmt=(q,...v)=>v.length?db.prepare(q).bind(...v):db.prepare(q)
  const first=(...a)=>stmt(...a).first(),run=(...a)=>stmt(...a).run()
  const all=async(...a)=>(await stmt(...a).all()).results
@@ -53,10 +53,34 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  if(device&&(originHeader!==null||req.headers.has('cookie')||!post))fail(403,'Connector only')
  const trial=(env.WORLD_MODE??'preview')==='preview'
  const cutoff=now-30*day
+ const {WORLD_CLIENT_ID:clientId,WORLD_CLIENT_SECRET:secret,WORLD_IDENTITY_KEY:pepper,WORLD_CONTACT:contact=''}=env
+ const admins=trial?[]:ids(env.WORLD_ADMIN_IDS),invites=trial?[]:ids(env.WORLD_ALLOW_IDS)
+ if(!trial){
+  if(env.WORLD_MODE!=='github'||env.WORLD_ORIGIN!==origin||url.protocol!=='https:'||!clientId||!secret||!contact||!/^[0-9a-f]{64}$/i.test(pepper)||
+   !admins.length||![...admins,...invites].every(x=>/^[1-9]\d*$/.test(x))||
+   (invites.length?env.WORLD_ACCESS==='open'||admins.some(a=>!invites.includes(a)):env.WORLD_ACCESS!=='open'))fail(503,'Registration not configured.')
+  const fp=await identity(pepper,'world')
+  let row=await first('SELECT fingerprint FROM identity WHERE id=1')
+  if(!row&&!probe){
+   await run('INSERT OR IGNORE INTO identity(id,fingerprint) SELECT 1,? WHERE NOT EXISTS (SELECT 1 FROM owners WHERE expires IS NULL)',fp)
+   row=await first('SELECT fingerprint FROM identity WHERE id=1')
+  }
+  if(row?.fingerprint!==fp)fail(503,'Check the World identity key.')
+ }
+ const isAdmin=async id=>!trial&&(await Promise.all(admins.map(v=>identity(pepper,v)))).includes(id)
+ if(probe){
+  // No registration, fingerprint pinning, housekeeping or upstream calls on a probe.
+  await first(`SELECT (SELECT plot FROM owners WHERE listed=1 AND suspended=0 LIMIT 1),
+   (SELECT sid FROM sessions LIMIT 1),(SELECT state FROM flows LIMIT 1),
+   (SELECT filed FROM reports INDEXED BY reports_filed LIMIT 1),
+   (SELECT n FROM limits LIMIT 1),(SELECT swept FROM wire LIMIT 1),
+   (SELECT fingerprint FROM identity LIMIT 1)`)
+  return json({ok:true})
+ }
  // Leased housekeeping. All sensitive reads also check expiry inline.
  const init=async()=>{await run('INSERT OR IGNORE INTO wire (id) VALUES (1)')}
- let meta=await first('SELECT * FROM wire WHERE id=1')
- if(!meta){await init();meta=await first('SELECT * FROM wire WHERE id=1')}
+ let meta=await first('SELECT swept FROM wire WHERE id=1')
+ if(!meta){await init();meta=await first('SELECT swept FROM wire WHERE id=1')}
  if(meta.swept<now-minute&&await first('UPDATE wire SET swept=? WHERE id=1 AND swept<? RETURNING id',now,now-minute)){
   await db.batch([
    ...['owners','flows','sessions','limits'].map(table=>stmt('DELETE FROM '+table+' WHERE expires<=?',now)),
@@ -66,28 +90,20 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   ])
  }
  if(get&&path==='/api/wire'){
+  const cache=async()=>first('SELECT retry,CASE WHEN length(CAST(data AS BLOB))<=65536 THEN data END AS data FROM wire WHERE id=1')
+  meta=await cache()
   if(meta.retry<=now){
    const work=refresh(db,now,request)
    if(meta.data)ctx.waitUntil(work)
-   else{await work;meta=await first('SELECT data FROM wire WHERE id=1')}
+   else{await work;meta=await cache()}
   }
-  return meta.data?json(JSON.parse(meta.data)):json({cached:false})
+  let edition
+  try{edition=JSON.parse(meta.data)}catch{/* keep the dated client fallback */}
+  const valid=edition?.release?.tag&&Number.isFinite(edition.at)&&edition.at<=now&&Array.isArray(edition.items)&&Array.isArray(edition.merges)
+  const res=json(valid?edition:{cached:false})
+  res.headers.set('X-World-Wire',!valid?'fallback':now-edition.at>15*minute?'stale':'current')
+  return res
  }
- const {WORLD_CLIENT_ID:clientId,WORLD_CLIENT_SECRET:secret,WORLD_IDENTITY_KEY:pepper,WORLD_CONTACT:contact=''}=env
- const admins=trial?[]:ids(env.WORLD_ADMIN_IDS),invites=trial?[]:ids(env.WORLD_ALLOW_IDS)
- if(!trial){
-  if(env.WORLD_MODE!=='github'||env.WORLD_ORIGIN!==origin||url.protocol!=='https:'||!clientId||!secret||!contact||!/^[0-9a-f]{64}$/i.test(pepper)||
-   !admins.length||![...admins,...invites].every(x=>/^[1-9]\d*$/.test(x))||
-   (invites.length?env.WORLD_ACCESS==='open'||admins.some(a=>!invites.includes(a)):env.WORLD_ACCESS!=='open'))fail(503,'Registration not configured.')
-  const fp=await identity(pepper,'world')
-  let row=await first('SELECT fingerprint FROM identity WHERE id=1')
-  if(!row){
-   await run('INSERT OR IGNORE INTO identity(id,fingerprint) SELECT 1,? WHERE NOT EXISTS (SELECT 1 FROM owners WHERE expires IS NULL)',fp)
-   row=await first('SELECT fingerprint FROM identity WHERE id=1')
-  }
-  if(row?.fingerprint!==fp)fail(503,'Check the World identity key.')
- }
- const isAdmin=async id=>!trial&&(await Promise.all(admins.map(v=>identity(pepper,v)))).includes(id)
  const domain=trial?'expires>?':'expires IS NULL'
  const domainArgs=trial?[now]:[]
  const visible=r=>{
@@ -96,8 +112,10 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  }
  const mine=async r=>({...visible(r),admin:await isAdmin(r.owner),listed:!!r.listed,paused:!!r.paused,suspended:!!r.suspended,paired:!!r.beacon||!!r.simulated,listingConsent:r.listingConsent,signalConsent:r.signalConsent,policy:'one-world-1'})
  if(get&&path==='/api/directory'){
-  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,simulated,beacon IS NOT NULL AS beacon FROM owners WHERE '+active+' AND '+domain+' ORDER BY plot',cutoff,...domainArgs)
-  return json(rows.map(visible))
+  const after=url.searchParams.get('after')??''
+  if(!/^[A-Za-z0-9_-]{0,32}$/.test(after))fail(400,'Invalid page')
+  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,simulated,beacon IS NOT NULL AS beacon FROM owners WHERE '+active+' AND '+domain+' AND plot>? ORDER BY plot LIMIT ?',cutoff,...domainArgs,after,pageSize+1)
+  return page(rows,visible)
  }
  let allowed
  const permitted=async id=>{
@@ -110,6 +128,16 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   const limit=await first('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET n=n+1 RETURNING n',id,now+minute)
   if(limit.n>max)fail(429,'Try again in a minute.')
  }
+ // Only opt in on a verified edge that overwrites the header. Never trust X-Forwarded-For.
+ // The keyed per-minute bucket expires with the global one; no IP is stored.
+ async function anonymous(scope,perClient,global){
+  if(!trial&&env.WORLD_TRUST_CF_IP==='1'){
+   const ip=req.headers.get('cf-connecting-ip')
+   if(!ip||!/^[:a-f0-9.]{2,45}$/i.test(ip))fail(503,'Client attribution unavailable.')
+   await rate(await identity(pepper,'limit:'+scope+':'+ip+':'+Math.floor(now/minute)),perClient)
+  }
+  await rate(scope,global)
+ }
  const read=name=>req.headers.get('cookie')?.split(/; */).find(v=>v.startsWith(name+'='))?.slice(name.length+1)||''
  const bearer=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.get('authorization')||'')?.[1]||''
  const sid=await hash(trial?bearer:read('__Host-cw_session'))
@@ -118,17 +146,22 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const redirect=to=>{headers.set('Location',to);return new Response(null,{status:303,headers})}
  async function login(id){
   const token=key(),expires=now+(trial?2:8)*60*minute
-  await db.batch([
-   stmt('INSERT INTO owners(owner,plot,expires) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING',id,key().slice(0,18),trial?expires:null),
-   stmt('DELETE FROM sessions WHERE sid=?',sid),
-   stmt('INSERT INTO sessions VALUES(?,?,?)',await hash(token),id,expires)
+  // Atomic capacity check. A refused trial must not drop another session.
+  const create=trial
+   ?stmt('INSERT INTO owners(owner,plot,expires) SELECT ?,?,? WHERE (SELECT count(*) FROM owners WHERE expires>?)<100',id,key().slice(0,18),expires,now)
+   :stmt('INSERT INTO owners(owner,plot) VALUES(?,?) ON CONFLICT(owner) DO NOTHING',id,key().slice(0,18))
+  const result=await db.batch([
+   create,
+   stmt('DELETE FROM sessions WHERE sid=? AND EXISTS(SELECT 1 FROM owners WHERE owner=?)',sid,id),
+   stmt('INSERT INTO sessions SELECT ?,owner,? FROM owners WHERE owner=?',await hash(token),expires,id)
   ])
+  if(trial&&!result[2].meta.changes)fail(429,'Preview full')
   if(!trial)cookie('session',token,28800)
   return token
  }
  const redirect_uri=origin+'/auth/callback'
  if(get&&!trial&&path==='/auth/github'){
-  await rate('oauth',60)
+  await anonymous('oauth',10,60)
   const state=key(),verifier=key(),browser=key()
   await run('INSERT INTO flows VALUES(?,?,?,?)',await hash(state),await hash(browser),verifier,now+10*minute)
   cookie('login',browser,600)
@@ -142,9 +175,8 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   if(!code)return redirect('/#cancelled')
   try{
    async function call(url,opts){
-    const res=await request(url,{...opts,signal:AbortSignal.timeout(10000),redirect:'error'})
-    if(!res.ok)throw Error()
-    return res.json()
+    const res=await request(url,{...opts,signal:AbortSignal.timeout(10000),redirect:'manual'})
+    return JSON.parse(await boundedText(res,65536))
    }
    const result=await call('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({client_id:clientId,client_secret:secret,code,redirect_uri,code_verifier:flow.verifier})})
    if(typeof result.access_token!=='string'||!result.access_token||result.scope!=='')throw Error()
@@ -159,7 +191,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  if(device){
   if(trial)fail(403,'No real connectors in preview.')
   if(path==='/api/exchange'){
-   await rate('exchange',60)
+   await anonymous('exchange',10,60)
    const data=await body(req);schema(data,['code'])
    if(typeof data.code!=='string'||!/^([A-F0-9]{4}-){2}[A-F0-9]{4}$/.test(data.code))fail(400,'Check the code.')
    const code=await hash(data.code),token=key()
@@ -181,7 +213,6 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  }
  if(post&&trial&&path==='/api/trial'){
   await rate('trial',20);schema(await body(req))
-  if((await first('SELECT count(*) AS n FROM owners WHERE expires IS NOT NULL')).n>=100)fail(429,'Preview full')
   return json({token:await login(key())})
  }
  const data=post?await body(req):null
@@ -198,15 +229,21 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  if(get&&path==='/api/me')return json({session,mode:trial?'trial':'github',restricted:false,contact,me:r?await mine(r):null})
  if(!r)fail(401,'Sign in first')
  if(session&&req.headers.get('X-World-Session')!==session)fail(409,'Session changed. Refresh before continuing.')
- if(get&&path==='/api/export')return json({identity:r.owner,...await mine(r),lastBeat:r.lastBeat,reports:await all('SELECT reason,filed FROM reports WHERE reporter=? AND filed>? ORDER BY filed DESC',r.owner,cutoff)})
+ if(get&&path==='/api/export'){
+  const offset=reportOffset(url)
+  const reports=await all('SELECT reason,filed FROM reports WHERE reporter=? AND filed>? ORDER BY filed DESC,subject LIMIT ? OFFSET ?',r.owner,cutoff,pageSize+1,offset)
+  const details={identity:r.owner,...await mine(r),lastBeat:r.lastBeat}
+  return page(reports,undefined,offset,items=>({...details,reports:items}))
+ }
  if(get&&path==='/api/review'){
   if(!await isAdmin(r.owner))fail(403,'Moderators only')
   // A subject can withdraw and edit their draft while a report is pending.
-  return json(await all(`SELECT o.plot,CASE WHEN ${active} THEN o.alias ELSE 'Hidden building' END AS alias,
+  const offset=reportOffset(url)
+  return page(await all(`SELECT o.plot,CASE WHEN ${active} THEN o.alias ELSE 'Hidden building' END AS alias,
    o.suspended,q.reason,count(q.subject) AS reports FROM owners o
    LEFT JOIN reports q ON o.owner=q.subject AND q.filed>?
    WHERE o.expires IS NULL AND (q.subject IS NOT NULL OR o.suspended=1)
-   GROUP BY o.owner,q.reason`,cutoff,cutoff))
+   GROUP BY o.owner,q.reason ORDER BY o.plot,q.reason LIMIT ? OFFSET ?`,cutoff,cutoff,pageSize+1,offset),undefined,offset)
  }
  if(!post)fail(404,'Not found')
  await rate('user:'+r.owner,40)
@@ -264,9 +301,4 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  }
  return json({ok:true})
 }
-export default {
- async fetch(req,env,ctx){
-  try{return await handle(req,env,ctx)}
-  catch(e){return json({error:e.status?e.message:'Service unavailable'},e.status||500)}
- }
-}
+export default {fetch:(req,env,ctx)=>serve(handle,req,env,ctx)}

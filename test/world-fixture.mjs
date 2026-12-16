@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {readFileSync} from 'node:fs'
+import {readdirSync,readFileSync} from 'node:fs'
 import {handle} from '../world/server/index.js'
 export const host='https://world.invalid',day=86400000
 export function setup(sqlite=new DatabaseSync(':memory:'),init=true){
- if(init)sqlite.exec(readFileSync('world/drizzle/0000_one_world.sql','utf8'))
+ if(init)for(const f of readdirSync('world/drizzle').sort())sqlite.exec(readFileSync('world/drizzle/'+f,'utf8'))
  function prepare(sql){
   const s=sqlite.prepare(sql)
-  function bind(...params){return {first:async()=>s.get(...params),all:async()=>({results:s.all(...params)}),run:async()=>s.run(...params)}}
+  function bind(...params){return {first:async()=>s.get(...params),all:async()=>({results:s.all(...params)}),run:()=>s.run(...params)}}
   return {bind,...bind()}
  }
- const db={prepare,batch:async rows=>{for(const row of rows)await row.run()}}
+ const db={prepare,batch:async rows=>{
+  const result=[]
+  sqlite.exec('BEGIN')
+  try{
+   for(const row of rows)result.push({meta:row.run()})
+   sqlite.exec('COMMIT')
+   return result
+  }catch(e){sqlite.exec('ROLLBACK');throw e}
+ }}
  const env={DB:db,WORLD_MODE:'github',WORLD_ORIGIN:host,WORLD_ADMIN_IDS:'1',WORLD_ALLOW_IDS:'1,2',WORLD_CLIENT_ID:'example',WORLD_CLIENT_SECRET:'example',WORLD_IDENTITY_KEY:'ab'.repeat(32),WORLD_CONTACT:'test@example.org'}
  let now=Date.now(),id=1
  const provider=async(url,opts)=>{
@@ -21,7 +29,7 @@ export function setup(sqlite=new DatabaseSync(':memory:'),init=true){
   return Response.json({id,login:'do-not-store',email:'do-not-store'})
  }
  const route=async(url,options={},upstream=provider)=>{
-  try{return await handle(new Request(url,options),env,{},upstream,now)}
+  try{return await handle(new Request(url,options),env,{waitUntil:work=>work.catch(()=>{})},upstream,now)}
   catch(e){if(!e.status)throw e;return Response.json({error:e.message},{status:e.status})}
  }
  const sessions=new Map()

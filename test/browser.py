@@ -4,7 +4,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 out=Path('screens');out.mkdir(exist_ok=True)
 origin=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:18817'
-live=len(sys.argv)>1
+live=len(sys.argv)>1 and sys.argv[2:]!=['--package']
+if not live:assert urlsplit(origin).hostname=='127.0.0.1'
 errs=[]
 def guard(r):
  q=r.request;path=urlsplit(q.url).path
@@ -33,7 +34,7 @@ def save(a):
  a.get_by_role('checkbox').check()
  click(a,'Save and list HQ')
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/snap/bin/chromium',args=['--enable-unsafe-swiftshader'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/snap/bin/chromium'),args=['--enable-unsafe-swiftshader'])
  a=page(1366);cap(a,'home');layout(a)
  print('opened',a.locator('#online').inner_text(),errs,flush=True)
  for width in [320,390,400,401,760,761,960,961,1440]:
@@ -81,9 +82,15 @@ with sync_playwright() as pw:
   assert not q.get_by_text('Open local HQ').count()
   q.reload();expect(q.locator('#heading')).to_have_text('Second Observatory 123');q.close();a.keyboard.press('Escape')
   a.locator('#account').click();click(a,'Disconnect');expect(a.locator('#online')).to_contain_text('0 test signals')
+  def outage(route):route.fulfill(status=200,body='not JSON')
+  a.route('**/api/directory',outage);a.reload()
+  expect(a.locator('#total')).to_have_text('Directory unavailable')
+  expect(a.locator('#account')).to_have_text('My HQ');a.locator('#account').click()
   with a.expect_download() as d:click(a,'Export data')
   assert 'Ant HQ' in Path(d.value.path()).read_text()
-  click(a,'Hide HQ');expect(a.locator('#total')).to_contain_text('1 listing')
+  click(a,'Hide HQ');expect(a.locator('#eyebrow')).to_contain_text('Private')
+  a.unroute('**/api/directory',outage);a.reload()
+  expect(a.locator('#total')).to_contain_text('1 listing');a.locator('#account').click()
   click(a,'Delete account');click(a,'Delete permanently');expect(a.locator('#account')).to_have_text('Try it')
   y.locator('#account').click();click(y,'End trial');expect(y.locator('#total')).to_contain_text('0 listings')
   y.close()
