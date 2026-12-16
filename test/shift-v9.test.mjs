@@ -27,3 +27,20 @@ test('partial and missing are not empty; failures can have receipts; never manuf
   const direct = { sources: ['job:123', 'planner'] }
   assert.deepEqual(destinations(r, [{ ...direct, hidden: true }, direct]), [direct])
 })
+import { daylight, storeys } from '../hq/atelier/house.js'
+test('building follows floor order, pages and local lighting', () => {
+  const rows = storeys([0, 1, 0, -1, 0, 0, 0].map((floor) => ({ floor })))
+  assert.deepEqual(
+    rows.map((s) => [s.floor, s.wing, s.row.length]),
+    [
+      [1, 0, 1],
+      [0, 0, 4],
+      [0, 1, 1],
+      [-1, 0, 1],
+    ],
+  )
+  assert.equal(daylight('Local', 6), false)
+  assert.equal(daylight('Local', 7), true)
+  assert.equal(daylight('Night', 12), false)
+  assert.equal(daylight('Day', 23), true)
+})

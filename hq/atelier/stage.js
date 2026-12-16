@@ -76,6 +76,7 @@ export function update(get) {
     const stamp = data.top?.id + ':' + data.state
     const signature = JSON.stringify([
       stamp,
+      data.sun,
       data.active,
       data.detail,
       data.headline,

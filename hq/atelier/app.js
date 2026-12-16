@@ -1,3 +1,4 @@
+import { daylight, finishes, elevation, storeys } from './house.js'
 import { install } from './replay.js'
 import { proposal, approve, describe } from './connect.js'
 import {
@@ -138,6 +139,7 @@ function locate(r) {
   )
 }
 function commit(r) {
+  outside = false
   save()
   if (r) locate(r)
   focus = null
@@ -146,11 +148,22 @@ function commit(r) {
 }
 function data(r) {
   const v = view(r.sources, ledger)
+  const now = Date.now() + offset
+  const slow = v.events.find(
+    (e) => e.state === 'running' && e.id.startsWith('active:') && e.at && now - e.at >= 30 * 60000,
+  )
+  const stale = r.sources.map((k) => ledger.sources.get(k)).find((s) => s && !s.available && s.at)
   return {
     ...v,
+    caution: slow
+      ? Math.floor((now - slow.at) / 60000) + ' min · check progress'
+      : stale
+        ? 'last seen ' + when(stale.at)
+        : '',
     offline: ['unavailable', 'disconnected'].includes(v.state),
     label: v.detail || stateName(v.state),
     mode: v.state,
+    sun: daylight(profile.light) ? 1 : 0,
     ok: r.sources.includes('gateway') ? snapshot.ok : undefined,
     host: r.sources.includes('host') ? snapshot.host : null,
     activity: r.sources.includes('sessions') ? snapshot.activity : null,
@@ -216,6 +229,10 @@ function desk() {
 }
 function status() {
   desk()
+  const day = daylight(profile.light)
+  $('city').classList.toggle('daylight', day)
+  const exterior = house.querySelector('.exterior')
+  if (exterior) elevation(exterior, storeys(visible()), profile, data, stateName)
   for (const el of house.querySelectorAll('[data-key]')) {
     const r = rooms.find((x) => x.key === el.dataset.key)
     if (!r) continue
@@ -223,33 +240,162 @@ function status() {
     el.textContent =
       (d.detail && d.state === 'idle' ? d.detail : stateName(d.state)) +
       (d.missing && d.top ? ' · partial' : '')
+    if (d.caution) el.textContent += ' · ' + d.caution
     el.className = 'state ' + d.state
+    const bay = el.closest('.bay')
+    if (bay) {
+      bay.dataset.mode = d.state
+      bay.setAttribute('aria-description', el.textContent)
+    }
   }
 }
+let outside = false
+const profileKey = storage + ':house'
+const profile = { name: 'Claw HQ', resident: 'Claw', alias: 'Pip', light: 'Local', finish: 'Copper' }
+try {
+  const p = JSON.parse(localStorage.getItem(profileKey))
+  if (
+    p &&
+    validName(p.name) &&
+    validName(p.alias) &&
+    Object.hasOwn(finishes, p.finish) &&
+    ['Claw', 'Ant', 'Robot'].includes(p.resident) &&
+    ['Local', 'Day', 'Night'].includes(p.light)
+  )
+    Object.assign(profile, {
+      name: p.name,
+      alias: p.alias,
+      resident: p.resident,
+      light: p.light,
+      finish: p.finish,
+    })
+} catch {
+  /* browser storage is optional */
+}
+function customise() {
+  open('House & resident')
+  const next = { ...profile }
+  for (const [key, title] of [
+    ['name', 'Building name'],
+    ['alias', 'Resident name'],
+  ]) {
+    const el = add(add(panel, 'label', title), 'input')
+    el.maxLength = 20
+    el.value = next[key]
+    el.oninput = () => (next[key] = el.value.trim())
+  }
+  for (const [key, label, items] of [
+    ['resident', 'Door attendant', ['Claw', 'Ant', 'Robot']],
+    ['finish', 'Metalwork', Object.keys(finishes)],
+    ['light', 'Light · Local follows this browser', ['Local', 'Day', 'Night']],
+  ])
+    select(panel, label, items, next[key], (v) => (next[key] = v))
+  add(
+    panel,
+    'p',
+    'Decorative only. Naming your resident does not connect an agent or change permissions.',
+  )
+  button(
+    panel,
+    'Save appearance',
+    () => {
+      if (!validName(next.name) || !validName(next.alias)) return alert('Use short plain names.')
+      Object.assign(profile, next)
+      try {
+        localStorage.setItem(profileKey, JSON.stringify(profile))
+      } catch {
+        warn('Appearance is temporary.')
+      }
+      close()
+      render()
+    },
+    'gold',
+  )
+}
+function drawOutside() {
+  const rows = storeys(visible())
+  const canvas = add(house, 'canvas', '', 'exterior')
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.onclick = (e) => {
+    const rect = canvas.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 1100
+    const y = (((e.clientY - rect.top) / rect.height) * canvas.height) / 2
+    const i = Math.floor((y - 214 + Math.max(0, Math.abs(x - 550) - 30) * 0.21) / 148)
+    if (rows[i] && x > 84 && x < 1016) enter(rows[i])
+  }
+  function enter(s) {
+    floor = s.floor
+    page = s.wing
+    outside = false
+    focus = null
+    render()
+  }
+  const directory = add(house, 'div', '', 'directory')
+  for (const s of rows) {
+    const b = button(directory, '', () => enter(s))
+    add(b, 'b', floorName(s.floor) + (s.wing ? ' · ' + (s.wing + 1) : '') + '  →')
+    for (const r of s.row) {
+      const line = add(b, 'span', r.name + ' · ')
+      add(line, 'span').dataset.key = r.key
+    }
+  }
+  const options = add(house, 'div', '', 'tools')
+  button(options, 'House & resident', customise)
+  const cinema = button(options, 'Quiet view', () => {
+    const on = document.body.classList.toggle('quiet')
+    cinema.textContent = on ? 'Leave quiet view' : 'Quiet view'
+  })
+  $('hint').textContent = profile.alias + ' · resident on the front step'
+  document.fonts.ready.then(() => {
+    if (canvas.isConnected) elevation(canvas, rows, profile, data, stateName)
+  })
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('quiet') && !drawer.open) {
+    document.body.classList.remove('quiet')
+    render()
+  }
+})
+
 let rev = 0
 function render() {
   const here = ++rev
   const levels = $('levels'),
     pages = $('pages')
+  if (!visible().length) outside = false
+  if (!outside) document.body.classList.remove('quiet')
   levels.replaceChildren()
+  if (visible().length)
+    button(
+      levels,
+      'Building',
+      () => {
+        outside = true
+        focus = null
+        render()
+      },
+      outside ? 'active' : '',
+    )
   pages.replaceChildren()
   house.replaceChildren()
+  button(levels, '☾ Night Shift', () => $('replay').click(), 'mobile-night')
   for (const n of floors())
     button(
       levels,
       floorName(n),
       () => {
         focus = null
+        outside = false
         floor = n
         page = 0
         render()
       },
-      n === floor ? 'active' : '',
+      !outside && n === floor ? 'active' : '',
     )
   const row = visible().filter((r) => r.floor === floor)
   const count = Math.max(1, Math.ceil(row.length / 4))
   page = Math.min(page, count - 1)
-  if (!focus && count > 1) {
+  if (!outside && !focus && count > 1) {
     button(pages, '‹', () => {
       page--
       render()
@@ -264,7 +410,8 @@ function render() {
   const mark = (p, r) => {
     add(p, 'span', '', 'state').dataset.key = r.key
   }
-  if (focus) {
+  if (outside) drawOutside()
+  else if (focus) {
     const r = focus,
       p = add(house, 'div', '', 'detail')
     add(p, 'h2', r.name)
@@ -307,7 +454,7 @@ function render() {
     const logo = add(sign, 'img')
     logo.src = '/loft/mark.svg'
     logo.alt = ''
-    sign.append('CLAW HQ')
+    sign.append(profile.name.toUpperCase())
     $('hint').textContent = 'Select a room to step inside'
   } else {
     const p = add(house, 'div', '', 'empty')
@@ -331,10 +478,19 @@ function activity(r) {
   open(r.name)
   const d = data(r)
   add(panel, 'p', definition(r.type, definitions).about + ' · ' + stateName(d.state))
+  if (d.caution) add(panel, 'p', d.caution + ' · time alone cannot confirm a stall.', 'warn')
   if (d.detail) add(panel, 'h3', d.detail)
   for (const k of r.sources) {
     const s = ledger.sources.get(k)
-    add(panel, 'p', (s?.label || k) + ' · ' + (s?.available ? 'checked ' + when(s.at) : 'unavailable'))
+    add(
+      panel,
+      'p',
+      (s?.label || k) +
+        ' · ' +
+        (s?.available
+          ? 'checked ' + when(s.at)
+          : 'unavailable' + (s?.at ? ' · last reading ' + when(s.at) : '')),
+    )
   }
   if (!r.sources.length)
     add(panel, 'p', 'No connection. A room design does not read any external service.')
@@ -477,6 +633,7 @@ function catalog(selected = null) {
     const r = room(id, floor, definitions)
     if (custom) r.name = 'My room'
     function finish() {
+      outside = false
       rooms.push(r)
       locate(r)
       save()
@@ -572,6 +729,7 @@ function manage() {
           ;[rooms[a], rooms[b]] = [rooms[b], rooms[a]]
           locate(r)
           focus = null
+          outside = false
           save()
           render()
           manage()

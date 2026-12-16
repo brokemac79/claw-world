@@ -892,3 +892,136 @@ input[type='checkbox'] {
     font-size: 21px;
   }
 }
+#house:has(.exterior) {
+  width: 98%;
+  margin: 0;
+  min-width: 0;
+}
+.exterior {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  cursor: pointer;
+  filter: drop-shadow(0 14px 15px #02091296);
+}
+.directory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  width: 98%;
+}
+.directory button {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  flex-direction: column;
+  max-width: 100%;
+  font-size: 13px;
+  text-align: left;
+  background: #08131ef2;
+  overflow-wrap: anywhere;
+}
+.directory b {
+  color: var(--gold);
+}
+.directory .state {
+  white-space: normal;
+}
+#city.daylight {
+  background: linear-gradient(#306289, #efc999 60%, #b89372);
+}
+.daylight #sky {
+  opacity: 0.83;
+}
+.daylight .foot {
+  background: #081320bb;
+}
+.quiet header,
+.quiet aside,
+.quiet .toolbar,
+.quiet .foot,
+.quiet .directory,
+.quiet #house .tools button:first-child {
+  display: none;
+}
+.quiet main {
+  display: block;
+}
+.quiet #city {
+  min-height: 100dvh;
+  justify-content: center;
+}
+.quiet .exterior {
+  max-height: 87dvh;
+  object-fit: contain;
+  pointer-events: none;
+}
+.plaque {
+  max-width: 75%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bay[data-mode='running'] {
+  box-shadow:
+    inset 0 0 24px #4cffcc44,
+    0 -3px #5bd6b8;
+}
+.bay[data-mode='error'] {
+  box-shadow:
+    inset 0 0 32px #ff552f60,
+    0 -3px #ff7657;
+}
+.bay[data-mode='pending'] {
+  box-shadow:
+    inset 0 0 34px #ffbb3360,
+    0 -3px #ffca58;
+}
+.bay[data-mode='pending']::after,
+.bay[data-mode='error']::after {
+  content: '?';
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  background: #ffca58;
+  border-radius: 50%;
+  padding: 2px 10px;
+  color: #07131d;
+  font: 700 21px Space;
+}
+.bay[data-mode='error']::after {
+  content: '!';
+  background: #ff7657;
+}
+.bay[data-mode='unavailable'] canvas,
+.bay[data-mode='disconnected'] canvas {
+  filter: saturate(0.57) brightness(0.78);
+}
+@media (max-width: 640px) {
+  .directory button {
+    width: 100%;
+    font-size: 14px;
+  }
+  .directory .state {
+    font-size: 11px;
+  }
+  .bay[data-mode='pending']::after,
+  .bay[data-mode='error']::after {
+    font-size: 14px;
+    padding: 2px 7px;
+  }
+}
+.mobile-night {
+  display: none;
+  color: var(--gold);
+}
+@media (max-width: 960px) {
+  .mobile-night {
+    display: block;
+  }
+}
+.plate .state,
+.detail .state {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
