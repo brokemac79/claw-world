@@ -6,18 +6,6 @@ from playwright.sync_api import sync_playwright, expect
 
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
-    cli = folder / "openclaw"
-    cli.write_text("""#!/bin/sh
-case "$1 $2" in
- "cron list") echo '{"jobs":[{"id":"a","name":"Test mail","state":{}}]}' ;;
- "cron runs") echo '{"entries":[]}' ;;
- "agents list") echo '[{"id":"a"}]' ;;
- "skills list") echo '{"skills":[{"name":"gmail","eligible":true}]}' ;;
- "gateway call") echo '{"sessions":[]}' ;;
- *) echo '{"ok":true}' ;;
-esac
-""")
-    cli.chmod(0o700)
     feed = folder / "feeds.json"
 
     def emit(state):
@@ -43,8 +31,8 @@ esac
         port = sock.getsockname()[1]
     url = "http://127.0.0.1:" + str(port)
     proc = subprocess.Popen(
-        [shutil.which("node"), "hq/server.mjs"],
-        env=dict(PORT=str(port), HQ_FEEDS=str(feed), PATH=tmp, HOME=tmp),
+        [shutil.which("node"), "test/fixture-hq.mjs"],
+        env=dict(PORT=str(port), HQ_FEEDS=str(feed), HOME=tmp),
         stdout=subprocess.PIPE,
     )
     try:

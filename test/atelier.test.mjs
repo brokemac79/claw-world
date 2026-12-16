@@ -135,21 +135,11 @@ test('showroom cannot read private state or request discovery', async (t) => {
 test('private HQ: real HTTP, synthetic CLI, local opt-in, adapter and redaction', async (t) => {
   const dir = await mkdtemp(tmpdir() + '/claw-at-')
   t.after(() => rm(dir, { recursive: true, force: true }))
-  await writeFile(
-    dir + '/openclaw',
-    `#!/bin/sh
-case "$1 $2" in
- "cron list") echo '{"jobs":[{"id":"PRIVATE","name":"Post","state":{},"payload":"PRIVATE"}]}' ;;
- "cron runs") echo '{"entries":[]}' ;;
- "agents list") echo '{"agents":[{"id":"a","workspace":"PRIVATE"}]}' ;;
- "skills list") echo '{"skills":[{"name":"gmail-PRIVATE","eligible":true}]}' ;;
- "gateway call") echo '{"sessions":[]}' ;;
- *) echo '{"ok":true}' ;;
-esac`,
-    { mode: 0o700 },
-  )
   await writeFile(dir + '/feeds.json', JSON.stringify([feed]))
-  const base = await serve(t, 'hq/server.mjs', { PATH: dir, HQ_FEEDS: dir + '/feeds.json' })
+  const base = await serve(t, 'test/fixture-hq.mjs', {
+    FIXTURE: 'redaction',
+    HQ_FEEDS: dir + '/feeds.json',
+  })
   for (const p of ['/design', '/discover']) {
     for (const headers of [
       {},

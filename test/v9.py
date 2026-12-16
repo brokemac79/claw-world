@@ -1,0 +1,87 @@
+"""Fictional-only browser acceptance. No real CLI or network dependencies."""
+
+from pathlib import Path
+import os, socket, subprocess, shutil, sys
+from playwright.sync_api import sync_playwright, expect
+
+
+def exercise(a):
+    def click(name):
+        a.get_by_role("button", name=name, exact=True).first.click()
+
+    def load():
+        return a.evaluate("JSON.parse(localStorage.getItem('atelier:local:v1'))")
+
+    def choose():
+        a.locator("#unmapped").click()
+        a.locator(".option").filter(has_text="GitHub nightly build").click()
+        click("Create room")
+        a.locator(".shelf button").filter(has_text="Engineering").click()
+
+    expect(a.locator("#desk")).to_contain_text("GitHub nightly build", timeout=15000)
+    choose()
+    expect(a.locator("#panel")).to_contain_text("GitHub nightly build")
+    assert load() is None
+    click("Cancel")
+    assert load() is None
+    a.locator("#plus").click()
+    a.locator(".shelf button").filter(has_text="Engineering").click()
+    assert load()["rooms"][-1]["sources"] == []
+    choose()
+    expect(a.locator("canvas.lit")).to_have_count(1, timeout=30000)
+    a.screenshot(path="docs/v9/assignment.png")
+    click("Create and connect")
+    source = load()["rooms"][-1]["sources"]
+    assert len(source) == 1 and source[0].startswith("job:")
+    expect(a.locator(".detail .state")).to_have_text("Error")
+    click("Activity")
+    expect(a.locator("#panel")).to_contain_text("GitHub nightly build")
+    click("Close")
+    click("Edit room")
+    click("Duplicate")
+    assert load()["rooms"][-1]["sources"] == []
+    a.reload()
+    assert load()["rooms"][-2]["sources"] == source
+    print(
+        "Assignment · cancel, ordinary creation, approval, activity, duplicate, reload OK"
+    )
+
+
+with socket.socket() as sock:
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+base = "http://127.0.0.1:" + str(port)
+proc = subprocess.Popen(
+    [shutil.which("node"), "test/fixture-hq.mjs"],
+    env={"PORT": str(port)},
+    stdout=subprocess.PIPE,
+)
+try:
+    assert proc.stdout.readline()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(
+            executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
+            args=["--enable-unsafe-swiftshader"],
+        )
+        a = b.new_page(viewport=dict(width=1100, height=790), reduced_motion="reduce")
+        errors = []
+        a.on("pageerror", lambda e: errors.append(e.stack))
+        a.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+
+        def guard(r):
+            if r.request.url.startswith(base + "/") and (
+                r.request.method == "GET" or r.request.url == base + "/discover"
+            ):
+                r.continue_()
+            else:
+                errors.append(r.request.url)
+                r.abort()
+
+        a.route("**/*", guard)
+        a.goto(base + "/atelier")
+        exercise(a)
+        assert not errors, errors
+        b.close()
+finally:
+    proc.terminate()
+    proc.wait()

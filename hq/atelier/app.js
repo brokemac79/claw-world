@@ -295,7 +295,7 @@ function render() {
       add(p, 'b', r.name)
       mark(p, r)
     }
-    if (set.length === 3) button(building, '＋ Add room', catalog, 'bay')
+    if (set.length === 3) button(building, '＋ Add room', () => catalog(), 'bay')
     street(set.length === 1)
     const sign = add(house, 'div', '', 'plaque')
     const logo = add(sign, 'img')
@@ -307,7 +307,7 @@ function render() {
     const p = add(house, 'div', '', 'empty')
     add(p, 'h2', 'Make this floor yours')
     add(p, 'p', 'Choose a blueprint or start with a layout.')
-    button(p, 'Browse rooms', catalog, 'gold')
+    button(p, 'Browse rooms', () => catalog(), 'gold')
     $('hint').textContent = 'Your private floor'
   }
   status()
@@ -451,7 +451,7 @@ function thumb(p, id) {
   img.src = '/atelier/thumbs/' + id + '.webp'
   return img
 }
-function catalog() {
+function catalog(selected = null) {
   open('Room catalogue')
   add(
     panel,
@@ -464,18 +464,33 @@ function catalog() {
   input.placeholder = 'Find a room or workflow'
   input.type = 'search'
   const tools = add(panel, 'div', '', 'tools')
-  button(tools, 'Import blueprint', importRoom)
+  if (!selected) button(tools, 'Import blueprint', importRoom)
+  else add(panel, 'p', 'Connecting · ' + selected.label + ' · ' + selected.key)
   button(tools, 'Custom room', () => create('garden', true))
   const grid = add(panel, 'div', '', 'shelf')
   function create(id, custom = false) {
     if (rooms.length >= 100) return alert('Room limit reached')
     const r = room(id, floor, definitions)
     if (custom) r.name = 'My room'
-    rooms.push(r)
-    commit(r)
-    focus = r
-    render()
-    if (custom) edit(r)
+    function finish() {
+      rooms.push(r)
+      locate(r)
+      save()
+      close()
+      focus = r
+      render()
+      if (custom) edit(r)
+    }
+    if (!selected) return finish()
+    // Keep the draft and source in this dialog only. A preset must not add other sources.
+    r.sources = [selected.key]
+    open('Confirm connection')
+    add(panel, 'span', floorName(r.floor), 'code')
+    add(panel, 'h3', r.name + ' ← ' + selected.label)
+    add(panel, 'p', selected.key + ' · ' + stateName(data(r).state))
+    add(panel, 'p', 'Only this source will be connected. This does not run a job or grant access.')
+    button(panel, 'Create and connect', finish, 'gold')
+    button(panel, 'Cancel', close)
   }
   function show() {
     grid.replaceChildren()
@@ -536,7 +551,7 @@ function manage() {
     'p',
     'Move rooms within a floor, or choose Edit to change floors. Hidden rooms keep their connections.',
   )
-  button(panel, 'Add room here', catalog, 'gold')
+  button(panel, 'Add room here', () => catalog(), 'gold')
   for (const f of [...new Set(rooms.map((r) => r.floor))].sort((a, b) => a - b)) {
     add(panel, 'h3', floorName(f))
     const group = rooms.filter((r) => r.floor === f)
@@ -712,12 +727,12 @@ $('unmapped').onclick = () => {
           if (!r.sources.includes(s.key)) r.sources.push(s.key)
           commit(r)
         })
-      button(panel, 'Create room', catalog)
+      button(panel, 'Create room', () => catalog(s))
     })
 }
 $('plans').onclick = plans
 $('manage').onclick = manage
-$('plus').onclick = catalog
+$('plus').onclick = () => catalog()
 $('design').onclick = design
 $('classic').hidden = demo
 function refresh() {
