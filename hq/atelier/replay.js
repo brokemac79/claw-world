@@ -1,4 +1,15 @@
-import { shift, training, highlights, frames, hasStart, outcome, destinations } from './shift.js'
+import { definition, catalogue } from './catalogue.js'
+import {
+  shift,
+  training,
+  playbackMs,
+  dwell,
+  highlights,
+  frames,
+  hasStart,
+  outcome,
+  destinations,
+} from './shift.js'
 
 export function install({ demo, stage, add, button, rooms, extras, resume }) {
   const dialog = document.getElementById('night')
@@ -12,6 +23,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
   let generation = 0,
     timer,
     history,
+    visit,
     controller
   const exit = () => dialog.close()
   dialog.onclose = () => {
@@ -19,7 +31,8 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     clearTimeout(timer)
     controller?.abort()
     dialog.replaceChildren()
-    resume()
+    resume(visit)
+    visit = null
   }
   function header(title) {
     dialog.replaceChildren()
@@ -38,10 +51,21 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     dialog.scrollTop = 0
     return body
   }
+  function miniature(parent, target) {
+    if (!target) return
+    const { i } = definition(definition(target.type, extras()).design)
+    const pic = add(parent, 'span', '', 'miniature')
+    pic.setAttribute('aria-hidden', 'true')
+    const rows = Math.ceil(catalogue.length / 6)
+    pic.style.backgroundSize = '600% ' + rows * 100 + '%'
+    pic.style.backgroundPosition = (i % 6) * 20 + '% ' + (Math.floor(i / 6) / (rows - 1)) * 100 + '%'
+  }
   function summary() {
     ++generation
     clearTimeout(timer)
     const body = header('Night Shift')
+    stage.then((engine) => engine?.stage([]))
+    body.classList.add('morning')
     const { rows, failed, delivered, partial, from, to } = history
     const day = (t) =>
       new Date(t).toLocaleDateString('en-GB', {
@@ -49,7 +73,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
         month: 'short',
         ...(demo ? { timeZone: 'UTC' } : {}),
       })
-    add(body, 'p', day(from) + ' ' + stamp(from) + ' — ' + day(to) + ' ' + stamp(to))
+    add(body, 'p', day(from) + ' ' + stamp(from) + ' — ' + day(to) + ' ' + stamp(to), 'window-time')
     if (partial) add(body, 'p', 'Partial history · totals may be incomplete.', 'warn')
     if (!rows.length) {
       add(
@@ -71,35 +95,59 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       add(item, 'strong', n)
       add(item, 'span', name)
     }
-    const tools = add(body, 'div', '', 'tools')
-    button(tools, 'Highlights', () => play(highlights(rows)), 'gold')
-    if (failed.length) button(tools, 'Failures only', () => play(failed), 'warn')
-    button(tools, 'Full shift', () => play(rows))
+    const tools = add(body, 'div', '', 'tools choices')
+    const picks = highlights(rows)
+    const ms = playbackMs(picks)
+    const watch = button(tools, 'Watch highlights', () => play(picks, 'Highlights'), 'gold watch')
+    if (ms) {
+      const duration = add(watch, 'span', '≈ ' + Math.round(ms / 1000) + 's')
+      duration.title = 'Playback time to the final event, excluding pauses and loading'
+    }
+    if (failed.length) button(tools, 'Failures only', () => play(failed, 'Failures only'), 'failures')
+    button(tools, 'Full shift', () => play(rows, 'Full shift'))
+    watch.focus({ preventScroll: true })
+    if (failed.length) {
+      const r = failed.at(-1)
+      const target = destinations(r, rooms())[0]
+      const jump = button(body, '', () => play([r], 'Failure review', true), 'jump')
+      miniature(jump, target)
+      const text = add(jump, 'span')
+      add(text, 'span', 'Latest failure · ' + stamp(r.end), 'eyebrow')
+      add(text, 'strong', r.name)
+      add(text, 'small', (target?.name || 'No room assigned') + ' · ' + outcome(r).receipt)
+      add(jump, 'span', 'View finish →', 'jump-action')
+    }
     add(
       body,
       'p',
-      'Read-only replay · mapped to today’s rooms. Delivery is a separate receipt, not proof of an outcome.',
+      'Read-only · current room assignments. Delivery is a receipt, not proof of the outcome.',
+      'disclaimer',
     )
+    add(body, 'span', 'Recorded finishes', 'eyebrow')
     for (const r of rows) {
       const { result, receipt } = outcome(r)
-      const route = destinations(r, rooms()).map((d) => d.name)
+      const assigned = destinations(r, rooms())
+      const route = assigned.map((d) => d.name)
       const b = button(
         body,
         stamp(r.end) + '  ·  ' + r.name,
         () => play([r]),
         'option ' + (r.result === 'error' ? 'warn' : ''),
       )
+      miniature(b, assigned[0])
       add(b, 'small', result + ' · ' + receipt + '  /  ' + (route.join(' · ') || 'No room assigned'))
     }
   }
-  function play(rows) {
+  function play(rows, title = 'Replay', jump = false) {
     const v = ++generation
     clearTimeout(timer)
-    const body = header('Replay')
+    const body = header(title)
+    body.classList.add('screening')
     const cues = frames(rows)
-    let index = 0,
-      paused = reduced.matches,
+    let index = jump ? cues.length - 1 : 0,
+      paused = jump || reduced.matches,
       lastRoom,
+      behind = false,
       serial = 0
     const tools = add(body, 'div', '', 'tools')
     button(tools, 'Summary', summary)
@@ -118,6 +166,9 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     )
     const next = button(tools, 'Next', () => seek(index + 1))
     const slider = add(body, 'input')
+    if (cues.length === 1) {
+      prev.hidden = toggle.hidden = next.hidden = slider.hidden = true
+    }
     slider.type = 'range'
     slider.min = '0'
     slider.max = cues.length - 1
@@ -127,12 +178,10 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     const caption = add(body, 'div', '', 'caption')
     caption.setAttribute('aria-live', 'polite')
     const scene = add(body, 'div', '', 'projector')
-    const route = add(body, 'div', '', 'route')
-    add(
-      body,
-      'p',
-      'Recorded events only. No jobs are run. Room assignments reflect your current layout.',
-    )
+    const footer = add(body, 'div', '', 'location')
+    const route = add(footer, 'div', '', 'route')
+    const visitButton = button(footer, demo ? 'Open room →' : 'Open live room →', () => {}, 'accent')
+    add(body, 'p', 'Read-only replay · no jobs are run.', 'disclaimer')
     function seek(i) {
       paused = true
       index = i
@@ -149,6 +198,15 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       prev.disabled = index === 0
       next.disabled = finished
       slider.value = index
+      slider.setAttribute(
+        'aria-valuetext',
+        stamp(cues[index].time) + ' · ' + r.name + ' · ' + (start ? 'Recorded start' : result),
+      )
+      visitButton.hidden = !target
+      visitButton.onclick = () => {
+        visit = target
+        exit()
+      }
       toggle.textContent = finished ? 'Replay again' : paused ? 'Play' : 'Pause'
       caption.replaceChildren()
       add(
@@ -172,6 +230,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
           : r.result === 'ok'
             ? 'completed'
             : 'idle'
+      body.dataset.state = state
       const reading = () => ({
         state,
         mode: state,
@@ -184,10 +243,16 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
         incident: state === 'error',
         top: { id: r.id + ':' + index, at: start ? r.at : r.end, delivery: start ? null : r.delivery },
       })
-      const same = target && target === lastRoom
+      const same = target && target === lastRoom && scene.querySelector('canvas.lit')
       lastRoom = target
       if (!same) scene.replaceChildren()
-      const out = target && !same ? add(scene, 'canvas') : null
+      // Scrubbing back must not leave the previous outcome on a room's sign.
+      else same.classList.remove('lit')
+      // Keep the correct design visible while the 3D scene is constructed.
+      // On slow devices do not spend a whole cue compiling room geometry.
+      if (target && !same) miniature(scene, target)
+      scene.classList.toggle('rolling', !!target && !paused && !finished)
+
       if (!target) {
         const slip = add(scene, 'section', '', 'archive-slip')
         add(slip, 'strong', 'Night archive', 'eyebrow')
@@ -206,22 +271,30 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       }
       stage.then(async (engine) => {
         if (!engine || v !== generation || ticket !== serial) return
-        if (same) engine.update(reading)
-        else await engine.stage(target ? [{ out, r: target, focus: true }] : [], extras(), reading)
+        if (!paused && !finished && (behind || engine.slowProjection)) {
+          scene.querySelector('canvas')?.remove()
+          await engine.stage([])
+        } else if (same) {
+          engine.update(reading)
+          engine.repaint()
+        } else {
+          const out = target ? add(scene, 'canvas') : null
+          await engine.stage(target ? [{ out, r: target, focus: true }] : [], extras(), reading)
+        }
       })
-      if (!paused && !finished)
-        timer = setTimeout(
-          () => {
-            if (v === generation && ticket === serial) {
-              index++
-              show()
-            }
-          },
-          start ? 1800 : 3200,
-        )
+      if (!paused && !finished) {
+        const due = performance.now() + dwell(cues[index])
+        timer = setTimeout(() => {
+          if (v === generation && ticket === serial) {
+            if (performance.now() - due > 400) behind = true
+            index++
+            show()
+          }
+        }, dwell(cues[index]))
+      }
     }
     show()
-    slider.focus()
+    ;(slider.hidden ? tools.firstElementChild : slider).focus({ preventScroll: true })
   }
   document.getElementById('replay').onclick = async () => {
     const v = ++generation

@@ -31,6 +31,8 @@ function rig(r, extra) {
     wall: { Lagoon: 0x116769, Bordeaux: 0x853748, Midnight: 0x323669, Honey: 0x955328 }[r.theme],
   }
 }
+// Detect expensive GPU readback without inspecting device or driver identity.
+export let slowProjection = false
 function paint(item, ms) {
   const { out, room, data, focus } = item
   if (!data || !out.isConnected || !out.clientWidth) return
@@ -43,6 +45,7 @@ function paint(item, ms) {
     out.width = w
     out.height = h
   }
+  const before = performance.now()
   renderer.setSize(w, h, false)
   room.draw(ms, { w, h }, item.shadow, direction(item))
   item.shadow = false
@@ -50,6 +53,7 @@ function paint(item, ms) {
   const ctx = out.getContext('2d')
   ctx.clearRect(0, 0, w, h)
   ctx.drawImage(renderer.domElement, 0, 0)
+  if (performance.now() - before > 300) slowProjection = true
   out.classList.add('lit')
 }
 function direction(item) {
@@ -153,6 +157,10 @@ export async function stage(list, extra, get) {
     dirty = true
     await new Promise(requestAnimationFrame)
   }
+}
+// Repaint the active projection on a seek, even when an unchanged cue is paused.
+export function repaint() {
+  dirty = true
 }
 export function zoom(d) {
   if (!items[0]) return

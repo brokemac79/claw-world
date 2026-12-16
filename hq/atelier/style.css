@@ -1231,3 +1231,331 @@ input[type='checkbox'] {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Night Shift: brass-edged programme and a single-room projection. */
+#night {
+  background:
+    radial-gradient(ellipse at 85% 0%, #223c55, transparent 56%),
+    linear-gradient(160deg, #122437, #081420 65%);
+  box-shadow:
+    0 18px 90px #020811c9,
+    inset 0 0 0 4px #0a1725;
+}
+#night > .row {
+  padding: 12px 22px;
+  background: linear-gradient(104deg, #091723 36%, #1d3449 76%, #0d1b29);
+}
+#night h2::before {
+  content: '';
+  display: inline-block;
+  width: 0.88em;
+  height: 0.88em;
+  margin-right: 0.48em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 73% 27%, #0a1824 0 48%, #ffda90 50%);
+  box-shadow: 0 0 16px #ffcc743b;
+}
+#night .window-time {
+  margin: 0 0 14px;
+  font: 600 18px Space;
+  color: var(--pale);
+}
+.morning .tally {
+  position: relative;
+  isolation: isolate;
+  padding: 13px 0;
+  border-color: #8d704c;
+  background:
+    radial-gradient(circle at 91% 27%, #ffe7ac 0 12px, #ffe3ac40 13px, transparent 44px),
+    radial-gradient(ellipse at bottom right, #f9915b 0%, #36536e 36%, transparent 68%);
+}
+.morning .tally::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 35%;
+  height: 75%;
+  background:
+    linear-gradient(to right, #122336, transparent 95%),
+    repeating-linear-gradient(0deg, #102131 0 5px, transparent 5px 8px),
+    repeating-linear-gradient(90deg, #172737 0 5px, #b0885b 5px 8px);
+  clip-path: polygon(
+    0 100%,
+    0 72%,
+    12% 72%,
+    12% 41%,
+    19% 41%,
+    19% 29%,
+    26% 29%,
+    26% 63%,
+    38% 63%,
+    38% 19%,
+    44% 19%,
+    44% 7%,
+    49% 7%,
+    49% 17%,
+    51% 17%,
+    51% 67%,
+    62% 67%,
+    62% 35%,
+    70% 35%,
+    70% 54%,
+    79% 54%,
+    79% 70%,
+    89% 70%,
+    89% 38%,
+    95% 38%,
+    95% 26%,
+    100% 26%,
+    100% 100%
+  );
+}
+.tally > div {
+  padding-left: 14px;
+}
+.tally > div + div {
+  border-left: 1px solid #90a3ac35;
+}
+.tally strong {
+  color: var(--pale);
+  line-height: 1.1;
+}
+.morning:has(.jump) .tally div:nth-child(2) strong {
+  color: #ff9878;
+}
+.tally div:last-child strong {
+  color: var(--mint);
+}
+.choices {
+  gap: 9px;
+  margin: 16px 0;
+}
+.choices button {
+  min-height: 46px;
+  flex: 1;
+  white-space: nowrap;
+}
+.choices .watch {
+  flex: 2;
+  font-size: 17px;
+}
+.watch::before {
+  content: '▶';
+  margin-right: 10px;
+  font-size: 0.8em;
+}
+.watch span {
+  font: 700 14px Space;
+  margin-left: 12px;
+  color: #5a3919;
+}
+.failures {
+  background: #472729;
+  color: #ffbda9;
+  border-color: #ad624c;
+}
+.jump {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  gap: 16px;
+  padding: 8px 16px 8px 10px;
+  border-color: #844b42;
+  border-left: 4px solid #ff8d6d;
+  background: linear-gradient(110deg, #49282c, #1c2230);
+}
+.jump strong {
+  font: 700 20px Space;
+}
+.jump small {
+  display: block;
+}
+.jump .eyebrow,
+.jump-action {
+  color: #ffa58a;
+}
+.jump-action {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.miniature {
+  display: block;
+  width: 104px;
+  flex-shrink: 0;
+  aspect-ratio: 320/208;
+  background-image: url(/atelier/windows.webp);
+  pointer-events: none;
+}
+#night .option {
+  display: flow-root;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 12px;
+  background: #0d1b2a99;
+  border-color: #314154;
+  margin: 5px 0;
+}
+#night .option:hover,
+.jump:hover {
+  background: #25354a;
+  border-color: var(--gold);
+}
+.option .miniature {
+  float: left;
+  width: 68px;
+  margin-right: 14px;
+}
+.disclaimer {
+  font-size: 13px;
+  margin: 12px 0 18px;
+}
+.screening {
+  text-align: center;
+}
+.screening .tools {
+  justify-content: center;
+  margin: 10px 0;
+}
+.screening .tools button {
+  padding: 7px 14px;
+}
+.screening input[type='range'] {
+  height: 24px;
+  cursor: pointer;
+}
+.screening .caption {
+  padding: 6px 0 0;
+}
+.screening .caption h3 {
+  margin: 3px 0;
+}
+.screening .code {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.screening .projector {
+  max-width: min(100%, clamp(320px, calc((100dvh - 408px) * 1.53), 640px));
+  background: radial-gradient(ellipse closest-side, #16645d7d, transparent);
+}
+.screening[data-state='error'] .projector {
+  background: radial-gradient(ellipse closest-side, #a43b2387, transparent);
+}
+.screening canvas {
+  aspect-ratio: 1/0.65;
+  cursor: grab;
+}
+.projector .miniature {
+  width: 100%;
+  filter: drop-shadow(0 12px 14px #030b15);
+}
+.projector:has(.lit) .miniature {
+  display: none;
+}
+.screening canvas:not(.lit) {
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}
+.screening .projector {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolling .miniature {
+    animation: project 4s ease-out both;
+  }
+  @keyframes project {
+    from {
+      transform: scale(0.91) translateY(1%);
+    }
+    to {
+      transform: scale(0.98);
+    }
+  }
+}
+.location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 8px 0;
+  border-block: 1px solid #865d3a;
+}
+.location button {
+  font-size: 14px;
+  padding: 7px 12px;
+  flex-shrink: 0;
+}
+.screening .disclaimer {
+  margin: 8px 0 0;
+}
+@media (max-width: 620px) {
+  #night .row {
+    padding: 12px;
+  }
+  #night h2 {
+    font-size: 18px;
+  }
+  #night h2:before {
+    display: none;
+  }
+  .archive {
+    padding: 14px 12px;
+  }
+  .choices .watch {
+    flex: 1 0 100%;
+    font-size: 16px !important;
+  }
+  .choices {
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .choices button {
+    min-height: 40px;
+  }
+  .jump {
+    gap: 8px;
+    padding: 10px;
+    flex-wrap: wrap;
+  }
+  .jump .miniature {
+    width: 70px;
+  }
+  .jump strong {
+    font-size: 16px;
+  }
+  .jump-action {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+  .tally > div {
+    padding-left: 7px;
+  }
+  .morning .tally {
+    background: linear-gradient(105deg, #162a3e, #0f2133);
+  }
+  .morning .tally::before {
+    display: none;
+  }
+  .tally span {
+    font-size: 12px;
+  }
+  .screening .tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .screening .tools button {
+    min-height: 40px;
+  }
+  .location {
+    gap: 6px;
+  }
+  .location button {
+    flex-shrink: 1;
+  }
+  .caption h3 {
+    font-size: 21px;
+  }
+}

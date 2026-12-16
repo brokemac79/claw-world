@@ -97,3 +97,13 @@ export function frames(rows) {
     ])
     .sort((a, b) => a.time - b.time || Number(a.start) - Number(b.start))
 }
+
+// Time until the final recorded cue appears. That frame stays up until dismissed.
+export function dwell(cue) {
+  return cue.start ? 1800 : 3200
+}
+export function playbackMs(rows) {
+  return frames(rows)
+    .slice(0, -1)
+    .reduce((sum, cue) => sum + dwell(cue), 0)
+}

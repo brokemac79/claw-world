@@ -144,3 +144,11 @@ test('both wings follow the angled floors, rooftop sign and street are not hit t
   assert.equal(levelAt(640, 112, 2), -1)
   assert.equal(levelAt(64, 255, 2), -1)
 })
+
+import { playbackMs } from '../hq/atelier/shift.js'
+test('duration ends at the last cue, including finish-only shifts', () => {
+  assert.equal(playbackMs(highlights(shift(training(), true).rows)), 41800)
+  assert.equal(playbackMs([{ end: 1 }]), 0)
+  assert.equal(playbackMs([{ end: 1 }, { end: 2 }]), 3200)
+  assert.equal(playbackMs([{ at: 1, end: 2 }]), 1800)
+})

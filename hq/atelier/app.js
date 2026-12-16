@@ -1176,7 +1176,26 @@ function skyline() {
   c.fillStyle = haze
   c.fillRect(0, 0, w, h)
 }
-install({ demo, stage, add, button, rooms: () => rooms, extras: () => definitions, resume: render })
+install({
+  demo,
+  stage,
+  add,
+  button,
+  rooms: () => rooms,
+  extras: () => definitions,
+  resume: (target) => {
+    if (target) {
+      outside = false
+      focus = target
+      locate(target)
+    }
+    render()
+    if (target) {
+      house.querySelector('.detail button')?.focus({ preventScroll: true })
+      $('city').scrollIntoView({ block: 'nearest' })
+    }
+  },
+})
 new ResizeObserver(skyline).observe($('city'))
 render()
 poll()

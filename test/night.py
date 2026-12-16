@@ -38,10 +38,26 @@ with sync_playwright() as pw:
                 "response", lambda r: errors.append(r.url) if r.status >= 400 else None
             )
 
+            overlapping = False
+
             def guard(r):
                 if r.request.method == "GET" and r.request.url.startswith(base + "/"):
                     if r.request.url.endswith("/ledger/history"):
                         assert not demo
+                        if overlapping:
+                            base_time = 1797145200000  # 07:00 UTC
+                            def run(key, start, end):
+                                row = dict(id=key, job=key, name=key,
+                                           end=base_time + end * 60000,
+                                           result="error", delivery="not-delivered")
+                                if start:
+                                    row["at"] = base_time + start * 60000
+                                return row
+                            r.fulfill(json=dict(at=1797149520000, complete=True, runs=[
+                                run("short", 3, 5), run("long", 2, 13),
+                                run("missing", None, 5), run("handoff", 5, 8),
+                            ]))
+                            return
                         r.fulfill(
                             json=dict(
                                 at=1797149520000,
@@ -78,12 +94,15 @@ with sync_playwright() as pw:
                 a.screenshot(path="screens/night.png")
             else:
                 expect(panel).to_contain_text("Partial history")
+                expect(panel.locator(".watch span")).to_have_count(0)
             panel.get_by_text("Failures only").click()
             if demo:
                 expect(panel.locator(".caption")).to_contain_text("Recorded start")
                 panel.locator("input").press("ArrowRight")
                 expect(panel.locator(".caption")).to_contain_text("07:49")
                 expect(panel.locator(".caption")).to_contain_text("Release build")
+            else:
+                expect(panel.locator("input")).to_be_hidden()
             expect(panel.locator(".caption")).to_contain_text(
                 "Run: Failed · Delivery: " + ("Not delivered" if demo else "Delivered")
             )
@@ -112,6 +131,27 @@ with sync_playwright() as pw:
             a.keyboard.press("Escape")
             expect(panel).not_to_be_visible()
             expect(a.locator(".bay canvas.lit")).to_have_count(1, timeout=30000)
+            if not demo:
+                overlapping = True
+                a.locator("#replay").click()
+                panel.get_by_text("Full shift").click()
+                for i, (name, minute, start) in enumerate([
+                    ("long", "02", True), ("short", "03", True),
+                    ("short", "05", False), ("missing", "05", False),
+                    ("handoff", "05", True), ("handoff", "08", False),
+                    ("long", "13", False),
+                ]):
+                    if i:
+                        panel.locator("input").press("ArrowRight")
+                    caption = panel.locator(".caption")
+                    expect(caption.locator("h3")).to_have_text(name)
+                    expect(caption).to_contain_text("07:" + minute)
+                    if start:
+                        expect(caption).not_to_contain_text("Failed")
+                        expect(caption).not_to_contain_text("Delivery")
+                    else:
+                        expect(caption).to_contain_text("Run: Failed")
+                a.keyboard.press("Escape")
             assert not errors, errors
             print("Replay, read-only return, narrow, keyboard OK:", demo)
             a.close()
