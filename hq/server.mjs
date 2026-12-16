@@ -1,3 +1,6 @@
+import {discover,feeds} from './designer.mjs'
+import {assets} from './atelier/assets.mjs'
+let designing=false
 import {reader,archive} from './ledger.mjs'
 import {signals} from './signals.mjs'
 import {createServer} from 'node:http'
@@ -26,7 +29,7 @@ async function readActivity(){
    if(!row.hasActiveRun&&row.status!=='running')continue
    const helper=!!(row.spawnDepth>0||row.key?.includes(':subagent:'))
    const role=row.agentId==='codex'?'Codex':helper?'Helper':row.agentId==='main'?('Main'):'Operator'
-   staff.push({id:hash(row.key||row.sessionId),helper,role,waiting:row.permissionModePending===true,updated:Number.isFinite(row.activitySummary?.updatedAt)?row.activitySummary.updatedAt:row.lastActivityAt,model:/^[a-z0-9_.:/-]{1,72}$/i.test(row.model)?row.model:null,since:Number.isFinite(row.startedAt)?row.startedAt:null})
+   staff.push({agent:row.agentId,id:hash(row.key||row.sessionId),helper,role,waiting:row.permissionModePending===true,updated:Number.isFinite(row.activitySummary?.updatedAt)?row.activitySummary.updatedAt:row.lastActivityAt,model:/^[a-z0-9_.:/-]{1,72}$/i.test(row.model)?row.model:null,since:Number.isFinite(row.startedAt)?row.startedAt:null})
    if(helper)helpers++
    else sessions++
   }
@@ -54,7 +57,7 @@ async function health(){
 let viewed=0
 function normalise(x, jobs=state.jobs){
  const job=hash(x.jobId)
- return {id:hash(x.runId||x.jobId+':'+x.ts),job,name:x.jobName||jobs.find(y=>y.id===job)?.name||'Archived job',at:x.runAtMs||x.ts,end:x.ts,duration:x.durationMs,result:x.status,delivery:x.deliveryStatus||'unknown',model:x.model}
+ return {id:hash(x.runId||x.jobId+':'+x.ts),job,agent:x.agentId,name:x.jobName||jobs.find(y=>y.id===job)?.name||'Archived job',at:x.runAtMs||x.ts,end:x.ts,duration:x.durationMs,result:x.status,delivery:x.deliveryStatus||'unknown',model:x.model}
 }
 const report=reader(cli,normalise)
 const weeklyArchive=archive(report)
@@ -65,12 +68,12 @@ if(process.env.HQ_ARCHIVE_DIR){
 async function sample(){
 try{
 const [h,j,r]=await Promise.all([health(),cli('cron','list'),cli('cron','runs','--all','--limit','100')])
-const jobs=j.jobs.map(({id,name,state:s={},effectiveAgentId})=>({id:hash(id),name,agent:effectiveAgentId,next:s.nextRunAtMs,active:s.runningAtMs}))
+const jobs=j.jobs.map(({id,name,state:s={},agentId,effectiveAgentId})=>({id:hash(id),name,agent:effectiveAgentId||agentId,next:s.nextRunAtMs,active:s.runningAtMs}))
 const runs=r.entries.map(x=>normalise(x,jobs))
 state={...state,jobs,runs:[...new Map(runs.map(x=>[x.id,x])).values()].sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
-setTimeout(sample,Date.now()-viewed<16000?14000:30000)
+if(Date.now()-viewed<20000)setTimeout(sample,14000);else polling=false
 }
-const files={'/':'text/html','/state':'application/json'}
+const files={...assets,'/':'text/html','/state':'application/json'}
 for(const f of ['three.module.min.js','three.core.min.js'])files['/'+f]='text/javascript'
 const fonts={'/dm.woff2':'dm-sans','/space.woff2':'space-grotesk'}
 for(const name of Object.keys(fonts))files[name]='font/woff2'
@@ -85,13 +88,23 @@ for(const f of ['shift','metrics','wrap','life','wings','tower','show','props','
 function asset(p){
  if(Object.hasOwn(fonts,p))return './node_modules/@fontsource-variable/'+fonts[p]+'/files/'+fonts[p]+'-latin-wght-normal.woff2'
  if(Object.hasOwn(routes,p))return './index.html'
- if(p==='/')return './index.html'
+ if(p==='/'||p==='/atelier')return './atelier/index.html'
  return (p.startsWith('/three.')?'./node_modules/three/build':'.')+p
 }
 function listen(host){
 createServer(async(req,res)=>{
 const p=req.url
 if(req.headers.host!==host+':'+port)return res.writeHead(403).end()
+ if(p==='/discover'||p==='/design'){
+  if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||req.headers['x-hq-consent']!=='once'||(req.headers['sec-fetch-site']||'same-origin')!=='same-origin')return res.writeHead(403).end()
+  if(designing)return res.writeHead(429).end()
+  designing=true
+  try{
+   const result=await discover(cli,p==='/design',process.env.HQ_LOCAL_MODEL,process.env.HQ_FEEDS)
+   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
+   return res.end(JSON.stringify(result))
+  }catch{return res.writeHead(503).end()}finally{designing=false}
+ }
  if((!['none','same-origin'].includes(req.headers['sec-fetch-site']||'none')&&!Object.hasOwn(routes,p)&&p!=='/')|| (req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)||!Object.hasOwn(files,p)||req.method!=='GET')return res.writeHead(403).end()
 if(p==='/loft/floor.mp4'){
   const clip=readFileSync(new URL(asset(p),import.meta.url))
@@ -110,17 +123,17 @@ try{
   payload=JSON.stringify(data)
  }else if(p==='/state'){
   // Sample only while HQ is in use; a slow activity lookup never blocks the feed.
-  viewed=Date.now();void readActivity()
+  viewed=Date.now();void readActivity();if(!polling){polling=true;void sample()}
   const now=Date.now()
-  payload=JSON.stringify({...state,worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<25000?activity:null})
+  payload=JSON.stringify({...state,...await feeds(process.env.HQ_FEEDS),worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<25000?activity:null})
  }else payload=readFileSync(new URL(asset(p),import.meta.url))
 }catch{
  return res.writeHead(503,{'Content-Type':'text/plain'}).end('Asset unavailable')
 }
 res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Type':files[p],'Cache-Control':(p.startsWith('/three.')||Object.hasOwn(fonts,p)||p==='/floor.png')?'private,max-age=3600':'no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'"})
 res.end(payload)
-}).listen(port,host)
+}).listen(port,host,()=>console.log('Local HQ: http://127.0.0.1:'+port+'/atelier · Ctrl+C to stop'))
 }
 listen('127.0.0.1')
-console.log('Local HQ: http://127.0.0.1:'+port+'/overview#shift · Ctrl+C to stop')
+let polling=true
 sample()

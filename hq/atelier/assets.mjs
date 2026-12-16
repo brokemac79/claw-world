@@ -1,0 +1,12 @@
+import { catalogue } from './catalogue.js'
+// Only browser modules. Never serve server-side adapters or arbitrary files.
+export const assets = {
+  ...Object.fromEntries(catalogue.map((d) => ['/atelier/thumbs/' + d.id + '.webp', 'image/webp'])),
+  '/atelier': 'text/html',
+  '/atelier/style.css': 'text/css',
+  ...Object.fromEntries(
+    'app catalogue events sample workshop stage'
+      .split(' ')
+      .map((k) => ['/atelier/' + k + '.js', 'text/javascript']),
+  ),
+}

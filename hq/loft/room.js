@@ -31,7 +31,8 @@ export async function createRoom(canvas,onHit,config=current,shared=null){
  if(delivery)buildShell(rigid)
  const set=delivery?null:furnish(scene,rigid,config)
  const belt=delivery?conveyor(scene,rigid):null
- let data=evidence(config,null,true),event=null
+ config.decorate?.(rigid,config)
+ let data=config.workshop?{}:evidence(config,null,true),event=null
  const ambience=atmosphere(scene,config,shared)
  bake(rigid)
  // Reuse one lighting shader across all miniatures rather than compiling
@@ -239,7 +240,14 @@ export async function createRoom(canvas,onHit,config=current,shared=null){
  }
  if(shared){
   const startPose=pose.slice()
-  return {draw,update,inspect(a,e,z,px,py,ratio){
+  return {draw,update,dispose(){
+   sun.shadow.dispose()
+   scene.traverse(o=>{
+    o.geometry?.dispose()
+    o.material?.map?.dispose()
+    o.material?.dispose()
+   })
+  },inspect(a,e,z,px,py,ratio){
    const h=Math.max(5.06,7.49/ratio)
    const x=px*2*h*ratio,y=-py*2*h
    goal=[a,e,z,x*Math.cos(a)-y*Math.sin(a)*Math.sin(e),1.94+y*Math.cos(e),-x*Math.sin(a)-y*Math.cos(a)*Math.sin(e)]

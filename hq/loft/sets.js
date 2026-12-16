@@ -8,7 +8,7 @@ import {library,home} from './retreat.js'
 export function furnish(scene,g,config){
  studio(g,config)
  const mechanism=group(scene)
- const tick=config.floor?construct(g,mechanism,config):({gateway,scheduler,agents,servers,engineering,library,home})[config.id](g,mechanism)
+ const tick=config.workshop?config.workshop(g,mechanism,config):config.floor?construct(g,mechanism,config):({gateway,scheduler,agents,servers,engineering,library,home})[config.id](g,mechanism)
  return ({t,p,dt,data,runner,clerk,wave,lean,stretch,event})=>{
   const busy=!event&&!data.offline&&data.active>0
   const working=busy||p<5.6

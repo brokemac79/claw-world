@@ -1,0 +1,5 @@
+{
+  "version": 1, "id": "local-greenhouse", "name": "Greenhouse",
+  "about": "Climate checks for the seedlings", "design": "garden",
+  "theme": "Lagoon", "furniture": "Botanicals", "source": "seedlings"
+}

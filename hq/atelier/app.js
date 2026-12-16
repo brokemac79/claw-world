@@ -1,0 +1,862 @@
+import {
+  templates,
+  catalogue,
+  room,
+  definition,
+  restore,
+  layout,
+  extension,
+  themes,
+  furniture,
+  crew,
+  validName,
+} from './catalogue.js'
+import { collect, view } from './events.js'
+import { sample, demoBindings } from './sample.js'
+
+const $ = (id) => document.getElementById(id),
+  demo = document.documentElement.hasAttribute('data-demo')
+const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
+const drawer = $('drawer'),
+  panel = $('panel'),
+  house = $('house')
+const stage = import('./stage.js').catch(() => null)
+const when = (t) =>
+  new Date(t).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+const floorName = (f) => (f === 0 ? 'Ground' : f === -1 ? 'Basement' : 'Floor ' + f)
+const stateName = (s) =>
+  ({
+    pending: 'Needs you',
+    completed: 'Completed',
+    disconnected: 'Not linked',
+    unavailable: 'No feed',
+    idle: 'Idle',
+    running: 'Running',
+    error: 'Error',
+  })[s]
+const add = (p, tag, str = '', cls = '') => {
+  const e = document.createElement(tag)
+  e.textContent = str
+  e.className = cls
+  p.append(e)
+  return e
+}
+function button(p, name, fn, cls = '') {
+  const b = add(p, 'button', name, cls)
+  b.onclick = fn
+  return b
+}
+function option(p, name, desc, fn, cls = '') {
+  const b = button(p, name, fn, 'option ' + cls)
+  add(b, 'small', desc)
+  return b
+}
+function select(p, label, options, selected, change) {
+  const field = add(p, 'label', label),
+    el = add(field, 'select')
+  for (const val of options) {
+    const o = add(el, 'option', typeof val === 'number' ? floorName(val) : val)
+    o.value = val
+    o.selected = val === selected
+  }
+  el.onchange = () => change(el.value)
+  return el
+}
+function warn(msg) {
+  $('notice').hidden = !msg
+  $('notice').textContent = msg
+}
+function open(title) {
+  panel.replaceChildren()
+  $('title').textContent = title
+  if (!drawer.open) drawer.showModal()
+  drawer.scrollTop = 0
+}
+function close() {
+  drawer.close()
+}
+$('close').onclick = close
+drawer.onclick = (e) => {
+  if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) close()
+}
+let rooms = [],
+  extras = [],
+  definitions = [],
+  floor = 0,
+  page = 0,
+  focus = null,
+  snapshot = {},
+  ledger = collect(),
+  agentIds = [],
+  broken = false,
+  offset = 0
+const visible = () => rooms.filter((r) => !r.hidden)
+const floors = () => [...new Set([...visible().map((r) => r.floor), floor])].sort((a, b) => a - b)
+function starter(ids) {
+  const a = layout(ids)
+  for (const r of a)
+    if (demo && Object.hasOwn(demoBindings, r.type)) r.sources = ['job:sample' + demoBindings[r.type]]
+  return a
+}
+try {
+  const raw = localStorage.getItem(storage)
+  if (raw) ({ rooms, extras, definitions } = restore(JSON.parse(raw)))
+  else rooms = starter(templates['Personal Assistant'])
+  floor = visible()[0]?.floor ?? 0
+} catch {
+  broken = true
+  warn('Saved layout unreadable. Reset from Layouts to enable saving. Classic HQ is unchanged.')
+}
+function save() {
+  if (broken) return
+  try {
+    localStorage.setItem(storage, JSON.stringify({ version: 1, rooms, extras }))
+  } catch {
+    warn('Browser storage unavailable. Changes will last only in this tab.')
+  }
+}
+function locate(r) {
+  floor = r.floor
+  page = Math.max(
+    0,
+    Math.floor(
+      visible()
+        .filter((x) => x.floor === floor)
+        .indexOf(r) / 4,
+    ),
+  )
+}
+function commit(r) {
+  save()
+  if (r) locate(r)
+  focus = null
+  close()
+  render()
+}
+function data(r) {
+  const v = view(r.sources, ledger)
+  return {
+    ...v,
+    offline: ['unavailable', 'disconnected'].includes(v.state),
+    label: v.detail || stateName(v.state),
+    mode: v.state,
+    ok: r.sources.includes('gateway') ? snapshot.ok : undefined,
+    host: r.sources.includes('host') ? snapshot.host : null,
+    activity: r.sources.includes('sessions') ? snapshot.activity : null,
+    incident: v.state === 'error',
+    signals: {},
+    staff:
+      snapshot.activity?.staff?.filter((p) => v.events.some((e) => e.id === 'session:' + p.id)) || [],
+    headline: v.top?.label?.slice(0, 25),
+  }
+}
+const vacant = () =>
+  [...ledger.sources.values()].filter(
+    (s) => /^(job|agent|feed):/.test(s.key) && !visible().some((r) => r.sources.includes(s.key)),
+  )
+function desk() {
+  $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  const desk = $('desk')
+  desk.replaceChildren()
+  const all = ledger.events
+  for (const [title, key] of [
+    ['Now', 'running'],
+    ['Next', 'next'],
+    ['Needs you', 'pending'],
+    ['Last completed', 'completed'],
+    ['Last error', 'error'],
+  ]) {
+    const group = all.filter((e) => e.state === key)
+    if (key === 'error' && !group.length) continue
+    const e = key === 'next' ? group.at(-1) : group[0]
+    const s = add(desk, 'section')
+    add(
+      s,
+      'span',
+      title + (group.length > 1 && ['running', 'pending'].includes(key) ? ' · ' + group.length : ''),
+      'eyebrow',
+    )
+    const line = add(
+      s,
+      'div',
+      e ? e.label : ledger.ok ? 'None reported' : 'No current reading',
+      'summary',
+    )
+    if (e) add(line, 'small', when(e.at))
+    if (group.length > 1 && ['running', 'pending'].includes(key)) {
+      button(s, 'See all', () => {
+        open(title)
+        for (const item of group) add(panel, 'p', item.label + ' · ' + when(item.at))
+      })
+    }
+  }
+  $('unmapped').textContent = 'Unassigned sources · ' + vacant().length
+  $('badge').textContent = demo
+    ? 'Showroom · simulated'
+    : ledger.ok
+      ? 'Private · local feed'
+      : 'Private · feed unavailable'
+  $('privacy').textContent =
+    (demo
+      ? 'Fictional activity. No OpenClaw access. '
+      : 'All sources, counted once. Runs aren’t proof of external outcomes. ') +
+    'Crew at rest and scenery are decorative. Layout saved in this browser only.' +
+    (snapshot.feedError ? ' External feed file invalid.' : '')
+}
+function status() {
+  desk()
+  for (const el of house.querySelectorAll('[data-key]')) {
+    const r = rooms.find((x) => x.key === el.dataset.key)
+    if (!r) continue
+    const d = data(r)
+    el.textContent =
+      (d.detail && d.state === 'idle' ? d.detail : stateName(d.state)) +
+      (d.missing && d.top ? ' · partial' : '')
+    el.className = 'state ' + d.state
+  }
+}
+let rev = 0
+function render() {
+  const here = ++rev
+  const levels = $('levels'),
+    pages = $('pages')
+  levels.replaceChildren()
+  pages.replaceChildren()
+  house.replaceChildren()
+  for (const n of floors())
+    button(
+      levels,
+      floorName(n),
+      () => {
+        focus = null
+        floor = n
+        page = 0
+        render()
+      },
+      n === floor ? 'active' : '',
+    )
+  const row = visible().filter((r) => r.floor === floor)
+  const count = Math.max(1, Math.ceil(row.length / 4))
+  page = Math.min(page, count - 1)
+  if (!focus && count > 1) {
+    button(pages, '‹', () => {
+      page--
+      render()
+    }).disabled = page === 0
+    add(pages, 'span', page + 1 + ' / ' + count)
+    button(pages, '›', () => {
+      page++
+      render()
+    }).disabled = page === count - 1
+  }
+  const list = []
+  const mark = (p, r) => {
+    add(p, 'span', '', 'state').dataset.key = r.key
+  }
+  if (focus) {
+    const r = focus,
+      p = add(house, 'div', '', 'detail')
+    add(p, 'h2', r.name)
+    mark(p, r)
+    list.push({ r, out: add(p, 'canvas'), focus: true })
+    const tools = add(p, 'div', '', 'tools')
+    button(tools, '‹ Floor', () => {
+      focus = null
+      render()
+    })
+    button(tools, '−', async () => (await stage)?.zoom(-0.14))
+    button(tools, '＋', async () => (await stage)?.zoom(0.14))
+    button(tools, 'Activity', () => activity(r), 'accent')
+    button(tools, 'Edit room', () => edit(r), 'gold')
+    $('hint').textContent = 'Drag to turn · Double-tap to reset'
+  } else if (row.length) {
+    const set = row.slice(page * 4, page * 4 + 4)
+    const building = add(house, 'div', '', 'facade' + (set.length === 1 ? ' single' : ''))
+    for (const [i, r] of set.entries()) {
+      const bay = button(
+        building,
+        '',
+        () => {
+          focus = r
+          render()
+        },
+        'bay',
+      )
+      bay.setAttribute('aria-label', 'Enter ' + r.name)
+      const out = add(bay, 'canvas')
+      out.setAttribute('aria-hidden', 'true')
+      list.push({ r, out, side: i % 2 })
+      const p = add(bay, 'span', '', 'plate')
+      add(p, 'b', r.name)
+      mark(p, r)
+    }
+    if (set.length === 3) button(building, '＋ Add room', catalog, 'bay')
+    street(set.length === 1)
+    const sign = add(house, 'div', '', 'plaque')
+    const logo = add(sign, 'img')
+    logo.src = '/loft/mark.svg'
+    logo.alt = ''
+    sign.append('CLAW HQ')
+    $('hint').textContent = 'Select a room to step inside'
+  } else {
+    const p = add(house, 'div', '', 'empty')
+    add(p, 'h2', 'Make this floor yours')
+    add(p, 'p', 'Choose a blueprint or start with a layout.')
+    button(p, 'Browse rooms', catalog, 'gold')
+    $('hint').textContent = 'Your private floor'
+  }
+  status()
+  stage.then(async (engine) => {
+    if (rev !== here) return
+    try {
+      await engine.stage(list, definitions, data)
+    } catch (e) {
+      console.error(e)
+      warn('3D view unavailable. Enable WebGL 2 or use Arrange rooms to manage your HQ.')
+    }
+  })
+}
+function activity(r) {
+  open(r.name)
+  const d = data(r)
+  add(panel, 'p', definition(r.type, definitions).about + ' · ' + stateName(d.state))
+  if (d.detail) add(panel, 'h3', d.detail)
+  for (const k of r.sources) {
+    const s = ledger.sources.get(k)
+    add(panel, 'p', (s?.label || k) + ' · ' + (s?.available ? 'checked ' + when(s.at) : 'unavailable'))
+  }
+  if (!r.sources.length)
+    add(panel, 'p', 'No connection. A room design does not read any external service.')
+  if (d.next) add(panel, 'p', 'Next · ' + d.next.label + ' · ' + when(d.next.at))
+  button(panel, 'Edit connections', () => edit(r), 'gold')
+  for (const e of d.events.slice(0, 100)) {
+    const line = add(panel, 'div', e.label, 'record')
+    add(line, 'small', stateName(e.state) + ' · ' + when(e.at))
+  }
+  add(
+    panel,
+    'p',
+    'Current snapshots and up to 100 recent scheduled runs. Completion describes the run, not the business outcome. Resolve permissions in OpenClaw.',
+  )
+}
+function edit(r) {
+  open('Edit room')
+  const field = add(panel, 'label', 'Room name'),
+    input = add(field, 'input')
+  input.value = r.name
+  input.maxLength = 42
+  const change = () => {
+    save()
+    render()
+  }
+  input.onchange = () => {
+    if (validName(input.value)) r.name = input.value.trim()
+    input.value = r.name
+    change()
+  }
+  const tools = add(panel, 'div', '', 'tools')
+  button(
+    tools,
+    'Done',
+    () => {
+      close()
+      render()
+    },
+    'gold',
+  )
+  button(tools, 'Duplicate', () => {
+    if (rooms.length >= 100) return alert('Room limit reached')
+    const copy = {
+      ...r,
+      key: room(r.type, r.floor, definitions).key,
+      name: r.name.slice(0, 35) + ' copy',
+      sources: [],
+      hidden: false,
+    }
+    rooms.splice(rooms.indexOf(r) + 1, 0, copy)
+    commit(copy)
+    focus = copy
+    render()
+  })
+  button(tools, r.hidden ? 'Show' : 'Hide', () => {
+    r.hidden = !r.hidden
+    commit(r)
+  })
+  button(
+    tools,
+    'Remove',
+    () => {
+      if (confirm('Remove this room and its connections?')) {
+        rooms.splice(rooms.indexOf(r), 1)
+        commit()
+      }
+    },
+    'warn',
+  )
+  select(
+    panel,
+    'Floor',
+    Array.from({ length: 26 }, (_, i) => i - 1),
+    r.floor,
+    (v) => {
+      r.floor = Number(v)
+      locate(r)
+      change()
+    },
+  )
+  for (const [label, key, values] of [
+    ['Finish', 'theme', themes],
+    ['Furniture', 'furniture', furniture],
+    ['Crew', 'crew', crew],
+  ])
+    select(panel, label, values, r[key], (v) => {
+      r[key] = v
+      change()
+    })
+  add(panel, 'h3', 'Connections')
+  add(
+    panel,
+    'p',
+    'Choose exact sources. The name above never changes these assignments. Agent feeds include active sessions and attributed schedules. No mail, calendars or accounts are read directly.',
+  )
+  connections(r)
+}
+function connections(r) {
+  const options = new Map(ledger.sources)
+  for (const k of r.sources) if (!options.has(k)) options.set(k, { key: k, label: k })
+  for (const { key, label, available } of options.values()) {
+    const field = add(panel, 'label', '', 'check'),
+      box = add(field, 'input')
+    box.type = 'checkbox'
+    box.checked = r.sources.includes(key)
+    field.append(
+      label + (/^job:/.test(key) ? ' · ' + key.slice(-6) : '') + (!available ? ' · unavailable' : ''),
+    )
+    box.onchange = () => {
+      r.sources = box.checked ? [...r.sources, key] : r.sources.filter((k) => k !== key)
+      save()
+      render()
+    }
+  }
+}
+function thumb(p, id) {
+  const img = add(p, 'img')
+  img.alt = ''
+  img.loading = 'lazy'
+  img.src = '/atelier/thumbs/' + id + '.webp'
+  return img
+}
+function catalog() {
+  open('Room catalogue')
+  add(
+    panel,
+    'p',
+    'Add to ' +
+      floorName(floor) +
+      '. Turn any room into a custom space by editing its name, finish, furniture and connections.',
+  )
+  const input = add(panel, 'input')
+  input.placeholder = 'Find a room or workflow'
+  input.type = 'search'
+  const tools = add(panel, 'div', '', 'tools')
+  button(tools, 'Import blueprint', importRoom)
+  button(tools, 'Custom room', () => create('garden', true))
+  const grid = add(panel, 'div', '', 'shelf')
+  function create(id, custom = false) {
+    if (rooms.length >= 100) return alert('Room limit reached')
+    const r = room(id, floor, definitions)
+    if (custom) r.name = 'My room'
+    rooms.push(r)
+    commit(r)
+    focus = r
+    render()
+    if (custom) edit(r)
+  }
+  function show() {
+    grid.replaceChildren()
+    const found = [...definitions, ...catalogue].filter((x) =>
+      (x.name + ' ' + x.about).toLowerCase().includes(input.value.toLowerCase()),
+    )
+    add(grid, 'span', found.length + ' designs', 'code')
+    for (const d of found) {
+      const tile = option(grid, d.name, d.about + (d.source ? ' · preset source' : ''), () =>
+        create(d.id),
+      )
+      tile.prepend(thumb(tile, d.design))
+    }
+  }
+  input.oninput = show
+  show()
+}
+function importRoom() {
+  open('Local blueprint')
+  add(
+    panel,
+    'p',
+    'Paste a v1 JSON blueprint. Only built-in designs are allowed. No scripts, URLs or automatic connections to outside services.',
+  )
+  const input = add(panel, 'textarea')
+  input.rows = 10
+  input.maxLength = 2048
+  const note = add(panel, 'p', '', 'warn')
+  button(panel, 'Review', () => {
+    try {
+      const raw = JSON.parse(input.value),
+        d = extension(raw)
+      if (definition(d.id, definitions) || extras.length >= 60)
+        throw Error('Duplicate ID or blueprint limit reached')
+      panel.replaceChildren()
+      add(panel, 'h3', d.name)
+      add(panel, 'p', d.about + ' · ' + d.design + ' · ' + (d.source || 'Unlinked'))
+      button(
+        panel,
+        'Save to catalogue',
+        () => {
+          extras.push(raw)
+          definitions.push(d)
+          save()
+          catalog()
+        },
+        'gold',
+      )
+    } catch (e) {
+      note.textContent = e.message
+    }
+  })
+}
+function manage() {
+  open('Arrange rooms')
+  add(
+    panel,
+    'p',
+    'Move rooms within a floor, or choose Edit to change floors. Hidden rooms keep their connections.',
+  )
+  button(panel, 'Add room here', catalog, 'gold')
+  for (const f of [...new Set(rooms.map((r) => r.floor))].sort((a, b) => a - b)) {
+    add(panel, 'h3', floorName(f))
+    const group = rooms.filter((r) => r.floor === f)
+    for (const [i, r] of group.entries()) {
+      const line = add(panel, 'div', r.name + (r.hidden ? ' · hidden' : ''), 'record')
+      const tools = add(line, 'div', '', 'tools')
+      button(tools, 'Edit', () => edit(r))
+      button(tools, 'Activity', () => activity(r))
+      for (const step of [-1, 1])
+        button(tools, step < 0 ? '↑' : '↓', () => {
+          const a = rooms.indexOf(r),
+            b = rooms.indexOf(group[i + step]),
+            pos = drawer.scrollTop
+          ;[rooms[a], rooms[b]] = [rooms[b], rooms[a]]
+          locate(r)
+          focus = null
+          save()
+          render()
+          manage()
+          drawer.scrollTop = pos
+        }).disabled = !group[i + step]
+    }
+  }
+}
+function plans() {
+  open('Starter layouts')
+  add(panel, 'p', 'Preview before replacing your floor plan. No account needed.')
+  for (const [name, ids] of Object.entries(templates)) {
+    const el = option(
+      panel,
+      name,
+      ids.map((id) => definition(id).name).join(' · ') || 'Start with an empty floor',
+      () => preview(name, ids),
+    )
+    if (ids.length) {
+      const strip = add(el, 'div', '', 'plan-strip')
+      for (const id of ids) thumb(strip, id)
+    }
+  }
+  button(
+    panel,
+    'Reset layout and blueprints',
+    () => {
+      if (confirm('Clear all rooms, connections and imported designs from this browser?')) {
+        broken = false
+        rooms = starter(templates['Personal Assistant'])
+        extras = []
+        definitions = []
+        floor = page = 0
+        warn('')
+        commit()
+      }
+    },
+    'warn',
+  )
+}
+function preview(name, ids, report) {
+  open(name)
+  if (report) {
+    add(
+      panel,
+      'p',
+      report.method +
+        ' · ' +
+        report.jobs +
+        ' schedules · ' +
+        report.agents +
+        ' agents' +
+        (report.partial ? ' · incomplete discovery' : ''),
+    )
+    add(
+      panel,
+      'p',
+      'Review the suggestions. Only built-in feeds are preselected; assign individual jobs yourself.',
+    )
+  }
+  const list = add(panel, 'div')
+  const picks = [...ids]
+  function review() {
+    list.replaceChildren()
+    for (const [i, id] of picks.entries()) {
+      const d = definition(id)
+      const line = add(list, 'div', floorName(Math.floor(i / 4)) + ' · ' + d.name, 'record')
+      add(line, 'small', report?.options[id] || d.about)
+      if (report)
+        button(line, 'Remove', () => {
+          picks.splice(i, 1)
+          review()
+        })
+    }
+  }
+  review()
+  if (!ids.length) add(panel, 'p', 'Add your own rooms from the catalogue.')
+  button(
+    panel,
+    'Use layout',
+    () => {
+      if (
+        rooms.length &&
+        !confirm('Replace your current rooms and mappings? Imported designs are kept.')
+      )
+        return
+      rooms = starter(picks)
+      floor = page = 0
+      commit()
+      if (!picks.length) catalog()
+    },
+    'gold',
+  )
+  button(panel, 'Keep current layout', close)
+}
+function design() {
+  open('Design my HQ')
+  add(
+    panel,
+    'p',
+    demo
+      ? 'This showroom uses invented work. No inspection or model call will run.'
+      : 'Once, read local OpenClaw schedule, agent and eligible skill lists. Compare names on this computer. A skill is a hint, not proof of a connection.',
+  )
+  if (!demo)
+    add(
+      panel,
+      'p',
+      'Optional AI: only counts and candidate room types go to your own loopback Ollama model (HQ_LOCAL_MODEL). No chats, IDs, skill or job names. Falls back to local rules.',
+    )
+  async function ask(ai) {
+    if (demo)
+      return preview(
+        'Sample proposal',
+        ['operations', 'automation', 'post', 'project', 'news', 'studio', 'agents', 'control'],
+        { method: 'Simulated · not AI', jobs: 8, agents: 3, options: {} },
+      )
+    panel.replaceChildren()
+    const wait = add(panel, 'p', ai ? 'Inspecting locally and arranging rooms…' : 'Inspecting locally…')
+    try {
+      const res = await fetch(ai ? '/design' : '/discover', {
+        method: 'POST',
+        headers: { 'X-HQ-Consent': 'once' },
+      })
+      if (!res.ok) throw Error()
+      const result = await res.json()
+      agentIds = result.agentIds
+      refresh()
+      if (drawer.open && wait.isConnected) preview('Suggested layout', result.picks, result)
+    } catch {
+      wait.textContent = 'Discovery unavailable. Try a starter layout.'
+      if (wait.isConnected) button(panel, 'Choose manually', plans)
+    }
+  }
+  button(
+    panel,
+    demo ? 'Preview sample proposal' : 'Inspect once · local rules',
+    () => ask(false),
+    'gold',
+  )
+  if (!demo) button(panel, 'Inspect once + use local AI', () => ask(true), 'accent')
+  button(panel, 'Choose manually instead', plans)
+}
+$('unmapped').onclick = () => {
+  open('Unassigned sources')
+  add(
+    panel,
+    'p',
+    'No direct mapping to a visible room. Whole-schedule views may still include this work.',
+  )
+  for (const s of vacant())
+    option(panel, s.label, s.key, () => {
+      open('Assign to a room')
+      add(panel, 'p', s.label)
+      for (const r of visible())
+        button(panel, r.name + ' · ' + floorName(r.floor), () => {
+          if (!r.sources.includes(s.key)) r.sources.push(s.key)
+          commit(r)
+        })
+      button(panel, 'Create room', catalog)
+    })
+}
+$('plans').onclick = plans
+$('manage').onclick = manage
+$('plus').onclick = catalog
+$('design').onclick = design
+$('classic').hidden = demo
+function refresh() {
+  ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, Date.now() + offset)
+  status()
+  stage.then((engine) => engine?.update(data))
+}
+async function poll() {
+  try {
+    if (!document.hidden) {
+      snapshot = demo
+        ? sample()
+        : await (await fetch('/state', { cache: 'no-store', signal: AbortSignal.timeout(7000) })).json()
+      offset = snapshot.serverTime - Date.now()
+    }
+  } catch {
+    snapshot = { offline: true }
+  }
+  refresh()
+  setTimeout(poll, 6000)
+}
+function skyline() {
+  const canvas = $('sky'),
+    w = (canvas.width = canvas.clientWidth * 2),
+    h = (canvas.height = canvas.clientHeight * 2),
+    c = canvas.getContext('2d')
+  let seed = 25
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  for (let i = 0; i < 260; i++) {
+    c.fillStyle = 'rgba(255,232,193,' + rand() * 0.85 + ')'
+    c.fillRect(rand() * w, rand() * h * 0.53, 2, 2)
+  }
+  c.fillStyle = '#fff0c2'
+  c.shadowBlur = 56
+  c.shadowColor = '#f7b563'
+  c.beginPath()
+  c.arc(0.84 * w, 0.17 * h, Math.min(h, w) * 0.036, 0, Math.PI * 2)
+  c.fill()
+  c.shadowBlur = 0
+  for (let j = 0; j < 4; j++)
+    for (let x = -10; x < w; ) {
+      const width = (42 + rand() * 94) * (1 + j * 0.18),
+        y = h * (0.21 + rand() * 0.29 + 0.14 * j)
+      c.fillStyle = ['#223852', '#172e47', '#122239', '#0a1829'][j]
+      c.fillRect(x, y, width, h)
+      c.fillRect(x + width * 0.21, y - 16, width * 0.43, 20)
+      if (rand() > 0.7) {
+        c.fillRect(x + width * 0.53, y - 78, 3, 80)
+        c.fillStyle = '#ff8665'
+        c.fillRect(x + width * 0.53, y - 79, 4, 4)
+      }
+      for (let yy = y + 15; yy < h; yy += 19)
+        for (let xx = x + 8; xx < x + width - 12; xx += 14) {
+          if (rand() < 0.34) continue
+          c.fillStyle = ['#ffc179', '#f7a265', '#70b6d9', '#6898b9'][Math.floor(rand() * 4)]
+          c.globalAlpha = rand() ** 3 * 0.72 + 0.065
+          c.fillRect(xx, yy, 8, 11)
+          c.globalAlpha = 1
+        }
+      x += width + 3
+    }
+  const haze = c.createLinearGradient(0, 0, 0, h)
+  haze.addColorStop(0, '#06122100')
+  haze.addColorStop(0.77, '#06142760')
+  haze.addColorStop(1, '#05111ffa')
+  c.fillStyle = haze
+  c.fillRect(0, 0, w, h)
+}
+new ResizeObserver(skyline).observe($('city'))
+render()
+poll()
+
+// Small, deliberately decorative street beneath the working cutaway.
+function street(single) {
+  const el = add(house, 'canvas', '', 'pavement'),
+    w = (el.width = 1600),
+    h = (el.height = 255)
+  const c = el.getContext('2d')
+  if (single) {
+    el.style.width = '70%'
+    el.style.left = '15%'
+  }
+  const poly = (color, ...points) => {
+    c.fillStyle = color
+    c.beginPath()
+    for (const [x, y] of points) c.lineTo(x, y)
+    c.closePath()
+    c.fill()
+  }
+  const rect = (col, x, y, w, h) => {
+    c.fillStyle = col
+    c.fillRect(x, y, w, h)
+  }
+  const night = '#0a1321'
+  for (const [y, color] of [
+    [22, night],
+    [14, '#926339'],
+    [9, '#122136'],
+    [0, '#3d4b5e'],
+  ]) {
+    poly(color, [0, y + 76], [800, y], [1600, y + 76], [1490, y + 149], [800, y + 224], [110, y + 149])
+  }
+  for (let i = 0; i < 2; i++) {
+    c.save()
+    if (i) {
+      c.translate(1600, 0)
+      c.scale(-1, 1)
+    }
+    c.save()
+    c.transform(1, 0.105, 0, 1, 113, 32)
+    rect(night, 0, 0, 689, 70)
+    for (let k = 0; k < 12; k++) {
+      const x = 15 + k * 50
+      rect('#364456', x, 0, 45, 56)
+      for (let j = 0; j < 4; j++)
+        rect(['#e29a50', '#294463', '#ffe49a', '#456482'][(k + j + i) % 4], x + 3 + j * 10, 6, 8, 40)
+      rect(night, x, 19, 44, 4)
+    }
+    rect('#c48842', 0, 58, 688, 4)
+    rect('#835831', 617, 0, 70, 70)
+    for (let j = 0; j < 3; j++) rect('#ffce84', 622 + j * 22, 2, 18, 66)
+    c.restore()
+    for (let j = 0; j < 4; j++) {
+      const x = 112 + j * 184,
+        y = 136 + j * 19
+      rect(night, x - 6, y - 4, 12, 8)
+      rect(night, x - 3, y - 53, 6, 50)
+      c.shadowColor = '#ffa835'
+      c.shadowBlur = 24
+      rect('#ffdd80', x - 6, y - 70, 12, 20)
+      c.shadowBlur = 0
+      poly(night, [x - 12, y - 70], [x, y - 82], [x + 12, y - 70])
+      for (const a of [-62, -42, 37]) {
+        rect('#492d28', x + a - 2, y - 17, 5, 19)
+        const top = y - 42 - (j % 2) * 20 + a * 0.21
+        poly('#16504b', [x + a - 17, y - 14], [x + a, top], [x + a + 17, y - 14])
+        poly('#288377', [x + a - 17, y - 14], [x + a, top], [x + a - 4, y - 14])
+      }
+    }
+    c.restore()
+  }
+}

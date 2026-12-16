@@ -53,18 +53,18 @@ export const guide={
  agents:'Counts active OpenClaw sessions, helpers and scheduled jobs. The run log covers scheduled jobs only.',
  mailroom:'Shows the latest scheduled delivery result. A delivery receipt doesn’t mean someone read it.',
  servers:'Samples VPS memory, CPU load and uptime. The fans illustrate load, not measured speed.',
- library:'Groups knowledge, memory and research jobs by name. Open the new arrivals shelf to read a source.',
- engineering:'Groups development, GitHub and release jobs by name. Station details show OpenClaw PRs and main builds.',
- home:'Groups home, camera and energy jobs by name. Station details show available home signals.',
- research:'Counts sources in the local knowledge mirror. Open the station to see related research schedules.',
- studio:'Shows media and creative jobs. Showcase records a short MP4 or GIF with demo activity instead of private data.',
+ library:'Groups knowledge, memory and research jobs by name. These are scheduled runs, not unread articles.',
+ engineering:'Groups development, GitHub and release jobs by name. Not a live GitHub feed.',
+ home:'Groups home, camera and energy jobs by name. No device telemetry is connected.',
+ research:'Shows related research schedules by name. No knowledge mirror is connected.',
+ studio:'Shows media and creative jobs. Showcase uses demo activity.',
  comms:'Counts scheduled runs with a delivery receipt in the last 24 hours, from the latest 100 runs.',
  infrastructure:'Checks gateway health. Station details include work waiting in the queue.',
  power:'Shows power in watts when a sensor is available. Otherwise, Load is the one-minute server load, not electricity use.',
  storage:'Shows free space on the server’s root disk in GiB. Station details show the percentage used.',
  maintenance:'Counts scheduled jobs whose latest run failed in the past 24 hours, from the latest 100 runs.',
  satellite:'Tracks active OpenClaw sessions. The dish is an illustration, not a network signal meter.',
- weather:'Shows local temperature and weather conditions from Open-Meteo.'
+ weather:'No weather feed is connected by default.'
 }
 export function workLine(data){
  const a=data.activity

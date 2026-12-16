@@ -11,3 +11,7 @@ node_modules/
 pair.json
 __pycache__/
 *.log
+feeds.json
+*.local.json
+*.pem
+.DS_Store

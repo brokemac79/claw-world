@@ -3,7 +3,7 @@ import {buildShell,plant,pendant} from './props.js'
 export const cyan=light(0x8dedff),amber=light(0xffae40),violet=light(0xbf97ff)
 export function studio(g,config){
  const i=config.i,col=config.accent
- buildShell(g,{wall:[0x285051,0x693f32,0x344153,0,0x24263c,0x573622,0x374758,0x47625c][i%8]})
+ buildShell(g,{wall:config.wall||[0x285051,0x693f32,0x344153,0,0x24263c,0x573622,0x374758,0x47625c][i%8]})
  for(const x of [-5.37,-1.43,1.45,5.37]){
   box(g,x,2.27,-3.17,.119,4.53,.128,iron,.014)
   for(const h of [.44,2.04,3.72])cyl(g,x,h,-3.087,.046,.048,gold,'z')

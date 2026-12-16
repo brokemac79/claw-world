@@ -3,7 +3,7 @@ import * as T from '/three.module.min.js'
 export {T}
 export const V=(...a)=>new T.Vector3(...a),pi=Math.PI
 export const ink=0x16212e, iron=0x344356, black=0x0b131c, brass=0xdb9348, gilt=0xffc573, oak=0x99562e, cream=0xffe0a2, teal=0x146968, red=0xcd3727
-export const small=['/','/overview','/roof','/upper','/basement'].includes(location.pathname)
+export const small=['/','/atelier','/overview','/roof','/upper','/basement'].includes(location.pathname)
 let seed=78
 export const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 export const choose=a=>a[Math.floor(rand()*a.length)]

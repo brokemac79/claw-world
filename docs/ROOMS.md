@@ -1,0 +1,42 @@
+# Atelier · room kit v1
+
+A design is scenery. An instance stores a key, name, floor, theme, crew, furniture and a list of sources. Rename or move it freely. Duplicates deliberately start unbound. A room may display many sources, a source may light several rooms. The front desk works from original event IDs, **not** a sum of rooms. Unassigned means no direct mapping to a visible room; an aggregate such as Scheduler can still show that job.
+
+## Try it
+
+1. **＋ Room → Import blueprint**, paste [greenhouse.json](../examples/greenhouse.json), review, save and select Greenhouse. This only adds a template to this browser. In the showroom it has no matching producer.
+2. For a local demonstration from the repo root on a trusted Unix machine:
+
+```sh
+dir=$(mktemp -d)
+node examples/feed.mjs > "$dir/feeds.json"
+HQ_FEEDS="$dir/feeds.json" npm --prefix hq start
+```
+
+3. In the private HQ import and add Greenhouse, or open any room → Edit room → Connections → Example · seedlings. The sample check is **simulated** and will go stale after 75 seconds. Run the example again to refresh. The private server also reads its normal CLI sources. A real producer must publish its own honest status; this demo does not connect a sensor.
+
+## Blueprint
+
+Exact fields, no optional script, HTML, URL or file path. Version 1, unique `local-` ID, name and about (1–42 plain characters), design (one of the built-in [IDs](../hq/atelier/catalogue.js)), listed theme and furniture, and source (a local producer slug or null). Slugs: lowercase letter then lowercase ASCII letters, digits or hyphens, maximum 40 characters. The source is displayed for review. A blueprint cannot read a service or select agents/jobs automatically. To create a one-off room, add any design and edit it instead.
+
+## Producer contract
+
+A trusted skill or local process may publish a **single JSON array** to the file selected by the owner via HQ_FEEDS. Use private file permissions, a regular file outside the repo, atomic rename and one writer (or an aggregator). The server never launches that producer. No browser writes, incoming webhook, credential or remote URL. Do not install unreviewed code from a room author.
+
+```json
+[{"version":1,"source":"seedlings","name":"Example · seedlings","observed":1800000000000,
+  "events":[{"id":"check","label":"Simulated climate check","state":"running","at":1800000000000}]}]
+```
+
+Use **current** Unix milliseconds instead of example numbers. Each source slug is unique; event IDs are slugs unique within the source. Replace an event's state using the same ID, omit it when resolved. Keep IDs non-identifying. Observed = last confirmed read, not file modification time. Refresh within 75 seconds. At = actual event time. Empty events means idle. Do not re-stamp stale evidence. The maximum is 256 KiB, 64 feeds, 100 events each; unknown fields or invalid feeds reject the file. See [validation and routing](../hq/atelier/events.js).
+
+* **disconnected**: not connected; **unavailable**: missing, failed or expired read; **idle**: connected with no active work.
+* **running**: actual current work; **pending**: explicit human decision only (not queue depth); **error**: a confirmed fault; **completed**: evidence of a finished step. Keep labels short and non-sensitive. Never infer a completed sale from an email or a read message from a delivery receipt.
+* Pending and running take precedence over latest evidence. Select Activity for individual records and their observation times. The lobby includes all reported sources even when a room is hidden. The recent run window is bounded; a last error is history, not necessarily an unresolved fault.
+* Built-in feeds: enabled schedule snapshots, up to 100 recent run records, receipts where present, active sessions, permission-mode flags if supplied, host memory, root disk, optional measured watts and gateway checks. Agent IDs and job IDs are separate; jobs use a stable digest. Only attributed work can appear under a specific agent. A permission flag is not a universal approval inbox. No external accounts are connected automatically. Tickers and parcels indicate mapped work, not the contents or transport of a real package.
+
+## Designing locally
+
+**Design my HQ** asks permission before running the separate capability inventory (cron list, agents list, skills list). Eligible skills and names suggest categories; these are clues, not proof a service works. Review every connection. Without a model the recommendation is deterministic. If you already run a **trusted offline Ollama** on 127.0.0.1:11434, set HQ_LOCAL_MODEL to the exact installed local model tag before starting HQ. Choose **Inspect once + use local AI**. Only counts and candidate workflow categories are sent to the local inference endpoint; no IDs, job names, tools or chat context. It picks a validated priority policy (balanced, workflows first, operations first or compact), not executable instructions. Local rules supply reasons and build the plan. Unavailable or invalid output falls back to rules. No model download, cloud endpoint, agent turn or automatic layout changes.
+
+All changes are local to this browser profile and origin. Use Layouts to replace or reset; Reset removes layouts and locally imported blueprints. Different devices, ports and browser profiles do not synchronise. Classic HQ keeps its own original 17-room view and name-based groupings; its settings are not migrated.

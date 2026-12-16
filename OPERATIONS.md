@@ -50,3 +50,9 @@ The server checks public GitHub data on demand with a shared ten-minute refresh 
 - Keep D1 migrations in order. Do not edit applied migrations. Verify the schema after deployment. Back up and test recovery before enrolling real owners.
 - This is an alpha. Replace global OAuth and exchange limits with fair per-client edge limits before opening registration, review provider logs/cookie handling, add operational alerting and bound the directory response before scale. Review abuse and public moderation with a second owner.
 - Setup and permissions: see [Privacy](PRIVACY.md) and [connector](connector/README.md).
+
+## Atelier handover
+
+V8 adds two independent HQ entry points. For anonymous **fictional** local trials use `npm --prefix hq run demo`; for a private owner use `npm --prefix hq start`. Never run a World worker from the HQ folder. Both HQ modes default to loopback, on different ports. Do not change dashboard networking to test a room. See [setup](README.md), [room kit](docs/ROOMS.md), [design review](docs/DESIGN.md), [notices](NOTICE.md) and [security](SECURITY.md). The old recordings and public project edition are not live data. Review publication rights before changing visibility. Nothing here creates an OAuth application, publishes a site, configures an OpenClaw gateway or enrols an owner.
+
+For a disposable pilot, start fresh if changing operators: remove trial rows under the agreed retention rules and ask real owners to register again. Do not ship identity keys, pilot records, feed files, browser state or secrets to a new host. The deployment packaging command still selects only world/ and the connector; never serve a checkout as a static root.

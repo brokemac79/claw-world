@@ -1,29 +1,45 @@
-# Claw World · One World
+# Claw World · Atelier
 
-[**Open the owner-only preview**](https://claw-world-one.compassionateblade4.chatgpt.site/) · [Setup inside the app](https://claw-world-one.compassionateblade4.chatgpt.site/#setup) · [Run the world locally](OPERATIONS.md) · [Privacy](PRIVACY.md)
+**Build a private, living 3D headquarters for OpenClaw.** A separate community World lets owners opt into a shared street without showing the inside of their installation. Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
-An independent community atlas for OpenClaw. **One repo, three separate programs.** The hosted world never serves the private dashboard. You can use any HQ without a World account.
+![Fictional Personal Assistant HQ with four rooms at night](docs/assistant.png)
 
-## Try the world (nothing to install)
+## Try it in two commands
 
-1. Open the preview using the owner’s ChatGPT account. Select **Wire** for release notes, **Fireworks** for a celebration, or **Discord → GitHub** to follow a fix. **City Lights** opens the original tour and fictional rooms.
+Download and extract the repo ZIP. Open a terminal in its top folder. Use Node 24 with npm and a WebGL 2 browser. No OpenClaw installation or account needed for this demo.
+
+```sh
+npm --prefix hq ci --ignore-scripts
+npm --prefix hq run demo
+```
+
+Open **http://127.0.0.1:18818/**. Pick **Layouts** → Developer or Content Creator, step inside a room, drag to look around, then **Edit room**. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate. The showroom runs on fictional data only. Stop with **Ctrl+C**.
+
+**39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Four rooms to a wing; more rooms add wings. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
+
+## Connect your own OpenClaw
+
+On a trusted single-user host with a working OpenClaw CLI, after the same installation step:
+
+```sh
+npm --prefix hq start
+```
+
+Open **http://127.0.0.1:18774/atelier**. Starting private HQ enables read-only CLI and host snapshots. Nothing registers with the World. For a remote host, forward only with SSH: `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port.
+
+1. Start manually, or choose **Design my HQ** to authorise a one-time inventory. Review the proposed rooms and apply only if you like them. Rules work offline. Optional AI uses an already installed local Ollama model to choose the layout strategy; [details](docs/ROOMS.md#designing-locally).
+2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. A completed run isn't proof an invoice was paid.
+3. **Front desk** summarises work across the installation. **Activity** shows evidence for one room. Layouts stay in this browser, separate from the showroom. [Classic HQ](http://127.0.0.1:18774/overview#building) retains the original building and shift views.
+
+## Explore the community World
+
+[Local World setup](OPERATIONS.md) · [Public City Lights tour](https://claw-world.compassionateblade4.chatgpt.site/) · [Connector](connector/README.md)
+
+1. Open the local World preview on port 18817. Select **Wire** for release notes, **Fireworks** for a celebration, or **Discord → GitHub** to follow a fix. **City Lights** opens the original tour and fictional rooms.
 2. Pick a city → **Claim a plot** → **Start trial**. Give it a made-up name. Leave listing unticked for a private draft or tick it to see your building on the street.
 3. **My HQ → Try pairing** → allow status → **Generate pairing code → Simulate connection**. Try **Pause**, **Resume**, **Send test signal** and **Disconnect**. **End trial** deletes it.
 
 This is a two-hour rehearsal, **not registration**. Trial codes cannot pair an installation. Real GitHub sign-in and presence are off. The public [City Lights demo](https://claw-world.compassionateblade4.chatgpt.site/) is separate and unchanged.
-
-## Run your private HQ (optional)
-
-On the same single-user machine as your configured OpenClaw CLI, with Node 22+ and npm, download the repository ZIP, extract it and open a terminal in the extracted folder:
-
-```sh
-npm --prefix hq ci --ignore-scripts
-npm --prefix hq start
-```
-
-Open **http://127.0.0.1:18774/overview#shift** on that machine. Keep the terminal open. Stop with **Ctrl+C**. To try it again, only run the second command. No GitHub app, database, gateway changes, or account needed to run it.
-
-If OpenClaw runs remotely, run the two commands there and use your own SSH connection from your computer: `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. If the port is occupied, check for an existing HQ first. Never expose this listener to the internet or a shared machine. Private names, usage and activity may appear; do not share screenshots.
 
 ## Later: light up a real building
 
@@ -35,4 +51,4 @@ Only after the operator enables registration on the permanent site. Sign in once
 | [hq/](hq) | Your machine, loopback | Local dashboard, CLI reads and private renderer |
 | [connector/](connector) | Your machine, optional | Local check and outbound signal; no dashboard access |
 
-No bundled user data, keys or live Gateway configuration. The demo only uses synthetic activity and public project records. See [credits and licences](world/client/credits.txt).
+No bundled user data, keys or live Gateway configuration. The HQ showroom is fictional. Trial streets can include other testers’ opt-in listings. Public project records are dated. See [credits and licences](world/client/credits.txt).

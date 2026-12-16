@@ -1,1 +1,1 @@
-{"name":"claw-hq","private":true,"dependencies":{"@fontsource-variable/dm-sans":"5.3.1","@fontsource-variable/space-grotesk":"5.3.1","three":"0.180.0"},"type":"module","scripts":{"start":"node server.mjs"}}
+{"name":"claw-hq","private":true,"dependencies":{"@fontsource-variable/dm-sans":"5.3.1","@fontsource-variable/space-grotesk":"5.3.1","three":"0.180.0"},"type":"module","scripts":{"start":"node server.mjs","demo":"node preview.mjs"},"license":"MIT"}
