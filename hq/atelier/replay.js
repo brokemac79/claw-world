@@ -188,7 +188,23 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       lastRoom = target
       if (!same) scene.replaceChildren()
       const out = target && !same ? add(scene, 'canvas') : null
-      if (!target) add(scene, 'div', 'Unassigned run', 'empty')
+      if (!target) {
+        const slip = add(scene, 'section', '', 'archive-slip')
+        add(slip, 'strong', 'Night archive', 'eyebrow')
+        const log = add(slip, 'dl')
+        function entry(label, value) {
+          add(log, 'dt', label)
+          add(log, 'dd', value)
+        }
+        const hasStart = Number.isFinite(r.at) && r.at > 0 && r.at < r.end
+        entry('Started', hasStart ? stamp(r.at) : 'Not recorded')
+        if (!start) {
+          entry('Finished', stamp(r.end))
+          entry('Run', result)
+          entry('Delivery', receipt)
+          if (r.delivery === 'delivered') add(slip, 'small', 'Receipt time not recorded.')
+        } else add(slip, 'small', 'Advance to the finish to see the result.')
+      }
       stage.then(async (engine) => {
         if (!engine || v !== generation || ticket !== serial) return
         if (same) engine.update(reading)

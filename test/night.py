@@ -94,6 +94,19 @@ with sync_playwright() as pw:
             else:
                 a.wait_for_timeout(6500)
             expect(panel.locator(".caption")).to_contain_text("Run: Failed")
+            if demo:
+                panel.get_by_text("Summary", exact=True).click()
+                panel.locator(".option").filter(has_text="Knowledge index").click()
+                slip = panel.locator(".archive-slip")
+                expect(slip).to_contain_text("04:10")
+                expect(slip).not_to_contain_text("Completed")
+                expect(slip).not_to_contain_text("Delivery")
+                panel.locator("input").press("ArrowRight")
+                expect(slip.locator("dd")).to_have_text(
+                    ["04:10", "04:12", "Completed", "Not requested"]
+                )
+                expect(panel.locator("canvas")).to_have_count(0)
+                a.screenshot(path="screens/archive.png")
             a.set_viewport_size(dict(width=320, height=740))
             assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
             a.keyboard.press("Escape")

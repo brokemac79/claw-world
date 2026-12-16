@@ -3,7 +3,7 @@
 All screenshots below use fictional sources. No deployments or invitations.
 
 * [Assignment](assignment.png) · [Editable preview](connections.png). Confirm connections together, skip duplicates individually. Strong matches lead on Ground, extra rooms and broad feeds are optional. Existing owners keep their layout. A slow local snapshot delays approval rather than connecting by name.
-* [Morning summary](night.png) · [Failed release replay](replay.png). Scheduled finishes only, separate delivery facts. Sample times UTC; private times browser-local. The screenshot uses a fictional Engineering room named Test forge. Choose Developer in the showroom to put the 07:49 release in Engineering.
+* [Morning summary](night.png) · [Failed release replay](replay.png) · [Unassigned run](archive.png). Scheduled finishes only, separate delivery facts. Sample times UTC; private times browser-local. The screenshot uses a fictional Engineering room named Test forge. Choose Developer in the showroom to put the 07:49 release in Engineering.
 * [Building](building.png) · [Phone](house-mobile.png). Select Building for the street elevation, House & resident for appearance, and Quiet view for a second monitor. Room text stays in the accessible directory.
 * [Kettle House](visitor-v9.png). Opt-in localhost exhibition, not a change to World registration. See [room kit](../ROOMS.md).
 

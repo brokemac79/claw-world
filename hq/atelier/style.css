@@ -873,6 +873,34 @@ input[type='checkbox'] {
   max-width: 570px;
   min-height: 110px;
 }
+.archive-slip {
+  margin: 28px auto;
+  max-width: 360px;
+  padding: clamp(16px, 4vw, 28px);
+  border-block: 3px double #b28251;
+  background: linear-gradient(115deg, #283544, #182534);
+  box-shadow: 0 14px 28px #02091480;
+  text-align: center;
+}
+.archive-slip dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  padding: 16px 0;
+  border-block: 1px dashed #b2825180;
+  text-align: left;
+}
+.archive-slip dt,
+.archive-slip small {
+  color: var(--dim);
+}
+.archive-slip dd {
+  text-align: right;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--pale);
+}
 @media (max-width: 570px) {
   #night {
     height: 100dvh;
