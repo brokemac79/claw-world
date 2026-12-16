@@ -33,6 +33,9 @@ export function rig(r, extra) {
 }
 // Detect expensive GPU readback without inspecting device or driver identity.
 export let slowProjection = false
+export function noteProjectionCost(ms) {
+  if (ms > 300) slowProjection = true
+}
 function paint(item, ms) {
   const { out, room, data, focus } = item
   if (!data || !out.isConnected || !out.clientWidth) return
@@ -53,7 +56,7 @@ function paint(item, ms) {
   const ctx = out.getContext('2d')
   ctx.clearRect(0, 0, w, h)
   ctx.drawImage(renderer.domElement, 0, 0)
-  if (performance.now() - before > 300) slowProjection = true
+  noteProjectionCost(performance.now() - before)
   out.classList.add('lit')
 }
 function direction(item) {

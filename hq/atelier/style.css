@@ -1925,7 +1925,7 @@ body:not(.quiet) .district.tall {
 }
 
 @container (aspect-ratio < 2/3) {
-  .landings::before {
+  .vista[data-view='building'] .landings::before {
     content: '';
     position: absolute;
     inset: 65% 0 0;

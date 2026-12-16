@@ -424,6 +424,11 @@ function editor(r = null) {
   render()
 }
 $('editor').onclick = () => editor()
+// The editor brand returns to the same model, with no file or server navigation.
+document.querySelector('header .brand').onclick = (e) => {
+  e.preventDefault()
+  if (visible().length) building()
+}
 async function building() {
   const ticket = ++rev
   document.body.classList.remove('quiet')

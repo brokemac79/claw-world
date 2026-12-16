@@ -55,6 +55,8 @@ const html = (await read('hq/atelier/index.html'))
   .replace('<html ', '<html data-demo data-offline ')
   .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '">')
   .replaceAll('/loft/mark.svg', art['/loft/mark.svg'])
+  .replace('href="/atelier"', 'href="#panorama"')
+  .replace('href="/overview#building"', '')
   .replace('<link rel="stylesheet" href="/atelier/style.css" />', () => '<style>' + css + '</style>')
   .replace('<script type="module" src="/atelier/app.js"></script>', '')
   .replace(

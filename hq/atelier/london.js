@@ -4,7 +4,7 @@ import { T } from '../loft/kit.js'
 import { district } from '../loft/night.js'
 import { paintCutaway } from '../loft/campus.js'
 import { createRoom } from '../loft/room.js'
-import { rig } from './stage.js'
+import { rig, noteProjectionCost } from './stage.js'
 import { wings } from './wings.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -56,6 +56,7 @@ export function visit({
     for (const room of bank.values()) room.dispose()
     bank.clear()
     entries.clear()
+    rail.replaceChildren()
     layers.replaceChildren()
     keys.replaceChildren()
     view.city?.dispose()
@@ -69,7 +70,6 @@ export function visit({
     observer.disconnect()
     release()
     frame.replaceChildren()
-    rail.replaceChildren()
   }
   function invalidate() {
     dirty = true
@@ -97,6 +97,7 @@ export function visit({
     }
     // Keep input responsive even on a software graphics stack.
     const cost = performance.now() - before
+    noteProjectionCost(cost)
     delay = Math.min(3000, Math.max(view.deck ? 45 : 80, cost * 2))
   }
   function measure() {
@@ -111,6 +112,14 @@ export function visit({
     )
       renderer.setSize(area.width, area.height, false)
     if (!view.deck) view.city.frame(area.width, area.height, entries)
+    else if (!view.pick) {
+      // Reflow an open floor on rotation, too. Landscape phones need fewer rows.
+      const count = view.deck.rooms.length
+      const narrow = area.width <= 640 && area.height > area.width
+      const cols = narrow ? (count > 3 ? 2 : 1) : Math.min(4, count)
+      layers.style.setProperty('--columns', cols)
+      layers.style.setProperty('--rows', Math.ceil(count / cols))
+    }
     view.layout = []
     for (const { tile, c } of entries.values()) {
       if (tile.hidden) continue
@@ -130,8 +139,8 @@ export function visit({
   }
   const observer = new ResizeObserver(measure)
   observer.observe(frame)
-  function sync() {
-    for (const [key, item] of entries) {
+  function sync(changed = entries) {
+    for (const [key, item] of changed) {
       const { r, tile, label } = item
       const d = data(r)
       const state = stateName(d.state) + (d.missing && d.top ? ' · partial' : '')
@@ -162,7 +171,7 @@ export function visit({
       item.stamp = stamp
       const mode = item.c.design === 'mailroom' ? d.top?.delivery || 'idle' : d.state
       room.update(mode, r.crew, false, !!d.active, false, d)
-      invalidate()
+      if (ready) invalidate()
     }
   }
   function go(deck = null, pick = null) {
@@ -183,10 +192,6 @@ export function visit({
     frame.dataset.view = pick ? 'room' : deck ? 'floor' : 'building'
     keys.hidden = !!deck
     const count = deck?.rooms.length
-    const narrow = matchMedia('(max-width:640px)').matches
-    const cols = narrow ? (count > 3 ? 2 : 1) : Math.min(4, count || 1)
-    layers.style.setProperty('--columns', cols)
-    layers.style.setProperty('--rows', Math.ceil((count || 1) / cols))
     for (const { tile, d, r } of entries.values()) {
       tile.hidden = !!((deck && deck !== d) || (pick && pick !== r))
       if (deck) tile.removeAttribute('style')
@@ -244,6 +249,9 @@ export function visit({
     wing = n
     current = pages[n]
     view.layout = []
+    view.deck = view.pick = null
+    await document.fonts.load('bold 28px Space')
+    if (ticket !== version) return
     for (const d of current.decks) {
       const key = button(keys, '', () => go(d), 'landing-key')
       key.setAttribute('aria-label', 'Zoom to ' + d.title)
@@ -274,8 +282,6 @@ export function visit({
       }
     }
     sync()
-    await document.fonts.load('bold 28px Space')
-    if (ticket !== version) return
     renderer ??= new T.WebGLRenderer({
       canvas,
       alpha: true,
@@ -295,11 +301,8 @@ export function visit({
         room.dispose()
         return
       }
-      const reading = data(r)
-      const mode =
-        entries.get(r.key).c.design === 'mailroom' ? reading.top?.delivery || 'idle' : reading.state
-      room.update(mode, r.crew, false, !!reading.active, false, reading)
       bank.set(r.key, room)
+      sync([[r.key, entries.get(r.key)]])
       if (bank.size % 4 === 0) await nextFrame()
     }
     ready = true

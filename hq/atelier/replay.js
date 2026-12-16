@@ -147,7 +147,9 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     let index = jump ? cues.length - 1 : 0,
       paused = jump || reduced.matches,
       lastRoom,
-      behind = false,
+      // If the district is still loading, don't start compiling a second
+      // WebGL scene against the first cue's deadline. Seeking stays in 3D.
+      behind = !!document.querySelector('#panorama:not([hidden])[data-ready="loading"]'),
       serial = 0
     const tools = add(body, 'div', '', 'tools')
     button(tools, 'Summary', summary)
