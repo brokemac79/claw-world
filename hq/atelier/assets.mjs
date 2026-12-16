@@ -5,7 +5,7 @@ export const assets = {
   '/atelier': 'text/html',
   '/atelier/style.css': 'text/css',
   ...Object.fromEntries(
-    'app connect catalogue events sample workshop stage'
+    'app replay shift connect catalogue events sample workshop stage'
       .split(' ')
       .map((k) => ['/atelier/' + k + '.js', 'text/javascript']),
   ),

@@ -1,0 +1,90 @@
+import { night } from '../loft/metrics.js'
+
+// Classic's training shift, UTC. Keys are the showroom's stable work IDs.
+// Never substitute this data for missing private history.
+export function training() {
+  const at = Date.UTC(2026, 11, 13, 8, 12)
+  const names = [
+    'Research digest',
+    'Release build',
+    'Home energy forecast',
+    'Knowledge index',
+    'Weather brief',
+    'Build status',
+  ]
+  const records = [
+    [-103, 4, 187],
+    [-42, 0, 152],
+    [-10, 1, 280],
+    [24, 0, 219],
+    [126, 1, 276],
+    [202, 2, 333],
+    [252, 3, 99],
+    [330, 4, 156],
+    [392, 5, 213],
+    [444, 0, 270],
+    [469, 1, 327],
+  ]
+  return {
+    at,
+    complete: true,
+    runs: records.map(([minute, i, seconds]) => {
+      const end = Date.UTC(2026, 11, 13, 0, minute)
+      return {
+        id: 'training-' + minute,
+        name: names[i],
+        job: 'sample' + [0, 6, 3, 5, 1, 2][i],
+        end,
+        at: end - seconds * 1000,
+        result: minute === 469 ? 'error' : 'ok',
+        delivery: minute === 469 ? 'not-delivered' : minute === 252 ? 'not-requested' : 'delivered',
+      }
+    }),
+  }
+}
+export function shift(h, utc = false) {
+  if (!h || !Array.isArray(h.runs) || !Number.isFinite(h.at)) throw Error('No history')
+  const [from, to] = utc ? [Date.UTC(2026, 11, 12, 22), Date.UTC(2026, 11, 13, 8)] : night(h.at)
+  const rows = [
+    ...new Map(
+      h.runs
+        .filter((r) => r.id && Number.isFinite(r.end) && r.end >= from && r.end <= to)
+        .map((r) => [r.id, r]),
+    ).values(),
+  ].sort((a, b) => a.end - b.end)
+  const failed = rows.filter((r) => r.result === 'error')
+  return {
+    from,
+    to,
+    rows,
+    partial: h.complete !== true,
+    failed,
+    delivered: rows.filter((r) => r.delivery === 'delivered').length,
+  }
+}
+export function destinations(run, rooms) {
+  const keys = ['job:' + run.job, ...(run.agent ? ['agent:' + run.agent] : []), 'planner']
+  if (run.result === 'error') keys.push('faults')
+  if (['delivered', 'not-delivered'].includes(run.delivery)) keys.push('receipts')
+  return [...new Set(keys.flatMap((k) => rooms.filter((r) => !r.hidden && r.sources.includes(k))))]
+}
+export function highlights(rows) {
+  if (rows.length <= 9) return rows
+  const failed = rows.filter((r) => r.result === 'error').slice(-8)
+  return [...new Set([...failed, ...rows.slice().reverse()])].slice(0, 9).sort((a, b) => a.end - b.end)
+}
+export function outcome(r) {
+  return {
+    result: { ok: 'Completed', error: 'Failed', skipped: 'Skipped' }[r.result] || 'Unknown result',
+    receipt:
+      { 'not-requested': 'Not requested', 'not-delivered': 'Not delivered', delivered: 'Delivered' }[
+        r.delivery
+      ] || 'No receipt recorded',
+  }
+}
+export function frames(rows) {
+  return rows.flatMap((r) => [
+    ...(Number.isFinite(r.at) && r.at > 0 && r.at < r.end ? [{ r, start: true }] : []),
+    { r, start: false },
+  ])
+}

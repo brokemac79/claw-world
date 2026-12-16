@@ -1,3 +1,4 @@
+import { install } from './replay.js'
 import { proposal, approve, describe } from './connect.js'
 import {
   templates,
@@ -835,7 +836,7 @@ $('classic').hidden = demo
 function refresh() {
   ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, Date.now() + offset)
   status()
-  stage.then((engine) => engine?.update(data))
+  if (!$('night').open) stage.then((engine) => engine?.update(data))
 }
 async function poll() {
   try {
@@ -898,6 +899,7 @@ function skyline() {
   c.fillStyle = haze
   c.fillRect(0, 0, w, h)
 }
+install({ demo, stage, add, button, rooms: () => rooms, extras: () => definitions, resume: render })
 new ResizeObserver(skyline).observe($('city'))
 render()
 poll()

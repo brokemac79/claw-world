@@ -11,7 +11,7 @@ for (const name of ['dm-sans', 'space-grotesk'])
   )
 for (const name of ['three.module.min.js', 'three.core.min.js'])
   files.set('/' + name, '/node_modules/three/build/' + name)
-for (const name of 'kit fittings crew room rooms wings sets props systems life belt retreat operations'.split(
+for (const name of 'metrics kit fittings crew room rooms wings sets props systems life belt retreat operations'.split(
   ' ',
 ))
   files.set('/loft/' + name + '.js', '/loft/' + name + '.js')

@@ -803,3 +803,92 @@ input[type='checkbox'] {
   border-left: 2px solid var(--gold);
   padding-left: 14px;
 }
+#replay {
+  margin-top: 16px;
+  color: #ffda99;
+  background:
+    radial-gradient(circle at 84% 29%, #ffde9e 0 6px, transparent 7px),
+    radial-gradient(ellipse at 85% 25%, #405265, #182936 46%, #12212f);
+  border: 1px solid #846040;
+  text-align: left;
+  letter-spacing: 0.2px;
+  font: 700 18px Space;
+  padding: 14px;
+}
+#replay small {
+  display: block;
+  font: 600 12px DM;
+  margin: 3px 0 0 27px;
+}
+#night {
+  margin: auto;
+  width: min(740px, 100%);
+  height: min(850px, 96dvh);
+  border: 1px solid #956635;
+  border-radius: 17px;
+  background: linear-gradient(155deg, #182e43, #081520 60%);
+  overscroll-behavior: contain;
+}
+.archive {
+  padding: 16px 24px;
+}
+.tally {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 14px 0;
+  border-block: 1px solid #414958;
+}
+.tally strong {
+  font: 700 clamp(28px, 5vw, 45px) Space;
+  display: block;
+  color: var(--gold);
+}
+.tally span {
+  font-size: 14px;
+}
+.archive input[type='range'] {
+  padding: 0;
+  accent-color: var(--gold);
+}
+.caption,
+.route {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.caption h3 {
+  margin: 7px 0;
+  font-size: 24px;
+}
+.route {
+  color: var(--mint);
+  font-weight: 700;
+}
+.projector canvas {
+  width: 100%;
+  display: block;
+  touch-action: none;
+}
+.projector {
+  margin: auto;
+  max-width: 570px;
+  min-height: 110px;
+}
+@media (max-width: 570px) {
+  #night {
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .archive {
+    padding: 14px;
+  }
+  #night .row {
+    padding: 14px;
+  }
+  #night button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #night h2 {
+    font-size: 21px;
+  }
+}
