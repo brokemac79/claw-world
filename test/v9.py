@@ -57,12 +57,26 @@ def exercise(a):
     click("Cancel")
     assert load() == saved
     a.evaluate("localStorage.clear()")
-    a.route(
-        "**/state", lambda route: route.fulfill(json={"jobs": [], "runs": []}), times=1
-    )
+    # Pause only the first state response. Discovery must never offer approval
+    # while the stable IDs are still in flight, even after a fresh page load.
+    a.add_init_script("""if (!localStorage.getItem('atelier:local:v1')) {
+        const fetchNow = window.fetch.bind(window)
+        const gate = new Promise(resolve => {window.releaseSnapshot = resolve})
+        window.fetch = async (...args) => {
+            const response = await fetchNow(...args)
+            if (args[0] === '/state') await gate
+            return response
+        }
+    }""")
     a.reload()
     click("Review setup")
     click("Inspect once · local rules")
+    expect(a.locator("#panel")).to_contain_text(
+        "Waiting for their local IDs", timeout=15000
+    )
+    expect(a.locator("#panel .gold")).to_have_count(0)
+    assert load() is None
+    a.evaluate("window.releaseSnapshot()")
     expect(a.locator("#title")).to_have_text("Rooms & connections", timeout=20000)
     expect(a.locator("#panel .gold")).to_contain_text(
         "2 linked rooms · 3 sources", timeout=15000
@@ -78,7 +92,10 @@ def exercise(a):
     a.screenshot(path="screens/connections.png")
     a.locator("#panel .gold").click()
     linked = [r for r in load()["rooms"] if r["sources"]]
-    assert len(linked) == 2, linked
+    assert len(linked) == 2 and {r["type"] for r in linked} == {
+        "post",
+        "engineering",
+    }, linked
     for r in linked:
         assert r["floor"] == 0 and len(load()["rooms"]) == 2
         expect(
