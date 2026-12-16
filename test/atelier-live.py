@@ -2,6 +2,7 @@
 
 import json, os, shutil, socket, subprocess, tempfile, time
 from pathlib import Path
+from isolated import node_env
 from playwright.sync_api import sync_playwright, expect
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -32,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
     url = "http://127.0.0.1:" + str(port)
     proc = subprocess.Popen(
         [shutil.which("node"), "test/fixture-hq.mjs"],
-        env=dict(PORT=str(port), HQ_FEEDS=str(feed), HOME=tmp),
+        env=node_env(PORT=str(port), HQ_FEEDS=str(feed), HOME=tmp),
         stdout=subprocess.PIPE,
     )
     try:

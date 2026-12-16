@@ -1,3 +1,4 @@
+import { proposal, approve, describe } from './connect.js'
 import {
   templates,
   catalogue,
@@ -84,7 +85,8 @@ $('close').onclick = close
 drawer.onclick = (e) => {
   if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) close()
 }
-let rooms = [],
+let known = false,
+  rooms = [],
   extras = [],
   definitions = [],
   floor = 0,
@@ -105,6 +107,7 @@ function starter(ids) {
 }
 try {
   const raw = localStorage.getItem(storage)
+  known = !!raw
   if (raw) ({ rooms, extras, definitions } = restore(JSON.parse(raw)))
   else rooms = starter(templates['Personal Assistant'])
   floor = visible()[0]?.floor ?? 0
@@ -115,6 +118,8 @@ try {
 function save() {
   if (broken) return
   try {
+    known = true
+    $('welcome').hidden = true
     localStorage.setItem(storage, JSON.stringify({ version: 1, rooms, extras }))
   } catch {
     warn('Browser storage unavailable. Changes will last only in this tab.')
@@ -434,9 +439,7 @@ function connections(r) {
       box = add(field, 'input')
     box.type = 'checkbox'
     box.checked = r.sources.includes(key)
-    field.append(
-      label + (/^job:/.test(key) ? ' · ' + key.slice(-6) : '') + (!available ? ' · unavailable' : ''),
-    )
+    field.append(describe({ key, label, available }, ledger))
     box.onchange = () => {
       r.sources = box.checked ? [...r.sources, key] : r.sources.filter((k) => k !== key)
       save()
@@ -608,6 +611,94 @@ function plans() {
     'warn',
   )
 }
+function connected(ids, report) {
+  const prior = known ? rooms : []
+  const proposalData = proposal(ids, ledger, prior)
+  const { draft, choices } = proposalData
+  const descriptions = new Map(choices.map((c) => [c.source.key, describe(c.source, ledger)]))
+  function review() {
+    const y = drawer.scrollTop
+    open('Rooms & connections')
+    add(
+      panel,
+      'small',
+      report.method +
+        ' · ' +
+        report.jobs +
+        ' schedules · ' +
+        report.agents +
+        ' agents' +
+        (report.partial ? ' · partial inventory' : ''),
+    )
+    add(
+      panel,
+      'p',
+      prior.length
+        ? 'Adds to your saved HQ. Existing rooms and mappings stay intact.'
+        : 'Check each suggestion. Nothing connects until you approve. Names are clues, not access to accounts.',
+    )
+    const actions = add(panel, 'div', '', 'tools')
+    const apply = button(
+      actions,
+      'Approve',
+      () => {
+        if (draft.length + prior.length > 100) return alert('Room limit reached')
+        rooms = approve(proposalData, prior)
+        commit(rooms[prior.length])
+      },
+      'gold',
+    )
+    button(actions, 'Cancel', close)
+    function count() {
+      const n = choices.filter((c) => c.target).length
+      apply.textContent = 'Approve ' + draft.length + ' rooms · ' + n + ' linked'
+      apply.disabled = !draft.length
+    }
+    const grid = add(panel, 'div', '', 'draft')
+    for (const r of draft) {
+      const row = add(grid, 'div')
+      thumb(row, r.type)
+      add(row, 'b', r.name)
+      const remove = button(row, '×', () => {
+        draft.splice(draft.indexOf(r), 1)
+        for (const c of choices) if (c.target === r.key) c.target = ''
+        review()
+      })
+      remove.setAttribute('aria-label', 'Remove ' + r.name)
+      add(row, 'small', report.options[r.type] || definition(r.type).about)
+    }
+    const extra = add(panel, 'select')
+    extra.setAttribute('aria-label', 'Add a room to proposal')
+    add(extra, 'option', '＋ Add another design').value = ''
+    for (const d of catalogue)
+      if (!draft.some((r) => r.type === d.id)) add(extra, 'option', d.name).value = d.id
+    extra.onchange = () => {
+      if (extra.value) {
+        draft.push({ ...room(extra.value), sources: [] })
+        review()
+      }
+    }
+    add(panel, 'h3', 'Source → room')
+    add(panel, 'p', 'Choose “Not linked” to skip a source. Broad feeds are off by default.')
+    for (const c of choices) {
+      const field = add(panel, 'label', descriptions.get(c.source.key), 'mapping')
+      const el = add(field, 'select')
+      el.dataset.source = c.source.key
+      add(el, 'option', 'Not linked').value = ''
+      for (const r of draft) add(el, 'option', r.name).value = r.key
+      el.value = c.target
+      el.onchange = () => {
+        c.target = el.value
+        count()
+      }
+      add(field, 'small', c.reason)
+    }
+    count()
+    drawer.scrollTop = y
+  }
+  review()
+}
+
 function preview(name, ids, report) {
   open(name)
   if (report) {
@@ -696,7 +787,7 @@ function design() {
       const result = await res.json()
       agentIds = result.agentIds
       refresh()
-      if (drawer.open && wait.isConnected) preview('Suggested layout', result.picks, result)
+      if (drawer.open && wait.isConnected) connected(result.picks, result)
     } catch {
       wait.textContent = 'Discovery unavailable. Try a starter layout.'
       if (wait.isConnected) button(panel, 'Choose manually', plans)
@@ -719,7 +810,7 @@ $('unmapped').onclick = () => {
     'No direct mapping to a visible room. Whole-schedule views may still include this work.',
   )
   for (const s of vacant())
-    option(panel, s.label, s.key, () => {
+    option(panel, s.label, describe(s, ledger), () => {
       open('Assign to a room')
       add(panel, 'p', s.label)
       for (const r of visible())
@@ -734,6 +825,12 @@ $('plans').onclick = plans
 $('manage').onclick = manage
 $('plus').onclick = () => catalog()
 $('design').onclick = design
+$('welcome').hidden = demo || known || broken
+$('begin').onclick = design
+$('manual').onclick = () => {
+  $('welcome').hidden = true
+  plans()
+}
 $('classic').hidden = demo
 function refresh() {
   ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, Date.now() + offset)

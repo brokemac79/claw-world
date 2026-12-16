@@ -2,6 +2,7 @@
 
 import os, subprocess, tempfile, shutil, time, urllib.request, urllib.error, socket
 from pathlib import Path
+from isolated import node_env
 from playwright.sync_api import sync_playwright
 
 
@@ -13,7 +14,7 @@ def check():
         url = "http://127.0.0.1:" + str(port)
         proc = subprocess.Popen(
             [shutil.which("node"), "test/fixture-hq.mjs"],
-            env={"PORT": str(port), "HOME": d, "PATH": d},
+            env=node_env(PORT=str(port), HOME=d, PATH=d),
             stdout=subprocess.PIPE,
         )
         try:

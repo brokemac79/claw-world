@@ -164,3 +164,26 @@ test('private HQ: real HTTP, synthetic CLI, local opt-in, adapter and redaction'
     403,
   )
 })
+
+import { proposal, approve, matches } from '../hq/atelier/connect.js'
+test('setup suggests only unambiguous names, keeps old keys, rejects either duplicate independently', () => {
+  const s = sample(now)
+  s.jobs = s.jobs.slice(0,3)
+  s.jobs[0].name = s.jobs[1].name = 'Inbox digest'
+  s.jobs[2].name = 'GitHub nightly build'
+  const plan = proposal(['post', 'engineering'], collect(s, now))
+  assert.deepEqual(matches('GitHub inbox'), ['post', 'engineering'])
+  assert.deepEqual(matches('admin'), [])
+  const linked = plan.choices.filter((c) => c.target)
+  assert.equal(linked.length, 3)
+  const saved = layout(['post'])
+  const before = JSON.stringify(saved)
+  linked[1].target = ''
+  const result = approve(plan, saved)
+  assert.equal(JSON.stringify(saved), before)
+  assert.deepEqual(
+    result.slice(1).map((r) => r.sources),
+    [['job:sample0'], ['job:sample2']],
+  )
+  assert.deepEqual(approve(proposal(['library'], collect()))[0].sources, [])
+})

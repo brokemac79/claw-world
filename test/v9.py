@@ -2,10 +2,13 @@
 
 from pathlib import Path
 import os, socket, subprocess, shutil, sys
+from isolated import node_env
 from playwright.sync_api import sync_playwright, expect
 
 
 def exercise(a):
+    Path("screens").mkdir(exist_ok=True)
+
     def click(name):
         a.get_by_role("button", name=name, exact=True).first.click()
 
@@ -29,7 +32,7 @@ def exercise(a):
     assert load()["rooms"][-1]["sources"] == []
     choose()
     expect(a.locator("canvas.lit")).to_have_count(1, timeout=30000)
-    a.screenshot(path="docs/v9/assignment.png")
+    a.screenshot(path="screens/assignment.png")
     click("Create and connect")
     source = load()["rooms"][-1]["sources"]
     assert len(source) == 1 and source[0].startswith("job:")
@@ -46,6 +49,43 @@ def exercise(a):
         "Assignment · cancel, ordinary creation, approval, activity, duplicate, reload OK"
     )
 
+    saved = load()
+    click("✧ Design my HQ")
+    click("Inspect once · local rules")
+    expect(a.locator("#title")).to_have_text("Rooms & connections")
+    a.locator("#panel .gold").wait_for()
+    click("Cancel")
+    assert load() == saved
+    a.evaluate("localStorage.clear()")
+    a.reload()
+    expect(a.locator("#desk")).to_contain_text("GitHub nightly build", timeout=18000)
+    click("Review setup")
+    click("Inspect once · local rules")
+    expect(a.locator("#title")).to_have_text("Rooms & connections")
+    d = a.locator("label.mapping").filter(has_text="Inbox digest")
+    expect(d).to_have_count(2)
+    assert d.first.inner_text() != d.last.inner_text()
+    d.last.locator("select").select_option("")
+    a.locator("label.mapping").filter(
+        has_text="GitHub nightly build"
+    ).scroll_into_view_if_needed()
+    a.screenshot(path="screens/connections.png")
+    a.locator("#panel .gold").click()
+    linked = [r for r in load()["rooms"] if r["sources"]]
+    assert len(linked) == 2, linked
+    for r in linked:
+        if r["floor"] != 0:
+            click("Floor " + str(r["floor"]))
+        expect(
+            a.get_by_role("button", name="Enter " + r["name"]).locator(".state")
+        ).to_have_text("Running" if r["type"] == "post" else "Error")
+    a.reload()
+    expect(a.locator("#welcome")).to_be_hidden()
+    assert len([r for r in load()["rooms"] if r["sources"]]) == 2
+    print(
+        "Setup · preserved owner, duplicate names, reject one, approve two, reload OK"
+    )
+
 
 with socket.socket() as sock:
     sock.bind(("127.0.0.1", 0))
@@ -53,7 +93,7 @@ with socket.socket() as sock:
 base = "http://127.0.0.1:" + str(port)
 proc = subprocess.Popen(
     [shutil.which("node"), "test/fixture-hq.mjs"],
-    env={"PORT": str(port)},
+    env=node_env(PORT=str(port)),
     stdout=subprocess.PIPE,
 )
 try:
