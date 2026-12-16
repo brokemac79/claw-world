@@ -1,3 +1,4 @@
+import { matches } from './atelier/connect.js'
 import { adapters } from './atelier/events.js'
 import { readFile, stat } from 'node:fs/promises'
 
@@ -46,6 +47,10 @@ export function recommend(jobs, agents, skills, feedNames = []) {
     .filter(([, n]) => n)
     .sort((a, b) => b[1] - a[1])
   const reasons = new Map()
+  for (const name of [...jobs.map((j) => j.name), ...feedNames]) {
+    const strong = matches(String(name))
+    if (strong.length === 1) reasons.set(strong[0], 'Suggested by a local source name.')
+  }
   reasons.set('operations', 'See active chat sessions without reading messages.')
   if (jobs.length) reasons.set('automation', jobs.length + ' schedules to plan.')
   if (agents.length > 1) reasons.set('agents', agents.length + ' configured agents.')

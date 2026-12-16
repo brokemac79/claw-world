@@ -615,7 +615,7 @@ function plans() {
 function connected(ids, report) {
   const prior = known ? rooms : []
   const proposalData = proposal(ids, ledger, prior)
-  const { draft, choices } = proposalData
+  const { draft, choices, optional } = proposalData
   const descriptions = new Map(choices.map((c) => [c.source.key, describe(c.source, ledger)]))
   function review() {
     const y = drawer.scrollTop
@@ -652,7 +652,22 @@ function connected(ids, report) {
     button(actions, 'Cancel', close)
     function count() {
       const n = choices.filter((c) => c.target).length
-      apply.textContent = 'Approve ' + draft.length + ' rooms · ' + n + ' linked'
+      const linked = new Set(choices.map((c) => c.target).filter(Boolean)).size
+      apply.textContent =
+        'Approve · ' +
+        linked +
+        ' linked ' +
+        (linked === 1 ? 'room' : 'rooms') +
+        ' · ' +
+        n +
+        ' ' +
+        (n === 1 ? 'source' : 'sources')
+      for (const row of panel.querySelectorAll('[data-proposed]')) {
+        const keys = choices.filter((c) => c.target === row.dataset.proposed)
+        row.textContent = keys.length
+          ? keys.map((c) => c.source.label).join(' · ')
+          : 'Unconnected · optional'
+      }
       apply.disabled = !draft.length
     }
     const grid = add(panel, 'div', '', 'draft')
@@ -666,8 +681,26 @@ function connected(ids, report) {
         review()
       })
       remove.setAttribute('aria-label', 'Remove ' + r.name)
-      add(row, 'small', report.options[r.type] || definition(r.type).about)
+      add(row, 'small').dataset.proposed = r.key
     }
+    function addRoom(type) {
+      const r = { ...room(type), sources: [] }
+      draft.push(r)
+      const key = definition(type).source
+      const s = ledger.sources.get(key)
+      if (s && !choices.some((c) => c.source.key === key)) {
+        choices.push({ source: s, target: '', reason: 'Optional room feed · review coverage' })
+        descriptions.set(key, describe(s, ledger))
+      }
+      review()
+    }
+    const more = add(panel, 'details')
+    add(more, 'summary', 'Optional rooms · no automatic connections')
+    for (const id of optional)
+      if (!draft.some((r) => r.type === id))
+        option(more, '＋ ' + definition(id).name, report.options[id] || definition(id).about, () =>
+          addRoom(id),
+        )
     const extra = add(panel, 'select')
     extra.setAttribute('aria-label', 'Add a room to proposal')
     add(extra, 'option', '＋ Add another design').value = ''
@@ -675,8 +708,7 @@ function connected(ids, report) {
       if (!draft.some((r) => r.type === d.id)) add(extra, 'option', d.name).value = d.id
     extra.onchange = () => {
       if (extra.value) {
-        draft.push({ ...room(extra.value), sources: [] })
-        review()
+        addRoom(extra.value)
       }
     }
     add(panel, 'h3', 'Source → room')
@@ -788,7 +820,23 @@ function design() {
       const result = await res.json()
       agentIds = result.agentIds
       refresh()
-      if (drawer.open && wait.isConnected) connected(result.picks, result)
+      // Discovery can finish before the first cron/status snapshot. Do not bind
+      // by array position, or offer to approve a blank inventory in the gap.
+      const pending = () => result.jobs > 0 && (!ledger.ok || ledger.jobs.length < result.jobs)
+      const until = Date.now() + 30000
+      while (pending() && Date.now() < until) {
+        if (!drawer.open || !wait.isConnected) return
+        wait.textContent = 'Found ' + result.jobs + ' schedules. Waiting for their local IDs…'
+        await new Promise((resolve) => setTimeout(resolve, 250))
+      }
+      if (!drawer.open || !wait.isConnected) return
+      if (pending()) {
+        wait.textContent = 'Schedule inventory changed or is incomplete. Try again or choose manually.'
+        button(panel, 'Inspect again', design)
+        button(panel, 'Choose manually', plans)
+        return
+      }
+      connected(result.picks, result)
     } catch {
       wait.textContent = 'Discovery unavailable. Try a starter layout.'
       if (wait.isConnected) button(panel, 'Choose manually', plans)

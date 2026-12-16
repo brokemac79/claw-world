@@ -52,20 +52,26 @@ def exercise(a):
     saved = load()
     click("✧ Design my HQ")
     click("Inspect once · local rules")
-    expect(a.locator("#title")).to_have_text("Rooms & connections")
+    expect(a.locator("#title")).to_have_text("Rooms & connections", timeout=20000)
     a.locator("#panel .gold").wait_for()
     click("Cancel")
     assert load() == saved
     a.evaluate("localStorage.clear()")
+    a.route(
+        "**/state", lambda route: route.fulfill(json={"jobs": [], "runs": []}), times=1
+    )
     a.reload()
-    expect(a.locator("#desk")).to_contain_text("GitHub nightly build", timeout=18000)
     click("Review setup")
     click("Inspect once · local rules")
-    expect(a.locator("#title")).to_have_text("Rooms & connections")
+    expect(a.locator("#title")).to_have_text("Rooms & connections", timeout=20000)
+    expect(a.locator("#panel .gold")).to_contain_text(
+        "2 linked rooms · 3 sources", timeout=15000
+    )
     d = a.locator("label.mapping").filter(has_text="Inbox digest")
     expect(d).to_have_count(2)
     assert d.first.inner_text() != d.last.inner_text()
     d.last.locator("select").select_option("")
+    expect(a.locator("#panel .gold")).to_contain_text("2 linked rooms · 2 sources")
     a.locator("label.mapping").filter(
         has_text="GitHub nightly build"
     ).scroll_into_view_if_needed()
@@ -74,8 +80,7 @@ def exercise(a):
     linked = [r for r in load()["rooms"] if r["sources"]]
     assert len(linked) == 2, linked
     for r in linked:
-        if r["floor"] != 0:
-            click("Floor " + str(r["floor"]))
+        assert r["floor"] == 0 and len(load()["rooms"]) == 2
         expect(
             a.get_by_role("button", name="Enter " + r["name"]).locator(".state")
         ).to_have_text("Running" if r["type"] == "post" else "Error")

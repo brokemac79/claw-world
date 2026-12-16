@@ -90,7 +90,7 @@ test('optional AI gets only coarse counts and types, never raw job or skill name
     assert.ok(!options.body.includes('PRIVATE'))
     return { ok: true, json: async () => ({ response: '"B"' }) }
   }
-  assert.deepEqual((await arrange(report, 'local', request)).picks.slice(0, 2), ['post', 'reception'])
+  assert.deepEqual((await arrange(report, 'local', request)).picks.slice(0, 2), ['reception', 'post'])
   await assert.rejects(arrange(report, 'model-cloud', request))
   await assert.rejects(
     arrange(report, 'local', async () => ({ ok: true, json: async () => ({ response: '123' }) })),
@@ -168,7 +168,7 @@ test('private HQ: real HTTP, synthetic CLI, local opt-in, adapter and redaction'
 import { proposal, approve, matches } from '../hq/atelier/connect.js'
 test('setup suggests only unambiguous names, keeps old keys, rejects either duplicate independently', () => {
   const s = sample(now)
-  s.jobs = s.jobs.slice(0,3)
+  s.jobs = s.jobs.slice(0, 3)
   s.jobs[0].name = s.jobs[1].name = 'Inbox digest'
   s.jobs[2].name = 'GitHub nightly build'
   const plan = proposal(['post', 'engineering'], collect(s, now))
@@ -185,5 +185,21 @@ test('setup suggests only unambiguous names, keeps old keys, rejects either dupl
     result.slice(1).map((r) => r.sources),
     [['job:sample0'], ['job:sample2']],
   )
-  assert.deepEqual(approve(proposal(['library'], collect()))[0].sources, [])
+  assert.equal(proposal(['library'], collect()).draft.length, 0)
+})
+test('one build alone and mixed duplicate jobs get usable Ground rooms, optional broad feeds stay off', () => {
+  const s = sample(now)
+  s.jobs = s.jobs.slice(0, 3)
+  s.jobs[0].name = 'Nightly build'
+  s.jobs[1].name = s.jobs[2].name = 'Inbox digest'
+  assert.equal(recommend([s.jobs[0]], [], []).picks[0], 'engineering')
+  const plan = proposal(['agents', 'operations', 'automation'], collect(s, now))
+  assert.deepEqual(
+    approve(plan).map((r) => [r.type, r.floor, r.sources.length]),
+    [
+      ['engineering', 0, 1],
+      ['post', 0, 2],
+    ],
+  )
+  assert.equal(plan.optional.length, 3)
 })
