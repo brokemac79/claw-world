@@ -155,3 +155,35 @@ export function view(sources, ledger) {
       .join(' · '),
   }
 }
+
+// Count the latest run per active schedule. Historical failures superseded by
+// a newer result, unconfirmed deliveries and stale snapshots are different.
+export function handover(ledger) {
+  const faults = ledger.events.filter(e => e.keys.includes('faults'))
+  const waiting = ledger.events.filter(e => e.keys.includes('decisions') && e.state === 'pending')
+  const gateway = ledger.events.find(e => e.id === 'health')
+  const first = gateway || faults[0] || waiting[0]
+  return {
+    summary: {
+      fresh: ledger.ok,
+      gateway: gateway ? 'check' : ledger.ok ? 'responding' : 'unknown',
+      schedules: ledger.ok ? ledger.jobs.length : null,
+      failedLastRuns24h: ledger.ok ? faults.length : null,
+      waitingSessions: ledger.sources.get('sessions')?.available ? waiting.length : null,
+      priority: gateway ? 'gateway' : faults.length ? 'failed run' : waiting.length ? 'decision' : null,
+    },
+    first,
+  }
+}
+
+// Prefer an explicit job binding over a shared feed. Never infer the job
+// from room names, a URL parameter or a private name in a chat message.
+export function attentionRoom(rooms, event) {
+  if (!event) return
+  const keys = [...event.keys.filter(k => k.startsWith('job:')), 'gateway', 'faults', 'decisions', 'planner', 'sessions']
+  for (const key of keys) {
+    if (!event.keys.includes(key)) continue
+    const match = rooms.find(r => !r.hidden && r.sources.includes(key))
+    if (match) return match
+  }
+}

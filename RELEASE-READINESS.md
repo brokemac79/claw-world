@@ -1,7 +1,7 @@
 # World release check · 16 December 2026
 
-**Local rehearsal passed. Not cleared for public registration.** Linux arm64, Node 24.22.1,
-synthetic owners and activity only. No deployment. Reviewed London baseline `50b7d90`;
+**Local rehearsal passed. Public registration remains closed.** Synthetic owners,
+no deployment. Reviewed London baseline `50b7d90`,
 privacy `68d5d16`; Worker, recovery and packaged checks `306576b`.
 
 ## Repeat from the repository root
@@ -12,13 +12,16 @@ npm --prefix hq ci --ignore-scripts
 npm test
 npm run test:package -- --browser
 python3 test/private-building.py
+python3 test/handover.py
 ```
 
 Use Python Playwright and Chromium (set CHROMIUM and, if needed, PYTHON; for Snap
 set TMPDIR as in [Operations](OPERATIONS.md)). Omit `--browser` for the package/API
 and load checks alone. No credentials or running preview needed.
 
-- **43/43 Node tests**, including OAuth doubles, invitation denial vs visitor access,
+## Linux arm64 · Node 24.22.1
+
+- **43/43 Node tests before the handover additions**, including OAuth doubles, invitation denial vs visitor access,
   independent listing and signal consent, stale tabs, logout, export, deletion,
   two owners, moderation, code reuse, device pause/revoke, expiry and missing data.
   A SQLite online backup restored into a fresh file rejected the wrong key. After
@@ -39,6 +42,28 @@ and load checks alone. No credentials or running preview needed.
   read over three pages. Eight clients × 20 alternating first-page directory and
   authenticated trial /me reads: 160/160 OK in 615 ms, p50 31 ms, p95 38 ms, max
   42 ms (body included). Not a sustained load, hosted D1 or OAuth capacity estimate.
+
+## Windows · independent local checks
+
+- **46/46 Node tests** with Node 24.13.0, including the restore rehearsal and three
+  handover tests. Chromium opened the 17-room skyline, followed the simulated alert to
+  Engineering and the private fixture to Repairs, and showed the correct activity.
+  Saved layouts, Classic, rooftop navigation and the two-owner World rehearsal passed.
+- Two dependency-free copies ran the documented npm commands, one with a synthetic
+  CLI and one in demo mode. A second invocation reused the same listener. No root
+  dependency install, account or global service was needed.
+- A separate temporary **OpenClaw 2026.12.13** gateway with Node 24.24.0 on loopback
+  answered health, cron list, cron runs, sessions.list and gateway status. Private HQ
+  and the agent brief read the empty profile. No active jobs, external channels or
+  real user records were used. This verifies the read path. A real owner's populated
+  installation and a real connected device still need a pilot.
+- The packaged Worker handled two local HTTPS browser sign-ins with a simulated
+  provider, private and listed saves, exports and sign-out. The local test certificate
+  was trusted for the test only. Separate provider doubles covered PKCE, cancellation,
+  denial, redirect refusal, outage, stale sessions, moderation and revocation.
+- A two-minute local run with ten synthetic owners completed 1,200 mixed requests
+  plus 24 readiness probes. The mixed requests had a 44 ms p95 in this run.
+  This was local D1 emulation with controlled pacing. Hosted capacity remains unknown.
 
 ## Still required before opening
 

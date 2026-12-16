@@ -8,6 +8,8 @@
     "miniflare": "5.20261210.1"
   },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "brief": "node scripts/brief.mjs",
     "test": "node --test test/*.test.mjs hq/test-shift.mjs",
     "preview": "wrangler d1 migrations apply DB --local && wrangler dev --local --ip 127.0.0.1 --port 18817",
     "edition": "node scripts/edition.mjs",

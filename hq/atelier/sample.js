@@ -68,10 +68,11 @@ const showroom = [
   [-1, 'infrastructure', 'power', 'storage', 'maintenance'],
   [2, 'satellite', 'weather'],
 ]
-export function londonStarter() {
+export function londonStarter(simulated = true) {
   return showroom.flatMap(([floor, ...types]) =>
     types.map((type) => {
       const r = room(type, floor)
+      if (!simulated) return r
       if (Object.hasOwn(demoBindings, type)) r.sources = ['job:sample' + demoBindings[type]]
       if (type === 'comms') r.sources = ['job:sample2', 'job:sample1', 'job:sample0']
       return r

@@ -5,12 +5,19 @@ import {reader,archive} from './ledger.mjs'
 import {signals} from './signals.mjs'
 import {createServer} from 'node:http'
 import {execFile} from 'node:child_process'
+import {isAbsolute} from 'node:path'
 import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import os from 'node:os'
 const port=Number(process.env.PORT||18774)
-const cli=async (...args)=>JSON.parse((await promisify(execFile)('openclaw',[...args,'--json'],{timeout:25000,maxBuffer:8e6})).stdout)
+const entry=process.env.HQ_OPENCLAW_ENTRY
+if(entry&&(!isAbsolute(entry)||!entry.endsWith('.mjs')))throw Error('HQ_OPENCLAW_ENTRY must be an absolute path to openclaw.mjs')
+const cli=async (...args)=>{
+ const options={timeout:25000,maxBuffer:8e6,windowsHide:true}
+ const result=await promisify(execFile)(entry?process.execPath:'openclaw',[...(entry?[entry]:[]),...args,'--json'],options)
+ return JSON.parse(result.stdout)
+}
 const hash=id=>createHash('sha256').update(String(id)).digest('hex').slice(0,12)
 let state={theme:process.env.CLAW_THEME||'Claw',jobs:[],runs:[]}
 // Only ask for direct active work. Keep session keys, titles and content off the wire.
@@ -132,8 +139,10 @@ try{
 }
 res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Type':files[p],'Cache-Control':(p.startsWith('/three.')||Object.hasOwn(fonts,p)||p==='/floor.png')?'private,max-age=3600':'no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'"})
 res.end(payload)
-}).listen(port,host,()=>console.log('Local HQ: http://127.0.0.1:'+port+'/atelier · Ctrl+C to stop'))
+}).listen(port,host,()=>{
+ console.log('Local HQ: http://127.0.0.1:'+port+'/atelier · Ctrl+C to stop')
+ void sample()
+})
 }
-listen('127.0.0.1')
 let polling=true
-sample()
+listen('127.0.0.1')

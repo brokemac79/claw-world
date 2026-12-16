@@ -44,7 +44,8 @@ export async function signal(pair,probe,request=fetch){
 }
 async function running(){
  try{
-  await execute('openclaw',['gateway','status','--require-rpc','--json','--timeout','6000'],{timeout:12000,maxBuffer:1024*1024})
+  // A cold CLI startup can take longer than the six-second RPC budget.
+  await execute('openclaw',['gateway','status','--require-rpc','--json','--timeout','6000'],{timeout:25000,maxBuffer:1024*1024,windowsHide:true})
   return true
  }catch{return false}
 }

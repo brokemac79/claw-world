@@ -1,0 +1,21 @@
+# Set up Claw World for an owner
+
+When the owner asks for setup, finish with a verified, clickable HQ and a short handover. Use the existing OpenClaw installation on the owner's trusted single-user machine. The private HQ reads local health, schedules, recent runs, active session metadata and host readings. No credentials, plugin installation, OAuth, cloud deployment or database setup are required for HQ.
+
+1. Use a fresh checkout of `main` or the existing clean copy. Keep existing edits. Run from the repository root with Node 24+ (also satisfy the installed CLI's Node requirement) and npm. Use the owner's normal CLI environment. If the repo is inaccessible, request access or a ZIP. Never request a token in chat.
+2. Start **`npm run setup`** as a managed background terminal command. It installs just the locked HQ dependencies if needed, with lifecycle scripts disabled. The server remains in the foreground of that terminal. Retain its handle to stop it later. Do not install a service, change OpenClaw, enable a connector, register a listing, or publish anything as part of setup.
+3. Wait for **HQ ready**. Run **`npm run --silent brief`** in the same checkout and environment. If setup reports an existing HQ, reuse it and run the same check. Exit 0 with `mode=private` and `fresh=true` confirms a current local snapshot. Report the gateway separately. A healthy gateway can still have failed jobs.
+4. Give the owner the returned `building` link, the mode and a one-sentence reading. If there is a `review` link, include it and suggest **Activity**. It resolves the current highest priority locally when opened. Don't paste raw state, job names, session details or logs. Never retry a job or grant permissions on the owner's behalf as part of setup.
+
+For a **demo**, or if OpenClaw isn't installed, use `npm run setup -- --demo` and `npm run --silent brief -- --demo`. Clearly label it simulated. It reads no OpenClaw data. This also works on a separate computer with a copy of the project. A successful demo does not establish that private data is connected.
+
+## When the owner asks what needs attention
+
+Run the brief again. Use the same mode and port. Start with a gateway warning, then latest failed runs, then pending human decisions. Report unknowns as unknown. Counts cover up to the last 100 scheduled runs. An error counts once per current job if its latest recorded run was an error within 24 hours. Completion does not confirm delivery. If an owner fixes something, wait for a new reading and verify before claiming recovery. Do not infer a job name from a room name.
+
+## Recovery
+
+- Exit 1 means the requested HQ could not be verified. Check the mode and port. If a port is busy, leave that process alone and set `PORT` to a free local port for **both** commands. Never change the bind address. The default ports are 18774 for private HQ and 18818 for the showroom.
+- Exit 2 means the private feed is unavailable or stale. Verify that the same user can run `openclaw health --json`, `openclaw cron list --json` and `openclaw cron runs --all --limit 100 --json` locally. Keep output private. If the CLI is an npm shim on Windows, setup looks in the global npm directory. For other installs point `HQ_OPENCLAW_ENTRY` at the trusted absolute path to `openclaw.mjs` and restart the process you started.
+- On a remote machine the link is local to that machine. Provide a loopback SSH tunnel command using the actual port, e.g. `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@host`. Keep the private port off the network. Local processes can read it.
+- Stop with Ctrl+C in the original terminal or stop its managed session. Do not stop a pre-existing server. Restart with the same command and port to reuse browser-local layouts. The optional community World is separate. See [README](README.md) and [privacy](PRIVACY.md).

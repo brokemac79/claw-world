@@ -22,6 +22,7 @@ export function visit({
   add,
   edit,
   activity,
+  initialRoom,
   fail,
 }) {
   const pages = wings(rooms)
@@ -290,7 +291,10 @@ export function visit({
     })
     view.renderer = renderer
     view.city = district({ ...current, name: profile.name.toUpperCase() })
-    go()
+    const initial = entries.get(initialRoom?.key)
+    initialRoom = null
+    if (initial) go(initial.d, initial.r)
+    else go()
     // Put the actual skyline and architecture on screen first. Yield regularly
     // during furnishing so the rail, replay and editor remain available.
     await nextFrame()
@@ -401,6 +405,9 @@ export function visit({
   document.addEventListener('visibilitychange', invalidate, opts)
   document.addEventListener('close', invalidate, { ...opts, capture: true })
   reduced.addEventListener('change', invalidate, opts)
-  loadSafe(0)
+  const firstWing = initialRoom
+    ? pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(initialRoom)))
+    : 0
+  loadSafe(Math.max(0, firstWing))
   return { stop, sync }
 }

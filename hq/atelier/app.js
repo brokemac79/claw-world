@@ -15,7 +15,7 @@ import {
   crew,
   validName,
 } from './catalogue.js'
-import { collect, view } from './events.js'
+import { collect, view, handover, attentionRoom } from './events.js'
 import { sample, demoBindings, londonStarter } from './sample.js'
 
 // The standalone build embeds only allowlisted static artwork.
@@ -23,6 +23,7 @@ const artwork = (path) =>
   document.documentElement.hasAttribute('data-offline') ? window.showroomArt[path] : path
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
+const shiftLink = ['#shift', '#attention'].includes(location.hash)
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
 const drawer = $('drawer'),
   panel = $('panel'),
@@ -115,7 +116,7 @@ try {
   const raw = localStorage.getItem(storage)
   known = !!raw
   if (raw) ({ rooms, extras, definitions } = restore(JSON.parse(raw)))
-  else rooms = demo ? londonStarter() : starter(templates['Personal Assistant'])
+  else rooms = demo || shiftLink ? londonStarter(demo) : starter(templates['Personal Assistant'])
   floor = visible()[0]?.floor ?? 0
 } catch {
   broken = true
@@ -429,8 +430,10 @@ document.querySelector('header .brand').onclick = (e) => {
   e.preventDefault()
   if (visible().length) building()
 }
-async function building() {
+async function building(initialRoom = null) {
   const ticket = ++rev
+  panorama?.stop()
+  panorama = null
   document.body.classList.remove('quiet')
   document.body.classList.add('visiting')
   $('address').textContent = demo ? 'London   /   Inside HQ' : profile.name
@@ -457,6 +460,7 @@ async function building() {
       button,
       add,
       activity,
+      initialRoom,
       edit,
       fail,
     })
@@ -472,7 +476,7 @@ function render() {
   if (!visible().length) outside = false
   if (!outside) document.body.classList.remove('quiet')
   levels.replaceChildren()
-  if (visible().length) button(levels, 'Building', building, 'sky-key')
+  if (visible().length) button(levels, 'Building', () => building(), 'sky-key')
   if (visible().length)
     button(
       levels,
@@ -1171,9 +1175,9 @@ function refresh() {
   status()
   if (!$('night').open) stage.then((engine) => engine?.update(data))
 }
-async function poll() {
+async function readSnapshot(force = false) {
   try {
-    if (!document.hidden) {
+    if (force || !document.hidden) {
       snapshot = demo
         ? sample()
         : await (await fetch('/state', { cache: 'no-store', signal: AbortSignal.timeout(7000) })).json()
@@ -1183,6 +1187,9 @@ async function poll() {
     snapshot = { offline: true }
   }
   refresh()
+}
+async function poll() {
+  await readSnapshot()
   setTimeout(poll, 6000)
 }
 function skyline() {
@@ -1269,9 +1276,31 @@ install({
   },
 })
 new ResizeObserver(skyline).observe($('city'))
-if (demo && !known && !broken) building()
-else render()
-poll()
+async function openShift() {
+  if (broken || !visible().length) return render()
+  const attention = location.hash === '#attention'
+  const ticket = ++rev
+  await readSnapshot(true)
+  if (ticket !== rev) return
+  if (!attention) return building()
+  const target = attentionRoom(rooms, handover(ledger).first)
+  if (target) return building(target)
+  editor()
+  warn(ledger.ok
+    ? 'No current alert matches a visible room. Check the Front desk.'
+    : 'No fresh reading. Check your OpenClaw connection.')
+}
+if (shiftLink) {
+  openShift()
+  setTimeout(poll, 6000)
+} else {
+  if (demo && !known && !broken) building()
+  else render()
+  poll()
+}
+window.addEventListener('hashchange', () => {
+  if (['#shift', '#attention'].includes(location.hash)) openShift()
+})
 
 // Small, deliberately decorative street beneath the working cutaway.
 function street(single) {

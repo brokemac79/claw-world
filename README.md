@@ -1,19 +1,21 @@
 # Claw World · Living HQ
 
-[Release readiness and local rehearsal](RELEASE-READINESS.md) · [Operations](OPERATIONS.md)
+**Ask OpenClaw to set up your own 3D headquarters.** Your agent can check the last shift and take you straight to the room that needs attention. The building runs on your machine. The shared World is optional.
 
-[V9 walkthrough, screenshots and synthetic tests](docs/v9/README.md)
-**Build a private, living 3D headquarters for OpenClaw.** A separate community World lets owners opt into a shared street without showing the inside of their installation. Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
+> Set up https://github.com/brokemac79/claw-world from main. Follow AGENTS.md, verify my private HQ, then send me the building link and tell me what needs attention. Keep it local.
+
+[Agent setup guide](AGENTS.md) · [Walkthrough](docs/v9/README.md) · [Release checks](RELEASE-READINESS.md) · [Operations](OPERATIONS.md) · [Privacy](PRIVACY.md)
+
+Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CONTRIBUTING.md)
 
 ![The fictional 17-room London HQ at night](docs/v9/fresh.png)
 
-## Try it in two commands
+## Try London without an account
 
 Download and extract the repo ZIP. Open a terminal in its top folder. Use Node 24 with npm and a WebGL 2 browser. No OpenClaw installation or account needed for this demo.
 
 ```sh
-npm --prefix hq ci --ignore-scripts
-npm --prefix hq run demo
+npm run setup -- --demo
 ```
 
 Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pick **G** → **Engineering**, drag to look around, then try **Replay last night**. **Edit HQ** opens the designer; **Building** returns to the street. Saved layouts open in the editor. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate. The showroom runs on fictional data only. Stop with **Ctrl+C**.
@@ -22,15 +24,19 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pic
 
 **Offline showroom:** with both root and HQ dependencies installed, run `node scripts/showroom.mjs` and open `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
 
+In a second terminal, run `npm run --silent brief -- --demo`. Open the review link and choose **Activity**. The example release build failed in Engineering. The handover shares counts and local links, keeping the details inside HQ.
+
 ## Connect your own OpenClaw
 
-On a trusted single-user host with a working OpenClaw CLI, after the same installation step:
+On a trusted single-user host with a working OpenClaw CLI, run this from the repository root with Node 24+ and npm. Setup installs the three locked HQ dependencies if needed.
 
 ```sh
-npm --prefix hq start
+npm run setup
 ```
 
-Open **http://127.0.0.1:18774/atelier**. Starting private HQ enables read-only CLI and host snapshots. Nothing registers with the World. For a remote host, forward only with SSH: `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port.
+Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). Starting private HQ enables read-only CLI and host snapshots. Nothing registers with the World. For a remote host, forward only with SSH: `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port.
+
+Ask your agent for a handover or run `npm run --silent brief` in a second terminal. The review link checks the latest data when opened. A job assigned to a room takes you there. Unassigned failures go to Repairs or Scheduler if available. Existing layouts stay intact. On Windows, setup recognises standard global npm installs. See [the guide](AGENTS.md) for other CLI locations and troubleshooting.
 
 1. Start manually, or choose **Design my HQ** to authorise a one-time inventory. Review the proposed rooms and apply only if you like them. Rules work offline. Optional AI uses an already installed local Ollama model to choose the layout strategy; [details](docs/ROOMS.md#designing-locally).
 2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. A completed run isn't proof an invoice was paid.
