@@ -48,6 +48,10 @@ with sync_playwright() as pw:
 
     a.goto(origin + "/")
     assert a.locator("html[data-demo]").count()
+    # Exercise the original four-room starter explicitly, not the flagship tour.
+    click("Layouts")
+    a.locator(".option").filter(has_text="Personal Assistant").first.click()
+    click("Use layout")
     cap("assistant")
     for w in [320, 390, 640, 768, 961, 1366]:
         a.set_viewport_size({"width": w, "height": 860})

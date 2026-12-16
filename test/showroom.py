@@ -1,0 +1,88 @@
+"""Real first visit: no seeding, mock API, storage injection or live installation."""
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+from isolated import node_env
+from playwright.sync_api import sync_playwright, expect
+
+Path("screens").mkdir(exist_ok=True)
+with socket.socket() as sock:
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+origin = "http://127.0.0.1:" + str(port)
+proc = subprocess.Popen(
+    [shutil.which("node"), "hq/preview.mjs"],
+    env=node_env(PORT=str(port)),
+    stdout=subprocess.PIPE,
+)
+try:
+    assert proc.stdout.readline()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(
+            executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
+            args=["--enable-unsafe-swiftshader"],
+        )
+        a = b.new_page(viewport=dict(width=1280, height=720), reduced_motion="reduce")
+        a.set_default_timeout(45000)
+        errors = []
+        a.on("pageerror", lambda e: errors.append(e.stack))
+        a.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+
+        def guard(route):
+            req = route.request
+            if req.method == "GET" and req.url.startswith(origin + "/"):
+                route.continue_()
+            else:
+                errors.append(req.url)
+                route.abort()
+
+        a.route("**/*", guard)
+        a.goto(origin)
+        expect(a.locator(".bay canvas.lit")).to_have_count(4, timeout=45000)
+        assert a.evaluate("localStorage.length === 0")
+        expect(a.get_by_label("Enter Engineering")).to_have_attribute("data-mode", "error")
+        a.screenshot(path="screens/fresh.png")
+        a.locator("#replay").click()
+        panel = a.locator("#night")
+        expect(panel.locator(".tally strong")).to_have_text(["11", "1", "9"])
+        rows = panel.locator(".option")
+        expect(rows).to_have_count(11)
+        for row, room in zip(rows.all(), [
+            "Weather", "Research", "Engineering", "Research", "Engineering", "Home",
+            "Library", "Weather", "Project Office", "Research", "Engineering",
+        ]):
+            expect(row.locator("small")).to_contain_text(room)
+        a.screenshot(path="screens/morning.png")
+        panel.get_by_role("button", name="Highlights").click()
+        slider = panel.locator("input")
+        expect(slider).to_have_attribute("max", "17")
+        slider.press("End")
+        expect(panel.locator(".caption")).to_contain_text("07:49")
+        expect(panel.locator(".route")).to_have_text("Engineering")
+        slider.press("ArrowLeft")
+        expect(panel.locator(".caption")).to_contain_text("Recorded start")
+        expect(panel.locator(".caption")).not_to_contain_text("Failed")
+        expect(panel.locator(".caption")).not_to_contain_text("Delivery")
+        expect(panel.locator("canvas.lit")).to_have_count(1, timeout=45000)
+        a.screenshot(path="screens/highlights.png")
+        panel.get_by_text("Summary", exact=True).click()
+        panel.get_by_text("Failures only", exact=True).click()
+        expect(slider).to_have_attribute("max", "1")
+        expect(panel.locator(".caption")).to_contain_text("Recorded start")
+        slider.press("ArrowRight")
+        expect(panel.locator(".caption")).to_contain_text("07:49")
+        expect(panel.locator(".caption")).to_contain_text("Run: Failed · Delivery: Not delivered")
+        expect(panel.locator(".route")).to_have_text("Engineering")
+        expect(panel.locator("canvas.lit")).to_have_count(1, timeout=45000)
+        a.screenshot(path="screens/failures.png")
+        a.keyboard.press("Escape")
+        expect(panel).not_to_be_visible()
+        assert a.evaluate("localStorage.length === 0")
+        assert not errors, errors
+        print("Fresh showroom · 11 routes, 11/1/9, Highlights, 07:49 failure and return OK")
+        b.close()
+finally:
+    proc.terminate()
+    proc.wait()

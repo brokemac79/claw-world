@@ -16,7 +16,7 @@ import {
   validName,
 } from './catalogue.js'
 import { collect, view } from './events.js'
-import { sample, demoBindings } from './sample.js'
+import { sample, demoBindings, showroom } from './sample.js'
 
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
@@ -112,7 +112,7 @@ try {
   const raw = localStorage.getItem(storage)
   known = !!raw
   if (raw) ({ rooms, extras, definitions } = restore(JSON.parse(raw)))
-  else rooms = starter(templates['Personal Assistant'])
+  else rooms = starter(demo ? showroom : templates['Personal Assistant'])
   floor = visible()[0]?.floor ?? 0
 } catch {
   broken = true
@@ -778,7 +778,7 @@ function plans() {
     () => {
       if (confirm('Clear all rooms, connections and imported designs from this browser?')) {
         broken = false
-        rooms = starter(templates['Personal Assistant'])
+        rooms = starter(demo ? showroom : templates['Personal Assistant'])
         extras = []
         definitions = []
         floor = page = 0
@@ -984,7 +984,7 @@ function design() {
       return preview(
         'Sample proposal',
         ['operations', 'automation', 'post', 'project', 'news', 'studio', 'agents', 'control'],
-        { method: 'Simulated · not AI', jobs: 8, agents: 3, options: {} },
+        { method: 'Simulated · not AI', jobs: snapshot.jobs.length, agents: 3, options: {} },
       )
     panel.replaceChildren()
     const wait = add(panel, 'p', ai ? 'Inspecting locally and arranging rooms…' : 'Inspecting locally…')

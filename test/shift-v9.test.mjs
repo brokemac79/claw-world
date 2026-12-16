@@ -68,3 +68,68 @@ test('one-room exhibit strips owner state, rejects extra fields and never applie
   assert.equal(r.theme, original.theme)
   assert.deepEqual(r.sources, [])
 })
+
+import { sample, showroom, demoBindings } from '../hq/atelier/sample.js'
+import { layout } from '../hq/atelier/catalogue.js'
+test('showroom uses six real fixture bindings, with no fallback when removed', () => {
+  const rooms = layout(showroom)
+  for (const r of rooms)
+    if (Object.hasOwn(demoBindings, r.type)) r.sources = ['job:sample' + demoBindings[r.type]]
+  const { rows } = shift(training(), true)
+  const jobs = sample().jobs
+  for (const r of rows) assert.equal(jobs.find((j) => j.id === r.job)?.name, r.name)
+  assert.deepEqual(
+    rows.map((r) => destinations(r, rooms).map((d) => d.type)),
+    [
+      'weather',
+      'research',
+      'engineering',
+      'research',
+      'engineering',
+      'home',
+      'library',
+      'weather',
+      'project',
+      'research',
+      'engineering',
+    ].map((type) => [type]),
+  )
+  rooms.find((r) => r.type === 'engineering').sources = []
+  assert.deepEqual(destinations(rows.at(-1), rooms), [])
+})
+test('overlaps, missing or invalid starts and stable ties play chronologically', () => {
+  const a = { id: 'a', at: 3, end: 5 },
+    b = { id: 'b', at: 2, end: 13 }
+  assert.deepEqual(
+    frames([a, b]).map((f) => f.time),
+    [2, 3, 5, 13],
+  )
+  const tied = frames([
+    { id: 'c', at: 5, end: 13 },
+    a,
+    b,
+    { id: 'd', end: 5 },
+    { id: 'e', at: 5, end: 5 },
+    { id: 'f', at: 7, end: 5 },
+  ])
+  assert.deepEqual(
+    tied.map((f) => [f.time, f.r.id, f.start]),
+    [
+      [2, 'b', true],
+      [3, 'a', true],
+      [5, 'a', false],
+      [5, 'd', false],
+      [5, 'e', false],
+      [5, 'f', false],
+      [5, 'c', true],
+      [13, 'c', false],
+      [13, 'b', false],
+    ],
+  )
+})
+test('faults and receipts never give away an outcome at a recorded start', () => {
+  const rooms = [{ sources: ['faults'] }, { sources: ['receipts'] }]
+  const failed = shift(training(), true).failed[0]
+  assert.deepEqual(destinations(failed, rooms, true), [])
+  assert.deepEqual(destinations(failed, rooms), rooms)
+})

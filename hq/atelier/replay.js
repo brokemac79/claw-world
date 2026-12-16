@@ -1,4 +1,4 @@
-import { shift, training, highlights, frames, outcome, destinations } from './shift.js'
+import { shift, training, highlights, frames, hasStart, outcome, destinations } from './shift.js'
 
 export function install({ demo, stage, add, button, rooms, extras, resume }) {
   const dialog = document.getElementById('night')
@@ -143,7 +143,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       const ticket = ++serial
       const { r, start } = cues[index],
         { result, receipt } = outcome(r)
-      const matches = destinations(r, rooms())
+      const matches = destinations(r, rooms(), start)
       const target = matches[0]
       const finished = index === cues.length - 1
       prev.disabled = index === 0
@@ -182,7 +182,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
         jobs: [],
         staff: [],
         incident: state === 'error',
-        top: { id: r.id + ':' + index, at: r.end, delivery: start ? null : r.delivery },
+        top: { id: r.id + ':' + index, at: start ? r.at : r.end, delivery: start ? null : r.delivery },
       })
       const same = target && target === lastRoom
       lastRoom = target
@@ -196,8 +196,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
           add(log, 'dt', label)
           add(log, 'dd', value)
         }
-        const hasStart = Number.isFinite(r.at) && r.at > 0 && r.at < r.end
-        entry('Started', hasStart ? stamp(r.at) : 'Not recorded')
+        entry('Started', hasStart(r) ? stamp(r.at) : 'Not recorded')
         if (!start) {
           entry('Finished', stamp(r.end))
           entry('Run', result)

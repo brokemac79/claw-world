@@ -4,12 +4,15 @@ export function sample(now = Date.now()) {
   const jobs = [
     'Morning post',
     'City bulletin',
-    'Release board',
+    'Build status',
     'Family diary',
     'Weekly expenses',
-    'Reading list',
-    'Nightly build',
+    'Knowledge index',
+    'Release build',
     'Film edit',
+    'Research digest',
+    'Home energy forecast',
+    'Weather brief',
   ].map((name, i) => ({
     id: 'sample' + i,
     name,
@@ -30,17 +33,16 @@ export function sample(now = Date.now()) {
       helpers: 0,
       staff: [{ id: 'ask', agent: 'pip', role: 'Helper', waiting: true, since: now - 76000 }],
     },
-    runs: jobs
-      .slice(3)
-      .map((j, i) => ({
-        id: j.id,
-        job: j.id,
-        name: j.name,
-        agent: j.agent,
-        result: i === 3 ? 'error' : 'ok',
-        delivery: 'delivered',
-        end: now - 60000 * (i + 1),
-      })),
+    runs: jobs.slice(3).map((j, i) => ({
+      id: j.id,
+      job: j.id,
+      name: j.name,
+      agent: j.agent,
+      result: j.id === 'sample6' ? 'error' : 'ok',
+      delivery:
+        j.id === 'sample6' ? 'not-delivered' : j.id === 'sample5' ? 'not-requested' : 'delivered',
+      end: now - 60000 * (i + 1),
+    })),
   }
 }
 export const demoBindings = {
@@ -52,4 +54,19 @@ export const demoBindings = {
   library: 5,
   engineering: 6,
   studio: 7,
+  research: 8,
+  home: 9,
+  weather: 10,
 }
+
+// Unsaved showroom only. The private starter and stored rooms never use this plan.
+export const showroom = [
+  'research',
+  'post',
+  'engineering',
+  'home',
+  'weather',
+  'library',
+  'project',
+  'control',
+]

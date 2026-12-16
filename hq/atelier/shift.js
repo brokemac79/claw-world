@@ -1,3 +1,4 @@
+import { demoBindings } from './sample.js'
 import { night } from '../loft/metrics.js'
 
 // Classic's training shift, UTC. Keys are the showroom's stable work IDs.
@@ -12,6 +13,7 @@ export function training() {
     'Weather brief',
     'Build status',
   ]
+  const routes = ['research', 'engineering', 'home', 'library', 'weather', 'project']
   const records = [
     [-103, 4, 187],
     [-42, 0, 152],
@@ -33,7 +35,7 @@ export function training() {
       return {
         id: 'training-' + minute,
         name: names[i],
-        job: 'sample' + [0, 6, 3, 5, 1, 2][i],
+        job: 'sample' + demoBindings[routes[i]],
         end,
         at: end - seconds * 1000,
         result: minute === 469 ? 'error' : 'ok',
@@ -62,10 +64,10 @@ export function shift(h, utc = false) {
     delivered: rows.filter((r) => r.delivery === 'delivered').length,
   }
 }
-export function destinations(run, rooms) {
+export function destinations(run, rooms, start = false) {
   const keys = ['job:' + run.job, ...(run.agent ? ['agent:' + run.agent] : []), 'planner']
-  if (run.result === 'error') keys.push('faults')
-  if (['delivered', 'not-delivered'].includes(run.delivery)) keys.push('receipts')
+  if (!start && run.result === 'error') keys.push('faults')
+  if (!start && ['delivered', 'not-delivered'].includes(run.delivery)) keys.push('receipts')
   return [...new Set(keys.flatMap((k) => rooms.filter((r) => !r.hidden && r.sources.includes(k))))]
 }
 export function highlights(rows) {
@@ -82,9 +84,16 @@ export function outcome(r) {
       ] || 'No receipt recorded',
   }
 }
+export function hasStart(r) {
+  return Number.isFinite(r.at) && r.at > 0 && r.at < r.end
+}
 export function frames(rows) {
-  return rows.flatMap((r) => [
-    ...(Number.isFinite(r.at) && r.at > 0 && r.at < r.end ? [{ r, start: true }] : []),
-    { r, start: false },
-  ])
+  // At a handoff, close the previous run before opening the next one.
+  // Stable sort keeps ledger order for simultaneous events of the same kind.
+  return rows
+    .flatMap((r) => [
+      ...(hasStart(r) ? [{ r, start: true, time: r.at }] : []),
+      { r, start: false, time: r.end },
+    ])
+    .sort((a, b) => a.time - b.time || Number(a.start) - Number(b.start))
 }
