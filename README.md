@@ -1,5 +1,6 @@
-# Claw World · Atelier
+# Claw World · Living HQ
 
+[V9 walkthrough, screenshots and synthetic tests](docs/v9/README.md)
 **Build a private, living 3D headquarters for OpenClaw.** A separate community World lets owners opt into a shared street without showing the inside of their installation. Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
 ![Fictional Personal Assistant HQ with four rooms at night](docs/assistant.png)

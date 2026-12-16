@@ -49,3 +49,9 @@ Replay last night uses the Classic scheduled-run history and local 22:00–08:00
 
 ### Building
 Choose Building to see occupied floors, with four rooms per wing. Windows use room status, not a power or occupancy sensor. Each includes a text equivalent in the floor directory. Select a floor, then a room. House & resident changes the decorative attendant, name, trim and light locally. Local uses browser time (day 07:00–18:00); Quiet view removes controls until Escape or Leave quiet view. An active schedule over 30 minutes prompts a progress check, not a diagnosis. No real-world result is inferred.
+
+### Open House — optional fictional experiment
+
+With the HQ dependencies installed, run `node hq/preview.mjs --open-house` from the repository root **instead** of the ordinary showroom. This mode refuses non-loopback hosts. The terminal prints a private owner URL; treat it like a temporary password. Keep it to yourself and out of screenshots. Choose a fictional design or pick an existing showroom room, inspect the result, then explicitly show it. The visitor URL is http://127.0.0.1:18818/open-house (no fragment). Try it in a different browser profile. No World account, deployment or private CLI is involved.
+
+One in-memory exhibit, no directory writes. The visual schema accepts only version, kind, built-in design, finish, furniture and crew. It rejects extra fields. Reading or copying never sends room labels, agent names, mappings, identifiers or status. The visitor can review and add a disconnected copy to their showroom, or copy the visual JSON and manually use ＋ Room → Import blueprint → Review → Import disconnected room in a private HQ. Even a design with default sources starts disconnected. The private dashboard never calls the lobby. Withdrawing clears future visits; it cannot recall earlier copies. Ctrl+C clears both the exhibit and owner key. Ordinary demo mode has no exhibit routes.

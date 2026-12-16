@@ -1,0 +1,68 @@
+.gallery {
+  background: radial-gradient(ellipse at 30% 45%, #325371, #101e32 42%, #07121c 76%);
+}
+.gallery main {
+  grid-template-columns: minmax(0, 1fr) 365px;
+  max-width: 1440px;
+  margin: auto;
+}
+.gallery aside {
+  padding: 32px 24px;
+}
+.gallery aside button,
+.gallery aside a {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  text-align: center;
+}
+.gallery .salon {
+  padding: clamp(20px, 5vw, 74px) 15px;
+  text-align: center;
+  min-width: 0;
+  align-self: center;
+}
+.gallery h1 {
+  font-size: clamp(32px, 5vw, 66px);
+  color: #ffe8bc;
+  letter-spacing: -1.5px;
+}
+.gallery h2 {
+  font-size: 26px;
+  margin: 8px 0 18px;
+}
+.gallery p {
+  line-height: 1.6;
+}
+.gallery #display {
+  margin: auto;
+  max-width: 840px;
+}
+.gallery canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1/0.65;
+  touch-action: none;
+  filter: drop-shadow(0 18px 16px #050a13);
+}
+.gallery #legend {
+  font: 600 16px Space;
+  color: var(--gold);
+}
+.gallery #message {
+  color: var(--mint);
+}
+.gallery textarea {
+  font: 13px monospace;
+}
+@media (max-width: 800px) {
+  .gallery main {
+    display: block;
+  }
+  .gallery aside {
+    padding: 20px;
+  }
+  .gallery #display {
+    max-width: 510px;
+  }
+}

@@ -44,3 +44,27 @@ test('building follows floor order, pages and local lighting', () => {
   assert.equal(daylight('Night', 12), false)
   assert.equal(daylight('Day', 23), true)
 })
+import { project, visual, copyRoom } from '../hq/atelier/visual.js'
+import { room } from '../hq/atelier/catalogue.js'
+test('one-room exhibit strips owner state, rejects extra fields and never applies default sources', () => {
+  const original = room('operations')
+  original.name = 'PRIVATE'
+  original.sources.push('job:PRIVATE')
+  original.theme = 'Bordeaux'
+  const safe = project(original)
+  assert.equal(JSON.stringify(safe).includes('PRIVATE'), false)
+  assert.ok(!JSON.stringify(safe).includes(original.key))
+  for (const extra of [
+    { id: 'sample' },
+    { source: null },
+    { script: 'x' },
+    { design: 'https://example.org' },
+    { crew: 'unknown' },
+    { name: 'secret' },
+  ])
+    assert.throws(() => visual({ ...safe, ...extra }))
+  const r = copyRoom(safe)
+  assert.notEqual(r.key, original.key)
+  assert.equal(r.theme, original.theme)
+  assert.deepEqual(r.sources, [])
+})

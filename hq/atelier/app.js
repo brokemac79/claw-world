@@ -1,3 +1,4 @@
+import { copyRoom } from './visual.js'
 import { daylight, finishes, elevation, storeys } from './house.js'
 import { install } from './replay.js'
 import { proposal, approve, describe } from './connect.js'
@@ -682,8 +683,26 @@ function importRoom() {
   const note = add(panel, 'p', '', 'warn')
   button(panel, 'Review', () => {
     try {
-      const raw = JSON.parse(input.value),
-        d = extension(raw)
+      const raw = JSON.parse(input.value)
+      if (raw.kind === 'visual') {
+        const copy = copyRoom(raw, floor)
+        panel.replaceChildren()
+        add(panel, 'h3', copy.name)
+        add(panel, 'p', [copy.theme, copy.furniture, copy.crew].join(' · ') + ' · No connections')
+        button(
+          panel,
+          'Import disconnected room',
+          () => {
+            if (rooms.length >= 100) return alert('Room limit reached')
+            rooms.push(copy)
+            commit(copy)
+          },
+          'gold',
+        )
+        button(panel, 'Cancel', close)
+        return
+      }
+      const d = extension(raw)
       if (definition(d.id, definitions) || extras.length >= 60)
         throw Error('Duplicate ID or blueprint limit reached')
       panel.replaceChildren()

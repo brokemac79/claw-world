@@ -1,3 +1,4 @@
+import { exhibition } from './exhibit.mjs'
 // Standalone fictional showroom. No private API, command runner or path fallthrough.
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -18,7 +19,16 @@ for (const name of 'metrics kit fittings crew room rooms wings sets props system
 files.set('/loft/mark.svg', '/loft/mark.svg')
 const host = process.env.SHOWROOM_HOST || '127.0.0.1',
   port = Number(process.env.PORT || 18818)
+const origin = 'http://' + host + ':' + port
+const house = process.argv.includes('--open-house') ? exhibition(origin) : null
+if (house) {
+  if (host !== '127.0.0.1') throw Error('Open House requires IPv4 loopback')
+  files.set('/open-house', '/atelier/exhibit.html')
+  for (const ext of ['js', 'css']) files.set('/atelier/exhibit.' + ext, '/atelier/exhibit.' + ext)
+}
 createServer(async (req, res) => {
+  if (house && req.headers.host === host + ':' + port && req.url === '/exhibit')
+    return house.request(req, res)
   const path = files.get(req.url)
   if (!path || req.method !== 'GET' || req.headers.host !== host + ':' + port)
     return res.writeHead(404).end()
@@ -37,10 +47,15 @@ createServer(async (req, res) => {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy':
-        "default-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "default-src 'self'; connect-src " +
+        (house ? "'self'" : "'none'") +
+        "; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     })
     res.end(type === 'text/html' ? raw.toString().replace('<html', '<html data-demo') : raw)
   } catch {
     res.writeHead(404).end()
   }
-}).listen(port, host, () => console.log('Fictional showroom http://' + host + ':' + port))
+}).listen(port, host, () => {
+  console.log('Fictional showroom ' + origin)
+  if (house) console.log(house.ownerLink)
+})
