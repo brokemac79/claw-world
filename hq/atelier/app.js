@@ -408,6 +408,24 @@ document.addEventListener('keydown', (e) => {
 let rev = 0,
   panorama
 const root = $('panorama')
+// The film lives in the fictional showroom only. Load it on the first click.
+const packedFilm = $('packedFilm')
+if (demo && (!document.documentElement.hasAttribute('data-offline') || packedFilm)) {
+  const cinema = add(document.body, 'dialog', '', 'cinema')
+  cinema.setAttribute('aria-label', 'A Night in the City')
+  const bar = add(cinema, 'div', '', 'row')
+  add(bar, 'b', 'A Night in the City')
+  button(bar, 'Close film', () => cinema.close())
+  const video = add(cinema, 'video')
+  video.controls = video.playsInline = true
+  video.setAttribute('aria-label', 'Claw World · Simulated tour')
+  cinema.onclose = () => video.pause()
+  button(root, '▶　Film · 1:36', () => {
+    if (!video.src) video.src = packedFilm ? packedFilm.content.textContent : '/living-hq.mp4'
+    cinema.showModal()
+    video.play().catch(() => {}) // Native controls remain available if autoplay is blocked.
+  }, 'film-key')
+}
 const quietKey = root.querySelector('.still-key')
 quietKey.onclick = () => {
   quietKey.textContent = root.classList.toggle('still') ? 'Leave quiet view' : 'Quiet view'

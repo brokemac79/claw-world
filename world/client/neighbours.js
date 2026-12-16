@@ -475,9 +475,9 @@ function journey(){
 $('journey').onclick=journey
 $('lights').onclick=()=>{
  modal('City Lights   /   After hours','Inside a sample HQ')
- p('Explore the original city and its 17 rooms. All people, jobs and activity in this tour are fictional.')
+ p('Watch A Night in the City for a look at the whole project, or take the interactive tour of the original 17-room HQ. The demo uses fictional jobs and residents.')
  const a=actions()
- for(const [name,key] of [['Take the tour','tour'],['Watch film','film'],['Explore HQ','hq'],['My shift','shift'],['Claw Wrapped','wrapped'],['Time lapse','rewind'],['Studio','studio']])link(a,name,'/tour#'+key,key==='tour'?'primary':'btn')
+ for(const [name,key] of [['Watch film · 1:36','film'],['Take the tour','tour'],['Explore HQ','hq'],['My shift','shift'],['Claw Wrapped','wrapped'],['Time lapse','rewind'],['Studio','studio']])link(a,name,'/tour#'+key,key==='film'?'primary':'btn')
  btn(content,'Community venues →',venues)
 }
 function venue(id){

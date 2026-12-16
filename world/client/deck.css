@@ -117,6 +117,8 @@
 #player{width:min(96vw,1060px);padding:22px;max-height:95dvh}
 #player small{padding-right:40px}#exitFilm{position:absolute;right:8px;top:7px;font-size:23px}
 #player video{display:block;width:100%;aspect-ratio:16/9;max-height:68dvh;margin:20px 0 7px;background:#030811}
+#player .filmLinks{display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding-top:6px}
+#player #filmOther{color:#ffd390}
 #film{color:#ffd390;font-size:14px}
 @media(max-width:1200px) and (min-width:1111px){#menu button{padding:0 8px}}
 @media(max-width:740px){#film{font-size:12px;padding:0 8px}}

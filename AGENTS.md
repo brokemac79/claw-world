@@ -13,6 +13,10 @@ For a **demo**, or if OpenClaw isn't installed, use `npm run setup -- --demo` an
 
 Run the brief again. Use the same mode and port. Start with a gateway warning, then latest failed runs, then pending human decisions. Report unknowns as unknown. Counts cover up to the last 100 scheduled runs. An error counts once per current job if its latest recorded run was an error within 24 hours. Completion does not confirm delivery. If an owner fixes something, wait for a new reading and verify before claiming recovery. Do not infer a job name from a room name.
 
+## When the owner asks to see the whole World
+
+For a quick look, open the bundled [96-second film](world/client/living-hq.mp4) locally. The private HQ and shared World run independently. If the owner wants the interactive atlas too, use `npm ci --ignore-scripts` at the repository root in a clean checkout, then run `npm run preview` in a separate managed terminal. Verify `http://127.0.0.1:18817/api/me` reports `mode=trial` before trying fictional data. The preview uses local D1 and may request public GitHub updates. **City Lights → Watch film** plays the new film. **Take the tour** launches the original interactive journey. Leave accounts, publication and the connector off unless requested.
+
 ## Recovery
 
 - Exit 1 means the requested HQ could not be verified. Check the mode and port. If a port is busy, leave that process alone and set `PORT` to a free local port for **both** commands. Never change the bind address. The default ports are 18774 for private HQ and 18818 for the showroom.

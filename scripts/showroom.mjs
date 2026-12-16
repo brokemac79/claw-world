@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto'
 import { catalogue } from '../hq/atelier/catalogue.js'
 
 const read = (path) => readFile(path, 'utf8')
+const withFilm = process.argv.includes('--film')
 const uri = async (path, type) => 'data:' + type + ';base64,' + (await readFile(path)).toString('base64')
 const art = {}
 for (const path of [
@@ -37,6 +38,7 @@ const code = 'window.showroomArt=' + JSON.stringify(art) + ';\n' + outputFiles[0
 if (/<\/script/i.test(code)) throw Error('Unsafe script delimiter')
 const digest = createHash('sha256').update(code).digest('base64')
 const policy =
+  (withFilm ? 'media-src data:; ' : '') +
   "default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-" +
   digest +
   "'"
@@ -51,6 +53,7 @@ for (const name of ['space-grotesk', 'dm-sans']) {
   css = css.replace('/' + name.split('-')[0] + '.woff2', font)
   credits.push(await read(dir + '/LICENSE'))
 }
+const movie = withFilm ? await uri('world/client/living-hq.mp4', 'video/mp4') : ''
 const html = (await read('hq/atelier/index.html'))
   .replace('<html ', '<html data-demo data-offline ')
   .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '">')
@@ -62,6 +65,7 @@ const html = (await read('hq/atelier/index.html'))
   .replace(
     '</body>',
     () =>
+      (movie ? '<template id="packedFilm">' + movie + '</template>' : '') +
       '<template id="licences">' +
       credits.join('\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
       '</template><script>' +
@@ -71,5 +75,6 @@ const html = (await read('hq/atelier/index.html'))
 if (!html.includes(code) || !html.includes(css) || !html.includes('data-demo data-offline'))
   throw Error('Showroom template changed')
 await mkdir('screens', { recursive: true })
-await writeFile('screens/Claw-HQ.html', html)
-console.log('Standalone fictional showroom: screens/Claw-HQ.html')
+const output = withFilm ? 'screens/Claw-World.html' : 'screens/Claw-HQ.html'
+await writeFile(output, html)
+console.log('Standalone fictional showroom: ' + output)

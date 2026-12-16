@@ -421,6 +421,14 @@ $('loading').hidden=true;document.body.dataset.ready='yes'
 requestAnimationFrame(frame)
 
 const player=$('player'),movie=player.querySelector('video')
+const filmDownload=$('filmDownload')
+if(new URLSearchParams(location.search).get('edition')==='original'){
+ $('filmTitle').textContent='Claw World · City Lights / Simulation'
+ filmDownload.href='/claw-world.mp4'
+ filmDownload.textContent='Download film · 2:10 ↓'
+ $('filmOther').href='/tour#film'
+ $('filmOther').textContent='A Night in the City · 1:36 →'
+}
 // Sites serves MP4 as a full response. A local Blob gives native controls a seekable source.
 let filmReady
 async function openFilm(play){
@@ -428,11 +436,11 @@ async function openFilm(play){
  const status=$('filmStatus')
  if(!filmReady){
   status.hidden=false
-  filmReady=fetch('/claw-world.mp4',{credentials:'same-origin'}).then(async response=>{
+  filmReady=fetch(filmDownload.href,{credentials:'same-origin'}).then(async response=>{
    if(!response.ok)throw Error('Film unavailable')
    const bytes=await response.blob()
    movie.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
-  }).catch(()=>{movie.src='/claw-world.mp4'}).finally(()=>status.hidden=true)
+  }).catch(()=>{movie.src=filmDownload.href}).finally(()=>status.hidden=true)
  }
  await filmReady
  if(play&&player.open)movie.play().catch(()=>{})

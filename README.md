@@ -1,6 +1,8 @@
 # Claw World · Living HQ
 
-**Ask OpenClaw to set up your own 3D headquarters.** Your agent can check the last shift and take you straight to the room that needs attention. The building runs on your machine. The shared World is optional.
+**Build a private headquarters in a shared world of 54 cities.** Ask OpenClaw to set up the building, connect your work to rooms and replay the night shift. Your agent can point you to the room that needs attention. Your HQ runs locally. Sharing a building exterior is optional.
+
+**[Watch A Night in the City · 1:36](world/client/living-hq.mp4)** · A short tour of the atlas, London HQ, the room designer, Night Shift and the community. Open the MP4 from a checkout or choose **City Lights → Watch film** in the [local World](OPERATIONS.md). The player also offers the [original 2:10 film](world/client/claw-world.mp4). Both use simulated activity.
 
 > Set up https://github.com/brokemac79/claw-world from main. Follow AGENTS.md, verify my private HQ, then send me the building link and tell me what needs attention. Keep it local.
 
@@ -22,7 +24,7 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pic
 
 **39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Choose **Layouts** in the editor; each editor wing shows up to four rooms. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
 
-**Offline showroom:** with both root and HQ dependencies installed, run `node scripts/showroom.mjs` and open `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
+**Offline showroom.** With both root and HQ dependencies installed, run `node scripts/showroom.mjs --film` and open `screens/Claw-World.html`. The **Film · 1:36** button sits at the bottom left of the building. You can watch it without a connection and then explore the rooms. Omit `--film` to build the lighter `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
 
 In a second terminal, run `npm run --silent brief -- --demo`. Open the review link and choose **Activity**. The example release build failed in Engineering. The handover shares counts and local links, keeping the details inside HQ.
 
@@ -46,7 +48,7 @@ Ask your agent for a handover or run `npm run --silent brief` in a second termin
 
 [Local World setup](OPERATIONS.md) · [Public City Lights tour](https://claw-world.compassionateblade4.chatgpt.site/) · [Connector](connector/README.md)
 
-1. Open the local World preview on port 18817. Select **Wire** for release notes, **Fireworks** for a celebration, or **Discord → GitHub** to follow a fix. **City Lights** opens the original tour and fictional rooms.
+1. Open the local World preview on port 18817. Select **Wire** for release notes, **Fireworks** for a celebration, or **Discord → GitHub** to follow a fix. **City Lights** offers the [new film](http://127.0.0.1:18817/tour#film), the original interactive tour and fictional rooms.
 2. Pick a city → **Claim a plot** → **Start trial**. Give it a made-up name. Leave listing unticked for a private draft or tick it to see your building on the street.
 3. **My HQ → Try pairing** → allow status → **Generate pairing code → Simulate connection**. Try **Pause**, **Resume**, **Send test signal** and **Disconnect**. **End trial** deletes it.
 

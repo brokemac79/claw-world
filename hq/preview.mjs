@@ -1,7 +1,8 @@
 import { exhibition } from './exhibit.mjs'
 // Standalone fictional showroom. No private API, command runner or path fallthrough.
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
 import { assets } from './atelier/assets.mjs'
 const files = new Map(Object.keys(assets).map((k) => [k, k === '/atelier' ? '/atelier/index.html' : k]))
 files.set('/', '/atelier/index.html')
@@ -29,6 +30,23 @@ if (house) {
 createServer(async (req, res) => {
   if (house && req.headers.host === host + ':' + port && req.url === '/exhibit')
     return house.request(req, res)
+  if (req.headers.host === host + ':' + port && req.url === '/living-hq.mp4' && req.method === 'GET') {
+    const file = new URL('../world/client/living-hq.mp4', import.meta.url)
+    const size = await stat(file).then(info => info.size).catch(() => 0)
+    if (!size) return res.writeHead(404).end()
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '')
+    const start = range ? Number(range[1]) : 0
+    const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1
+    if (start > end) return res.writeHead(416, { 'Content-Range': 'bytes */' + size }).end()
+    if (range) res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size)
+    res.writeHead(range ? 206 : 200, {
+      'Content-Type': 'video/mp4', 'Content-Length': end - start + 1, 'Accept-Ranges': 'bytes',
+    })
+    const stream = createReadStream(file, { start, end })
+    res.once('close', () => stream.destroy())
+    stream.on('error', () => res.destroy()).pipe(res)
+    return
+  }
   const path = files.get(req.url)
   if (!path || req.method !== 'GET' || req.headers.host !== host + ':' + port)
     return res.writeHead(404).end()
@@ -49,7 +67,7 @@ createServer(async (req, res) => {
       'Content-Security-Policy':
         "default-src 'self'; connect-src " +
         (house ? "'self'" : "'none'") +
-        "; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     })
     res.end(type === 'text/html' ? raw.toString().replace('<html', '<html data-demo') : raw)
   } catch {

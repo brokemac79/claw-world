@@ -22,6 +22,11 @@ npm --prefix hq ci --ignore-scripts
   a hashed script and `connect-src 'none'`. Rebuild after changing the source.
   Browser support for persistence on file URLs varies; use the preview for
   a stable editing origin.
+* **Standalone showroom with the film.** Run `node scripts/showroom.mjs --film`
+  and open **screens/Claw-World.html**. Choose **Film · 1:36** at the bottom
+  left of the building to watch *A Night in the City*. Close the film to
+  explore London HQ. The atlas and shared street appear in the film. To visit
+  them interactively, see the [local World guide](../../OPERATIONS.md).
 
 Use a **fresh browser profile** to see the first visit. A saved layout
 opens in the editor as before: choose **Building** to see *that* layout.

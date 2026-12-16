@@ -30,7 +30,16 @@
 <div id="deckFoot"><small id="phase"></small><strong id="caption"></strong>
 <div id="deckBtns"><button id="pause">Pause</button><input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Timeline"><div id="extra"></div></div></div>
 </section>
-<dialog id="player" aria-label="City Lights film"><button id="exitFilm" aria-label="Close film">×</button><small>Claw World · City Lights / Simulation</small><p id="filmStatus" role="status" hidden>Loading the film…</p><video controls playsinline preload="metadata"></video><a download href="/claw-world.mp4">Download the 2:10 film ↓</a></dialog>
+<dialog id="player" aria-labelledby="filmTitle">
+ <button id="exitFilm" aria-label="Close film">×</button>
+ <small id="filmTitle">Claw World · A Night in the City / Simulation</small>
+ <p id="filmStatus" role="status" hidden>Loading the film…</p>
+ <video controls playsinline preload="metadata" aria-labelledby="filmTitle"></video>
+ <div class="filmLinks">
+  <a id="filmDownload" download href="/living-hq.mp4">Download film · 1:36 ↓</a>
+  <a id="filmOther" href="/tour?edition=original#film">Original City Lights · 2:10 →</a>
+ </div>
+</dialog>
 <dialog id="modal"><button id="close" aria-label="Close">×</button>
 <small id="topic"></small><h2 id="heading"></h2><div id="content"></div></dialog>
 <script type="module" src="/app.js"></script></body></html>
