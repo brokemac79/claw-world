@@ -1,0 +1,126 @@
+import {reader,archive} from './ledger.mjs'
+import {signals} from './signals.mjs'
+import {createServer} from 'node:http'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import os from 'node:os'
+const port=Number(process.env.PORT||18774)
+const cli=async (...args)=>JSON.parse((await promisify(execFile)('openclaw',[...args,'--json'],{timeout:25000,maxBuffer:8e6})).stdout)
+const hash=id=>createHash('sha256').update(String(id)).digest('hex').slice(0,12)
+let state={theme:process.env.CLAW_THEME||'Claw',jobs:[],runs:[]}
+// Only ask for direct active work. Keep session keys, titles and content off the wire.
+const sessionQuery='{"activeOnly":true,"excludeCron":true,"excludeSystem":true,"rowMode":"compact","limit":100,"includeDerivedTitles":false,"includeLastMessage":false,"includeActivitySummary":true}'
+let activity=null,reading=false,lastRead=0
+async function readActivity(){
+ if(reading||Date.now()-lastRead<10000)return
+ reading=true;lastRead=Date.now()
+ try{
+  const result=await cli('gateway','call','sessions.list','--params',sessionQuery)
+  const rows=result.sessions
+  if(!Array.isArray(rows)||result.hasMore)throw Error('Incomplete activity')
+  const staff=[];let sessions=0,helpers=0,queued=0
+  for(const row of rows){
+   if(row.status==='queued'){queued++;continue}
+   if(!row.hasActiveRun&&row.status!=='running')continue
+   const helper=!!(row.spawnDepth>0||row.key?.includes(':subagent:'))
+   const role=row.agentId==='codex'?'Codex':helper?'Helper':row.agentId==='main'?('Main'):'Operator'
+   staff.push({id:hash(row.key||row.sessionId),helper,role,waiting:row.permissionModePending===true,updated:Number.isFinite(row.activitySummary?.updatedAt)?row.activitySummary.updatedAt:row.lastActivityAt,model:/^[a-z0-9_.:/-]{1,72}$/i.test(row.model)?row.model:null,since:Number.isFinite(row.startedAt)?row.startedAt:null})
+   if(helper)helpers++
+   else sessions++
+  }
+  activity={sessions,helpers,queued,staff,time:Date.now()}
+ }catch{activity=null}
+ finally{reading=false}
+}
+async function health(){
+ try{
+  const result=await cli('health')
+  delete state.gatewayDownAt
+  return result
+ }
+ catch(error){
+  // A CLI error or permissions problem alone is not proof of an outage.
+  const check=await cli('gateway','status').catch(()=>null)
+  if(check?.rpc?.ok===false&&check.port?.status==='free'){
+   state.gatewayDownAt=Date.now()
+   state.ok=false
+  }
+  else delete state.gatewayDownAt
+  throw error
+ }
+}
+let viewed=0
+function normalise(x, jobs=state.jobs){
+ const job=hash(x.jobId)
+ return {id:hash(x.runId||x.jobId+':'+x.ts),job,name:x.jobName||jobs.find(y=>y.id===job)?.name||'Archived job',at:x.runAtMs||x.ts,end:x.ts,duration:x.durationMs,result:x.status,delivery:x.deliveryStatus||'unknown',model:x.model}
+}
+const report=reader(cli,normalise)
+const weeklyArchive=archive(report)
+if(process.env.HQ_ARCHIVE_DIR){
+ setTimeout(weeklyArchive,18000).unref()
+ setInterval(weeklyArchive,6*3600000).unref()
+}
+async function sample(){
+try{
+const [h,j,r]=await Promise.all([health(),cli('cron','list'),cli('cron','runs','--all','--limit','100')])
+const jobs=j.jobs.map(({id,name,state:s={},effectiveAgentId})=>({id:hash(id),name,agent:effectiveAgentId,next:s.nextRunAtMs,active:s.runningAtMs}))
+const runs=r.entries.map(x=>normalise(x,jobs))
+state={...state,jobs,runs:[...new Map(runs.map(x=>[x.id,x])).values()].sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
+setTimeout(sample,Date.now()-viewed<16000?14000:30000)
+}
+const files={'/':'text/html','/state':'application/json'}
+for(const f of ['three.module.min.js','three.core.min.js'])files['/'+f]='text/javascript'
+const fonts={'/dm.woff2':'dm-sans','/space.woff2':'space-grotesk'}
+for(const name of Object.keys(fonts))files[name]='font/woff2'
+const routes=Object.fromEntries('upper basement roof research studio comms infrastructure power storage maintenance satellite weather overview gateway scheduler agents mailroom servers library engineering home'.split(' ').map(id=>['/'+id,'text/html']))
+Object.assign(files,routes)
+for(const kind of ['history','usage','quota'])files['/ledger/'+kind]='application/json'
+files['/loft/shift.css']='text/css'
+files['/loft/floor.mp4']='video/mp4'
+files['/loft/mark.svg']='image/svg+xml'
+files['/loft/loft.css']='text/css'
+for(const f of ['shift','metrics','wrap','life','wings','tower','show','props','belt','kit','main','room','crew','night','fittings','sets','operations','systems','retreat','rooms','campus'])files['/loft/'+f+'.js']='text/javascript'
+function asset(p){
+ if(Object.hasOwn(fonts,p))return './node_modules/@fontsource-variable/'+fonts[p]+'/files/'+fonts[p]+'-latin-wght-normal.woff2'
+ if(Object.hasOwn(routes,p))return './index.html'
+ if(p==='/')return './index.html'
+ return (p.startsWith('/three.')?'./node_modules/three/build':'.')+p
+}
+function listen(host){
+createServer(async(req,res)=>{
+const p=req.url
+if(req.headers.host!==host+':'+port)return res.writeHead(403).end()
+ if((!['none','same-origin'].includes(req.headers['sec-fetch-site']||'none')&&!Object.hasOwn(routes,p)&&p!=='/')|| (req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)||!Object.hasOwn(files,p)||req.method!=='GET')return res.writeHead(403).end()
+if(p==='/loft/floor.mp4'){
+  const clip=readFileSync(new URL(asset(p),import.meta.url))
+  const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
+  const start=range?Number(range[1]):0,end=range?.[2]?Math.min(clip.length-1,Number(range[2])):clip.length-1
+  if(start>end)return res.writeHead(416).end()
+  if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+clip.length)
+  res.writeHead(range?206:200,{'Accept-Ranges':'bytes','Content-Type':'video/mp4','Content-Length':end-start+1,'Cache-Control':'private,max-age=3600'})
+  return res.end(clip.subarray(start,end+1))
+ }
+let payload
+try{
+ if(p.startsWith('/ledger/')){
+  const data=p==='/ledger/history'&&process.env.HQ_ARCHIVE_DIR?await weeklyArchive():await report(p.slice(8))
+  if(!data)return res.writeHead(503,{'Cache-Control':'no-store'}).end()
+  payload=JSON.stringify(data)
+ }else if(p==='/state'){
+  // Sample only while HQ is in use; a slow activity lookup never blocks the feed.
+  viewed=Date.now();void readActivity()
+  const now=Date.now()
+  payload=JSON.stringify({...state,worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<25000?activity:null})
+ }else payload=readFileSync(new URL(asset(p),import.meta.url))
+}catch{
+ return res.writeHead(503,{'Content-Type':'text/plain'}).end('Asset unavailable')
+}
+res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Type':files[p],'Cache-Control':(p.startsWith('/three.')||Object.hasOwn(fonts,p)||p==='/floor.png')?'private,max-age=3600':'no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'"})
+res.end(payload)
+}).listen(port,host)
+}
+listen('127.0.0.1')
+console.log('Local HQ: http://127.0.0.1:'+port+'/overview#shift · Ctrl+C to stop')
+sample()

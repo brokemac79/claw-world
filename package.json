@@ -1,0 +1,1 @@
+{"name":"claw-world","private":true,"type":"module","devDependencies":{"esbuild":"^0.28.2","wrangler":"^4.175.0"},"scripts":{"test":"node --test test/worker.test.mjs hq/test-shift.mjs","preview":"wrangler d1 migrations apply DB --local && wrangler dev --local --ip 127.0.0.1 --port 18817","edition":"node scripts/edition.mjs","build":"node scripts/package.mjs"}}

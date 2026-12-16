@@ -1,0 +1,13 @@
+/site/
+/screens/
+node_modules/
+.wrangler/
+.env*
+.dev.vars*
+*.key
+*.db*
+*.sqlite*
+*.tar
+pair.json
+__pycache__/
+*.log

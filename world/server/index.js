@@ -1,0 +1,259 @@
+import {refresh} from './feed.mjs'
+const day=86400000,minute=60000
+const encode=s=>new TextEncoder().encode(s)
+const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+const random=n=>crypto.getRandomValues(new Uint8Array(n))
+const key=()=>b64(random(32))
+const hash=async str=>b64(await crypto.subtle.digest('SHA-256',encode(str)))
+async function identity(secret,id){
+ const h=await crypto.subtle.importKey('raw',encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+ return b64(await crypto.subtle.sign('HMAC',h,encode('github:'+id)))
+}
+function fail(status,message){throw Object.assign(new Error(message),{status})}
+const json=(body,status=200)=>Response.json(body,{status,headers:{'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}})
+async function body(req){
+ if(req.headers.get('content-type')!=='application/json')fail(415,'Expected JSON')
+ let raw=''
+ if(req.body)for await(const bytes of req.body){
+  if(bytes.length+raw.length>1024)fail(413,'Request too large')
+  raw+=String.fromCharCode(...bytes)
+ }
+ try{
+  const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(raw,c=>c.charCodeAt(0))))
+  if(x&&Object.getPrototypeOf(x)===Object.prototype)return x
+ }catch{}
+ fail(400,'Invalid request')
+}
+function schema(data,fields=[]){
+ if(Object.keys(data).length!==fields.length||fields.some(k=>!Object.hasOwn(data,k)))fail(400,'Unexpected fields')
+}
+const revoked='code=NULL,deadline=NULL,beacon=NULL,paused=0,simulated=0,lastBeat=NULL,signalConsent=NULL'
+const hidden=revoked+',listed=0,listingConsent=NULL,slot=NULL,plot=lower(hex(randomblob(12)))'
+const active='listed=1 AND suspended=0 AND coalesce(lastBeat,listingConsent)>?'
+const ids=s=>String(s||'').split(/[, ]+/).filter(Boolean)
+function presence(r,now){
+ if(r.paused||!r.signalConsent)return 'private'
+ if(!r.lastBeat)return 'waiting'
+ const age=now-r.lastBeat
+ return age<30*minute?'online':age<day?'recent':age<7*day?'offline':'dormant'
+}
+export async function handle(req,env,ctx,request=fetch,now=Date.now()){
+ const url=new URL(req.url),path=url.pathname,origin=url.origin,get=req.method==='GET',post=req.method==='POST'
+ if(!path.startsWith('/api/')&&!path.startsWith('/auth/'))return env.ASSETS.fetch(req)
+ const db=env.DB
+ const stmt=(q,...v)=>v.length?db.prepare(q).bind(...v):db.prepare(q)
+ const first=(...a)=>stmt(...a).first(),run=(...a)=>stmt(...a).run()
+ const all=async(...a)=>(await stmt(...a).all()).results
+ const originHeader=req.headers.get('origin')
+ if(originHeader!==null&&originHeader!==origin)fail(403,'Wrong origin')
+ if(!get&&!post)fail(405,'Method not allowed')
+ const device=['/api/beat','/api/exchange','/api/revoke'].includes(path)
+ if(post&&!device&&originHeader!==origin)fail(403,'Same origin required')
+ if(device&&(originHeader!==null||req.headers.has('cookie')||!post))fail(403,'Connector only')
+ const trial=(env.WORLD_MODE??'preview')==='preview'
+ const cutoff=now-30*day
+ // Leased housekeeping. All sensitive reads also check expiry inline.
+ const init=async()=>{await run('INSERT OR IGNORE INTO wire (id) VALUES (1)')}
+ let meta=await first('SELECT * FROM wire WHERE id=1')
+ if(!meta){await init();meta=await first('SELECT * FROM wire WHERE id=1')}
+ if(meta.swept<now-minute&&await first('UPDATE wire SET swept=? WHERE id=1 AND swept<? RETURNING id',now,now-minute)){
+  await db.batch([
+   ...['owners','flows','sessions','limits'].map(table=>stmt('DELETE FROM '+table+' WHERE expires<=?',now)),
+   stmt('DELETE FROM reports WHERE filed<=?',cutoff),
+   stmt('UPDATE owners SET code=NULL,deadline=NULL WHERE deadline<=?',now),
+   stmt('UPDATE owners SET '+hidden+' WHERE listed=1 AND coalesce(lastBeat,listingConsent)<=?',cutoff)
+  ])
+ }
+ if(get&&path==='/api/wire'){
+  if(meta.retry<=now){
+   const work=refresh(db,now,request)
+   if(meta.data)ctx.waitUntil(work)
+   else{await work;meta=await first('SELECT data FROM wire WHERE id=1')}
+  }
+  return meta.data?json(JSON.parse(meta.data)):json({cached:false})
+ }
+ const {WORLD_CLIENT_ID:clientId,WORLD_CLIENT_SECRET:secret,WORLD_IDENTITY_KEY:pepper,WORLD_CONTACT:contact=''}=env
+ const admins=ids(env.WORLD_ADMIN_IDS),invites=ids(env.WORLD_ALLOW_IDS)
+ if(!trial){
+  if(env.WORLD_MODE!=='github'||env.WORLD_ORIGIN!==origin||url.protocol!=='https:'||!clientId||!secret||!contact||!pepper||pepper.length<32||
+   !admins.length||![...admins,...invites].every(x=>/^[1-9]\d*$/.test(x))||
+   (invites.length?env.WORLD_ACCESS==='open'||admins.some(a=>!invites.includes(a)):env.WORLD_ACCESS!=='open'))fail(503,'Registration not configured.')
+  const fp=await identity(pepper,'world')
+  let row=await first('SELECT fingerprint FROM identity WHERE id=1')
+  if(!row){
+   await run('INSERT OR IGNORE INTO identity(id,fingerprint) VALUES (1,?)',fp)
+   row=await first('SELECT fingerprint FROM identity WHERE id=1')
+  }
+  if(row.fingerprint!==fp)fail(503,'Check the World identity key.')
+ }
+ const allowed=await Promise.all(invites.map(id=>identity(pepper,id)))
+ const permitted=id=>!allowed.length||allowed.includes(id)
+ const isAdmin=async id=>!trial&&(await Promise.all(admins.map(v=>identity(pepper,v)))).includes(id)
+ const domain=trial?'expires>?':'expires IS NULL'
+ const domainArgs=trial?[now]:[]
+ const visible=r=>{
+  const state=presence(r,now)
+  return {plot:r.plot,alias:r.alias,city:r.city,style:r.style,tint:r.tint,greeting:r.greeting,slot:r.slot,state,online:state==='private'?null:state==='online',simulated:!!r.simulated}
+ }
+ const mine=async r=>({...visible(r),admin:await isAdmin(r.owner),listed:!!r.listed,paused:!!r.paused,suspended:!!r.suspended,paired:!!r.beacon||!!r.simulated,listingConsent:r.listingConsent,signalConsent:r.signalConsent,policy:'one-world-1'})
+ if(get&&path==='/api/directory'){
+  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,simulated FROM owners WHERE '+active+' AND '+domain+' ORDER BY plot',cutoff,...domainArgs)
+  return json(rows.map(visible))
+ }
+ async function rate(scope,max){
+  const id=await hash(scope+':'+Math.floor(now/minute))
+  const limit=await first('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET n=n+1 RETURNING n',id,now+minute)
+  if(limit.n>max)fail(429,'Try again in a minute.')
+ }
+ const read=name=>req.headers.get('cookie')?.split(/; */).find(v=>v.startsWith(name+'='))?.slice(name.length+1)||''
+ const bearer=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.get('authorization')||'')?.[1]||''
+ const sid=await hash(trial?bearer:read('__Host-cw_session'))
+ const headers=new Headers({'Cache-Control':'no-store','Referrer-Policy':'no-referrer'})
+ const cookie=(name,v,seconds)=>headers.append('Set-Cookie','__Host-cw_'+name+'='+v+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+seconds)
+ const redirect=to=>{headers.set('Location',to);return new Response(null,{status:303,headers})}
+ async function login(id){
+  const token=key(),expires=now+(trial?2:8)*60*minute
+  await db.batch([
+   stmt('INSERT INTO owners(owner,plot,expires) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING',id,key().slice(0,18),trial?expires:null),
+   stmt('DELETE FROM sessions WHERE sid=?',sid),
+   stmt('INSERT INTO sessions VALUES(?,?,?)',await hash(token),id,expires)
+  ])
+  if(!trial)cookie('session',token,28800)
+  return token
+ }
+ const redirect_uri=origin+'/auth/callback'
+ if(get&&!trial&&path==='/auth/github'){
+  await rate('oauth',60)
+  const state=key(),verifier=key(),browser=key()
+  await run('INSERT INTO flows VALUES(?,?,?,?)',await hash(state),await hash(browser),verifier,now+10*minute)
+  cookie('login',browser,600)
+  return redirect('https://github.com/login/oauth/authorize?'+new URLSearchParams({client_id:clientId,redirect_uri,state,scope:'',code_challenge:await hash(verifier),code_challenge_method:'S256'}))
+ }
+ if(get&&!trial&&path==='/auth/callback'){
+  const code=url.searchParams.get('code')
+  const flow=await first('DELETE FROM flows WHERE state=? AND browser=? AND expires>? RETURNING verifier',await hash(url.searchParams.get('state')||''),await hash(read('__Host-cw_login')),now)
+  if(!flow)return redirect('/#expired')
+  cookie('login','',0)
+  if(!code)return redirect('/#cancelled')
+  try{
+   async function call(url,opts){
+    const res=await request(url,{...opts,signal:AbortSignal.timeout(10000),redirect:'error'})
+    if(!res.ok)throw Error()
+    return res.json()
+   }
+   const result=await call('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({client_id:clientId,client_secret:secret,code,redirect_uri,code_verifier:flow.verifier})})
+   if(!result.access_token||result.scope)throw Error()
+   const {id}=await call('https://api.github.com/user',{headers:{'User-Agent':'Claw-World-One',Authorization:'Bearer '+result.access_token,Accept:'application/vnd.github+json'}})
+   if(!Number.isSafeInteger(id)||id<1)throw Error()
+   const user=await identity(pepper,String(id))
+   if(!permitted(user))return redirect('/#denied')
+   await login(user)
+   return redirect('/#mine')
+  }catch{return redirect('/#failed')}
+ }
+ if(device){
+  if(trial)fail(403,'No real connectors in preview.')
+  if(path==='/api/exchange'){
+   await rate('exchange',60)
+   const data=await body(req);schema(data,['code'])
+   if(typeof data.code!=='string'||!/^([A-F0-9]{4}-){2}[A-F0-9]{4}$/.test(data.code))fail(400,'Check the code.')
+   const code=await hash(data.code),token=key()
+   const u=await first('SELECT owner FROM owners WHERE expires IS NULL AND code=?',code)
+   if(!u||!permitted(u.owner)||!await first('UPDATE owners SET code=NULL,deadline=NULL,beacon=?,lastBeat=NULL,paused=0,signalConsent=? WHERE owner=? AND code=? AND deadline>? AND '+active+' RETURNING owner',await hash(token),now,u.owner,code,now,cutoff))fail(410,'Code expired or already used.')
+   return json({token,origin})
+  }
+  if(!bearer||req.body&&!(await req.body.getReader().read()).done)fail(400,'Empty device signal only')
+  const token=await hash(bearer)
+  const u=await first('SELECT owner,paused FROM owners WHERE beacon=? AND expires IS NULL AND '+active,token,cutoff)
+  if(!u||!permitted(u.owner))fail(401,'Pairing inactive')
+  if(path==='/api/revoke')await run('UPDATE owners SET '+revoked+' WHERE beacon=?',token)
+  else{
+   await rate('device:'+u.owner,6)
+   if(u.paused)fail(409,'Paused')
+   if(!await first('UPDATE owners SET lastBeat=? WHERE beacon=? AND paused=0 AND '+active+' RETURNING owner',now,token,cutoff))fail(401,'No longer paired')
+  }
+  return json({ok:true})
+ }
+ if(post&&trial&&path==='/api/trial'){
+  await rate('trial',20);schema(await body(req))
+  if((await first('SELECT count(*) AS n FROM owners WHERE expires IS NOT NULL')).n>=100)fail(429,'Preview full')
+  return json({token:await login(key())})
+ }
+ const data=post?await body(req):null
+ const guard='owner IN (SELECT owner FROM sessions WHERE sid=? AND expires>?) AND '+domain
+ const params=[sid,now,...domainArgs]
+ let r=await first('SELECT * FROM owners WHERE '+guard,...params)
+ if(r&&!permitted(r.owner))r=null
+ if(r?.listed&&(r.lastBeat??r.listingConsent)<=cutoff){
+  await run('UPDATE owners SET '+hidden+' WHERE '+guard+' AND coalesce(lastBeat,listingConsent)<=?',...params,cutoff)
+  r=await first('SELECT * FROM owners WHERE '+guard,...params)
+ }
+ if(get&&path==='/api/me')return json({mode:trial?'trial':'github',restricted:false,contact,me:r?await mine(r):null})
+ if(!r)fail(401,'Sign in first')
+ if(get&&path==='/api/export')return json({identity:r.owner,...await mine(r),lastBeat:r.lastBeat,reports:await all('SELECT reason,filed FROM reports WHERE reporter=?',r.owner)})
+ if(get&&path==='/api/review'){
+  if(!await isAdmin(r.owner))fail(403,'Moderators only')
+  return json(await all('SELECT o.plot,o.alias,o.suspended,q.reason,count(q.subject) AS reports FROM owners o LEFT JOIN reports q ON o.owner=q.subject WHERE q.subject IS NOT NULL OR o.suspended=1 GROUP BY o.owner,q.reason'))
+ }
+ if(!post)fail(404,'Not found')
+ await rate('user:'+r.owner,40)
+ const change=async (set,v=[],condition='1')=>{
+  if(!await first('UPDATE owners SET '+set+' WHERE '+guard+' AND '+condition+' RETURNING owner',...v,...params))fail(409,'Refresh and check your settings.')
+ }
+ if(path==='/api/save'){
+  schema(data,['alias','city','style','tint','greeting','listed'])
+  const {alias,city,style,tint,greeting,listed}=data
+  if(typeof alias!=='string'||!/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,21}$/u.test(alias)||alias.trim()!==alias||typeof listed!=='boolean'||[city,style,tint,greeting].some((v,i)=>!Number.isInteger(v)||v<0||v>=[54,3,5,5][i]))fail(400,'Use 1–22 letters, numbers, spaces, hyphens or underscores.')
+  const fields='alias=?,city=?,style=?,tint=?,greeting=?,'
+  const vals=[alias,city,style,tint,greeting]
+  if(listed){
+   if(r.suspended)fail(403,'Listing suspended')
+   // Allocation and listing are a single write, even under simultaneous claims.
+   const slot='CASE WHEN city=? AND slot IS NOT NULL THEN slot ELSE (SELECT min(n) FROM (SELECT 0 n UNION ALL SELECT slot+1 FROM owners WHERE city=? AND slot IS NOT NULL) WHERE n NOT IN (SELECT slot FROM owners WHERE city=? AND slot IS NOT NULL)) END'
+   await change(fields+'listed=1,listingConsent=?,slot='+slot,[...vals,now,city,city,city],'suspended=0')
+  }else await change(fields+hidden,vals)
+ }else if(path==='/api/report'&&!trial){
+  schema(data,['plot','reason'])
+  if(typeof data.plot!=='string'||!['Impersonation','Offensive name','Spam'].includes(data.reason)||r.suspended)fail(400,'Invalid report')
+  await rate('report:'+r.owner,5)
+  if(!await first('INSERT OR REPLACE INTO reports SELECT ?,owner,?,? FROM owners WHERE plot=? AND owner!=? AND expires IS NULL AND '+active+' RETURNING subject',r.owner,data.reason,now,data.plot,r.owner,cutoff))fail(400,'Not reportable')
+ }else if(path==='/api/moderate'&&!trial){
+  if(!await isAdmin(r.owner))fail(403,'Moderators only')
+  schema(data,['plot','action'])
+  if(typeof data.plot!=='string'||!['dismiss','suspend','restore'].includes(data.action))fail(400,'Invalid action')
+  const u=await first('SELECT owner FROM owners WHERE plot=? AND expires IS NULL',data.plot)
+  if(!u||u.owner===r.owner)fail(400,'Unavailable')
+  const ops=[stmt('DELETE FROM reports WHERE subject=?',u.owner)]
+  if(data.action!=='dismiss')ops.push(stmt('UPDATE owners SET '+(data.action==='suspend'?hidden+',suspended=1':'suspended=0')+' WHERE owner=?',u.owner))
+  await db.batch(ops)
+ }else if(trial&&path==='/api/simulate'){
+  schema(data,['code'])
+  if(typeof data.code!=='string'||!await first('UPDATE owners SET simulated=1,paused=0,code=NULL,deadline=NULL,signalConsent=?,lastBeat=? WHERE code=? AND deadline>? AND listed=1 AND '+guard+' RETURNING owner',now,now,await hash(data.code),now,...params))fail(410,'Invalid trial code')
+ }else{
+  schema(data)
+  if(path==='/api/delete'||path==='/api/logout'){
+   if(trial||path==='/api/delete')await run('DELETE FROM owners WHERE '+guard,...params)
+   else await db.batch([stmt('UPDATE owners SET code=NULL,deadline=NULL WHERE '+guard,...params),stmt('DELETE FROM sessions WHERE sid=?',sid)])
+   if(!trial)cookie('session','',0)
+   headers.set('Content-Type','application/json')
+   return new Response('{"ok":true}',{headers})
+  }
+  if(path==='/api/pair'){
+   await rate('codes:'+r.owner,6)
+   const code=Array.from(random(6),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join('-')
+   await change('code=?,deadline=?',[await hash(code),now+600000],'listed=1 AND suspended=0')
+   return json({code,origin,expiresIn:600})
+  }else if(path==='/api/cancel')await change('code=NULL,deadline=NULL')
+  else if(path==='/api/disconnect')await change(revoked)
+  else if(trial&&path==='/api/light')await change('lastBeat=?',[now],'simulated=1 AND paused=0')
+  else if(path==='/api/pause'||path==='/api/resume')await change('code=NULL,deadline=NULL,paused=?,lastBeat=NULL,listingConsent=?',[+(path==='/api/pause'),now],'(beacon IS NOT NULL OR simulated=1)')
+  else fail(400,'Unknown action')
+ }
+ return json({ok:true})
+}
+export default {
+ async fetch(req,env,ctx){
+  try{return await handle(req,env,ctx)}
+  catch(e){return json({error:e.status?e.message:'Service unavailable'},e.status||500)}
+ }
+}

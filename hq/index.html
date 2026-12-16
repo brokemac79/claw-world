@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f1b">
+<title>Claw HQ</title>
+<link rel="icon" href="/loft/mark.svg">
+<link rel="stylesheet" href="/loft/loft.css">
+<link rel="stylesheet" href="/loft/shift.css">
+</head>
+<body>
+<canvas id="hills" aria-hidden="true"></canvas>
+<header>
+ <a href="/" class="brand"><img src="/loft/mark.svg" width="38" height="38" alt="">Claw HQ</a>
+ <a class="rooms" href="/overview" aria-label="All rooms"><i data-icon="grid"></i>All rooms</a>
+ <div id="siblings" hidden><a id="back" aria-label="Previous room">‹</a><a id="forward" aria-label="Next room">›</a></div>
+ <div id="connection" class="tag"><span id="feed">Connecting</span><time id="time"></time></div>
+ <label class="theme" title="Crew appearance"><i data-icon="user"></i><select id="theme" aria-label="Crew"><option value="Claw">Claw crew</option><option value="Ant">Ant crew</option><option value="Robot">Robot crew</option><option value="Minimal">Minimal</option></select><i data-icon="down"></i></label>
+ <button id="ambient" title="Hide controls (F)" aria-label="Focus mode" aria-pressed="false"><i data-icon="expand"></i></button>
+</header>
+<main>
+ <div id="heading"><div class="eyebrow"></div><h1></h1></div>
+ <div id="stage">
+  <canvas id="scene" aria-label="3D mailroom. Drag to look around, use the camera buttons for close-ups."></canvas>
+  <div id="map" hidden></div>
+  <div id="loading" role="status">Lighting the rooms…</div>
+ </div>
+ <div id="cams" aria-label="Camera views">
+  <button data-view="room" title="Whole room" aria-label="Whole room"><i data-icon="cube"></i></button>
+  <button data-view="mail" title="Follow courier" aria-label="Follow courier"><i data-icon="user"></i></button>
+  <button data-view="desk" title="Sorting desk" aria-label="Sorting desk"><i data-icon="monitor"></i></button>
+  <button data-view="gate" title="Delivery scanner" aria-label="Delivery scanner"><i data-icon="mail"></i></button>
+ </div>
+ <div id="lens">
+  <button id="plus" aria-label="Zoom in"><i data-icon="plus"></i></button>
+  <button id="minus" aria-label="Zoom out"><i data-icon="minus"></i></button>
+  <button id="reset" title="Reset camera" aria-label="Reset camera"><i data-icon="reset"></i></button>
+ </div>
+</main>
+<footer>
+ <div id="console">
+  <div class="seal"><i data-icon="mail"></i></div>
+  <button id="summary" title="Inspect selected run">
+   <small id="context">Waiting for a snapshot</small>
+   <strong id="job">Delivery log</strong>
+   <span id="outcome"></span>
+  </button>
+  <div class="actions">
+   <button id="live" hidden>Latest</button>
+   <button id="play" disabled><i data-icon="play"></i><span>Replay</span></button>
+   <button id="inspect"><i data-icon="log"></i>Run log</button>
+  </div>
+ </div>
+</footer>
+<div hidden id="film">Replay</div>
+<button hidden id="exit" aria-label="Exit focus"><i data-icon="expand"></i></button>
+<dialog id="drawer">
+ <div class="dhead"><h2>Delivery log</h2><button id="close" aria-label="Close log"><i data-icon="x"></i></button></div>
+ <button id="watch">▶ Watch shift</button>
+<input type="range" id="seek" aria-label="Run history, oldest to newest" min="0" max="0" hidden>
+<article id="detail"></article>
+ <div id="notice" role="status"></div>
+ <input type="search" id="filter" placeholder="Find a run…" aria-label="Filter runs">
+ <div id="list"></div>
+</dialog>
+<script type="module" src="/loft/main.js"></script>
+</body>
+</html>

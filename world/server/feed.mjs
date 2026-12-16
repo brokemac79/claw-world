@@ -1,0 +1,41 @@
+// Public endpoints only. Never forward user credentials, IPs, query strings or cookies.
+const base='https://api.github.com/repos/openclaw/openclaw'
+const short=(x,n=160)=>String(x||'').replace(/[\x00-\x1f]/g,' ').trim().slice(0,n)
+const at=s=>Date.parse(s)||0
+export async function readFeed(request=fetch,now=Date.now()){
+ async function get(path){
+  const res=await request(base+path,{headers:{'user-agent':'Claw-World-Wire','accept':'application/vnd.github+json'},redirect:'error',signal:AbortSignal.timeout(7000)})
+  if(!res.ok)throw Error('Public data unavailable')
+  return res.json()
+ }
+ const [r,issues,merged,community]=await Promise.all([
+  get('/releases/latest'),get('/issues?state=all&sort=updated&per_page=18').catch(()=>[]),
+  get('/pulls?state=closed&sort=updated&direction=desc&per_page=15').catch(()=>[]),get('').catch(()=>null)
+ ])
+ if(!/^v?[\w.+-]{1,36}$/.test(r.tag_name)||!at(r.published_at)||r.draft||r.prerelease)throw Error('Invalid release')
+ const release={tag:r.tag_name,at:at(r.published_at),notes:(r.body||'').split('\n').filter(s=>/^[-*] /.test(s)).slice(0,3).map(s=>short(s.slice(2).replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*`]/g,''),240))}
+ const version=r.tag_name.replace(/^v/,'')
+ if(/^\d{4}\.\d+\.\d+(?:-\d+)?$/.test(version)){
+  try{
+   const raw=await request('https://raw.githubusercontent.com/openclaw/openclaw/main/CHANGELOG/'+version+'.md',{headers:{'user-agent':'Claw-World-Wire'},redirect:'error',signal:AbortSignal.timeout(5000)})
+   if(raw.ok){
+    const lines=(await raw.text()).split('\n')
+    const summary=lines.find(x=>x.startsWith('OpenClaw '+version+' '))
+    const changes=lines.filter(x=>x.startsWith('- ')).slice(0,summary?2:3).map(x=>short(x.slice(2).replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*`]/g,''),270))
+    if(changes.length)release.notes=[...(summary?[short(summary,340)]:[]),...changes]
+   }
+  }catch{/* GitHub's own release text remains available */}
+ }
+ const summarise=x=>({id:x.number,title:short(x.title),opened:at(x.created_at),closed:at(x.closed_at),merged:at(x.merged_at||x.pull_request?.merged_at),state:x.state==='open'?'open':'closed',kind:x.pull_request||x.merged_at?'PR':'Issue'})
+ const list=xs=>Array.isArray(xs)?xs.filter(x=>Number.isSafeInteger(x?.number)&&x.number>0&&x.title).map(summarise):[]
+ return {at:now,release,items:list(issues),merges:list(merged).filter(x=>x.merged),community:community?{stars:community.stargazers_count,forks:community.forks_count}:null}
+}
+export async function refresh(db,now=Date.now(),request=fetch){
+ // A single global refresh lease for all visitors; retain the last known good edition.
+ const lease=await db.prepare('UPDATE wire SET retry=? WHERE id=1 AND retry<=? RETURNING id').bind(now+300000,now).first()
+ if(!lease)return
+ try{
+  const data=await readFeed(request,now)
+  await db.prepare('UPDATE wire SET data=?, retry=? WHERE id=1').bind(JSON.stringify(data),now+600000).run()
+ }catch{/* the client labels cached and archived editions */}
+}
