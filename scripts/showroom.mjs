@@ -1,0 +1,73 @@
+// Build once on Node 24; the resulting file runs in a browser without a server.
+// No recursive file copying, server inputs, local layout, private API or World.
+import { build } from 'esbuild'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { createHash } from 'node:crypto'
+import { catalogue } from '../hq/atelier/catalogue.js'
+
+const read = (path) => readFile(path, 'utf8')
+const uri = async (path, type) => 'data:' + type + ';base64,' + (await readFile(path)).toString('base64')
+const art = {}
+for (const path of [
+  '/atelier/windows.webp',
+  ...catalogue.map((c) => '/atelier/thumbs/' + c.id + '.webp'),
+])
+  art[path] = await uri('hq' + path, 'image/webp')
+art['/loft/mark.svg'] = await uri('hq/loft/mark.svg', 'image/svg+xml')
+const { outputFiles } = await build({
+  entryPoints: ['hq/atelier/app.js'],
+  bundle: true,
+  write: false,
+  platform: 'browser',
+  format: 'iife',
+  minify: true,
+  plugins: [
+    {
+      name: 'local-three',
+      setup(b) {
+        b.onResolve({ filter: /^\/three\.module\.min\.js$/ }, () => ({
+          path: resolve('hq/node_modules/three/build/three.module.min.js'),
+        }))
+      },
+    },
+  ],
+})
+const code = 'window.showroomArt=' + JSON.stringify(art) + ';\n' + outputFiles[0].text
+if (/<\/script/i.test(code)) throw Error('Unsafe script delimiter')
+const digest = createHash('sha256').update(code).digest('base64')
+const policy =
+  "default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-" +
+  digest +
+  "'"
+let css = (await read('hq/atelier/style.css')).replaceAll(
+  '/atelier/windows.webp',
+  art['/atelier/windows.webp'],
+)
+const credits = [await read('LICENSE'), await read('hq/node_modules/three/LICENSE')]
+for (const name of ['space-grotesk', 'dm-sans']) {
+  const dir = 'hq/node_modules/@fontsource-variable/' + name
+  const font = await uri(dir + '/files/' + name + '-latin-wght-normal.woff2', 'font/woff2')
+  css = css.replace('/' + name.split('-')[0] + '.woff2', font)
+  credits.push(await read(dir + '/LICENSE'))
+}
+const html = (await read('hq/atelier/index.html'))
+  .replace('<html ', '<html data-demo data-offline ')
+  .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '">')
+  .replaceAll('/loft/mark.svg', art['/loft/mark.svg'])
+  .replace('<link rel="stylesheet" href="/atelier/style.css" />', () => '<style>' + css + '</style>')
+  .replace('<script type="module" src="/atelier/app.js"></script>', '')
+  .replace(
+    '</body>',
+    () =>
+      '<template id="licences">' +
+      credits.join('\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
+      '</template><script>' +
+      code +
+      '</script></body>',
+  )
+if (!html.includes(code) || !html.includes(css) || !html.includes('data-demo data-offline'))
+  throw Error('Showroom template changed')
+await mkdir('screens', { recursive: true })
+await writeFile('screens/Claw-HQ.html', html)
+console.log('Standalone fictional showroom: screens/Claw-HQ.html')

@@ -43,7 +43,7 @@ try:
         def click(name):
             a.get_by_role("button", name=name, exact=True).first.click()
 
-        click("Building")
+        click("Street model")
         click("House & resident")
         a.get_by_label("Building name").fill("Lantern House")
         a.get_by_label("Resident name").fill("Scout")
@@ -51,7 +51,7 @@ try:
         a.get_by_label("Light ·").select_option("Night")
         click("Save appearance")
         a.reload()
-        click("Building")
+        click("Street model")
         expect(a.locator("#hint")).to_contain_text("Scout")
         expect(a.locator(".directory .pending")).to_have_count(2)
         expect(a.locator("#desk")).not_to_contain_text("Needs you · 2")
@@ -73,7 +73,7 @@ try:
           e.dispatchEvent(new MouseEvent('click',{clientX:b.left+b.width*.33,clientY:b.top+b.height*.3}))
         }""")
         expect(a.get_by_role("button",name="Enter Newsroom")).to_be_visible()
-        click("Building")
+        click("Street model")
         for w in [320, 390, 640, 641, 960, 961, 1440]:
             a.set_viewport_size(dict(width=w, height=880))
             assert a.evaluate("document.documentElement.scrollWidth<=innerWidth"), w

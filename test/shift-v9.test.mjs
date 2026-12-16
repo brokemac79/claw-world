@@ -69,17 +69,20 @@ test('one-room exhibit strips owner state, rejects extra fields and never applie
   assert.deepEqual(r.sources, [])
 })
 
-import { sample, showroom, demoBindings } from '../hq/atelier/sample.js'
-import { layout } from '../hq/atelier/catalogue.js'
+import { sample, londonStarter } from '../hq/atelier/sample.js'
+import { wings } from '../hq/atelier/wings.js'
 test('showroom uses six real fixture bindings, with no fallback when removed', () => {
-  const rooms = layout(showroom)
-  for (const r of rooms)
-    if (Object.hasOwn(demoBindings, r.type)) r.sources = ['job:sample' + demoBindings[r.type]]
+  const rooms = londonStarter()
+  assert.equal(rooms.length, 17)
+  assert.deepEqual(
+    wings(rooms)[0].decks.map((d) => d.rooms.length),
+    [2, 3, 8, 4],
+  )
   const { rows } = shift(training(), true)
   const jobs = sample().jobs
   for (const r of rows) assert.equal(jobs.find((j) => j.id === r.job)?.name, r.name)
   assert.deepEqual(
-    rows.map((r) => destinations(r, rooms).map((d) => d.type)),
+    rows.map((r) => destinations(r, rooms)[0].type),
     [
       'weather',
       'research',
@@ -89,13 +92,17 @@ test('showroom uses six real fixture bindings, with no fallback when removed', (
       'home',
       'library',
       'weather',
-      'project',
+      'comms',
       'research',
       'engineering',
-    ].map((type) => [type]),
+    ],
   )
   rooms.find((r) => r.type === 'engineering').sources = []
-  assert.deepEqual(destinations(rows.at(-1), rooms), [])
+  // Broad feeds remain, but never silently restore the missing assignment.
+  assert.deepEqual(
+    destinations(rows.at(-1), rooms).map((r) => r.type),
+    ['scheduler', 'maintenance', 'mailroom'],
+  )
 })
 test('overlaps, missing or invalid starts and stable ties play chronologically', () => {
   const a = { id: 'a', at: 3, end: 5 },
@@ -151,4 +158,34 @@ test('duration ends at the last cue, including finish-only shifts', () => {
   assert.equal(playbackMs([{ end: 1 }]), 0)
   assert.equal(playbackMs([{ end: 1 }, { end: 2 }]), 3200)
   assert.equal(playbackMs([{ at: 1, end: 2 }]), 1800)
+})
+
+test('district projects visible instance keys once, even with hidden duplicates and overflow', () => {
+  const all = Array.from({ length: 100 }, (_, i) => ({
+    key: 'k' + i,
+    floor: i < 20 ? 0 : (i % 26) - 1,
+    hidden: i % 9 === 0,
+  }))
+  const pages = wings(all)
+  const keys = pages.flatMap((p) => p.faces.flat(2)).filter(Boolean)
+  assert.deepEqual(
+    keys.sort(),
+    all
+      .filter((r) => !r.hidden)
+      .map((r) => r.key)
+      .sort(),
+  )
+  for (const p of pages) for (const d of p.decks) assert.ok(d.rooms.every((r) => r.floor === d.floor))
+  assert.deepEqual(wings([]), [])
+  const rooms = londonStarter()
+  const byKey = (k) => rooms.find((r) => r.key === k)?.type || null
+  assert.deepEqual(
+    wings(rooms)[0].faces.map((f) => f.flat().map(byKey)),
+    [
+      ['infrastructure', null, 'power', null, null, 'storage', null, 'maintenance'],
+      ['gateway', 'scheduler', 'agents', 'mailroom', 'servers', 'library', 'engineering', 'home'],
+      ['research', null, 'studio', null, 'comms', null],
+      ['satellite', null, null, 'weather'],
+    ],
+  )
 })

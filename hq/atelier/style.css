@@ -1026,7 +1026,7 @@ input[type='checkbox'] {
   overflow: hidden;
   mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
 }
-.district.tall {
+body:not(.quiet) .district.tall {
   width: 100%;
 }
 .district .exterior {
@@ -1557,5 +1557,414 @@ input[type='checkbox'] {
   }
   .caption h3 {
     font-size: 21px;
+  }
+}
+
+/* The London shot gets the entire viewport. Keep all controls off the tower. */
+.visiting > :is(header, main, #notice) {
+  display: none;
+}
+.visiting {
+  overflow: hidden;
+}
+#panorama {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #070f1c;
+  color: #fff6e6;
+}
+.arrival,
+.rail,
+.lift-keys,
+.landing-key,
+.room-sign {
+  display: flex;
+  align-items: center;
+}
+.arrival {
+  gap: 12px;
+  padding: 12px clamp(16px, 3vw, 60px);
+  border-bottom: 1px solid #ffffff1c;
+}
+#address {
+  border-left: 1px solid #ffffff26;
+  padding: 6px 22px;
+  font-size: 14px;
+  color: #c9d4e4;
+  white-space: pre;
+}
+#source {
+  margin-left: auto;
+  font-size: 13px;
+  color: #ffdc99;
+}
+#source:before {
+  content: '●';
+  color: #ffce7b;
+  text-shadow: 0 0 9px #ffac38;
+  margin-right: 7px;
+}
+#panorama #replay {
+  margin: 0;
+  background: #88f1d0;
+  color: #092420;
+  font: 700 15px DM;
+  padding: 10px 16px;
+  white-space: nowrap;
+  border-color: transparent;
+}
+#panorama #replay small {
+  display: none;
+}
+.vista {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 55%, #365473, #0a182a 75%);
+  touch-action: none;
+  user-select: none;
+}
+.vista canvas,
+.landings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vista canvas {
+  pointer-events: none;
+}
+.lighting {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  border: 1px solid #ffcc6d66;
+  background: #051021ed;
+  color: #ffcf85;
+  border-radius: 12px;
+  padding: 10px 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.window {
+  background: none;
+  border: 0;
+  min-width: 0;
+  min-height: 0;
+  position: absolute;
+  transform-origin: 0 0;
+  padding: 0;
+  cursor: zoom-in;
+  --signal: #bed0de;
+}
+.window[data-state='error'] {
+  --signal: #ff7759;
+}
+.window[data-state='pending'] {
+  --signal: #ffcb64;
+}
+.window[data-state='running'],
+.window[data-state='completed'] {
+  --signal: #7cf9cf;
+}
+.window:is(:hover, :focus-visible) {
+  outline: 2px solid #ffce78;
+  outline-offset: -1px;
+  background: #ffc05712;
+}
+.room-sign {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  max-width: 99%;
+  gap: 4px;
+  background: #081528ed;
+  font: 700 clamp(9px, 1.42cqh, 14px) Space;
+  border-radius: 2px;
+  padding: 1px 4px;
+  color: #fff4d6;
+  white-space: nowrap;
+}
+.room-sign b {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.room-sign:before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 8px var(--signal);
+}
+.room-sign em {
+  display: none;
+  font: 500 13px DM;
+  color: var(--signal);
+}
+.lift-keys {
+  position: absolute;
+  left: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.landing-key {
+  padding: 4px 12px 4px 4px;
+  gap: 10px;
+  font: 700 13px Space;
+  background: #081726eb;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  --tier: #8ceecb;
+}
+.landing-key[data-level='R'] {
+  --tier: #9ae1ff;
+}
+.landing-key[data-level='1'] {
+  --tier: #f2bc7a;
+}
+.landing-key[data-level='B'] {
+  --tier: #bfacf7;
+}
+.landing-key b {
+  display: grid;
+  place-items: center;
+  color: var(--tier);
+  font-size: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--tier) 50%, #17283b);
+  background: linear-gradient(#233044, #0a1622);
+  box-shadow: inset 0 0 0 3px #081221;
+}
+.landing-key:hover b {
+  background: var(--tier);
+  color: #0c1726;
+}
+.rail {
+  margin: 6px auto 9px;
+  max-width: 98%;
+  padding: 6px 10px;
+  gap: 6px;
+  background: #102030;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.rail button {
+  font-size: 14px;
+  padding: 7px 10px;
+  min-height: 36px;
+}
+.rail .lens {
+  font: 700 19px Space;
+  width: 36px;
+  padding: 2px;
+}
+.rail .route-building,
+.rail .route-floor {
+  color: var(--gold);
+  border-color: transparent;
+  background: transparent;
+}
+.reading {
+  font: 700 15px Space;
+  padding: 0 14px;
+  overflow-wrap: anywhere;
+}
+.vista[data-view='building'] {
+  cursor: grab;
+}
+.vista[data-view='floor'] .landings {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  margin: auto;
+  width: min(96cqw, calc(140cqh * var(--columns) / var(--rows)));
+  height: min(94cqh, calc(75cqw * var(--rows) / var(--columns)));
+}
+.vista[data-view='floor'] .window {
+  position: relative;
+  border-radius: 12px;
+}
+.vista[data-view='floor'] .room-sign {
+  font-size: 15px;
+  gap: 8px;
+  bottom: 4px;
+  padding: 4px 10px;
+  border: 1px solid #ffffff22;
+  border-radius: 8px;
+}
+.vista[data-view='floor'] .room-sign em {
+  display: inline;
+}
+.vista[data-view='room'] .window {
+  inset: 0;
+  cursor: grab;
+  width: 100%;
+  height: 100%;
+}
+.vista[data-view='room'] .window:hover {
+  outline: none;
+  background: transparent;
+}
+.vista[data-view='room'] .room-sign {
+  display: none;
+}
+#panorama.still {
+  grid-template-rows: 1fr;
+}
+.still .rail,
+.still .lift-keys,
+.still .arrival > *:not(.still-key) {
+  display: none;
+}
+.still .arrival {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 12px;
+  border: none;
+  z-index: 2;
+}
+.still-key {
+  background: #0b182bda;
+}
+@container (max-width:1160px) {
+  .landing-key span {
+    display: none;
+  }
+  .landing-key {
+    padding: 2px;
+  }
+  .lift-keys {
+    left: 1%;
+  }
+}
+@container (aspect-ratio<1/1) {
+  .lift-keys {
+    flex-direction: row;
+    bottom: 3%;
+    left: 50%;
+    top: auto;
+    transform: translateX(-50%);
+  }
+}
+@container (max-width:760px) {
+  .vista[data-view='building'] .room-sign {
+    display: none;
+  }
+  .vista[data-view='floor'] .room-sign {
+    display: block;
+    font-size: 13px;
+    line-height: 1;
+    padding: 3px 6px;
+  }
+  .vista[data-view='floor'] .room-sign b,
+  .vista[data-view='floor'] .room-sign em {
+    display: block;
+    font-size: 12px;
+  }
+}
+@media (max-width: 910px) {
+  #address {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  .arrival {
+    gap: 6px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .arrival .brand {
+    font-size: 17px;
+  }
+  .arrival .brand img {
+    width: 24px;
+  }
+  #source {
+    font-size: 11px;
+  }
+  #panorama .arrival button,
+  #panorama #replay {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #panorama #replay {
+    margin-left: auto;
+  }
+  .rail {
+    gap: 2px;
+    padding: 4px;
+  }
+  .rail button,
+  .reading {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 545px) {
+  #source {
+    margin-right: 25%;
+  }
+  #panorama #replay {
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
+
+@container (aspect-ratio < 2/3) {
+  .landings::before {
+    content: '';
+    position: absolute;
+    inset: 65% 0 0;
+    background: linear-gradient(transparent, #070f1c 94%);
+    pointer-events: none;
+  }
+}
+@media (max-width: 545px) {
+  .arrival {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+  }
+  .arrival .brand {
+    grid-column: 1 / 3;
+  }
+  #source {
+    margin: 0;
+    justify-self: end;
+  }
+  #panorama #replay {
+    justify-self: start;
+  }
+  #panorama.still .arrival {
+    display: flex;
+  }
+}
+
+@media (min-width: 961px) {
+  body:not(.quiet) .district.tall {
+    width: min(100%, calc((100dvh - 324px) * var(--ratio)));
+    min-width: 0;
+  }
+  .directory {
+    flex-wrap: nowrap;
+    max-height: 105px;
+    overflow-y: auto;
+    justify-content: flex-start;
+  }
+  .directory button {
+    flex-shrink: 0;
   }
 }

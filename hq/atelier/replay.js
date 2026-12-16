@@ -222,7 +222,9 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
         start ? 'Recorded start' : 'Run: ' + result + ' · Delivery: ' + receipt,
         !start && r.result === 'error' ? 'warn' : '',
       )
-      route.textContent = matches.map((t) => t.name).join('  ·  ') || 'No room assigned · archive only'
+      route.textContent = target?.name || 'No room assigned · archive only'
+      route.title = matches.map((t) => t.name).join(' · ')
+      route.setAttribute('aria-label', route.title || route.textContent)
       const state = start
         ? 'running'
         : r.result === 'error'

@@ -1,0 +1,403 @@
+// Same camera, models, depth buffer and street as Inside HQ. Only the navigation
+// shell and readings differ: the building never resolves jobs from room names.
+import { T } from '../loft/kit.js'
+import { district } from '../loft/night.js'
+import { paintCutaway } from '../loft/campus.js'
+import { createRoom } from '../loft/room.js'
+import { rig } from './stage.js'
+import { wings } from './wings.js'
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+let renderer
+
+export function visit({
+  root,
+  rooms,
+  extras,
+  profile,
+  data,
+  stateName,
+  button,
+  add,
+  edit,
+  activity,
+  fail,
+}) {
+  const pages = wings(rooms)
+  const frame = root.querySelector('.vista'),
+    rail = root.querySelector('.rail'),
+    note = root.querySelector('.lighting')
+  const entries = new Map(),
+    bank = new Map()
+  const controls = new AbortController()
+  const opts = { signal: controls.signal }
+  const canvas = renderer?.domElement || document.createElement('canvas')
+  canvas.setAttribute('aria-hidden', 'true')
+  const layers = add(frame, 'div', '', 'landings')
+  const keys = add(frame, 'div', '', 'lift-keys')
+  frame.prepend(canvas)
+  const view = { canvas, bank, layout: [], before: new Map(), deck: null, pick: null }
+  let wing,
+    current,
+    version = 0,
+    ready = false,
+    stopped = false,
+    dirty = true,
+    request,
+    last = 0,
+    tick = 0,
+    delay = 67
+  let drag,
+    swallow = false,
+    hover
+  function release() {
+    ready = false
+    for (const room of bank.values()) room.dispose()
+    bank.clear()
+    entries.clear()
+    layers.replaceChildren()
+    keys.replaceChildren()
+    view.city?.dispose()
+    view.city = null
+  }
+  function stop() {
+    stopped = true
+    version++
+    controls.abort()
+    cancelAnimationFrame(request)
+    observer.disconnect()
+    release()
+    frame.replaceChildren()
+    rail.replaceChildren()
+  }
+  function invalidate() {
+    dirty = true
+    if (!stopped && !request) request = requestAnimationFrame(draw)
+  }
+  function draw(ms) {
+    request = 0
+    if (stopped || !renderer || !view.city || document.hidden || !canvas.clientWidth) return
+    if (document.querySelector('dialog[open]')) return
+    const moving = ready && !reduced.matches
+    if (moving) request = requestAnimationFrame(draw)
+    if (!dirty && (!moving || ms - last < delay)) return
+    const before = performance.now()
+    try {
+      paintCutaway(view, ms, dirty, tick++)
+    } catch (err) {
+      fail(err)
+      return
+    }
+    last = ms
+    dirty = false
+    if (ready) {
+      note.hidden = true
+      root.dataset.ready = 'yes'
+    }
+    // Keep input responsive even on a software graphics stack.
+    const cost = performance.now() - before
+    delay = Math.min(3000, Math.max(view.deck ? 45 : 80, cost * 2))
+  }
+  function measure() {
+    if (!view.city || stopped) return
+    const area = canvas.getBoundingClientRect()
+    if (!area.width || !area.height) return
+    const scale = Math.min(1.65, devicePixelRatio, Math.sqrt(2120000 / (area.width * area.height)))
+    if (renderer.getPixelRatio() !== scale) renderer.setPixelRatio(scale)
+    if (
+      canvas.width !== Math.floor(area.width * scale) ||
+      canvas.height !== Math.floor(area.height * scale)
+    )
+      renderer.setSize(area.width, area.height, false)
+    if (!view.deck) view.city.frame(area.width, area.height, entries)
+    view.layout = []
+    for (const { tile, c } of entries.values()) {
+      if (tile.hidden) continue
+      const rect = tile.getBoundingClientRect()
+      const label = view.deck && !view.pick ? 36 : 0
+      view.layout.push({
+        c,
+        r: {
+          x: rect.left - area.left,
+          y: area.bottom - rect.bottom + label,
+          w: rect.width,
+          h: rect.height - label,
+        },
+      })
+    }
+    invalidate()
+  }
+  const observer = new ResizeObserver(measure)
+  observer.observe(frame)
+  function sync() {
+    for (const [key, item] of entries) {
+      const { r, tile, label } = item
+      const d = data(r)
+      const state = stateName(d.state) + (d.missing && d.top ? ' · partial' : '')
+      const title = r.name + ' · ' + state
+      if (tile.title !== title) {
+        tile.dataset.state = d.state
+        tile.title = title
+        tile.setAttribute('aria-label', title)
+        label.textContent = state
+        if (view.pick === r) rail.querySelector('.reading').textContent = title
+      }
+      const room = bank.get(key)
+      if (!room) continue
+      // Stable fixture clocks and fresh polls must not animate idle windows.
+      const stamp = JSON.stringify([
+        d.state,
+        d.active,
+        d.label,
+        d.top?.id,
+        d.top?.delivery,
+        d.ok,
+        d.sun,
+        d.host,
+        d.jobs.map((j) => [j.id, Math.floor(j.next / 60000)]),
+        d.staff.map((p) => p.id),
+      ])
+      if (item.stamp === stamp) continue
+      item.stamp = stamp
+      const mode = item.c.design === 'mailroom' ? d.top?.delivery || 'idle' : d.state
+      room.update(mode, r.crew, false, !!d.active, false, d)
+      invalidate()
+    }
+  }
+  function go(deck = null, pick = null) {
+    const from = view.layout
+    Object.assign(view, {
+      deck,
+      pick,
+      az: 0.17,
+      elevation: 0.38,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      before: new Map(from.map(({ c, r }) => [c.id, r])),
+      start: performance.now(),
+    })
+    view.until = view.start + (reduced.matches ? 0 : 450)
+    hover = null
+    frame.dataset.view = pick ? 'room' : deck ? 'floor' : 'building'
+    keys.hidden = !!deck
+    const count = deck?.rooms.length
+    const narrow = matchMedia('(max-width:640px)').matches
+    const cols = narrow ? (count > 3 ? 2 : 1) : Math.min(4, count || 1)
+    layers.style.setProperty('--columns', cols)
+    layers.style.setProperty('--rows', Math.ceil((count || 1) / cols))
+    for (const { tile, d, r } of entries.values()) {
+      tile.hidden = !!((deck && deck !== d) || (pick && pick !== r))
+      if (deck) tile.removeAttribute('style')
+      tile.tabIndex = pick ? -1 : 0
+      bank.get(r.key)?.reset()
+    }
+    rail.replaceChildren()
+    const home = button(rail, 'Building', () => go(), 'route-building')
+    if (!deck) home.setAttribute('aria-current', 'page')
+    if (deck) button(rail, deck.title, () => go(deck), 'route-floor')
+    const caption = add(
+      rail,
+      'span',
+      pick
+        ? entries.get(pick.key).tile.title
+        : (count || entries.size) + ' ' + ((count || entries.size) === 1 ? 'room' : 'rooms'),
+      'reading',
+    )
+    caption.setAttribute('aria-live', 'polite')
+    if (!deck && pages.length > 1) {
+      const pager = button(rail, 'Wing ' + (wing + 1) + ' / ' + pages.length, () =>
+        loadSafe((wing + 1) % pages.length),
+      )
+      pager.title = 'Next wing'
+    }
+    const less = button(rail, '−', () => out(), 'lens')
+    less.setAttribute('aria-label', 'Zoom out')
+    less.disabled = !deck
+    button(rail, '+', () => into(), 'lens').setAttribute('aria-label', 'Zoom in')
+    if (pick) {
+      button(rail, 'Activity', () => activity(pick), 'accent')
+      button(rail, 'Edit room', () => edit(pick), 'gold')
+    }
+    measure()
+  }
+  function into() {
+    if (view.pick) {
+      view.zoom = Math.min(3, view.zoom + 0.3)
+      invalidate()
+    } else if (view.deck) go(view.deck, hover?.r || view.deck.rooms[0])
+    else go(hover?.d || current.decks.find((d) => d.floor === 0) || current.decks[0])
+  }
+  function out() {
+    if (view.zoom > 1.01) {
+      view.zoom = Math.max(1, view.zoom - 0.3)
+      invalidate()
+    } else if (view.pick) go(view.deck)
+    else if (view.deck) go()
+  }
+  async function load(n) {
+    const ticket = ++version
+    root.dataset.ready = 'loading'
+    note.hidden = false
+    release()
+    wing = n
+    current = pages[n]
+    view.layout = []
+    for (const d of current.decks) {
+      const key = button(keys, '', () => go(d), 'landing-key')
+      key.setAttribute('aria-label', 'Zoom to ' + d.title)
+      key.dataset.level = d.letter
+      add(key, 'b', d.letter)
+      add(key, 'span', d.title)
+      for (const r of d.rooms) {
+        const tile = button(
+          layers,
+          '',
+          () => {
+            if (!view.pick) go(d, view.deck ? r : null)
+          },
+          'window',
+        )
+        tile.dataset.room = r.type
+        const name = add(tile, 'span', '', 'room-sign')
+        add(name, 'b', r.name)
+        const c = { id: r.key, i: entries.size, design: rig(r, extras).id }
+        const item = { r, c, tile, d, label: add(name, 'em') }
+        entries.set(r.key, item)
+        tile.onpointerenter = tile.onfocus = () => {
+          hover = item
+        }
+        tile.onpointerleave = tile.onblur = () => {
+          if (hover === item) hover = null
+        }
+      }
+    }
+    sync()
+    await document.fonts.load('bold 28px Space')
+    if (ticket !== version) return
+    renderer ??= new T.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    })
+    view.renderer = renderer
+    view.city = district({ ...current, name: profile.name.toUpperCase() })
+    go()
+    // Put the actual skyline and architecture on screen first. Yield regularly
+    // during furnishing so the rail, replay and editor remain available.
+    await nextFrame()
+    for (const { r } of entries.values()) {
+      if (ticket !== version) return
+      const room = await createRoom(canvas, null, rig(r, extras), renderer)
+      if (ticket !== version) {
+        room.dispose()
+        return
+      }
+      const reading = data(r)
+      const mode =
+        entries.get(r.key).c.design === 'mailroom' ? reading.top?.delivery || 'idle' : reading.state
+      room.update(mode, r.crew, false, !!reading.active, false, reading)
+      bank.set(r.key, room)
+      if (bank.size % 4 === 0) await nextFrame()
+    }
+    ready = true
+    sync()
+    invalidate()
+  }
+  function loadSafe(n) {
+    load(n).catch((e) => {
+      if (!stopped) fail(e)
+    })
+  }
+  frame.addEventListener(
+    'pointerdown',
+    (e) => {
+      swallow = false
+      if (
+        e.button !== 0 ||
+        !e.isPrimary ||
+        e.target.closest('.landing-key') ||
+        !view.city ||
+        (view.deck && !view.pick)
+      )
+        return
+      drag = {
+        x: e.clientX,
+        y: e.clientY,
+        id: e.pointerId,
+        az: view.az,
+        elevation: view.elevation,
+        ...view.city.angles,
+      }
+    },
+    opts,
+  )
+  frame.addEventListener(
+    'pointermove',
+    (e) => {
+      if (drag?.id !== e.pointerId) return
+      const x = e.clientX - drag.x,
+        y = e.clientY - drag.y
+      if (!swallow && Math.hypot(x, y) < 6) return
+      if (!swallow) {
+        frame.setPointerCapture(e.pointerId)
+        swallow = true
+      }
+      if (view.pick) {
+        view.az = Math.max(-1.16, Math.min(1.16, drag.az - x * 0.006))
+        view.elevation = Math.max(0.12, Math.min(1.1, drag.elevation + y * 0.005))
+        invalidate()
+      } else {
+        view.city.orbit(drag.yaw - x * 0.003, drag.pitch + y * 0.002)
+        measure()
+      }
+    },
+    opts,
+  )
+  for (const event of ['pointerup', 'pointercancel', 'blur'])
+    window.addEventListener(event, () => (drag = null), opts)
+  frame.addEventListener(
+    'click',
+    (e) => {
+      if (swallow && e.detail) e.stopPropagation()
+    },
+    { ...opts, capture: true },
+  )
+  let wheel = 0
+  frame.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || e.metaKey || !e.deltaY || !view.city) return
+      e.preventDefault()
+      const now = performance.now(),
+        gap = now - wheel
+      wheel = now
+      if (gap > 180) e.deltaY < 0 ? into() : out()
+    },
+    { ...opts, passive: false },
+  )
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || !view.city)
+        return
+      if (e.key === 'Escape') {
+        if (root.classList.contains('still')) root.querySelector('.still-key').click()
+        else if (view.pick) go(view.deck)
+        else if (view.deck) go()
+      } else if (['-', '_'].includes(e.key)) out()
+      else if (['+', '='].includes(e.key)) into()
+      else if (e.key === '0') go()
+      else return
+      e.preventDefault()
+    },
+    opts,
+  )
+  document.addEventListener('visibilitychange', invalidate, opts)
+  document.addEventListener('close', invalidate, { ...opts, capture: true })
+  reduced.addEventListener('change', invalidate, opts)
+  loadSafe(0)
+  return { stop, sync }
+}

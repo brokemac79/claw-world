@@ -40,11 +40,20 @@ try:
 
         a.route("**/*", guard)
         a.goto(origin)
-        expect(a.locator(".bay canvas.lit")).to_have_count(4, timeout=45000)
+        expect(a.locator("#panorama[data-ready=yes]")).to_be_visible(timeout=120000)
+        expect(a.locator(".window")).to_have_count(17)
+        expect(a.locator("aside")).to_be_hidden()
         assert a.evaluate("localStorage.length === 0")
-        expect(a.get_by_label("Enter Engineering")).to_have_attribute("data-mode", "error")
+        expect(a.locator(".window[data-room=engineering]")).to_have_attribute("data-state", "error")
         assert a.evaluate("document.documentElement.scrollHeight<=innerHeight+1")
         a.screenshot(path="screens/fresh.png")
+        a.get_by_label("Zoom to Headquarters").click()
+        a.locator(".window[data-room=engineering]").click()
+        expect(a.locator(".rail .reading")).to_have_text("Engineering · Error")
+        a.keyboard.press("Escape")
+        expect(a.locator(".window:visible")).to_have_count(8)
+        a.keyboard.press("Escape")
+        expect(a.locator(".window:visible")).to_have_count(17)
         a.locator("#replay").click()
         panel = a.locator("#night")
         expect(panel.locator(".tally strong")).to_have_text(["11", "1", "9"])
@@ -52,7 +61,7 @@ try:
         expect(rows).to_have_count(11)
         for row, room in zip(rows.all(), [
             "Weather", "Research", "Engineering", "Research", "Engineering", "Home",
-            "Library", "Weather", "Project Office", "Research", "Engineering",
+            "Library", "Weather", "Comms", "Research", "Engineering",
         ]):
             expect(row.locator("small")).to_contain_text(room)
         expect(panel.locator(".watch")).to_contain_text("Watch highlights")
@@ -101,12 +110,12 @@ try:
         expect(a.locator(".detail .state")).to_have_text("Error")
         a.set_viewport_size(dict(width=1280,height=720))
         assert a.evaluate("localStorage.length === 0")
-        a.get_by_role("button", name="Building", exact=True).click()
+        a.get_by_role("button", name="Street model", exact=True).click()
         expect(a.locator(".exterior.furnished")).to_be_visible()
-        expect(a.get_by_text("Quiet view", exact=True)).to_be_in_viewport()
+        expect(a.get_by_role("button", name="Quiet view", exact=True)).to_be_in_viewport()
         assert a.evaluate("document.documentElement.scrollHeight <= innerHeight+1")
         a.screenshot(path="screens/street.png")
-        a.get_by_text("Quiet view", exact=True).click()
+        a.get_by_role("button", name="Quiet view", exact=True).click()
         expect(a.get_by_text("Leave quiet view")).to_be_in_viewport()
         a.screenshot(path="screens/quiet.png")
         a.keyboard.press("Escape")

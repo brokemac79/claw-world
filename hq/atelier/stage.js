@@ -10,7 +10,7 @@ let renderer,
   items = [],
   revision = 0,
   dirty = true
-function rig(r, extra) {
+export function rig(r, extra) {
   const { design: id } = definition(r.type, extra),
     d = definition(id)
   const old = [...ground, ...annex].find((c) => c.id === id)

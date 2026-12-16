@@ -1,3 +1,4 @@
+import { room } from './catalogue.js'
 // Isolated fixture. No gateway calls, private settings or wall-clock claims.
 export function sample(now = Date.now()) {
   const agents = ['ash', 'pip', 'coral']
@@ -59,14 +60,21 @@ export const demoBindings = {
   weather: 10,
 }
 
-// Unsaved showroom only. The private starter and stored rooms never use this plan.
-export const showroom = [
-  'research',
-  'post',
-  'engineering',
-  'home',
-  'weather',
-  'library',
-  'project',
-  'control',
+// Same floor order, positions and designs as the original London district.
+// Only the standalone fixture gets these bindings. Never repair a saved plan.
+const showroom = [
+  [0, 'gateway', 'scheduler', 'agents', 'mailroom', 'servers', 'library', 'engineering', 'home'],
+  [1, 'research', 'studio', 'comms'],
+  [-1, 'infrastructure', 'power', 'storage', 'maintenance'],
+  [2, 'satellite', 'weather'],
 ]
+export function londonStarter() {
+  return showroom.flatMap(([floor, ...types]) =>
+    types.map((type) => {
+      const r = room(type, floor)
+      if (Object.hasOwn(demoBindings, type)) r.sources = ['job:sample' + demoBindings[type]]
+      if (type === 'comms') r.sources = ['job:sample2', 'job:sample1', 'job:sample0']
+      return r
+    }),
+  )
+}

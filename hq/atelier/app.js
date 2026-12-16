@@ -16,8 +16,11 @@ import {
   validName,
 } from './catalogue.js'
 import { collect, view } from './events.js'
-import { sample, demoBindings, showroom } from './sample.js'
+import { sample, demoBindings, londonStarter } from './sample.js'
 
+// The standalone build embeds only allowlisted static artwork.
+const artwork = (path) =>
+  document.documentElement.hasAttribute('data-offline') ? window.showroomArt[path] : path
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
@@ -112,7 +115,7 @@ try {
   const raw = localStorage.getItem(storage)
   known = !!raw
   if (raw) ({ rooms, extras, definitions } = restore(JSON.parse(raw)))
-  else rooms = starter(demo ? showroom : templates['Personal Assistant'])
+  else rooms = demo ? londonStarter() : starter(templates['Personal Assistant'])
   floor = visible()[0]?.floor ?? 0
 } catch {
   broken = true
@@ -232,6 +235,8 @@ function status() {
   desk()
   const day = daylight(profile.light)
   $('city').classList.toggle('daylight', day)
+  panorama?.sync()
+  $('source').textContent = demo ? 'Simulated' : $('badge').textContent
   const exterior = house.querySelector('.exterior')
   if (exterior) paintStreet(exterior)
   for (const el of house.querySelectorAll('[data-key]')) {
@@ -350,7 +355,7 @@ function drawOutside() {
   tram(add(block, 'canvas', '', 'tram'))
   if (!windows) {
     windows = new Image()
-    windows.src = '/atelier/windows.webp'
+    windows.src = artwork('/atelier/windows.webp')
   }
   canvas.onclick = (e) => {
     const rect = canvas.getBoundingClientRect()
@@ -399,7 +404,62 @@ document.addEventListener('keydown', (e) => {
   }
 })
 
-let rev = 0
+let rev = 0,
+  panorama
+const root = $('panorama')
+const quietKey = root.querySelector('.still-key')
+quietKey.onclick = () => {
+  quietKey.textContent = root.classList.toggle('still') ? 'Leave quiet view' : 'Quiet view'
+}
+function editor(r = null) {
+  panorama?.stop()
+  panorama = null
+  root.hidden = true
+  if (root.classList.contains('still')) quietKey.click()
+  document.body.classList.remove('visiting')
+  $('welcome').before($('replay'))
+  focus = r
+  if (r) locate(r)
+  outside = false
+  render()
+}
+$('editor').onclick = () => editor()
+async function building() {
+  const ticket = ++rev
+  document.body.classList.remove('quiet')
+  document.body.classList.add('visiting')
+  $('address').textContent = demo ? 'London   /   Inside HQ' : profile.name
+  quietKey.before($('replay'))
+  root.hidden = false
+  root.dataset.ready = 'loading'
+  stage.then((engine) => engine?.stage([]))
+  function fail(error) {
+    if (ticket !== rev) return
+    console.error(error)
+    editor()
+    warn('Building needs WebGL 2. You can still arrange rooms and review activity.')
+  }
+  try {
+    const { visit } = await import('./london.js')
+    if (ticket !== rev) return
+    panorama = visit({
+      root,
+      rooms,
+      extras: definitions,
+      profile,
+      data,
+      stateName,
+      button,
+      add,
+      activity,
+      edit,
+      fail,
+    })
+  } catch (error) {
+    fail(error)
+  }
+}
+
 function render() {
   const here = ++rev
   const levels = $('levels'),
@@ -407,10 +467,11 @@ function render() {
   if (!visible().length) outside = false
   if (!outside) document.body.classList.remove('quiet')
   levels.replaceChildren()
+  if (visible().length) button(levels, 'Building', building, 'sky-key')
   if (visible().length)
     button(
       levels,
-      'Building',
+      'Street model',
       () => {
         outside = true
         focus = null
@@ -494,7 +555,7 @@ function render() {
     street(set.length === 1)
     const sign = add(house, 'div', '', 'plaque')
     const logo = add(sign, 'img')
-    logo.src = '/loft/mark.svg'
+    logo.src = artwork('/loft/mark.svg')
     logo.alt = ''
     sign.append(profile.name.toUpperCase())
     $('hint').textContent = 'Select a room to step inside'
@@ -549,6 +610,7 @@ function activity(r) {
   )
 }
 function edit(r) {
+  if (!root.hidden) editor(r)
   open('Edit room')
   const field = add(panel, 'label', 'Room name'),
     input = add(field, 'input')
@@ -650,7 +712,7 @@ function thumb(p, id) {
   const img = add(p, 'img')
   img.alt = ''
   img.loading = 'lazy'
-  img.src = '/atelier/thumbs/' + id + '.webp'
+  img.src = artwork('/atelier/thumbs/' + id + '.webp')
   return img
 }
 function catalog(selected = null) {
@@ -819,7 +881,7 @@ function plans() {
     () => {
       if (confirm('Clear all rooms, connections and imported designs from this browser?')) {
         broken = false
-        rooms = starter(demo ? showroom : templates['Personal Assistant'])
+        rooms = demo ? londonStarter() : starter(templates['Personal Assistant'])
         extras = []
         definitions = []
         floor = page = 0
@@ -1184,12 +1246,17 @@ install({
   rooms: () => rooms,
   extras: () => definitions,
   resume: (target) => {
-    if (target) {
-      outside = false
-      focus = target
-      locate(target)
+    if (!root.hidden) {
+      if (!target) return
+      editor(target)
+    } else {
+      if (target) {
+        outside = false
+        focus = target
+        locate(target)
+      }
+      render()
     }
-    render()
     if (target) {
       house.querySelector('.detail button')?.focus({ preventScroll: true })
       $('city').scrollIntoView({ block: 'nearest' })
@@ -1197,7 +1264,8 @@ install({
   },
 })
 new ResizeObserver(skyline).observe($('city'))
-render()
+if (demo && !known && !broken) building()
+else render()
 poll()
 
 // Small, deliberately decorative street beneath the working cutaway.

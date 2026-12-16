@@ -50,7 +50,7 @@ export function night(canvas){
 // Keep the room simulations in their own lighting rigs. A change of basis for
 // each camera lets every room share the district's projection AND depth buffer.
 import {T,group,box,cyl,oval,light,bar,ring,sign,texture,glow,shade,mesh,bake,pi,V} from './kit.js'
-export function district(){
+export function district(options={}){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,520)
  const block=group(scene),motion=[],placements=new Map()
  let seed=2718
@@ -135,6 +135,8 @@ export function district(){
    for(let i=-4;i<=4;i+=4)box(g,x+i,y+6.62,.47,1.64,.19,.2,amber)
   }
  }
+ // Atelier provides visible instance keys; Classic keeps its native plan.
+ if(options.faces)plans.forEach((plan,i)=>{plan.faces=options.faces[i]})
  for(const [level,{n,id,faces}] of plans.entries()){
   const w=offset+n*bay,y=level*rise
   box(block,-w/2,y+.45,-w/2,w+.8,.91,w+.8,slate)
@@ -194,7 +196,8 @@ export function district(){
  for(let i=1;i<4;i++){
   box(core,0,i*rise+4,.11,5.4,7,.1,0x134251)
   for(let j=-2;j<=2;j++)box(core,j,i*rise+4,.36,.097,7,.14,steel)
-  sign(core,0,i*rise+4,1.4,3.3,3.05,['','G','1','R'][i],'#9bf8ed','',true)
+  const code=(options.letters||['','G','1','R'])[i]
+  if(code)sign(core,0,i*rise+4,1.4,3.3,3.05,code,'#9bf8ed','',true)
  }
  const lift=group(scene,-2.64,0,-2.64);lift.rotation.y=pi/4
  for(const s of [-1,1]){
@@ -214,7 +217,7 @@ export function district(){
  const marquee=group(core,0,35.2,-1.76)
  for(const x of [-8,-4,0,4,8])box(marquee,x,-2.2,-.9,.37,6.3,.44,steel)
  for(const [w,h,d,m] of [[23,6.1,1.15,slate],[22.63,5.75,1.27,trim],[22.26,5.38,1.39,night]])box(marquee,0,0,0,w,h,d,m)
- sign(marquee,2.5,0,.73,16.6,4.7,'CLAW HQ','#ffdb91','',true)
+ sign(marquee,2.5,0,.73,16.6,4.7,options.name||'CLAW HQ','#ffdb91','',true)
  const mark=texture(192,192,c=>{
   c.scale(4,4);c.fillStyle='#ff4d31'
   c.fill(new Path2D('M9 25C2 24-2 13 5 7l2 8 6-6c4 5 3 10-1 13l4 4-2 6zM39 25c7-1 11-12 4-18l-2 8-6-6c-4 5-3 10 1 13l-4 4 2 6zM13 23Q13 14 22 14H26Q35 14 35 23V27Q35 36 26 36L29 34L34 40L28 42L24 38L20 42L14 40L19 34Q13 34 13 27Z'))
@@ -292,10 +295,17 @@ export function district(){
   try{
    renderer.render(scene,camera)
    let i=0
-   for(const [id,{lens}] of placements)bank.get(id).draw(ms,null,refresh||(tick+i++)%6===0,lens)
+   for(const [id,{lens}] of placements)bank.get(id)?.draw(ms,null,refresh||(tick+i++)%6===0,lens)
   }finally{renderer.autoClear=old}
  }
- return {frame,render,get angles(){return {yaw,pitch}},orbit(a,e){
+ function dispose(){
+  scene.traverse(o=>{
+   o.geometry?.dispose()
+   o.material?.map?.dispose()
+   o.material?.dispose()
+  })
+ }
+ return {frame,render,dispose,get angles(){return {yaw,pitch}},orbit(a,e){
   yaw=Math.min(1.09,Math.max(.48,a));pitch=Math.min(.47,Math.max(.21,e))
  }}
 }

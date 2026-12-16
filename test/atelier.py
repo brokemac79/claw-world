@@ -48,6 +48,7 @@ with sync_playwright() as pw:
 
     a.goto(origin + "/")
     assert a.locator("html[data-demo]").count()
+    click("Edit HQ")
     # Exercise the original four-room starter explicitly, not the flagship tour.
     click("Layouts")
     a.locator(".option").filter(has_text="Personal Assistant").first.click()

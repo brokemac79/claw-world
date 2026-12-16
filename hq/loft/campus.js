@@ -500,27 +500,7 @@ function cutaway({canvas,renderer,bays,buttons,redraw,reset}){
  },true)
  function draw(ms,dirty,frame){
   if(!active)return false
-  renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true)
-  if(!deck){
-   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight)
-   renderer.setScissorTest(false)
-   city.render(renderer,bank,reduced.matches?0:ms,dirty,frame)
-   renderer.setScissorTest(true)
-   return true
-  }
-  const f=ms>=until||reduced.matches?1:Math.max(0,(ms-start)/(until-start))
-  const u=f*f*(3-2*f)
-  for(const {c,r} of layout){
-   const src=before.get(c.id)
-   const a={...r}
-   if(src&&u<1)for(const k of ['x','y','w','h'])a[k]=src[k]+(r[k]-src[k])*u
-   const bay=bank.get(c.id)
-   if(!bay||a.w<2||a.h<2)continue
-   if(pick)bay.inspect(az,elevation,zoom,panX,panY,a.w/a.h)
-   renderer.setViewport(a.x,a.y,a.w,a.h);renderer.setScissor(a.x,a.y,a.w,a.h)
-   bay.draw(ms,a,dirty||!!pick||(frame+c.i)%(deck?3:6)===0)
-  }
-  return true
+  return paintCutaway({canvas,renderer,city,bank,deck,pick,start,until,before,layout,az,elevation,zoom,panX,panY},ms,dirty,frame)
  }
  function show(){
   if(active&&!deck)leaveView();else go()
@@ -550,3 +530,28 @@ function cutaway({canvas,renderer,bays,buttons,redraw,reset}){
  })
  return {sync,draw,leaveView,get active(){return active}}
 }
+
+// One projection and viewport pass for Classic and Atelier. No data routing here.
+export function paintCutaway({canvas,renderer,city,bank,deck,pick,start,until,before,layout,az,elevation,zoom,panX,panY},ms,dirty,frame){
+  renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true)
+  if(!deck){
+   renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight)
+   renderer.setScissorTest(false)
+   city.render(renderer,bank,reduced.matches?0:ms,dirty,frame)
+   renderer.setScissorTest(true)
+   return true
+  }
+  const f=ms>=until||reduced.matches?1:Math.max(0,(ms-start)/(until-start))
+  const u=f*f*(3-2*f)
+  for(const {c,r} of layout){
+   const src=before.get(c.id)
+   const a={...r}
+   if(src&&u<1)for(const k of ['x','y','w','h'])a[k]=src[k]+(r[k]-src[k])*u
+   const bay=bank.get(c.id)
+   if(!bay||a.w<2||a.h<2)continue
+   if(pick)bay.inspect(az,elevation,zoom,panX,panY,a.w/a.h)
+   renderer.setViewport(a.x,a.y,a.w,a.h);renderer.setScissor(a.x,a.y,a.w,a.h)
+   bay.draw(ms,a,dirty||!!pick||(frame+c.i)%(deck?3:6)===0)
+  }
+  return true
+ }
