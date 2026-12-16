@@ -12,7 +12,7 @@ const towns=places.flatMap(c=>c.towns)
 const flags='🇬🇧 🇺🇸 🇯🇵 🇧🇷 🇩🇪 🇮🇳 🇦🇺 🇨🇦 🇫🇷 🇿🇦 🇰🇪 🇪🇸 🇰🇷 🇲🇽 🇮🇩 🇳🇿 🇪🇬 🇸🇪'.split(' ')
 const styles=['Observatory','Signal tower','Roof garden'],tints=['Copper','Glacier','Orchid','Lagoon','Rose']
 const dlg=$('popup'),content=$('content')
-let me=null,trial=false,restricted=false,contact='',rows=[],view=towns[0],only=false,ready=false,last='',generation=0
+let session=null,me=null,trial=false,restricted=false,contact='',rows=[],view=towns[0],only=false,ready=false,last='',generation=0
 let walking=false,block=0,activeCode=null
 let ticket=sessionStorage.getItem('cw-trial')||''
 const msg=(p,tag,t,cls='')=>{const el=document.createElement(tag);el.textContent=t;el.className=cls;p.append(el);return el}
@@ -40,8 +40,10 @@ function error(e){
 $('close').onclick=()=>dlg.close()
 dlg.onclose=()=>{if(!dlg.open){content.replaceChildren();if(location.hash.startsWith('#plot-')||location.hash==='#setup')history.replaceState(null,'','/#city-'+view.key)}}
 async function api(name,data){
- const response=await fetch('/api/'+name,{headers:{...(ticket?{Authorization:'Bearer '+ticket}:{}),...(data?{'Content-Type':'application/json'}:{})},method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(8000)})
+ const bound=session&&(data||['export','review'].includes(name))?session:null
+ const response=await fetch('/api/'+name,{headers:{...(bound?{'X-World-Session':bound}:{}),...(ticket?{Authorization:'Bearer '+ticket}:{}),...(data?{'Content-Type':'application/json'}:{})},method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(8000)})
  const res=await response.json()
+ if(bound&&bound!==session)throw Error('Session changed. Refresh before continuing.')
  if(!response.ok)throw Error(res.error||'Could not connect.')
  return res
 }
@@ -384,7 +386,10 @@ async function sync(){
  if(n!==generation)return
  const changed=JSON.stringify([info,entries])!==last
  if(!changed&&ready)return
- const lost=me&&!info.me,prior=me
+ const lost=me&&(!info.me||session!==info.session),prior=me
+ if(lost)activeCode=null
+ session=info.session
+ if(info.mode!=='trial'&&ticket){ticket='';sessionStorage.removeItem('cw-trial')}
  last=JSON.stringify([info,entries]);ready=true
  me=info.me;trial=info.mode==='trial';rows=entries;indexRows();restricted=info.restricted;contact=info.contact
  if(lost&&dlg.open){dlg.close();toast('Session ended.')}
@@ -399,7 +404,7 @@ async function sync(){
   if(!next)dlg.close();else visit(next)
  }
  if(activeCode&&me?.paired&&(!prior?.paired||prior.signalConsent!==me.signalConsent)){activeCode=null;manage()}
- if(prior&&me&&(prior.online!==me.online||prior.listed!==me.listed)&&dlg.open&&$('content').querySelector('h3'))manage()
+ if(!lost&&prior&&me&&(prior.online!==me.online||prior.listed!==me.listed)&&dlg.open&&$('content').querySelector('h3'))manage()
 }
 dlg.addEventListener('close',()=>{
  visiting=null
@@ -407,8 +412,10 @@ dlg.addEventListener('close',()=>{
 })
 async function refresh(){
  try{await sync()}catch{
+  activeCode=session=me=null
   ready=false;rows=[];indexRows();list();street();$('online').textContent='Offline · reconnecting';$('account').disabled=true
-  if(dlg.open&&visiting)dlg.close()
+  $('total').textContent='Directory unavailable';$('account').textContent='Offline'
+  if(dlg.open)dlg.close()
  }
 }
 function showGuide(){

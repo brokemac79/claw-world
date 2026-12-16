@@ -1,54 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {DatabaseSync} from 'node:sqlite'
-import {readFileSync} from 'node:fs'
-import {handle} from '../world/server/index.js'
 import {refresh} from '../world/server/feed.mjs'
 import {exchange,signal} from '../connector/beacon.mjs'
-const host='https://world.invalid',day=86400000
-function setup(){
- const sqlite=new DatabaseSync(':memory:')
- sqlite.exec(readFileSync('world/drizzle/0000_one_world.sql','utf8'))
- function prepare(sql){
-  const s=sqlite.prepare(sql)
-  function bind(...params){return {first:async()=>s.get(...params),all:async()=>({results:s.all(...params)}),run:async()=>s.run(...params)}}
-  return {bind,...bind()}
- }
- const db={prepare,batch:async rows=>{for(const row of rows)await row.run()}}
- const env={DB:db,WORLD_MODE:'github',WORLD_ORIGIN:host,WORLD_ADMIN_IDS:'1',WORLD_ALLOW_IDS:'1,2',WORLD_CLIENT_ID:'example',WORLD_CLIENT_SECRET:'example',WORLD_IDENTITY_KEY:crypto.randomUUID(),WORLD_CONTACT:'test@example.org'}
- let now=Date.now(),id=1
- const provider=async(url,opts)=>{
-  if(url==='https://github.com/login/oauth/access_token'){
-   assert.ok(opts.body.get('code_verifier'));return Response.json({access_token:'dummy',scope:''})
-  }
-  assert.equal(url,'https://api.github.com/user')
-  return Response.json({id,login:'do-not-store',email:'do-not-store'})
- }
- const route=async(url,options={})=>{
-  try{return await handle(new Request(url,options),env,{},provider,now)}
-  catch(e){if(!e.status)throw e;return Response.json({error:e.message},{status:e.status})}
- }
- const api=async(path,cookie='',data,expected=200)=>{
-  const r=await route(host+'/api/'+path,{headers:{cookie,origin:host,'content-type':'application/json'},method:data?'POST':'GET',body:JSON.stringify(data)})
-  const j=await r.json()
-  assert.equal(r.status,expected,path+': '+(j.error||r.status));return j
- }
- const login=async(user,denied=false)=>{
-  id=user
-  const start=await route(host+'/auth/github')
-  const params=new URL(start.headers.get('location')).searchParams
-  assert.equal(params.get('scope'),'');assert.equal(params.get('code_challenge_method'),'S256')
-  const url=host+'/auth/callback?code=stub&state='+params.get('state')
-  const headers={cookie:start.headers.get('set-cookie').split(';')[0]}
-  assert.equal((await route(url)).headers.get('location'),'/#expired')
-  const end=await route(url,{headers})
-  assert.equal(end.headers.get('location'),denied?'/#denied':'/#mine')
-  assert.equal((await route(url,{headers})).headers.get('location'),'/#expired')
-  if(!denied)return end.headers.getSetCookie().find(x=>x.startsWith('__Host-cw_session=')).split(';')[0]
- }
- return {db,env,api,route,login,tick:ms=>now+=ms,sqlite}
-}
-const plot={alias:'River House',style:2,tint:3,city:0,greeting:0,listed:true}
+import {host,day,setup,plot} from './world-fixture.mjs'
 test('invite-only claims, anonymous browsing, one identity through opening, deletion',async()=>{
  const {env,api,login,sqlite}=setup()
  await login(3,true)
@@ -139,4 +93,131 @@ test('public feed refresh is leased; a failed fetch leaves the prior edition int
  assert.equal(calls,1)
  await refresh(db,now+610000,async()=>{throw Error('offline')})
  assert.equal((await api('wire')).release.tag,'v1')
+})
+test('callback cancelled, expired, overscoped, invalid or unavailable never creates owners',async()=>{
+ const {route,sqlite,tick}=setup()
+ for(const kind of ['cancelled','expired','scope','bad-id','offline']){
+  const start=await route(host+'/auth/github')
+  const p=new URL(start.headers.get('location')).searchParams
+  assert.equal(p.get('redirect_uri'),host+'/auth/callback')
+  const headers={cookie:start.headers.get('set-cookie').split(';')[0]}
+  const url=host+'/auth/callback?state='+p.get('state')+(kind==='cancelled'?'':'&code=stub')
+  if(kind==='expired')tick(600000)
+  let calls=0
+  const reply=await route(url,{headers},async()=>{
+   calls++
+   if(kind==='offline')throw Error('private error')
+   return Response.json(calls===1?{access_token:'stub',scope:kind==='scope'?'repo':''}:{id:0})
+  })
+  assert.equal(reply.headers.get('location'),'/#'+(['expired','cancelled'].includes(kind)?kind:'failed'))
+  assert.equal(calls,['expired','cancelled'].includes(kind)?0:kind==='bad-id'?2:1)
+  assert.equal((await route(url,{headers})).headers.get('location'),'/#expired')
+ }
+ assert.equal(sqlite.prepare('SELECT count(*) n FROM owners').get().n,0)
+})
+test('session-bound actions, isolated export, cascading erasure and independent sign-out',async()=>{
+ const {api,login,sqlite,route}=setup()
+ const a=await login(1),b=await login(2),other=await login(2)
+ const account=await api('me',a)
+ assert.ok(account.session)
+ await api('save',a,{...plot,alias:'Never public',listed:false})
+ await api('pair',a,{},409)
+ await api('save',b,plot)
+ const device=await exchange(host,(await api('pair',b,{})).code,route)
+ await signal(device,async()=>true,route)
+ const id=(await api('directory'))[0].plot
+ await api('report',a,{plot:id,reason:'Spam'})
+ const exp=await api('export',b)
+ assert.equal(exp.alias,plot.alias);assert.ok(exp.lastBeat)
+ assert.deepEqual(exp.reports,[])
+ assert.doesNotMatch(JSON.stringify(exp),/Never public|do-not-store|dummy|beacon|session|code|verifier|token/)
+ assert.equal((await api('export',a)).reports.length,1)
+ const headers={cookie:b,origin:host,'X-World-Session':account.session,'content-type':'application/json'}
+ assert.equal((await route(host+'/api/delete',{headers,method:'POST',body:'{}'})).status,409)
+ assert.equal((await route(host+'/api/export',{headers})).status,409)
+ const pending=await api('pair',b,{})
+ await api('logout',b,{})
+ await assert.rejects(exchange(host,pending.code,route))
+ await api('export',b,undefined,401)
+ await api('delete',other,{})
+ assert.equal(await signal(device,async()=>true,route),'disconnected')
+ assert.deepEqual(await api('directory'),[])
+ assert.equal((await api('export',a)).alias,'Never public')
+ for(const [table,n] of [['owners',1],['sessions',1],['reports',0]])
+  assert.equal(sqlite.prepare('SELECT count(*) n FROM '+table).get().n,n)
+ assert.doesNotMatch(JSON.stringify(sqlite.prepare('SELECT * FROM owners').all()),/do-not-store|dummy/)
+})
+test('hidden drafts do not leak to moderation and expired reports disappear inline',async()=>{
+ const {login,api,tick,sqlite}=setup()
+ const a=await login(1),b=await login(2)
+ await api('save',b,plot)
+ const id=(await api('directory'))[0].plot
+ await api('report',a,{plot:id,reason:'Spam'})
+ await api('save',b,{...plot,listed:false,alias:'Secret design'})
+ const queue=await api('review',a)
+ assert.doesNotMatch(JSON.stringify(queue),/Secret design/)
+ await api('moderate',a,{plot:queue[0].plot,action:'dismiss'})
+ assert.deepEqual(await api('review',a),[])
+ await api('save',b,plot)
+ await api('report',a,{plot:(await api('directory'))[0].plot,reason:'Spam'})
+ sqlite.exec('UPDATE reports SET filed=1')
+ tick(1)
+ assert.deepEqual(await api('review',a),[])
+ assert.deepEqual((await api('export',a)).reports,[])
+})
+test('preview with leftover invitations is separate; trial and real sessions expire inline',async()=>{
+ const {api,login,tick,env,route}=setup()
+ const a=await login(1)
+ await api('save',a,plot)
+ env.WORLD_MODE='preview'
+ const {token}=await api('trial','',{})
+ const trial=(path,data)=>route(host+'/api/'+path,{headers:{origin:host,authorization:'Bearer '+token,'content-type':'application/json'},method:data?'POST':'GET',body:JSON.stringify(data)})
+ assert.equal((await trial('save',{...plot,alias:'Trial'})).status,200)
+ assert.deepEqual((await api('directory')).map(x=>x.alias),['Trial'])
+ assert.equal((await api('me',a)).me,null)
+ tick(7200000)
+ assert.equal((await (await trial('me')).json()).me,null)
+ env.WORLD_MODE='github'
+ assert.deepEqual((await api('directory')).map(x=>x.alias),[plot.alias])
+ tick(6*3600000)
+ assert.equal((await api('me',a)).me,null)
+})
+test('missing fingerprint cannot be re-pinned over existing owners',async()=>{
+ const {login,sqlite,api,env}=setup()
+ await login(1)
+ sqlite.exec('DELETE FROM identity')
+ env.WORLD_IDENTITY_KEY='cd'.repeat(32)
+ await api('me','',undefined,503)
+ assert.equal(sqlite.prepare('SELECT count(*) n FROM identity').get().n,0)
+})
+test('code and listing expiry, missing consent, silence, pause and device revocation',async()=>{
+ const {login,api,route,tick,sqlite}=setup()
+ const a=await login(1)
+ await api('save',a,plot)
+ const pair=async()=>exchange(host,(await api('pair',a,{})).code,route)
+ const {code}=await api('pair',a,{})
+ tick(600000)
+ await assert.rejects(exchange(host,code,route))
+ const device=await pair()
+ const ping=()=>signal(device,async()=>true,route)
+ assert.equal(await signal(device,async()=>false,route),'silent')
+ assert.equal((await api('directory'))[0].state,'waiting')
+ assert.equal(await ping(),'online')
+ await api('pause',a,{})
+ assert.equal(await ping(),'paused')
+ assert.equal((await api('export',a)).lastBeat,null)
+ await api('resume',a,{})
+ assert.equal(await ping(),'online')
+ sqlite.exec('UPDATE owners SET signalConsent=NULL')
+ assert.equal((await api('directory'))[0].state,'private')
+ assert.equal(await ping(),'disconnected')
+ const next=await pair()
+ assert.equal((await route(host+'/api/revoke',{method:'POST',headers:{Authorization:'Bearer '+next.token}})).status,200)
+ assert.equal(await signal(next,async()=>true,route),'disconnected')
+ const last=await pair()
+ await signal(last,async()=>true,route)
+ sqlite.exec('UPDATE owners SET listingConsent=NULL')
+ assert.deepEqual(await api('directory'),[])
+ assert.equal(await signal(last,async()=>true,route),'disconnected')
+ assert.equal((await api('me',a)).me.listed,false)
 })

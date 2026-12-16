@@ -29,10 +29,11 @@ function schema(data,fields=[]){
 }
 const revoked='code=NULL,deadline=NULL,beacon=NULL,paused=0,simulated=0,lastBeat=NULL,signalConsent=NULL'
 const hidden=revoked+',listed=0,listingConsent=NULL,slot=NULL,plot=lower(hex(randomblob(12)))'
-const active='listed=1 AND suspended=0 AND coalesce(lastBeat,listingConsent)>?'
+const stale='(listingConsent IS NULL OR coalesce(lastBeat,listingConsent)<=?)'
+const active='listed=1 AND suspended=0 AND NOT '+stale
 const ids=s=>String(s||'').split(/[, ]+/).filter(Boolean)
 function presence(r,now){
- if(r.paused||!r.signalConsent)return 'private'
+ if(r.paused||!r.signalConsent||r.signalConsent>now||r.lastBeat>now||(!r.beacon&&!r.simulated))return 'private'
  if(!r.lastBeat)return 'waiting'
  const age=now-r.lastBeat
  return age<30*minute?'online':age<day?'recent':age<7*day?'offline':'dormant'
@@ -61,7 +62,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    ...['owners','flows','sessions','limits'].map(table=>stmt('DELETE FROM '+table+' WHERE expires<=?',now)),
    stmt('DELETE FROM reports WHERE filed<=?',cutoff),
    stmt('UPDATE owners SET code=NULL,deadline=NULL WHERE deadline<=?',now),
-   stmt('UPDATE owners SET '+hidden+' WHERE listed=1 AND coalesce(lastBeat,listingConsent)<=?',cutoff)
+   stmt('UPDATE owners SET '+hidden+' WHERE listed=1 AND '+stale,cutoff)
   ])
  }
  if(get&&path==='/api/wire'){
@@ -73,21 +74,19 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   return meta.data?json(JSON.parse(meta.data)):json({cached:false})
  }
  const {WORLD_CLIENT_ID:clientId,WORLD_CLIENT_SECRET:secret,WORLD_IDENTITY_KEY:pepper,WORLD_CONTACT:contact=''}=env
- const admins=ids(env.WORLD_ADMIN_IDS),invites=ids(env.WORLD_ALLOW_IDS)
+ const admins=trial?[]:ids(env.WORLD_ADMIN_IDS),invites=trial?[]:ids(env.WORLD_ALLOW_IDS)
  if(!trial){
-  if(env.WORLD_MODE!=='github'||env.WORLD_ORIGIN!==origin||url.protocol!=='https:'||!clientId||!secret||!contact||!pepper||pepper.length<32||
+  if(env.WORLD_MODE!=='github'||env.WORLD_ORIGIN!==origin||url.protocol!=='https:'||!clientId||!secret||!contact||!/^[0-9a-f]{64}$/i.test(pepper)||
    !admins.length||![...admins,...invites].every(x=>/^[1-9]\d*$/.test(x))||
    (invites.length?env.WORLD_ACCESS==='open'||admins.some(a=>!invites.includes(a)):env.WORLD_ACCESS!=='open'))fail(503,'Registration not configured.')
   const fp=await identity(pepper,'world')
   let row=await first('SELECT fingerprint FROM identity WHERE id=1')
   if(!row){
-   await run('INSERT OR IGNORE INTO identity(id,fingerprint) VALUES (1,?)',fp)
+   await run('INSERT OR IGNORE INTO identity(id,fingerprint) SELECT 1,? WHERE NOT EXISTS (SELECT 1 FROM owners WHERE expires IS NULL)',fp)
    row=await first('SELECT fingerprint FROM identity WHERE id=1')
   }
-  if(row.fingerprint!==fp)fail(503,'Check the World identity key.')
+  if(row?.fingerprint!==fp)fail(503,'Check the World identity key.')
  }
- const allowed=await Promise.all(invites.map(id=>identity(pepper,id)))
- const permitted=id=>!allowed.length||allowed.includes(id)
  const isAdmin=async id=>!trial&&(await Promise.all(admins.map(v=>identity(pepper,v)))).includes(id)
  const domain=trial?'expires>?':'expires IS NULL'
  const domainArgs=trial?[now]:[]
@@ -97,8 +96,14 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  }
  const mine=async r=>({...visible(r),admin:await isAdmin(r.owner),listed:!!r.listed,paused:!!r.paused,suspended:!!r.suspended,paired:!!r.beacon||!!r.simulated,listingConsent:r.listingConsent,signalConsent:r.signalConsent,policy:'one-world-1'})
  if(get&&path==='/api/directory'){
-  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,simulated FROM owners WHERE '+active+' AND '+domain+' ORDER BY plot',cutoff,...domainArgs)
+  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,simulated,beacon IS NOT NULL AS beacon FROM owners WHERE '+active+' AND '+domain+' ORDER BY plot',cutoff,...domainArgs)
   return json(rows.map(visible))
+ }
+ let allowed
+ const permitted=async id=>{
+  if(!invites.length)return true
+  allowed??=await Promise.all(invites.map(v=>identity(pepper,v)))
+  return allowed.includes(id)
  }
  async function rate(scope,max){
   const id=await hash(scope+':'+Math.floor(now/minute))
@@ -142,11 +147,11 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
     return res.json()
    }
    const result=await call('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({client_id:clientId,client_secret:secret,code,redirect_uri,code_verifier:flow.verifier})})
-   if(!result.access_token||result.scope)throw Error()
+   if(typeof result.access_token!=='string'||!result.access_token||result.scope!=='')throw Error()
    const {id}=await call('https://api.github.com/user',{headers:{'User-Agent':'Claw-World-One',Authorization:'Bearer '+result.access_token,Accept:'application/vnd.github+json'}})
    if(!Number.isSafeInteger(id)||id<1)throw Error()
    const user=await identity(pepper,String(id))
-   if(!permitted(user))return redirect('/#denied')
+   if(invites.length&&!invites.includes(String(id)))return redirect('/#denied')
    await login(user)
    return redirect('/#mine')
   }catch{return redirect('/#failed')}
@@ -159,18 +164,18 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    if(typeof data.code!=='string'||!/^([A-F0-9]{4}-){2}[A-F0-9]{4}$/.test(data.code))fail(400,'Check the code.')
    const code=await hash(data.code),token=key()
    const u=await first('SELECT owner FROM owners WHERE expires IS NULL AND code=?',code)
-   if(!u||!permitted(u.owner)||!await first('UPDATE owners SET code=NULL,deadline=NULL,beacon=?,lastBeat=NULL,paused=0,signalConsent=? WHERE owner=? AND code=? AND deadline>? AND '+active+' RETURNING owner',await hash(token),now,u.owner,code,now,cutoff))fail(410,'Code expired or already used.')
+   if(!u||!await permitted(u.owner)||!await first('UPDATE owners SET code=NULL,deadline=NULL,beacon=?,lastBeat=NULL,paused=0,signalConsent=? WHERE owner=? AND code=? AND deadline>? AND '+active+' RETURNING owner',await hash(token),now,u.owner,code,now,cutoff))fail(410,'Code expired or already used.')
    return json({token,origin})
   }
   if(!bearer||req.body&&!(await req.body.getReader().read()).done)fail(400,'Empty device signal only')
   const token=await hash(bearer)
-  const u=await first('SELECT owner,paused FROM owners WHERE beacon=? AND expires IS NULL AND '+active,token,cutoff)
-  if(!u||!permitted(u.owner))fail(401,'Pairing inactive')
+  const u=await first('SELECT owner,paused FROM owners WHERE beacon=? AND expires IS NULL AND signalConsent IS NOT NULL AND '+active,token,cutoff)
+  if(!u||!await permitted(u.owner))fail(401,'Pairing inactive')
   if(path==='/api/revoke')await run('UPDATE owners SET '+revoked+' WHERE beacon=?',token)
   else{
    await rate('device:'+u.owner,6)
    if(u.paused)fail(409,'Paused')
-   if(!await first('UPDATE owners SET lastBeat=? WHERE beacon=? AND paused=0 AND '+active+' RETURNING owner',now,token,cutoff))fail(401,'No longer paired')
+   if(!await first('UPDATE owners SET lastBeat=? WHERE beacon=? AND paused=0 AND signalConsent IS NOT NULL AND '+active+' RETURNING owner',now,token,cutoff))fail(401,'No longer paired')
   }
   return json({ok:true})
  }
@@ -183,17 +188,25 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const guard='owner IN (SELECT owner FROM sessions WHERE sid=? AND expires>?) AND '+domain
  const params=[sid,now,...domainArgs]
  let r=await first('SELECT * FROM owners WHERE '+guard,...params)
- if(r&&!permitted(r.owner))r=null
- if(r?.listed&&(r.lastBeat??r.listingConsent)<=cutoff){
-  await run('UPDATE owners SET '+hidden+' WHERE '+guard+' AND coalesce(lastBeat,listingConsent)<=?',...params,cutoff)
+ if(r&&!await permitted(r.owner))r=null
+ if(r?.listed&&(r.listingConsent===null||(r.lastBeat??r.listingConsent)<=cutoff)){
+  await run('UPDATE owners SET '+hidden+' WHERE '+guard+' AND '+stale,...params,cutoff)
   r=await first('SELECT * FROM owners WHERE '+guard,...params)
  }
- if(get&&path==='/api/me')return json({mode:trial?'trial':'github',restricted:false,contact,me:r?await mine(r):null})
+ // Cookies are shared between tabs. Never apply a form from a previous login to a new owner.
+ const session=r&&!trial?await hash('form:'+sid):null
+ if(get&&path==='/api/me')return json({session,mode:trial?'trial':'github',restricted:false,contact,me:r?await mine(r):null})
  if(!r)fail(401,'Sign in first')
- if(get&&path==='/api/export')return json({identity:r.owner,...await mine(r),lastBeat:r.lastBeat,reports:await all('SELECT reason,filed FROM reports WHERE reporter=?',r.owner)})
+ if(session&&req.headers.get('X-World-Session')!==session)fail(409,'Session changed. Refresh before continuing.')
+ if(get&&path==='/api/export')return json({identity:r.owner,...await mine(r),lastBeat:r.lastBeat,reports:await all('SELECT reason,filed FROM reports WHERE reporter=? AND filed>? ORDER BY filed DESC',r.owner,cutoff)})
  if(get&&path==='/api/review'){
   if(!await isAdmin(r.owner))fail(403,'Moderators only')
-  return json(await all('SELECT o.plot,o.alias,o.suspended,q.reason,count(q.subject) AS reports FROM owners o LEFT JOIN reports q ON o.owner=q.subject WHERE q.subject IS NOT NULL OR o.suspended=1 GROUP BY o.owner,q.reason'))
+  // A subject can withdraw and edit their draft while a report is pending.
+  return json(await all(`SELECT o.plot,CASE WHEN ${active} THEN o.alias ELSE 'Hidden building' END AS alias,
+   o.suspended,q.reason,count(q.subject) AS reports FROM owners o
+   LEFT JOIN reports q ON o.owner=q.subject AND q.filed>?
+   WHERE o.expires IS NULL AND (q.subject IS NOT NULL OR o.suspended=1)
+   GROUP BY o.owner,q.reason`,cutoff,cutoff))
  }
  if(!post)fail(404,'Not found')
  await rate('user:'+r.owner,40)
@@ -210,7 +223,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    if(r.suspended)fail(403,'Listing suspended')
    // Allocation and listing are a single write, even under simultaneous claims.
    const slot='CASE WHEN city=? AND slot IS NOT NULL THEN slot ELSE (SELECT min(n) FROM (SELECT 0 n UNION ALL SELECT slot+1 FROM owners WHERE city=? AND slot IS NOT NULL) WHERE n NOT IN (SELECT slot FROM owners WHERE city=? AND slot IS NOT NULL)) END'
-   await change(fields+'listed=1,listingConsent=?,slot='+slot,[...vals,now,city,city,city],'suspended=0')
+   await change(fields+'plot=CASE WHEN listed=0 THEN lower(hex(randomblob(12))) ELSE plot END,listed=1,listingConsent=?,slot='+slot,[...vals,now,city,city,city],'suspended=0')
   }else await change(fields+hidden,vals)
  }else if(path==='/api/report'&&!trial){
   schema(data,['plot','reason'])
