@@ -133,3 +133,14 @@ test('faults and receipts never give away an outcome at a recorded start', () =>
   assert.deepEqual(destinations(failed, rooms, true), [])
   assert.deepEqual(destinations(failed, rooms), rooms)
 })
+
+import { levelAt, streetHeight } from '../hq/atelier/house.js'
+test('both wings follow the angled floors, rooftop sign and street are not hit targets', () => {
+  for (const x of [195, 488, 640, 792, 1085]) {
+    assert.equal(levelAt(x, 246, 2), 0)
+    assert.equal(levelAt(x, 408, 2), 1)
+    assert.equal(levelAt(x, streetHeight(2) - 180, 2), -1)
+  }
+  assert.equal(levelAt(640, 112, 2), -1)
+  assert.equal(levelAt(64, 255, 2), -1)
+})

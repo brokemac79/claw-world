@@ -303,7 +303,7 @@ aside > button {
   position: absolute;
   left: 50%;
   top: 0;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -110%);
   z-index: 2;
   border: 2px solid #c98a43;
   background: #100f12;
@@ -967,10 +967,10 @@ input[type='checkbox'] {
 }
 .quiet header,
 .quiet aside,
-.quiet .toolbar,
 .quiet .foot,
 .quiet .directory,
-.quiet #house .tools button:first-child {
+.quiet #levels > button,
+.quiet .street-actions button:first-child {
   display: none;
 }
 .quiet main {
@@ -980,10 +980,188 @@ input[type='checkbox'] {
   min-height: 100dvh;
   justify-content: center;
 }
-.quiet .exterior {
-  max-height: 87dvh;
-  object-fit: contain;
+.street-actions {
+  display: flex;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 1px solid #516275;
+}
+#levels:has(.street-actions) {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.quiet .toolbar {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  width: auto;
+  padding: 10px;
+}
+.quiet .street-actions {
+  padding: 0;
+  border: 0;
+}
+.quiet-description {
+  display: none;
+}
+.quiet .quiet-description {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.quiet .district {
+  min-width: 0;
+  width: min(100%, calc((100dvh - 62px) * var(--ratio)));
+  margin-bottom: 50px;
   pointer-events: none;
+}
+.district {
+  position: relative;
+  width: min(100%, calc((100dvh - 302px) * var(--ratio)));
+  min-width: min(100%, 505px);
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.district.tall {
+  width: 100%;
+}
+.district .exterior {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.tram {
+  position: absolute;
+  width: 15.86%;
+  top: calc(100% - var(--street));
+  left: 0;
+  pointer-events: none;
+  transform: translate(125%, 47%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tram {
+    animation: tram 24s ease-in-out infinite alternate;
+  }
+  @keyframes tram {
+    0%,
+    8% {
+      transform: translate(-101%, -38%);
+    }
+    52%,
+    66% {
+      transform: translate(102%, 38.45%);
+    }
+    92%,
+    100% {
+      transform: translate(191%, 72%);
+    }
+  }
+}
+@media (min-width: 961px) {
+  .directory {
+    flex-direction: column;
+    gap: 4px;
+  }
+  #city:has(.district) .foot {
+    position: absolute;
+    bottom: 0;
+    pointer-events: none;
+  }
+  #city:has(.district) .foot button {
+    pointer-events: auto;
+  }
+  #city:has(.district) #house {
+    margin-bottom: 50px;
+  }
+  .quiet #city:has(.district) #house {
+    margin-bottom: 0;
+  }
+  .directory button {
+    display: grid;
+    grid-template-columns: 85px repeat(4, minmax(0, 1fr));
+    align-items: center;
+    padding: 5px 10px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .directory .state {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.7px;
+  }
+  aside {
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+  }
+  .toolbar,
+  .foot {
+    padding: 10px 20px;
+  }
+  #house {
+    margin: 56px 0 41px;
+    width: min(88%, calc((100dvh - 350px) * 1.62), 1070px);
+  }
+}
+@media (min-width: 961px) and (max-height: 820px) {
+  aside {
+    padding: 15px 20px;
+  }
+  #desk {
+    margin: 10px 0;
+  }
+  #desk section {
+    min-height: 0;
+    padding: 7px 0;
+    position: relative;
+  }
+  #desk .eyebrow {
+    margin-bottom: 2px;
+  }
+  #desk .summary {
+    font-size: 14px;
+  }
+  #desk .summary small {
+    margin-top: 1px;
+    font-size: 12px;
+  }
+  #desk section:has(button) {
+    padding-right: 70px;
+  }
+  #desk button {
+    position: absolute;
+    top: 12px;
+    right: 0;
+  }
+  #replay {
+    padding: 10px 14px;
+    margin-top: 10px;
+  }
+  aside > button {
+    padding: 7px;
+  }
+  #privacy {
+    margin: 6px 0;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+}
+@media (max-width: 960px) {
+  .district {
+    width: 100%;
+  }
+  .street-actions {
+    padding: 0;
+    border: 0;
+  }
+  .directory button {
+    flex: 1 1 220px;
+  }
 }
 .plaque {
   max-width: 75%;

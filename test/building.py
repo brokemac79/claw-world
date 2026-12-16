@@ -22,7 +22,7 @@ try:
             executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
             args=["--enable-unsafe-swiftshader"],
         )
-        a = b.new_page(viewport=dict(width=1440, height=1024), reduced_motion="reduce")
+        a = b.new_page(viewport=dict(width=1280, height=720), reduced_motion="reduce")
         errors = []
         a.on("pageerror", lambda e: errors.append(e.stack))
         a.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
@@ -55,11 +55,25 @@ try:
         expect(a.locator("#hint")).to_contain_text("Scout")
         expect(a.locator(".directory .pending")).to_have_count(2)
         expect(a.locator("#desk")).not_to_contain_text("Needs you · 2")
+        expect(a.locator(".exterior.furnished")).to_be_visible()
+        assert a.evaluate("document.documentElement.scrollHeight<=innerHeight+1")
+        assert a.locator(".tram").evaluate("e=>e.getAnimations().length") == 0
         a.screenshot(path="screens/building.png")
         click("Quiet view")
         expect(a.locator("aside")).to_be_hidden()
+        expect(a.get_by_text("Leave quiet view")).to_be_in_viewport()
+        a.emulate_media(reduced_motion="no-preference")
+        assert a.locator(".tram").evaluate("e=>e.getAnimations().length") == 1
+        a.emulate_media(reduced_motion="reduce")
         a.keyboard.press("Escape")
         expect(a.locator("aside")).to_be_visible()
+        expect(a.locator(".exterior.furnished")).to_be_visible()
+        a.locator(".exterior").evaluate("""e=>{
+          const b=e.getBoundingClientRect()
+          e.dispatchEvent(new MouseEvent('click',{clientX:b.left+b.width*.33,clientY:b.top+b.height*.3}))
+        }""")
+        expect(a.get_by_role("button",name="Enter Newsroom")).to_be_visible()
+        click("Building")
         for w in [320, 390, 640, 641, 960, 961, 1440]:
             a.set_viewport_size(dict(width=w, height=880))
             assert a.evaluate("document.documentElement.scrollWidth<=innerWidth"), w

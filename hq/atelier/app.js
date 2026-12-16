@@ -1,5 +1,5 @@
 import { copyRoom } from './visual.js'
-import { daylight, finishes, elevation, storeys } from './house.js'
+import { daylight, finishes, elevation, storeys, levelAt, streetHeight, tram } from './house.js'
 import { install } from './replay.js'
 import { proposal, approve, describe } from './connect.js'
 import {
@@ -233,7 +233,7 @@ function status() {
   const day = daylight(profile.light)
   $('city').classList.toggle('daylight', day)
   const exterior = house.querySelector('.exterior')
-  if (exterior) elevation(exterior, storeys(visible()), profile, data, stateName)
+  if (exterior) paintStreet(exterior)
   for (const el of house.querySelectorAll('[data-key]')) {
     const r = rooms.find((x) => x.key === el.dataset.key)
     if (!r) continue
@@ -252,7 +252,13 @@ function status() {
 }
 let outside = false
 const profileKey = storage + ':house'
-const profile = { name: 'Claw HQ', resident: 'Claw', alias: 'Pip', light: 'Local', finish: 'Copper' }
+const profile = {
+  name: 'Claw HQ',
+  resident: 'Claw',
+  alias: 'Pip',
+  light: demo ? 'Night' : 'Local',
+  finish: 'Copper',
+}
 try {
   const p = JSON.parse(localStorage.getItem(profileKey))
   if (
@@ -313,16 +319,45 @@ function customise() {
     'gold',
   )
 }
+let windows
+function paintStreet(canvas, force = false) {
+  const rows = storeys(visible())
+  const readings = new Map(visible().map((r) => [r, data(r).state]))
+  const key = [daylight(profile.light), ...readings.values()].join(':')
+  if (!force && key === canvas.dataset.paint) return
+  canvas.dataset.paint = key
+  const ready = windows?.naturalWidth > 0
+  elevation(
+    canvas,
+    rows,
+    profile,
+    (r) => ({ state: readings.get(r) }),
+    stateName,
+    ready ? windows : null,
+    definitions,
+  )
+  if (ready) canvas.classList.add('furnished')
+}
 function drawOutside() {
   const rows = storeys(visible())
-  const canvas = add(house, 'canvas', '', 'exterior')
-  canvas.setAttribute('aria-hidden', 'true')
+  const height = streetHeight(rows.length)
+  const block = add(house, 'div', '', 'district')
+  block.style.setProperty('--ratio', 1280 / height)
+  block.style.setProperty('--street', (268 / height) * 100 + '%')
+  block.classList.toggle('tall', rows.length > 3)
+  block.setAttribute('aria-hidden', 'true')
+  const canvas = add(block, 'canvas', '', 'exterior')
+  tram(add(block, 'canvas', '', 'tram'))
+  if (!windows) {
+    windows = new Image()
+    windows.src = '/atelier/windows.webp'
+  }
   canvas.onclick = (e) => {
     const rect = canvas.getBoundingClientRect()
-    const x = ((e.clientX - rect.left) / rect.width) * 1100
-    const y = (((e.clientY - rect.top) / rect.height) * canvas.height) / 2
-    const i = Math.floor((y - 214 + Math.max(0, Math.abs(x - 550) - 30) * 0.21) / 148)
-    if (rows[i] && x > 84 && x < 1016) enter(rows[i])
+    const x = ((e.clientX - rect.left) / rect.width) * 1280
+    const y = ((e.clientY - rect.top) / rect.height) * height
+    const i = levelAt(x, y, rows.length)
+    if (i !== -1) enter(rows[i])
   }
   function enter(s) {
     floor = s.floor
@@ -336,19 +371,25 @@ function drawOutside() {
     const b = button(directory, '', () => enter(s))
     add(b, 'b', floorName(s.floor) + (s.wing ? ' · ' + (s.wing + 1) : '') + '  →')
     for (const r of s.row) {
-      const line = add(b, 'span', r.name + ' · ')
+      const line = add(b, 'span', r.name + ' ')
       add(line, 'span').dataset.key = r.key
     }
   }
-  const options = add(house, 'div', '', 'tools')
+  const accessible = add(house, 'div', '', 'quiet-description')
+  for (const r of visible()) {
+    const line = add(accessible, 'span', r.name + ' · ')
+    add(line, 'span').dataset.key = r.key
+    add(line, 'br')
+  }
+  const options = add($('levels'), 'div', '', 'street-actions')
   button(options, 'House & resident', customise)
   const cinema = button(options, 'Quiet view', () => {
     const on = document.body.classList.toggle('quiet')
     cinema.textContent = on ? 'Leave quiet view' : 'Quiet view'
   })
   $('hint').textContent = profile.alias + ' · resident on the front step'
-  document.fonts.ready.then(() => {
-    if (canvas.isConnected) elevation(canvas, rows, profile, data, stateName)
+  Promise.allSettled([document.fonts.ready, windows.decode()]).then(() => {
+    if (canvas.isConnected) paintStreet(canvas, true)
   })
 }
 document.addEventListener('keydown', (e) => {
@@ -1092,7 +1133,7 @@ function skyline() {
   c.shadowBlur = 56
   c.shadowColor = '#f7b563'
   c.beginPath()
-  c.arc(0.84 * w, 0.17 * h, Math.min(h, w) * 0.036, 0, Math.PI * 2)
+  c.arc(0.88 * w, 0.145 * h, Math.min(h, w) * 0.036, 0, Math.PI * 2)
   c.fill()
   c.shadowBlur = 0
   for (let j = 0; j < 4; j++)
@@ -1101,6 +1142,17 @@ function skyline() {
         y = h * (0.21 + rand() * 0.29 + 0.14 * j)
       c.fillStyle = ['#223852', '#172e47', '#122239', '#0a1829'][j]
       c.fillRect(x, y, width, h)
+      const edge = width * 0.31
+      c.fillStyle = ['#304c65', '#203957', '#182c45', '#12243a'][j]
+      c.beginPath()
+      c.moveTo(x, y)
+      c.lineTo(x + edge, y - edge * 0.36)
+      c.lineTo(x + width + edge, y - edge * 0.36)
+      c.lineTo(x + width, y)
+      c.fill()
+      c.fillStyle = '#081524'
+      c.fillRect(x + width - edge, y, edge, h)
+      c.fillStyle = ['#223852', '#172e47', '#122239', '#0a1829'][j]
       c.fillRect(x + width * 0.21, y - 16, width * 0.43, 20)
       if (rand() > 0.7) {
         c.fillRect(x + width * 0.53, y - 78, 3, 80)
