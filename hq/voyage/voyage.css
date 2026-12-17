@@ -1,4 +1,4 @@
-/* World edition only. The building keeps its original camera, lights and film control. */
+/* Private handover clock and World edition. The building keeps its original camera, lights and film control. */
 .arrival .voyage-link {
   gap: 8px;
   padding: 0;
@@ -403,4 +403,72 @@
   .vw-bar button { padding: 8px 6px; white-space: nowrap; font-size: 11px }
   .vw-badge { font-size: 10px }
   .vw-badge::before { display: none }
+}
+
+/* In a World-enabled HQ the active issue is the primary action.
+   Keep the same controls within reach without filling the phone with panels. */
+#panorama .arrival:has(.voyage-link) #priority {
+  background: #ff997c;
+  color: #251208;
+  border-color: transparent;
+  font: 750 14px DM;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+#panorama .arrival:has(.voyage-link) #priority.waiting { background: #ffce85 }
+#panorama .arrival:has(.voyage-link) #priority:is(:hover,:focus-visible) { background: #ffdeac }
+@media (min-width: 546px) {
+  #panorama .arrival:has(.voyage-link):has(#priority:not([hidden])) #replay {
+    color: var(--mint);
+    background: #10312f;
+  }
+}
+#panorama .arrival:has(.voyage-link) #editor { background: #162432; color: #ffdc9d; border-color: #394655 }
+#panorama .arrival:has(.voyage-link) :is(#editor, #replay, .still-key):hover { background: #254057; color: white }
+@media (max-width: 870px) {
+  #panorama .arrival:has(.voyage-link) #priority { font-size: 13px; padding: 7px 10px; min-height: 38px }
+}
+@media (max-width: 545px) {
+  #panorama:not(.still,.on-rounds) .arrival:has(.voyage-link) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 5px 12px 3px;
+    gap: 1px 4px;
+  }
+  #panorama .arrival:has(.voyage-link) .voyage-link { min-height: 40px; gap: 6px }
+  #panorama .arrival:has(.voyage-link) #source { grid-column: 2 / 4; grid-row: 1 }
+  #panorama .arrival:has(.voyage-link) #priority { margin-left: 9px; min-height: 40px; padding: 7px 12px }
+  #panorama:not(.still) .arrival:has(.voyage-link) :is(#editor, #replay, .still-key) {
+    background: transparent;
+    border-color: transparent;
+    padding: 5px 10px;
+    min-height: 38px;
+    font: 650 13px DM;
+    white-space: nowrap;
+  }
+  #panorama:not(.still) .arrival:has(.voyage-link) #replay { color: var(--mint); padding-left: 0; background: transparent }
+  #panorama:not(.still) .arrival:has(.voyage-link) .still-key { color: #c1d1e1 }
+  #panorama:not(.still) .arrival:has(.voyage-link) #editor { padding-right: 0 }
+  #panorama:not(.still) .arrival:has(.voyage-link) :is(#editor,#replay,.still-key):hover { color: white }
+  #panorama:has(.voyage-link) .vista[data-view='building'] ~ .rail {
+    gap: 6px;
+    padding: 3px;
+    margin: 4px auto 7px;
+    background: none;
+    border-color: transparent;
+  }
+  #panorama:has(.voyage-link) .vista[data-view='building'] ~ .rail :is(.route-building,.lens:disabled) { display: none }
+  #panorama:has(.voyage-link) .vista[data-view='building'] ~ .rail button,
+  #panorama:has(.voyage-link) .film-key { min-height: 40px }
+  #panorama:has(.voyage-link) .vista[data-view='building'] ~ .rail .reading { color: #c0d0dd; padding: 4px }
+  #panorama:has(.voyage-link) .film-key { margin-left: 12px; font-size: 13px }
+  #panorama:has(.voyage-link) .rounds-key { font-size: 13px }
+}
+@media (max-width: 370px) {
+  #panorama:not(.still) .arrival:has(.voyage-link) { padding-inline: 8px }
+  #panorama .arrival:has(.voyage-link) .voyage-link { font-size: 15px; gap: 4px }
+  #panorama .arrival:has(.voyage-link) #priority { margin-left: 6px; padding: 6px 8px; font-size: 12px }
+  #panorama:not(.still) .arrival:has(.voyage-link) :is(#editor, #replay, .still-key) { font-size: 12px }
+  #panorama:has(.voyage-link) .film-key { margin-left: 7px; font-size: 12px }
+  #panorama:has(.voyage-link) .vista[data-view='building'] ~ .rail { gap: 3px }
 }
