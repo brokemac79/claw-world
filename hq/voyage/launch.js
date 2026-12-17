@@ -31,6 +31,26 @@ ticket.onclick = () => explore(true)
 // Keep the street clear. Give the viewer a choice at the film instead.
 const cinema = document.querySelector('.cinema')
 if (cinema) {
+  const film = cinema.querySelector('video')
+  const chapters = document.createElement('select')
+  chapters.className = 'ki-chapters'
+  chapters.setAttribute('aria-label', 'Jump to a film chapter')
+  chapters.add(new Option('Chapters', ''))
+  // Keep the exact boundaries from living-hq.mp4, including fractional
+  // seconds. The menu also works when the film is embedded offline.
+  for (const [time, title] of [
+    [0, 'London'], [19.2, 'Night Shift'], [36, 'The replay'], [45.6, 'Local check'],
+    [57.6, 'My HQ'], [67.2, 'The city'], [81.6, 'A gift'],
+  ]) {
+    const clock = Math.floor(time / 60) + ':' + String(Math.floor(time % 60)).padStart(2, '0')
+    chapters.add(new Option(clock + ' · ' + title, String(time)))
+  }
+  chapters.onchange = () => {
+    if (!chapters.value) return
+    film.currentTime = Number(chapters.value)
+    chapters.value = ''
+  }
+  cinema.querySelector('.row button').before(chapters)
   const actions = document.createElement('div')
   actions.className = 'ki-film'
   cinema.append(actions)
@@ -43,7 +63,7 @@ if (cinema) {
     explore(true, document.querySelector('.film-key'), true)
   }
   actions.append(repair)
-  offerSetup(actions).addEventListener('click', () => cinema.querySelector('video').pause())
+  offerSetup(actions).addEventListener('click', () => film.pause())
 }
 document.getElementById('drawer').addEventListener('rehearse', event => {
   if (event.target.matches('.room-signal .rehearse')) explore(true, event.target, true)

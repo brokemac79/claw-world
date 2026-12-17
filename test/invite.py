@@ -97,10 +97,25 @@ def check(browser, url):
     player = page.locator('.cinema video')
     player.evaluate('v => { v.muted = true }')
     expect(player).to_have_js_property('paused', False, timeout=15000)
+    expect(player).to_have_js_property('duration', 96, timeout=15000)
+    chapters = page.get_by_role('combobox', name='Jump to a film chapter')
+    expect(chapters.locator('option')).to_have_count(8)
+    player.evaluate('v => v.pause()')
+    for instant in [19.2, 36, 45.6, 57.6, 67.2, 81.6, 0]:
+        chapters.select_option(value=str(instant))
+        expect(player).to_have_js_property('seeking', False, timeout=15000)
+        assert abs(player.evaluate('v => v.currentTime') - instant) < .01
+        expect(player).to_have_js_property('paused', True)
+    player.evaluate('v => v.play()')
+    chapters.select_option(value="36")
+    expect(player).to_have_js_property('paused', False)
     open_setup = page.locator('.ki-film .ki-open')
     practice = page.get_by_role('button', name='Try the Tokyo rescue', exact=True)
     for w, h in [(320, 568), (390, 844), (667, 375), (1024, 720), (1440, 860)]:
         page.set_viewport_size(dict(width=w, height=h))
+        expect(chapters).to_be_in_viewport(ratio=1)
+        expect(page.get_by_role('button', name='Close film')).to_be_in_viewport(ratio=1)
+        assert page.locator('.cinema').evaluate("d => d.scrollWidth <= d.clientWidth + 1")
         expect(practice).to_be_in_viewport(ratio=1)
         expect(open_setup).to_be_in_viewport(ratio=1)
         if not local:

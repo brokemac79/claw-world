@@ -18,6 +18,23 @@
 }
 .ki-film button { width: auto; font: 700 15px DM }
 .cinema:has(.ki-film) { height: fit-content }
+.cinema .ki-chapters {
+  margin-left: auto;
+  width: auto;
+  max-width: 52%;
+  min-width: 0;
+  padding: 8px;
+  font: 650 14px DM;
+  color: var(--mint);
+  background: #10293b;
+  border: 1px solid #33616b;
+  border-radius: 9px;
+  cursor: pointer;
+}
+@media (max-width: 540px) {
+  .cinema:has(.ki-chapters) > .row > b { display: none }
+  .cinema .ki-chapters { margin-left: 0 }
+}
 .cinema:has(.ki-film) video { max-height: max(120px, calc(96dvh - 140px)) }
 .ki-dialog {
   margin: auto;
