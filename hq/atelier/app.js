@@ -21,14 +21,14 @@ import {
 import { collect, view, handover, attentionRoom } from './events.js'
 import { histories, showHistory, updateActivity } from './incidents.js'
 import { followSchedule } from './follow.js'
-import { sample, demoBindings, londonStarter } from './sample.js'
+import { sample, showroomAt, releaseAt, demoBindings, londonStarter } from './sample.js'
 
 // The standalone build embeds only allowlisted static artwork.
 const artwork = (path) =>
   document.documentElement.hasAttribute('data-offline') ? window.showroomArt[path] : path
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
-const shiftLinks = ['#shift', '#attention', '#rounds']
+const shiftLinks = ['#shift', '#attention', '#rounds', '#night']
 if (!demo) shiftLinks.push('#world')
 const shiftLink = shiftLinks.includes(location.hash)
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
@@ -38,11 +38,12 @@ const drawer = $('drawer'),
 const stage = import('./stage.js').catch(() => null)
 const when = (t) =>
   new Date(t).toLocaleString('en-GB', {
+    ...(demo ? { timeZone: 'UTC' } : {}),
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-  })
+  }) + (demo ? ' UTC' : '')
 const floorName = (f) => (f === 0 ? 'Ground' : f === -1 ? 'Basement' : 'Floor ' + f)
 const stateName = (s) =>
   ({
@@ -113,6 +114,7 @@ let known = false,
   agentIds = [],
   broken = false,
   offset = 0
+const readingTime = () => demo ? showroomAt : Date.now() + offset
 const visible = () => rooms.filter((r) => !r.hidden)
 const floors = () => [...new Set([...visible().map((r) => r.floor), floor])].sort((a, b) => a - b)
 function starter(ids) {
@@ -174,7 +176,7 @@ function commit(r) {
 }
 function data(r) {
   const v = view(r.sources, ledger)
-  const now = Date.now() + offset
+  const now = readingTime()
   const slow = v.events.find(
     (e) => e.state === 'running' && e.id.startsWith('active:') && e.at && now - e.at >= 30 * 60000,
   )
@@ -204,7 +206,8 @@ const vacant = () =>
     (s) => /^(job|agent|feed):/.test(s.key) && !visible().some((r) => r.sources.includes(s.key)),
   )
 function desk() {
-  $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  $('clock').textContent = demo ? new Date(showroomAt).toISOString().slice(11, 16) + ' UTC'
+    : new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
   const desk = $('desk')
   desk.replaceChildren()
   const all = ledger.events
@@ -543,7 +546,7 @@ async function building(initialRoom = null, startRounds = false) {
       startRounds,
       rounds: () => {
         refresh()
-        const at = Date.now() + (Number.isFinite(offset) ? offset : 0)
+        const at = readingTime()
         return { demo, at, stops: itinerary(rooms, ledger, at) }
       },
       edit,
@@ -683,7 +686,7 @@ function activity(r) {
 function paintActivity(r) {
   const panel = document.createDocumentFragment()
   const d = data(r)
-  const items = histories(d, ledger, snapshot, Date.now() + offset)
+  const items = histories(d, ledger, snapshot, readingTime())
   const first = items[0]
   if (first?.pinned && first.current) {
     // A room can contain more than 100 records. Show the briefing's evidence
@@ -698,6 +701,15 @@ function paintActivity(r) {
     }
     add(signal, 'p', Object.hasOwn(delivery, d.top.delivery)
       ? delivery[d.top.delivery] : 'No delivery confirmation.')
+    // The private building and compact showroom have no recorded rescue.
+    // Link only this exact sample, even if a visitor has renamed the room.
+    if (demo && d.top.at === releaseAt && d.top.keys.includes('job:sample6') &&
+        document.querySelector('.tokyo-key')) {
+      const action = button(signal, 'Rescue with OpenClaw →', () => {
+        action.dispatchEvent(new Event('rehearse', { bubbles: true }))
+      }, 'rehearse')
+      add(signal, 'small', 'Fictional snapshot · 08:12 UTC. Try a fresh case or watch the recorded repair.')
+    }
     const failed = items.filter(item => item.current).length
     const waiting = d.events.filter(e => e.state === 'pending').length
     if (failed > 1 || d.active || waiting)
@@ -1186,7 +1198,7 @@ function preview(name, ids) {
 // Recheck the ordinary local snapshot, never the optional inventory or AI endpoint.
 // In particular, a stale tab may not link an unavailable or renamed schedule.
 async function localSnapshot() {
-  if (demo) return sample()
+  if (demo) return sample(showroomAt)
   const response = await fetch('/state', {
     cache: 'no-store',
     redirect: 'error',
@@ -1363,7 +1375,7 @@ export function scheduleClock(includeNext = false) {
   return { at, next: includeNext && available ? snapshot.jobs.map(job => job.next) : null }
 }
 function refresh() {
-  ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, Date.now() + offset)
+  ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, readingTime())
   status()
   following?.refresh()
   if (drawer.open && activeRoom) paintActivity(activeRoom)
@@ -1469,6 +1481,12 @@ install({
 })
 new ResizeObserver(skyline).observe($('city'))
 async function openShift() {
+  if (location.hash === '#night') {
+    if (broken || !visible().length) render()
+    else building()
+    if (!document.querySelector('dialog[open]')) $('replay').click()
+    return readSnapshot(true)
+  }
   if (broken || !visible().length) return render()
   const attention = location.hash === '#attention'
   const rounds = location.hash === '#rounds'

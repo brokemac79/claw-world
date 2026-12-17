@@ -1,9 +1,10 @@
 import { handover, attentionRoom } from './events.js'
 
-const clock = at => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-const stamp = (time, at) =>
-  (new Date(time).toDateString() === new Date(at).toDateString() ? ''
-    : new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ') + clock(time)
+const clock = (at, demo) => demo ? new Date(at).toISOString().slice(11, 16) + ' UTC'
+  : new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+const stamp = (time, at, demo) =>
+  (demo || new Date(time).toDateString() === new Date(at).toDateString() ? ''
+    : new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ') + clock(time, demo)
 const count = (n, word) => n + ' ' + word + (n === 1 ? '' : 's')
 const receipt = delivery => {
   if (delivery === 'delivered') return 'Delivery was reported.'
@@ -129,11 +130,11 @@ export function guide({ root, stops, at, demo, add, button, show, leave, glide }
     const line = [
       (current + 1) + ' / ' + stops.length,
       demo ? 'Simulated' : 'Private',
-      'Snapshot ' + clock(at),
+      'Snapshot ' + clock(at, demo),
     ]
     add(story, 'small', line.join('　·　'))
     const title = add(story, 'h2', stop.room?.name || stop.title)
-    if (stop.room) add(title, 'span', stop.title + ' · ' + stamp(stop.at, at))
+    if (stop.room) add(title, 'span', stop.title + ' · ' + stamp(stop.at, at, demo))
     add(story, 'p', stop.text)
     story.dataset.tone = stop.tone || 'start'
     story.scrollTop = 0

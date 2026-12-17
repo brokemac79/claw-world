@@ -22,6 +22,8 @@ npm run setup -- --demo
 
 Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Click **1 failed →** to jump straight to the glowing Engineering window. Press **Enter** to see the evidence in **Activity**, then try **Replay last night**. You can follow the alert while the 3D rooms are still loading. The showroom runs on fictional data only. Stop with **Ctrl+C**.
 
+**[Give your own OpenClaw the Tokyo rescue](http://127.0.0.1:18818/atelier#rescue).** The London showroom is paused at 08:12 UTC on 13 December. In **Activity**, choose **Rescue with OpenClaw**. Copy the request to try the [local exercise](RESCUE.md) in a disposable project. Can your agent fix the failed release, then prove the right file reached the Tokyo inbox? Follow its own checks in the separate rehearsal. The showroom keeps the original failure so you can try again.
+
 **Edit HQ** opens the designer. **Building** returns to the street. Saved layouts open in the editor. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate.
 
 **On a laptop without WebGL 2**, HQ automatically opens an illustrated London. You still get room lights, Activity, Morning rounds and replay. The room artwork is static. Use a WebGL 2 browser to turn the camera and see your chosen finishes, furniture and crew.
@@ -30,9 +32,11 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Cli
 
 **Visit another city.** Open **Claw World** at the top left of the showroom. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
 
-**[Follow the 07:49 to Tokyo](http://127.0.0.1:18818/#tokyo).** Look for **Tokyo rescue** in London or the atlas. See the missing line, a passing build at the wrong desk and a matching receipt. Tap the hash to inspect the recorded checks. The film edition includes this replay offline. It never changes a project. **Try with OpenClaw** gives you a request to run a fresh [local rehearsal](RESCUE.md).
+**[Follow the 07:49 to Tokyo](http://127.0.0.1:18818/#tokyo).** Look for **Tokyo rescue** in London or the atlas. See the missing line, a passing build at the wrong desk and a matching receipt. Tap the hash to inspect the recorded checks. The film edition includes this replay offline. It never changes a project. **Try with OpenClaw** opens the request for a fresh rehearsal.
 
 **[Take the morning rounds](http://127.0.0.1:18818/atelier#rounds).** In the building, choose **Morning rounds** or ask your OpenClaw for a guided handover. Follow the camera from a finished job to a waiting decision and the room that needs you most. Use **Play**, step with the arrow keys, or drag to look around. **Stay here** returns to current readings in that room. Choose **Activity** to check the evidence.
+
+**[What happened overnight?](http://127.0.0.1:18818/atelier#night)** Ask your agent for a [Night Shift report](NIGHT.md). The example night has 11 finishes, one failure and nine reported deliveries. Compare the actual records in the replay. A failure last night can have a different outcome today.
 
 **Give someone a room.** From inside Engineering, choose **Postcard**. The snow globe is an ordinary PNG that another copy of Claw World can turn back into an editable room. The recipient chooses **Edit HQ → ＋ Room → Open postcard** and reviews the design before adding it. [How postcards work](docs/POSTCARDS.md)
 

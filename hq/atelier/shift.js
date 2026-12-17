@@ -1,10 +1,10 @@
-import { demoBindings } from './sample.js'
+import { demoBindings, showroomAt, releaseAt } from './sample.js'
 import { night } from '../loft/metrics.js'
 
 // Classic's training shift, UTC. Keys are the showroom's stable work IDs.
 // Never substitute this data for missing private history.
 export function training() {
-  const at = Date.UTC(2026, 11, 13, 8, 12)
+  const at = showroomAt
   const names = [
     'Research digest',
     'Release build',
@@ -38,8 +38,8 @@ export function training() {
         job: 'sample' + demoBindings[routes[i]],
         end,
         at: end - seconds * 1000,
-        result: minute === 469 ? 'error' : 'ok',
-        delivery: minute === 469 ? 'not-delivered' : minute === 252 ? 'not-requested' : 'delivered',
+        result: end === releaseAt ? 'error' : 'ok',
+        delivery: end === releaseAt ? 'not-delivered' : minute === 252 ? 'not-requested' : 'delivered',
       }
     }),
   }

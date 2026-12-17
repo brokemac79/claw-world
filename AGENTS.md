@@ -30,13 +30,19 @@ Run the brief again. Use the same mode and port. Start with a gateway warning, t
 
 Lead with `current.priority` and share `review` if present. Report new and continuing failures, verified recoveries and their delivery separately. A later success does not prove what fixed it. `newWaiting` counts sessions newly waiting, not permission requests. Null means unknown. On `partial`, report only confirmed counts and flag unresolved schedules. Exit 2 means no fresh, advancing schedule pair; use the current brief, not “nothing changed”. Exit 1: check private mode and PORT. No demo, storage or retries of work.
 
+## When the owner asks what happened overnight
+
+Run `node scripts/night.mjs` with the same PORT in private mode, or append `--demo` for a fictional showroom. Give the `night` link and report the dates, zone and available counts. Use “so far” during a shift. Keep run outcomes, reported deliveries and current priority separate. Missing or stale history means unknown. The link recalculates the window in the browser’s time zone. Reading history can update the optional daily aggregates when HQ_ARCHIVE_DIR is configured. See [Night Shift](NIGHT.md).
+
 ## When the owner asks to see the whole World
 
 For cross-city planning, give the owner the private brief’s `world` link. **Claw World** in the building opens the same local handover clock. Pick two cities, check their next shared half hour or the next 9 am at the destination, and compare upcoming starts. These are weekday estimates. The clock has no calendar or holiday access.
 
 If the owner pastes a clock request, check both dates and the UTC instant first. For a future slot, use the existing private brief once to draft a current summary. Mark the time of the reading, omit identifying details and stop if private HQ is stale or unavailable. The request never authorizes scheduling or sending anything.
 
-For a short example, give them the fictional showroom URL with `#tokyo`. The replay shows three recorded local checks and an animated receipt. It works offline in the film edition too. For an actual repair of the fictional release, follow [RESCUE.md](RESCUE.md) only when asked. The owner's own checks will appear under **Follow the receipt** after delivery is verified.
+The showroom is a fixed snapshot at 08:12 UTC on 13 December. For the 07:49 failure, the demo brief’s `rescue` link shows a request the owner can inspect. It never runs a repair. Only when asked to perform that exercise, follow [RESCUE.md](RESCUE.md). Use the new case’s own checks and show **Follow the receipt** after delivery is verified. The simulated showroom stays at its original time.
+
+For a preview without an agent, give the fictional showroom URL with `#tokyo`. The replay shows three recorded local checks and an animated receipt. It works offline in the film edition too. A matching hash there says nothing about a fresh rehearsal.
 
 Use the fictional showroom and give the owner the demo brief’s `world` link for interactive streets and simulated lobbies. **Claw World** in the showroom opens the same atlas. The portable film edition includes this experience. The [96-second film](world/client/living-hq.mp4) plays locally.
 

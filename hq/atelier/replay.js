@@ -32,6 +32,9 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     clearTimeout(timer)
     controller?.abort()
     dialog.replaceChildren()
+    if (location.hash === '#night') {
+      try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
+    }
     resume(visit)
     visit = null
   }
@@ -116,7 +119,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     add(
       body,
       'p',
-      'Read-only · current room assignments. Delivery is a receipt, not proof of the outcome.',
+      'Read-only · current room assignments. A delivery report does not confirm the intended outcome.',
       'disclaimer',
     )
     add(body, 'span', 'Recorded finishes', 'eyebrow')
@@ -297,6 +300,14 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     show()
     ;(slider.hidden ? tools.firstElementChild : slider).focus({ preventScroll: true })
   }
+  async function recorded(signal) {
+    const res = await fetch('/ledger/history', {
+      cache: 'no-store', redirect: 'error',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+    })
+    if (!res.ok) throw Error('History unavailable')
+    return res.json()
+  }
   document.getElementById('replay').onclick = async () => {
     const v = ++generation
     const body = header('Night Shift')
@@ -304,9 +315,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     controller = new AbortController()
     const wait = add(body, 'p', 'Reading recorded finishes…')
     try {
-      const h = demo
-        ? training()
-        : await (await fetch('/ledger/history', { cache: 'no-store', signal: controller.signal })).json()
+      const h = demo ? training() : await recorded(controller.signal)
       if (v !== generation || !dialog.open) return
       history = shift(h, demo)
       summary()

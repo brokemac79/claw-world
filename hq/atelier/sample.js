@@ -1,4 +1,8 @@
 import { room } from './catalogue.js'
+// The showroom is a paused look at the morning after Night Shift. The
+// recorded follow-up checks in Tokyo happen *after* this reading.
+export const showroomAt = Date.UTC(2026, 11, 13, 8, 12)
+export const releaseAt = Date.UTC(2026, 11, 13, 7, 49)
 // Isolated fixture. No gateway calls, private settings or wall-clock claims.
 export function sample(now = Date.now()) {
   const agents = ['ash', 'pip', 'coral']
@@ -42,7 +46,7 @@ export function sample(now = Date.now()) {
       result: j.id === 'sample6' ? 'error' : 'ok',
       delivery:
         j.id === 'sample6' ? 'not-delivered' : j.id === 'sample5' ? 'not-requested' : 'delivered',
-      end: now - 60000 * (i + 1),
+      end: now - (j.id === 'sample6' ? showroomAt - releaseAt : 60000 * (i + 1)),
     })),
   }
 }

@@ -48,8 +48,8 @@ const ticket = `
       <div class="tk-proof"><span>Build <b></b></span><span>Tokyo <b></b></span></div>
     </div>
     <button class="tk-hashes"></button>
-    <button class="vw-hot tk-next"></button>
-    <button class="tk-ask">Try with OpenClaw</button>
+    <button class="vw-hot tk-ask">Try with OpenClaw</button>
+    <button class="tk-next"></button>
   </div>
   <div class="tk-detail" hidden>
     <h2>File evidence</h2>
@@ -58,16 +58,16 @@ const ticket = `
     <button class="tk-back">‹ Back to replay</button>
   </div>
   <div class="tk-agent" hidden>
-    <h2>Your agent’s turn</h2>
-    <p>Give your OpenClaw this request. It needs repo access, Node 24+ and npm on the same computer.</p>
+    <h2>Can your agent get it to Tokyo?</h2>
+    <p>The 07:49 release failed in London. Paste this into your OpenClaw chat to try a fresh local case.</p>
     <div class="tk-request" tabindex="0"></div>
-    <button class="vw-hot tk-copy">Copy request</button>
-    <button class="tk-back">‹ Back to replay</button>
+    <button class="vw-hot tk-copy">Copy request for OpenClaw</button>
     <p class="vw-note" role="status"></p>
+    <button class="tk-back">Watch the recorded repair →</button>
   </div>
   <p class="vw-note tk-note">Recorded checks · UTC · No external delivery</p>`
 
-export function makeTokyo(root, { frame, visit }) {
+export function makeTokyo(root, { frame, visit, explain }) {
   root.innerHTML = ticket
   const find = s => root.querySelector(s)
   const tabs = [...root.querySelectorAll('.tk-tabs button')]
@@ -77,6 +77,8 @@ export function makeTokyo(root, { frame, visit }) {
   const ask = find('.tk-ask')
   const message = find('.tk-agent .vw-note')
   const prompt = find('.tk-request')
+  const needs = 'Needs repo access, Node 24+ and npm. Nothing runs here.'
+  let directRequest = false
   const text = (tag, value) => {
     const element = document.createElement(tag)
     element.textContent = value
@@ -104,12 +106,23 @@ export function makeTokyo(root, { frame, visit }) {
 
   function section(name, focus) {
     pane = name
+    root.dataset.pane = name
+    const asking = name === 'agent'
+    explain(asking)
+    find('.tk-over').textContent = asking ? 'Start a fresh case' : 'Fictional case replay'
+    find('.tk-tabs').hidden = asking
+    find('.tk-note').hidden = asking
+    find('.tk-note').textContent = current === 2
+      ? 'Recorded locally · No external delivery · HQ stays at 08:12 UTC'
+      : 'Recorded checks · 13 Dec 2026 UTC · No external delivery'
+    find('.tk-agent .tk-back').textContent = directRequest ? 'Watch the recorded repair →' : '‹ Back to replay'
     for (const id of sections) find('.tk-' + id).hidden = name !== id
-    message.textContent = ''
+    message.textContent = asking ? needs : ''
     if (focus) focus.focus({ preventScroll: true })
     root.parentElement.scrollTop = 0
   }
   function back() {
+    if (pane === 'agent' && directRequest) return false
     if (pane === 'main') return false
     section('main', pane === 'detail' ? hashButton : ask)
     return true
@@ -157,9 +170,17 @@ export function makeTokyo(root, { frame, visit }) {
   }
   tabs.forEach((b, i) => { b.onclick = () => select(i) })
   next.onclick = () => current === trace.length - 1 ? visit() : select(current + 1, next)
-  ask.onclick = () => section('agent', find('.tk-copy'))
+  ask.onclick = () => {
+    directRequest = false
+    section('agent', find('.tk-copy'))
+  }
   hashButton.onclick = () => section('detail', find('.tk-detail .tk-back'))
-  for (const b of root.querySelectorAll('.tk-back')) b.onclick = back
+  find('.tk-detail .tk-back').onclick = back
+  find('.tk-agent .tk-back').onclick = () => {
+    if (!directRequest) return back()
+    directRequest = false
+    select(0)
+  }
   prompt.textContent = request
   find('.tk-copy').onclick = async () => {
     try {
@@ -174,7 +195,14 @@ export function makeTokyo(root, { frame, visit }) {
       message.textContent = 'Request selected. Use your device’s Copy command.'
     }
   }
-  return { start: () => select(0), back }
+  return {
+    start(agent = false) {
+      directRequest = agent
+      select(0)
+      if (agent && review !== 'mismatch') section('agent', find('.tk-copy'))
+    },
+    back,
+  }
 }
 
 // The destination changes only after the recorded inbox check. No message

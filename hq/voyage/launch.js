@@ -11,13 +11,13 @@ const ticket = document.createElement('button')
 ticket.type = 'button'
 ticket.className = 'tokyo-key'
 ticket.textContent = '07:49　Tokyo rescue →'
-ticket.title = 'Replay a fictional OpenClaw rescue'
+ticket.title = 'Try the fictional release with your OpenClaw or watch the repair'
 document.getElementById('panorama').append(ticket)
 let journey
-async function explore(replay = false) {
+async function explore(replay = false, source = replay ? ticket : button, agent = false) {
   try {
     journey ??= (await import('./voyage.js')).createVoyage(button)
-    journey.open(replay, replay ? ticket : button)
+    journey.open(replay, source, agent)
   } catch (error) {
     button.title = 'The atlas could not open. Try again.'
     button.lastChild.textContent = 'Retry world'
@@ -26,9 +26,13 @@ async function explore(replay = false) {
 }
 button.onclick = () => explore()
 ticket.onclick = () => explore(true)
+document.getElementById('drawer').addEventListener('rehearse', event => {
+  if (event.target.matches('.room-signal .rehearse')) explore(true, event.target, true)
+})
 function route() {
   if (location.hash === '#world') explore()
   else if (location.hash === '#tokyo') explore(true)
+  else if (location.hash === '#rescue') explore(true, ticket, true)
   else journey?.close()
 }
 route()

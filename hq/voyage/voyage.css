@@ -351,7 +351,7 @@
   font: 600 13px DM;
   padding: 12px 4px 8px;
 }
-.tk-ask, .tk-back {
+.tk-next, .tk-back {
   width: 100%;
   border: 1px solid #33526a;
   margin: 8px 0 0;
@@ -388,7 +388,7 @@
   .tk-lines { font-size: 12px; margin: 7px 0; padding: 5px 0; line-height: 1.55 }
   .tk-hashes { padding: 7px 0 0; font-size: 12px }
   .tk-request, .tk-detail dl { padding: 10px; font-size: 13px }
-  .voyage .vw-tokyo .vw-hot, .tk-ask, .tk-back { font-size: 14px; padding: 9px }
+  .voyage .vw-tokyo .vw-hot, .tk-next, .tk-back { font-size: 14px; padding: 9px }
   .voyage .tk-note { font-size: 11px }
 }
 @media (max-width: 540px) and (max-height: 670px) {
@@ -403,6 +403,35 @@
   .vw-bar button { padding: 8px 6px; white-space: nowrap; font-size: 11px }
   .vw-badge { font-size: 10px }
   .vw-badge::before { display: none }
+}
+
+.room-signal .rehearse {
+  display: block;
+  background: var(--mint);
+  color: #061b17;
+  margin: 12px 0 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+.room-signal .rehearse:hover { background: #beffe9 }
+.room-signal .rehearse + small { display: block; color: #dfc9c4; line-height: 1.4 }
+.tk-agent .vw-note { min-height: 2.8em; font-size: 13px; line-height: 1.4 }
+.tk-agent .tk-back { color: var(--gold); background: transparent }
+.tk-agent .tk-back:hover { background: #192d43 }
+.tk-request { max-height: 29dvh; overflow: auto }
+@media (max-width: 540px) and (max-height: 760px) {
+  .tk-request { max-height: 22dvh; padding: 9px; font-size: 13px }
+  .tk-agent .vw-note { font-size: 12px; min-height: 0 }
+  .tk-agent .tk-back { margin-top: 5px }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .vw-tokyo[data-pane=agent] .tk-over { display: none }
+  .tk-agent h2 { font-size: 20px; letter-spacing: -.6px }
+  .tk-agent .tk-request { max-height: 21dvh; padding: 8px; font-size: 13px }
+  .tk-agent p { font-size: 13px; margin: 4px 0; line-height: 1.25 }
+  .tk-agent .vw-note { margin: 5px 0; font-size: 12px; min-height: 0 }
+  .voyage .tk-agent .vw-hot, .tk-agent .tk-back { margin-top: 5px; padding: 7px 4px }
 }
 
 /* In a World-enabled HQ the active issue is the primary action.

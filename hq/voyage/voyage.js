@@ -129,6 +129,10 @@ export function createVoyage(trigger, receiptPanel = null) {
   // A live rehearsal supplies its own checks. Its map must never use the
   // showroom's recorded sequence, even if the owner made the same repair.
   const tokyo = (receiptPanel || makeTokyo)(find('.vw-tokyo'), {
+    explain(asking) {
+      if (mode === 'tokyo' && !receiptPanel)
+        find('.vw-badge').textContent = asking ? 'Fictional exercise' : 'Simulated replay'
+    },
     frame(index, at, utc) {
       chapter = index
       sent = still() ? -Infinity : performance.now()
@@ -138,12 +142,12 @@ export function createVoyage(trigger, receiptPanel = null) {
     },
     visit: () => receiptPanel ? close() : find('.vw-fly').click(),
   })
-  function replay(direct) {
+  function replay(direct, agent = false) {
     fromHQ = direct
     motion = null
     show('tokyo')
     choose(towns.find(t => t.name === 'Tokyo').key, true)
-    tokyo.start()
+    tokyo.start(agent)
   }
   find('.vw-trace').onclick = () => replay(false)
 
@@ -187,7 +191,8 @@ export function createVoyage(trigger, receiptPanel = null) {
     find('.vw-badge').textContent = receiptPanel ? 'Local rehearsal' :
       mode === 'tokyo' ? 'Simulated replay' : 'Simulated'
     for (const id of ['atlas', 'street', 'request', 'tokyo']) find('.vw-' + id).hidden = mode !== id
-    const home = receiptPanel ? 'HQ' : trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
+    const home = receiptPanel ? 'HQ' : opener?.closest('#drawer') ? 'Activity' :
+      trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
     find('.vw-up').textContent = mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? '‹ ' + home : '‹ Atlas'
     find('.vw-home').textContent = 'Return to ' + home + ' →'
     canvas.setAttribute('aria-label', mode === 'tokyo' ?
@@ -236,8 +241,11 @@ export function createVoyage(trigger, receiptPanel = null) {
   function close() {
     if (ui.open) ui.close()
   }
-  function open(caseOnly = false, source = trigger) {
-    if (!ui.open && document.querySelector('dialog[open]')) return
+  function open(caseOnly = false, source = trigger, agent = false) {
+    // Keep the exact reading and scroll position under the fictional exercise.
+    // All other dialogs still own focus until dismissed.
+    const parent = document.querySelector('dialog[open]')
+    if (!ui.open && parent && !(agent && source.closest('#drawer') === parent)) return
     opener = source
     if (!ui.open) ui.showModal()
     clearInterval(timer)
@@ -249,7 +257,7 @@ export function createVoyage(trigger, receiptPanel = null) {
       if (mode === 'atlas' && !morning && !document.hidden && time !== minute()) updateTime()
     }, 10000)
     updateMotion()
-    if (caseOnly || receiptPanel) replay(true)
+    if (caseOnly || receiptPanel) replay(true, agent)
     else find('.vw-up').focus({ preventScroll: true })
   }
   ui.onclose = () => {
@@ -260,7 +268,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     scene = neighbour = motion = drag = undefined
     if (opener?.getClientRects().length) opener.focus({ preventScroll: true })
     else if (trigger.isConnected) trigger.focus({ preventScroll: true })
-    if (['#world', '#tokyo'].includes(location.hash)) {
+    if (['#world', '#tokyo', '#rescue'].includes(location.hash)) {
       try { history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
@@ -289,7 +297,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     if (mode === 'atlas' && !morning) updateTime()
     invalidate()
   })
-  find('.vw-up').onclick = () => mode === 'atlas' ? close() : back()
+  find('.vw-up').onclick = () => mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? close() : back()
   find('.vw-home').onclick = close
   find('.vw-centre').onclick = resetView
   find('.vw-prev').onclick = () => choose(target.key - 1)
