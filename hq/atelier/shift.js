@@ -64,3 +64,75 @@ export function playbackMs(rows) {
     .slice(0, -1)
     .reduce((sum, cue) => sum + dwell(cue), 0)
 }
+
+// A replay of available finishes, not a claim of continuous 24-hour coverage.
+// As in collect(), gateway health is separate from the freshness of the reading.
+export function recent(state, now) {
+  const stamp = n => Number.isSafeInteger(n) && n > 0 && n <= 8640000000000000
+  const to = state?.time
+  if (!stamp(now) || !stamp(to) || now - to >= 75000 || to > now + 5000 ||
+      (state.offline !== undefined && state.offline !== false) || typeof state.ok !== 'boolean' ||
+      !Array.isArray(state.jobs) || !Array.isArray(state.runs)) return null
+
+  const from = to - 86400000
+  const key = s => typeof s === 'string' && /^[\w.-]{1,96}$/.test(s)
+  const byId = new Map(), byFinish = new Map()
+  // A full /state page may already have dropped older finishes.
+  let partial = state.runs.length >= 100 || state.jobsPartial === true || state.runsPartial === true
+
+  // An archived schedule need not still be listed, but two matches are ambiguous.
+  const listed = new Set(), ambiguous = new Set()
+  for (const job of state.jobs) {
+    if (!key(job?.id)) return null
+    if (listed.has(job.id)) ambiguous.add(job.id)
+    listed.add(job.id)
+  }
+  if (ambiguous.size) partial = true
+
+  for (const r of state.runs) {
+    const { id, job, end, result } = r ?? {}
+    const identified = typeof id === 'string' && /^[\w.:-]{1,128}$/.test(id)
+    const slot = key(job) && stamp(end) ? job + ':' + end : null
+    if (!identified || !slot || ambiguous.has(job) || end > to || !['ok', 'error', 'skipped'].includes(result)) {
+      partial = true
+      if (identified) byId.set(id, null)
+      if (slot) byFinish.set(slot, null)
+      continue
+    }
+
+    // Copy primitives only. Never shorten an identifier into a different binding.
+    const named = typeof r.name === 'string' && r.name.length <= 160 && r.name.trim() &&
+      !/[\u0000-\u001f\u007f<>\u202a-\u202e\u2066-\u2069]/.test(r.name)
+    const delivery = ['delivered', 'not-delivered', 'not-requested', 'unknown'].includes(r.delivery)
+      ? r.delivery : 'unknown'
+    const row = { id, job, name: named ? r.name : 'Schedule', end, result, delivery }
+    if ((!named && r.name != null) || (r.delivery != null && delivery !== r.delivery)) partial = true
+    if (key(r.agent)) row.agent = r.agent
+    else if (r.agent != null) partial = true
+    if (stamp(r.at) && hasStart(r)) row.at = r.at
+    else if (r.at != null && r.at !== end) partial = true
+
+    // Null is a permanent veto: a third copy cannot resurrect a disputed ID.
+    const prior = byId.get(id)
+    if (prior === undefined) byId.set(id, row)
+    else if (prior && ['job', 'agent', 'name', 'at', 'end', 'result', 'delivery'].some(k => prior[k] !== row[k])) {
+      byId.set(id, null)
+      partial = true
+    }
+    // Match the ledger's result/receipt conflict rule, not just the run ID.
+    const peer = byFinish.get(slot)
+    if (peer === undefined) byFinish.set(slot, row)
+    else if (peer && (peer.result !== result || peer.delivery !== delivery)) {
+      byFinish.set(slot, null)
+      partial = true
+    }
+  }
+
+  const rows = [...byId.values()]
+    .filter(r => r && r.end >= from && byFinish.get(r.job + ':' + r.end))
+    .sort((a, b) => a.end - b.end)
+    .slice(-100)
+  const failed = rows.filter(r => r.result === 'error')
+  const delivered = rows.filter(r => r.delivery === 'delivered').length
+  return { from, to, rows, failed, delivered, partial }
+}
