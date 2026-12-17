@@ -52,6 +52,7 @@ function cliAvailable() {
     dir && usable(join(dir, windows ? 'openclaw.exe' : 'openclaw'), constants.X_OK))
 }
 
+let launched = false
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 24) throw new SetupError('Use Node 24 or newer with npm.')
   const config = request()
@@ -87,6 +88,7 @@ async function main() {
     if (!installed()) throw new SetupError('Incomplete HQ dependency install.')
   }
   process.env.PORT = String(config.port)
+  launched = true
   if (config.demo) {
     process.env.SHOWROOM_HOST = '127.0.0.1'
     await import('../hq/preview.mjs')
@@ -101,5 +103,9 @@ main().catch(error => {
   // Never echo a child process, a snapshot or its environment.
   console.error(error instanceof SetupError ? error.message
     : 'Unable to verify HQ. Check the local port, Node version and CLI path.')
-  process.exit(1)
+  // Let a rejected port probe close its HTTP handles naturally. Forcing an
+  // exit during cleanup can abort Node on Windows. A listener we started
+  // must still stop if its own verification failed.
+  process.exitCode = 1
+  if (launched) setImmediate(() => process.exit(1))
 })

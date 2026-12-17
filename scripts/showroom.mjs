@@ -1,9 +1,9 @@
 // Build once on Node 24; the resulting file runs in a browser without a server.
 // The film edition includes the public atlas and fictional neighbours. No server or owner inputs.
 import { build } from 'esbuild'
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { catalogue } from '../hq/atelier/catalogue.js'
 
 const read = (path) => readFile(path, 'utf8')
@@ -83,5 +83,13 @@ if (!html.includes(code) || !html.includes(css) || !html.includes('data-demo dat
   throw Error('Showroom template changed')
 await mkdir('screens', { recursive: true })
 const output = withFilm ? 'screens/Claw-World.html' : 'screens/Claw-HQ.html'
-await writeFile(output, html)
+// A browser may open the previous edition while the next one is building.
+// Replace it in one step so a reader never sees half a script or film.
+const next = output + '.' + randomUUID() + '.tmp'
+try {
+  await writeFile(next, html, { flag: 'wx' })
+  await rename(next, output)
+} finally {
+  await rm(next, { force: true })
+}
 console.log('Standalone fictional showroom: ' + output)
