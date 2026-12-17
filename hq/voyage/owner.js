@@ -1,5 +1,5 @@
 // Private HQ only. Load the atlas on demand, without opening another site.
-import { scheduleClock } from '../atelier/app.js'
+import { scheduleClock, onWorldLink } from '../atelier/app.js'
 
 const label = document.querySelector('.arrival .brand')
 const trigger = document.createElement('button')
@@ -25,8 +25,7 @@ async function open(direct) {
   }
 }
 trigger.onclick = () => open(false)
-window.addEventListener('hashchange', () => {
+onWorldLink(() => {
   if (location.hash === '#world') open(true)
   else clock?.close()
 })
-if (location.hash === '#world') open(true)

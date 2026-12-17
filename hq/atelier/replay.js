@@ -32,11 +32,12 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     timer,
     history,
     toBuilding,
+    link,
     visit,
     controller
   const exit = () => dialog.close()
   const clearNightLink = () => {
-    if (['#night', '#rewind', '#recent'].includes(location.hash)) {
+    if (link === location.hash && ['#night', '#rewind', '#recent'].includes(link)) {
       try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
@@ -60,7 +61,8 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     visit = null
   }
   function header(title, comparing = false) {
-    dialog.replaceChildren()
+    // A link can arrive while the archive is still loading.
+    dialog.replaceChildren(...dialog.querySelectorAll(':scope > .link-waiting'))
     const top = add(dialog, 'div', '', 'row')
     add(top, 'h2', title)
     const back = document.querySelector('.cinema[open]') ? 'Back to film'
@@ -384,6 +386,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
   document.getElementById('replay').onclick = async () => {
     const v = ++generation
     const body = header('Night Shift')
+    link = location.hash
     dialog.showModal()
     controller = new AbortController()
     const wait = add(body, 'p', 'Reading recorded finishes…')
@@ -391,7 +394,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       const h = demo ? training() : await recorded(controller.signal)
       if (v !== generation || !dialog.open) return
       history = shift(h, demo)
-      summary(location.hash === '#rewind')
+      summary(link === '#rewind' && location.hash === link)
     } catch {
       wait.textContent = 'History unavailable. No conclusions can be drawn. Close and try again.'
     }
@@ -402,7 +405,10 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     ++generation
     const { state, now } = reading()
     const sample = recent(state, now)
-    if (!dialog.open) dialog.showModal()
+    if (!dialog.open) {
+      link = location.hash
+      dialog.showModal()
+    }
     if (!sample || (job && !sample.rows.some(r => r.job === job))) {
       const body = header('Recent runs')
       add(body, 'p', sample ? 'No finish for that schedule in this reading.'
@@ -415,6 +421,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
   }
   // Reuse the room projector above the open drawer. No archive request.
   const compare = (rows) => {
+    link = location.hash
     dialog.showModal()
     play(rows, 'Compare finishes', false, true)
   }

@@ -15,6 +15,8 @@ The prior success and the failure are the same 02:06 and 07:49 UTC runs
 you can watch in the replay. The 08:12 showroom includes seven more
 finishes after the night ended. None of them is a new release.
 
+Opening a link in the same tab while you have a panel open? Finish reviewing your work first. When you close the last panel, HQ opens the most recent requested view. A different address cancels the waiting link. You still decide whether to save a room plan or copy a request.
+
 ## Recent runs
 
 Ask OpenClaw “Show me today’s runs” or choose **Find → Recent runs**. The brief’s `recent` link opens the most recent available finish. This uses up to 100 runs from the ordinary reading, within the 24 hours ending at that reading. There can be gaps. No extra history query, installation or archive is needed.

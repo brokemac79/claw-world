@@ -208,7 +208,18 @@ def verify_links(browser, report, origin, demo):
     page.get_by_role("button", name="Activity", exact=True).click()
     expect(page.locator("#panel .room-signal")).to_contain_text(
         "not delivered" if demo else "Delivery was reported")
+    # A second chat link comes in while the owner is reading the first alert.
+    assert report["recent"] == origin + "/atelier#recent"
+    page.goto(report["recent"])
+    expect(page.locator("#drawer .link-waiting")).to_contain_text("Recent runs")
     page.keyboard.press("Escape")
+    caption = page.locator(".rewind-caption")
+    expect(caption).to_contain_text("Recent", timeout=20000)
+    expect(caption).to_contain_text("08:11" if demo else "Failed · Delivery reported")
+    page.keyboard.press("Escape")
+    expect(page.locator("#night h2")).to_have_text("Recent runs")
+    page.keyboard.press("Escape")
+    expect(page.locator("#night")).to_be_hidden()
     page.goto(report["rounds"])
     expect(page.locator(".rounds")).to_contain_text("Simulated" if demo else "Private")
     assert page.evaluate("localStorage.length===0")

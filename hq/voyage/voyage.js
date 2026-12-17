@@ -97,7 +97,7 @@ export function createVoyage(trigger, receiptPanel = null) {
   const people = find('.vw-neighbours select')
   const timeButtons = [...ui.querySelectorAll('.vw-when button')]
   const pause = find('.vw-pause')
-  let target = towns[6], mode = 'atlas', scene, neighbour, morning = false
+  let link, target = towns[6], mode = 'atlas', scene, neighbour, morning = false
   let time, flight, midpoint, view, motion, drag, hits = [], last = 0, loop = 0
   let manualPause = false, w, h, timer
   let chapter = 0, sent = 0, fromHQ = false, opener, deskFlight, deskActive = false, upLabel
@@ -259,7 +259,10 @@ export function createVoyage(trigger, receiptPanel = null) {
     if (!ui.open && parent && !(agent && source.closest('#drawer') === parent) &&
         !(filmScene && source.closest('.cinema') === parent)) return
     opener = source
-    if (!ui.open) ui.showModal()
+    if (!ui.open) {
+      link = location.hash
+      ui.showModal()
+    }
     clearInterval(timer)
     show('atlas')
     choose(target.key, true)
@@ -276,6 +279,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     else find('.vw-up').focus({ preventScroll: true })
   }
   ui.onclose = () => {
+    if (ui.open) return
     tokyo.stop?.()
     clearInterval(timer)
     resize.disconnect()
@@ -284,7 +288,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     scene = neighbour = motion = drag = undefined
     if (opener?.getClientRects().length) opener.focus({ preventScroll: true })
     else if (trigger.isConnected) trigger.focus({ preventScroll: true })
-    if (['#world', '#tokyo', '#rescue'].includes(location.hash)) {
+    if (link === location.hash && ['#world', '#tokyo', '#rescue'].includes(link)) {
       try { history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }

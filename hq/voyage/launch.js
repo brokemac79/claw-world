@@ -1,6 +1,6 @@
 // Loaded exclusively by the fictional preview and the portable World edition.
 import { invite, offerSetup } from './invite.js'
-import { filmBlocked, filmStop } from '../atelier/app.js'
+import { filmBlocked, filmStop, onWorldLink } from '../atelier/app.js'
 
 const badge = document.querySelector('.arrival .brand')
 const button = document.createElement('button')
@@ -17,12 +17,13 @@ ticket.textContent = '07:49　Tokyo rescue →'
 ticket.title = 'Try the fictional release with your OpenClaw or watch the repair'
 document.getElementById('panorama').append(ticket)
 let journey
-async function explore(replay = false, source = replay ? ticket : button, agent = false, scene) {
+async function explore(replay = false, source = replay ? ticket : button, agent = false, scene, fragment) {
   try {
     if (!journey) {
       const { createVoyage } = await import('./voyage.js')
       journey ??= createVoyage(button)
     }
+    if (fragment && fragment !== location.hash) return
     if (scene && !source.closest('.cinema[open]')) return
     journey.open(replay, source, agent, scene)
   } catch (error) {
@@ -112,11 +113,10 @@ document.getElementById('drawer').addEventListener('rehearse', event => {
   if (event.target.matches('.room-signal .rehearse')) explore(true, event.target, true)
 })
 function route() {
-  if (location.hash === '#world') explore()
-  else if (location.hash === '#tokyo') explore(true)
-  else if (location.hash === '#rescue') explore(true, ticket, true)
+  const hash = location.hash
+  if (['#world', '#tokyo', '#rescue'].includes(hash))
+    explore(hash !== '#world', hash === '#world' ? button : ticket, hash === '#rescue', null, hash)
   else if (location.hash === '#my-hq' && !document.querySelector('dialog[open]')) invite(button)
   else journey?.close()
 }
-route()
-window.addEventListener('hashchange', route)
+onWorldLink(route)

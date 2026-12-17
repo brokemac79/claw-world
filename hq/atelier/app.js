@@ -1690,8 +1690,9 @@ async function openShift() {
     return readSnapshot(true)
   }
   if (broken || !visible().length) return render()
-  const attention = location.hash === '#attention'
-  const rounds = location.hash === '#rounds'
+  const requested = location.hash
+  const attention = requested === '#attention'
+  const rounds = requested === '#rounds'
   const ticket = ++rev
   await readSnapshot(true)
   // An idle HQ starts sampling on its first read. Give it a short chance
@@ -1704,7 +1705,7 @@ async function openShift() {
       await readSnapshot(true)
     }
   }
-  if (ticket !== rev) return
+  if (ticket !== rev || requested !== location.hash) return
   if (!attention) return building(null, rounds)
   const target = attentionRoom(rooms, handover(ledger).first)
   if (target) return building(target)
@@ -1728,11 +1729,68 @@ function openGift() {
 }
 openGift()
 if (location.hash === '#design') design()
-window.addEventListener('hashchange', () => {
-  if (document.querySelector('dialog[open]')) return
-  if (location.hash === '#design') design()
-  if (shiftLinks.includes(location.hash)) openShift()
-  openGift()
+// The full demo supplies streets and the private host supplies a local
+// clock. Neither should open above a draft, a comparison or another dialog.
+let worldRoute
+export function onWorldLink(route) {
+  worldRoute = route
+  route()
+}
+
+function destination(hash) {
+  const names = {
+    '#shift': 'HQ', '#attention': 'the priority room', '#rounds': 'Morning rounds',
+    '#night': 'Night Shift', '#rewind': 'Rewind HQ', '#recent': 'Recent runs',
+    '#design': 'Design my HQ', '#world': 'Claw World',
+  }
+  if (hash === '#world' && !worldRoute) return
+  if (Object.hasOwn(names, hash)) return names[hash]
+  if (demo && /^#gift(?:$|\/)/.test(hash)) return 'Postcard studio'
+  if (demo && worldRoute) {
+    if (hash === '#tokyo' || hash === '#rescue') return 'Tokyo rescue'
+    if (hash === '#my-hq') return 'Set up my own HQ'
+  }
+}
+
+let pendingLink, cue, hideCue
+function clearCue() {
+  clearTimeout(hideCue)
+  cue?.remove()
+  cue = null
+}
+function afterClose() {
+  // Let the view clean up, restore focus or finish opening a nested view.
+  setTimeout(deliverLink, 0)
+}
+function deliverLink() {
+  clearCue()
+  const link = pendingLink
+  pendingLink = null
+  if (!link || link.hash !== location.hash) return
+  const modal = document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]')
+  if (modal) {
+    pendingLink = link
+    // Finder removes its dialog before the deferred close event reaches
+    // the document. Listen on the element and recheck the whole stack.
+    modal.addEventListener('close', afterClose, { once: true })
+    cue = add(modal, 'div', '', 'link-waiting')
+    cue.setAttribute('role', 'status')
+    cue.textContent = 'Close this view to open ' + link.title + '.'
+    hideCue = setTimeout(clearCue, 5500)
+    return
+  }
+  if (link.hash === '#design') design()
+  else if (shiftLinks.includes(link.hash)) openShift()
+  else openGift()
+  worldRoute?.()
+}
+window.addEventListener('hashchange', event => {
+  if (event.newURL !== location.href) return
+  const hash = location.hash
+  const title = destination(hash)
+  pendingLink = title ? { hash, title } : null
+  deliverLink()
+  if (!title) worldRoute?.()
 })
 
 // Small, deliberately decorative street beneath the working cutaway.

@@ -3012,3 +3012,21 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
 .rewind-evidence p { margin: 6px 0 0; padding: 0; border: none; color: #fff1cb }
 .rewind-evidence p + p { color: #d5e6f4 }
 .rewind-evidence div + div { border-top: 1px solid #41657b; margin-top: 10px; padding-top: 6px }
+
+/* Keep pending chat links visible without moving or stealing the controls. */
+dialog .link-waiting {
+  position: fixed;
+  z-index: 20;
+  left: 16px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  border: 1px solid #68bca6;
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: #092b30;
+  color: #d4fff3;
+  box-shadow: 0 8px 36px #00101acc;
+  font: 650 14px/1.35 DM;
+  pointer-events: none;
+}
