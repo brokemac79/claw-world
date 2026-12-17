@@ -62,7 +62,8 @@ def exercise(browser, origin=None):
         saved = json.dumps(dict(version=1, extras=[], rooms=[
             room(1, 0, ["job:blue"]), room(2, 3, ["job:red"]), room(3, 3, ["job:blue", "job:red"]),
             room(4, 3, ["job:unlinked"], True)]))
-        page.add_init_script("localStorage.setItem('atelier:local:v1'," + json.dumps(saved) + ")")
+        page.add_init_script("if(location.protocol==='http:') localStorage.setItem('atelier:local:v1'," +
+                             json.dumps(saved) + ")")
 
     def no_overflow():
         assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth + 1 &&
@@ -217,7 +218,38 @@ def exercise(browser, origin=None):
     expect(night).to_be_hidden()
     expect(root.locator('.rail .reading')).to_contain_text("Engineering · Error" if demo else "Suite 1 ·")
     expect(root.get_by_role("button", name="Activity", exact=True)).to_be_focused(timeout=30000)
-    assert (not requests) if demo else (requests == ["read", "read"])
+    assert requests == ([] if demo else ["read", "read"])
+    # The agent shares a fixed link. Resolve the latest recorded failure
+    # afresh, grouping simultaneous finishes. No timestamps travel in the URL.
+    url = portable if demo else origin + "/atelier"
+    page.goto("about:blank")
+    page.goto(url + "#rewind")
+    expect(player).to_be_visible(timeout=60000)
+    expect(seek).to_be_focused()
+    expect(seek).to_have_value("10" if demo else "1")
+    expect(caption).to_contain_text("07:49:00" if demo else "2 simultaneous finishes")
+    expect(root).to_have_attribute("data-ready", "yes", timeout=90000)
+    expect(player.get_by_role("button", name="Again" if demo else "Play")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(key).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(page).to_have_url(url)
+    if not demo:
+        rows[:] = [run("blue", 4, "ok")]
+        page.goto(url + "#rewind")
+        expect(caption).to_contain_text("blue report")
+        expect(caption).to_contain_text("Partial")
+        expect(seek).to_be_hidden()
+        page.keyboard.press("Escape")
+        expect(key).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(page).to_have_url(url)
+        rows.clear()
+        page.goto(url + "#rewind")
+        expect(night).to_contain_text("No finishes in the available records.")
+        expect(key).to_have_count(0)
+        expect(player).to_have_count(0)
+        assert requests == ["read"] * 5
     assert not errors, errors
     print("Rewind OK", prefix, "offline London and film" if demo else "partial private fixture and wings")
     page.close()

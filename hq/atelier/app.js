@@ -29,7 +29,7 @@ const artwork = (path) =>
   document.documentElement.hasAttribute('data-offline') ? window.showroomArt[path] : path
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
-const shiftLinks = ['#shift', '#attention', '#rounds', '#night']
+const shiftLinks = ['#shift', '#attention', '#rounds', '#night', '#rewind']
 if (!demo) shiftLinks.push('#world')
 const shiftLink = shiftLinks.includes(location.hash)
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
@@ -1653,7 +1653,7 @@ const compare = install({
 })
 new ResizeObserver(skyline).observe($('city'))
 async function openShift() {
-  if (location.hash === '#night') {
+  if (location.hash === '#night' || location.hash === '#rewind') {
     if (broken || !visible().length) render()
     else building()
     if (!document.querySelector('dialog[open]')) $('replay').click()

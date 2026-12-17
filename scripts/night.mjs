@@ -107,10 +107,14 @@ async function read(report) {
     inProgress: !demo && underway(h.at),
   }
   report.counts = counts(result)
+  if (result.rows.length) report.rewind = origin + '/atelier#rewind'
   report.coverage = result.partial ? 'partial' : 'ledger-reported-complete'
 }
 
-const report = { mode: null, night: null, currentPriority: null, coverage: 'unverified', window: null, counts: null }
+const report = {
+  mode: null, night: null, rewind: null, currentPriority: null,
+  coverage: 'unverified', window: null, counts: null,
+}
 try {
   await read(report)
 } catch {

@@ -35,7 +35,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     controller
   const exit = () => dialog.close()
   const clearNightLink = () => {
-    if (location.hash === '#night') {
+    if (location.hash === '#night' || location.hash === '#rewind') {
       try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
@@ -82,7 +82,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     if (!target) return
     illustrate(add(parent, 'span', '', 'miniature'), definition(target.type, extras()).design)
   }
-  function summary() {
+  function summary(direct = false) {
     ++generation
     clearTimeout(timer)
     const body = header('Night Shift')
@@ -130,6 +130,10 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     if (canRewind?.()) {
       const key = button(tools, 'Rewind HQ', () => {
         const reel = rewind(rows, rooms())
+        if (direct === true) {
+          const latest = failed.at(-1)
+          reel.initial = latest ? reel.steps.findIndex(step => step.time === latest.end) : 0
+        }
         const archive = history
         toBuilding = () => rewindHQ(reel, partial, room => {
           if (room) return clearNightLink()
@@ -141,6 +145,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
         exit()
       }, 'rewind-key')
       key.title = 'Move through recorded finishes on the whole building'
+      if (direct === true) return key.click()
     }
     watch.focus({ preventScroll: true })
     if (failed.length) {
@@ -189,7 +194,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       behind = !!document.querySelector('#panorama:not([hidden])[data-ready="loading"]'),
       serial = 0
     const tools = add(body, 'div', '', 'tools')
-    if (!comparing) button(tools, 'Summary', summary)
+    if (!comparing) button(tools, 'Summary', () => summary())
     const prev = button(tools, 'Previous', () => seek(index - 1))
     const toggle = button(
       tools,
@@ -374,7 +379,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       const h = demo ? training() : await recorded(controller.signal)
       if (v !== generation || !dialog.open) return
       history = shift(h, demo)
-      summary()
+      summary(location.hash === '#rewind')
     } catch {
       wait.textContent = 'History unavailable. No conclusions can be drawn. Close and try again.'
     }

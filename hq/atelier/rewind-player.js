@@ -35,7 +35,7 @@ export function rewindControls({ root, add, button, reel, demo, partial, show, l
   seek.step = 1
   seek.setAttribute('aria-label', 'Recorded finishes')
   const controls = add(bar, 'div', '', 'rewind-controls')
-  let i = 0, timer, last, pins, steps = all
+  let i = reel.initial ?? 0, timer, last, pins, steps = all
   const previous = button(controls, '←', () => jump(i - 1))
   previous.setAttribute('aria-label', 'Earlier finish')
   const play = button(controls, 'Play', () => {

@@ -48,8 +48,9 @@ async function night(port, { now = at, args = [], zone = 'UTC', settings = {} } 
   assert.equal(err, '')
   assert.doesNotMatch(out, /PRIVATE|training-|sample6|Release build|\d{13}|node:|\/state|\/ledger|#attention/)
   const report = JSON.parse(out)
-  assert.deepEqual(Object.keys(report), ['mode', 'night', 'currentPriority', 'coverage', 'window', 'counts'])
+  assert.deepEqual(Object.keys(report), ['mode', 'night', 'rewind', 'currentPriority', 'coverage', 'window', 'counts'])
   assert.equal(report.night, report.mode ? 'http://127.0.0.1:' + port + '/atelier#night' : null)
+  assert.equal(report.rewind, report.counts?.total ? 'http://127.0.0.1:' + port + '/atelier#rewind' : null)
   assert.equal(code, report.mode ? report.counts ? 0 : 2 : 1)
   if (!report.counts) assert.equal(report.window, null)
   return report

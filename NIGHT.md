@@ -17,7 +17,9 @@ finishes after the night ended. None of them is a new release.
 
 ## Rewind HQ
 
-Open the returned **Night Shift** link and choose **Rewind HQ**. The slider starts at the first recorded finish. Press **Play** or use the arrow keys to visit each instant. A lit outline shows the rooms linked to that finish. Run outcome and reported delivery have separate labels.
+The night command returns two local links when it finds finishes. Give the owner `rewind` when they ask to see what went wrong. It opens at the latest recorded failure, or the first finish if none failed. The link carries no schedule name, identifier or time. The browser checks its own window and layout, so a later visit may show a different result.
+
+For a full summary, open the `night` link. Choose **Rewind HQ** there to start at the first recorded finish. Press **Play** or use the arrow keys to visit each instant. A lit outline shows the rooms linked to that finish. Run outcome and reported delivery have separate labels.
 
 **Try this in London.** Press **End** to see the 07:49 failure. Click Engineering on the building or select it under **Trace a room**. Tap **←** once. At 02:06 that same schedule completed and reported delivery. Tap **→** and watch the room change. **Visit room** leaves the replay and takes you into the 08:12 showroom. Choose **Activity** to compare those finishes or ask OpenClaw about them.
 

@@ -93,8 +93,10 @@ export function visit({
         const n = cue.length ? pages.findIndex(page =>
           page.decks.some(deck => deck.rooms.includes(cue[0]))) : home.wing
         if (n >= 0 && n !== wing) loadSafe(n)
-        else if (view.city) {
-          if (view.deck) go()
+        else {
+          // The tiles exist before the illustration has decoded. Stamp
+          // them now so a cold link never paints a live room in the replay.
+          if (view.city && view.deck) go()
           sync()
           measure()
         }
