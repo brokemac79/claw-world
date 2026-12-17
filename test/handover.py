@@ -6,12 +6,13 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 
 node = shutil.which("node")
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
         executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-        args=["--enable-unsafe-swiftshader"],
+        args=["--disable-webgl" if "--no-webgl" in sys.argv else "--enable-unsafe-swiftshader"],
     )
     for demo in (True, False):
         with socket.socket() as sock:

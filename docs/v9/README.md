@@ -4,8 +4,10 @@
 
 ## Open the showroom
 
-Use Node 24 and a WebGL 2 browser. From the repo root, install the locked
-dependencies once if needed:
+Use Node 24. WebGL 2 adds the 3D street, camera and custom interiors. Browsers
+without WebGL 2 open an illustrated HQ with the same room navigation, readings,
+Morning rounds, replay and Activity. From the repo root, install the locked
+dependencies once if needed.
 
 ```sh
 npm ci --ignore-scripts
@@ -107,6 +109,12 @@ first paint or a Windows benchmark. Hidden tabs and open dialogs suspend drawing
 reduced motion redraws on changes rather than looping the street.
 
 ## Morning review
+
+To test the illustrated experience in Chromium, build both standalone editions,
+then run `python test/illustrated.py`. The showroom, handover, incidents, design,
+rounds, postcard, rescue and Tokyo Python tests also accept `--no-webgl`.
+Use `python scripts/window-art.py --prints` to regenerate neutral room artwork
+from the 3D models in a WebGL 2 browser.
 
 [Summary](night.png) · [Highlights](highlights.png) · [Failures only](replay.png)
 · [320px summary](morning-mobile.png) · [320px failure](finish-mobile.png)

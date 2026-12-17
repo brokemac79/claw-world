@@ -482,7 +482,7 @@ async function building(initialRoom = null, startRounds = false) {
     if (ticket !== rev) return
     console.error(error)
     editor()
-    warn('Building needs WebGL 2. You can still arrange rooms and review activity.')
+    warn('The building could not load. You can still arrange rooms and review activity.')
   }
   try {
     const { visit } = await import('./london.js')
@@ -629,7 +629,7 @@ function render() {
       }
     } catch (e) {
       console.error(e)
-      warn('3D view unavailable. Enable WebGL 2 or use Arrange rooms to manage your HQ.')
+      warn('Room artwork unavailable. Use Arrange rooms to manage your HQ.')
     }
   })
 }
