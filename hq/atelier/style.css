@@ -2211,6 +2211,9 @@ body:has(#folio[open]) { overflow:hidden }
   color: #ffe2ac;
 }
 .gift-snow { position: absolute; inset: 0 }
+@media (prefers-reduced-motion: reduce) {
+  .gift-globe:enabled::after, .gift-snow { display: none }
+}
 .gift-box strong { font: 700 20px Space; color: #ffddb4 }
 .gift-box p { font-size: 14px; margin: 10px 0 13px }
 .gift-box small { display: block; font-size: 13px; margin-top: 12px; color: #aabfd3 }

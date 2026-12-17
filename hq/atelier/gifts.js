@@ -1,5 +1,6 @@
 import { project, copyRoom } from './visual.js'
 import { maxCardBytes, readCard } from './postcard.js'
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 
 function add(parent, name, value, cls = '') {
   const node = document.createElement(name)
@@ -16,7 +17,6 @@ function snowfall(stage) {
   layer.setAttribute('aria-hidden', 'true')
   layer.width = layer.height = 600
   const ctx = layer.getContext('2d')
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let id
   function stop() {
     cancelAnimationFrame(id)
@@ -24,12 +24,13 @@ function snowfall(stage) {
   }
   function shake() {
     stop()
-    if (reduce.matches) return
+    if (reduce.matches) return toggle()
     const start = performance.now()
     function tick(now) {
       const t = Math.max(0, (now - start) / 1000)
       ctx.clearRect(0, 0, 600, 600)
-      if (t > 4.6 || !stage.isConnected || reduce.matches) return
+      if (reduce.matches) return toggle()
+      if (t > 4.6 || !stage.isConnected) return
       ctx.save()
       ctx.beginPath()
       ctx.arc(300, 297, 204, 0, 2 * Math.PI)
@@ -50,7 +51,10 @@ function snowfall(stage) {
     }
     id = requestAnimationFrame(tick)
   }
-  const toggle = () => { stage.disabled = reduce.matches; stop() }
+  function toggle(change) {
+    stage.disabled = change?.matches ?? reduce.matches
+    stop()
+  }
   toggle()
   stage.onclick = shake
   reduce.addEventListener('change', toggle)

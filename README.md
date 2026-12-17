@@ -24,7 +24,11 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pic
 
 **39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Choose **Layouts** in the editor; each editor wing shows up to four rooms. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
 
-**Offline showroom.** With both root and HQ dependencies installed, run `node scripts/showroom.mjs --film` and open `screens/Claw-World.html`. The **Film · 1:36** button sits at the bottom left of the building. You can watch it without a connection and then explore the rooms. Omit `--film` to build the lighter `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
+**Visit another city.** Open **Claw World** at the top left of HQ. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
+
+**Give someone a room.** From inside Engineering, choose **Postcard**. The snow globe is an ordinary PNG that another copy of Claw World can turn back into an editable room. The recipient chooses **Edit HQ → ＋ Room → Open postcard** and reviews the design before adding it. [How postcards work](docs/POSTCARDS.md)
+
+**Offline showroom.** With both root and HQ dependencies installed, run `node scripts/showroom.mjs --film` and open `screens/Claw-World.html`. Choose **Film · 1:36** at the bottom left or explore the world and rooms yourself. Omit `--film` for the lighter HQ-only edition in `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
 
 In a second terminal, run `npm run --silent brief -- --demo`. Open the review link and choose **Activity**. The example release build failed in Engineering. The handover shares counts and local links, keeping the details inside HQ.
 

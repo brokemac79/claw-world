@@ -51,8 +51,8 @@ export function blueprint(ledger, prior = [], simulated = false) {
     }
     const type = types[0]
     const e = evidence.get(key)
-    // A running or newer successful sibling takes precedence in the live room.
-    // Keep the last-run failures visible without changing those status rules.
+    // Give current failures a separate workbench for review. The room view
+    // also prioritises failures when an owner combines several sources.
     const bucket = e?.failed ? type + ':review' : type
     if (!groups.has(bucket)) groups.set(bucket, { type, items: [], failed: 0, running: 0, runs: 0 })
     const group = groups.get(bucket)

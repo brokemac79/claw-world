@@ -797,8 +797,7 @@ function catalog(selected = null) {
       rooms.push(copy)
       commit(copy)
     })
-  }
-  else add(panel, 'p', 'Connecting · ' + selected.label + ' · ' + selected.key)
+  } else add(panel, 'p', 'Connecting · ' + selected.label + ' · ' + selected.key)
   button(tools, 'Custom room', () => create('garden', true))
   const grid = add(panel, 'div', '', 'shelf')
   function create(id, custom = false) {
