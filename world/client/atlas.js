@@ -23,6 +23,10 @@ export const places=[
  for(let j=0;j<cities.length;j+=4)towns.push({name:cities[j],loc:cities.slice(j+1,j+3),count:cities[j+3],country:i,key:i*3+j/4})
  return {id,name,towns,count:towns.reduce((s,t)=>s+t.count,0),loc:towns[0].loc,key:i}
 })
+export function sun(time){
+ const date=new Date(time),d=(time-Date.UTC(date.getUTCFullYear(),0,1))/86400000
+ return [180-360*((time/86400000)%1),-23.44*Math.cos(2*Math.PI*(d+10)/365.242)]
+}
 export const total=places.reduce((s,p)=>s+p.count,0)
 export const num=n=>n.toLocaleString('en-GB')
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))

@@ -1,4 +1,4 @@
-import {clamp,seed} from './atlas.js'
+import {clamp,seed,sun} from './atlas.js'
 // Local demo only: no identifiers, task text, account or location lookup.
 export const colours=['#ff724d','#55ecd5','#ffca50','#e88dff','#66baff']
 export const jobs=['Nightly research','Build the release','Cut a short film','Sort the mail']
@@ -26,10 +26,7 @@ export function season(time=Date.now()){
  return m===11&&a>=10&&a<31?4:m===9&&a>23?5:m===11&&a===31||m===0&&a===1?6:1
 }
 export function weather(){return profile.sky===3?0:profile.sky|| (season()===4?2:0)}
-export function sun(time){
- const date=new Date(time),d=(time-Date.UTC(date.getUTCFullYear(),0,1))/86400000
- return [180-360*((time/86400000)%1),-23.44*Math.cos(2*Math.PI*(d+10)/365.242)]
-}
+export {sun}
 export function lightAt(loc,time=Date.now()){
  const [x,y]=sun(time),r=Math.PI/180,b=loc[1]*r
  return clamp(.5+Math.sin(y*r)*Math.sin(b)*2+Math.cos(y*r)*Math.cos(b)*Math.cos((x-loc[0])*r)*2)

@@ -29,6 +29,7 @@ const artwork = (path) =>
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
 const shiftLinks = ['#shift', '#attention', '#rounds']
+if (!demo) shiftLinks.push('#world')
 const shiftLink = shiftLinks.includes(location.hash)
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
 const drawer = $('drawer'),
@@ -1353,6 +1354,14 @@ $('manual').onclick = () => {
   plans()
 }
 $('classic').hidden = demo
+// The private atlas needs only the observed next instants. Never hand it
+// the job list, names, identifiers, recent results or the owner's layout.
+export function scheduleClock(includeNext = false) {
+  const at = Date.now() + offset
+  const available = !demo && ledger.ok && snapshot.ok === true &&
+    at - snapshot.time < 75000 && snapshot.time <= at + 5000
+  return { at, next: includeNext && available ? snapshot.jobs.map(job => job.next) : null }
+}
 function refresh() {
   ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, Date.now() + offset)
   status()

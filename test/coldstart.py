@@ -159,6 +159,13 @@ def verify_links(browser, report, origin, demo):
     expect(page.locator("#mode")).to_have_text("Simulated" if demo else "Private")
     label = "Engineering" if demo else "Repairs"
     expect(page.locator("#priority")).to_have_accessible_name("1 failed · Review " + label)
+    page.goto(report["world"])
+    atlas = page.locator(".voyage")
+    expect(atlas).to_be_visible()
+    expect(atlas.locator(".vw-badge")).to_have_text("Simulated" if demo else "Private · Local clock")
+    expect(atlas.locator("select").first.locator("option")).to_have_count(54)
+    atlas.locator(".vw-up").click()
+    expect(atlas).to_be_hidden()
     page.goto(report["review"])
     expect(page.locator(".rail .reading")).to_have_text(label + " · Error")
     page.get_by_role("button", name="Activity", exact=True).click()

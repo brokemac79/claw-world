@@ -8,7 +8,7 @@ const files = new Map(Object.keys(assets).map((k) => [k, k === '/atelier' ? '/at
 // A finite list of public art and simulation modules. No Worker, API or account code.
 for (const name of ['atlas', 'geo', 'sim', 'city', 'sky', 'lanterns'])
   files.set('/world/client/' + name + '.js', '/../world/client/' + name + '.js')
-for (const name of ['launch.js', 'voyage.js', 'time.js', 'tokyo.js', 'trace.js', 'voyage.css'])
+for (const name of ['launch.js', 'voyage.js', 'globe.js', 'time.js', 'tokyo.js', 'trace.js', 'voyage.css'])
   files.set('/voyage/' + name, '/voyage/' + name)
 files.set('/', '/atelier/index.html')
 for (const name of ['dm-sans', 'space-grotesk'])

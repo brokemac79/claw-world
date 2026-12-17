@@ -83,6 +83,11 @@ state={...state,jobs,runs:runs.sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:un
 if(Date.now()-viewed<20000)setTimeout(sample,14000);else polling=false
 }
 const files={...assets,'/':'text/html','/state':'application/json'}
+// The private handover clock has no dependency on the World service or simulated streets.
+for(const name of ['owner','planner','hours','globe','time'])files['/voyage/'+name+'.js']='text/javascript'
+for(const name of ['atlas','geo'])files['/world/client/'+name+'.js']='text/javascript'
+files['/voyage/voyage.css']='text/css'
+files['/voyage/hours.css']='text/css'
 for(const f of ['three.module.min.js','three.core.min.js'])files['/'+f]='text/javascript'
 const fonts={'/dm.woff2':'dm-sans','/space.woff2':'space-grotesk'}
 for(const name of Object.keys(fonts))files[name]='font/woff2'
@@ -98,6 +103,7 @@ function asset(p){
  if(Object.hasOwn(fonts,p))return './node_modules/@fontsource-variable/'+fonts[p]+'/files/'+fonts[p]+'-latin-wght-normal.woff2'
  if(Object.hasOwn(routes,p))return './index.html'
  if(p==='/'||p==='/atelier')return './atelier/index.html'
+ if(p==='/world/client/atlas.js'||p==='/world/client/geo.js')return '..'+p
  return (p.startsWith('/three.')?'./node_modules/three/build':'.')+p
 }
 function listen(host){
@@ -135,7 +141,12 @@ try{
   viewed=Date.now();void readActivity();if(!polling){polling=true;void sample()}
   const now=Date.now()
   payload=JSON.stringify({...state,...await feeds(process.env.HQ_FEEDS),worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<25000?activity:null})
- }else payload=readFileSync(new URL(asset(p),import.meta.url))
+ }else{
+  payload=readFileSync(new URL(asset(p),import.meta.url))
+  if(p==='/'||p==='/atelier')payload=payload.toString().replace('</head>',
+    '<link rel="stylesheet" href="/voyage/voyage.css"><link rel="stylesheet" href="/voyage/hours.css">'+
+    '<script type="module" src="/voyage/owner.js"></script></head>')
+ }
 }catch{
  return res.writeHead(503,{'Content-Type':'text/plain'}).end('Asset unavailable')
 }

@@ -32,9 +32,13 @@ Lead with `current.priority` and share `review` if present. Report new and conti
 
 ## When the owner asks to see the whole World
 
+For cross-city planning, give the owner the private brief’s `world` link. **Claw World** in the building opens the same local handover clock. Pick two cities, check their next shared half hour or the next 9 am at the destination, and compare upcoming starts. These are weekday estimates. The clock has no calendar or holiday access.
+
+If the owner pastes a clock request, check both dates and the UTC instant first. For a future slot, use the existing private brief once to draft a current summary. Mark the time of the reading, omit identifying details and stop if private HQ is stale or unavailable. The request never authorizes scheduling or sending anything.
+
 For a short example, give them the fictional showroom URL with `#tokyo`. The replay shows three recorded local checks and an animated receipt. It works offline in the film edition too. For an actual repair of the fictional release, follow [RESCUE.md](RESCUE.md) only when asked. The owner's own checks will appear under **Follow the receipt** after delivery is verified.
 
-Use the fictional showroom and give the owner the demo URL with `#world` for the interactive atlas, local times, streets and simulated lobbies. **Claw World** in the building also opens the atlas. The portable film edition includes this experience. The [96-second film](world/client/living-hq.mp4) plays locally.
+Use the fictional showroom and give the owner the demo brief’s `world` link for interactive streets and simulated lobbies. **Claw World** in the showroom opens the same atlas. The portable film edition includes this experience. The [96-second film](world/client/living-hq.mp4) plays locally.
 
 For a shared street with trial accounts, use `npm ci --ignore-scripts` at the repository root in a clean checkout, then run `npm run preview` in a separate managed terminal. Verify `http://127.0.0.1:18817/api/me` reports `mode=trial` before trying fictional data. The preview uses local D1 and may request public GitHub updates. **City Lights → Watch film** plays the new film. **Take the tour** launches the original interactive journey. Leave accounts, publication and the connector off unless requested.
 

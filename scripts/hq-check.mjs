@@ -63,6 +63,7 @@ export async function check({ demo, origin, rescue }, wait = 0) {
       return {
         mode: demo ? 'simulated' : 'private',
         building: url + '#shift',
+        world: url + '#world',
         rounds: url + '#rounds',
         ...summary,
         design: url + '#design',

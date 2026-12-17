@@ -28,7 +28,7 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Cli
 
 **39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Choose **Layouts** in the editor; each editor wing shows up to four rooms. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
 
-**Visit another city.** Open **Claw World** at the top left of HQ. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
+**Visit another city.** Open **Claw World** at the top left of the showroom. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
 
 **[Follow the 07:49 to Tokyo](http://127.0.0.1:18818/#tokyo).** Look for **Tokyo rescue** in London or the atlas. See the missing line, a passing build at the wrong desk and a matching receipt. Tap the hash to inspect the recorded checks. The film edition includes this replay offline. It never changes a project. **Try with OpenClaw** gives you a request to run a fresh [local rehearsal](RESCUE.md).
 
@@ -55,6 +55,8 @@ npm run setup
 Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). Starting private HQ enables read-only CLI and host snapshots. Nothing registers with the World. For a remote host, forward only with SSH: `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port.
 
 Ask your agent for a handover or run `npm run --silent brief` in a second terminal. The review link checks the latest data when opened. A job assigned to a room takes you there. Unassigned failures go to Repairs or Scheduler if available. Existing layouts stay intact. On Windows, setup recognises standard global npm installs. See [the guide](AGENTS.md) for other CLI locations and troubleshooting.
+
+**Hand work across time zones.** Choose **Claw World** inside private HQ or open the brief’s [world link](http://127.0.0.1:18774/atelier#world). Pick any two cities. Drag the clock to see daylight move across the globe, find a shared half hour or prepare a written handover for 9 am. The planner assumes 09–17 Monday to Friday and uses the browser’s time zone rules. It cannot see holidays or calendars. **Compare upcoming runs** shows the next reported start per schedule in both cities. **Plan with OpenClaw** prepares a request you can inspect and copy. It leaves the schedule list out and never schedules or sends anything.
 
 The `rounds` link builds a short tour from a snapshot when you open it. It can show a recovery, a missing receipt, work in progress, a pending decision, up to two failed jobs and a gateway warning. The highest priority comes last. **Esc** ends the tour. With reduced motion, use **Next**. **Replay last night** opens the separate historical view.
 
