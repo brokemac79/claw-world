@@ -151,6 +151,25 @@ The list holds its position while HQ polls. It shows the reading time and checks
 
 Queries stay in this dialog. The app doesn't put them in a URL, save them as history or send them to OpenClaw. With the portable film edition built, run `python test/finder.py` and repeat with `--no-webgl`. The tests exercise duplicate names, keyboard controls, snapshots, cross-wing travel, unassigned sources and layout preservation. `node --test test/finder.test.mjs` includes a 100-room layout.
 
+## Compare finishes
+
+In Engineering, open **Activity → Run history → Compare finishes**.
+Or press **/** on the street and open the failed schedule. Tap a time to see
+the room at that finish. Each button keeps the delivery report beside the
+run result, so a later success with no delivery is easy to spot.
+
+In the [showroom comparison](compare-390.png), the release passed at 02:06 UTC
+and delivery was reported. At 07:49 it failed and delivery was missing.
+**Back to evidence** returns to the same drawer. Preview **Ask OpenClaw**
+to see the comparison without names, identifiers or times.
+
+Private HQ uses only the selected finishes already visible for that schedule.
+The comparison stays frozen while HQ polls. Reopen it to see updated evidence.
+There is no extra history request. The button needs at least two distinct
+finishes and a known recent result. Conflicting records disable it. Long
+failure streaks show the first and last failure, with the count in Activity.
+The room uses today's layout. These records cannot explain what caused a change.
+
 ## Morning review
 
 To test the illustrated experience in Chromium, build both standalone editions,
@@ -164,8 +183,9 @@ from the 3D models in a WebGL 2 browser.
 
 These captures come from the same clean first visit as the laptop landing
 in `test/showroom.py`. No injected layout, renamed room or mocked response.
-The rolling fictional snapshot is separate from the fixed 12–13 Dec 2026
-UTC training shift.
+The 08:12 UTC showroom includes the eleven finishes from the night of
+12–13 December 2026 plus seven newer finishes. All three release runs
+belong to the night. The Tokyo checks happen later in a separate rehearsal.
 
 1. **Replay last night** shows **11 finished, 1 failed, 9 delivered**.
    Direct job routes: Research (3), Engineering (3), Home energy forecast →

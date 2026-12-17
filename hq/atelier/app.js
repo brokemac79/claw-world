@@ -22,7 +22,7 @@ import {
 import { collect, view, handover, attentionRoom } from './events.js'
 import { histories, showHistory, updateActivity } from './incidents.js'
 import { followSchedule } from './follow.js'
-import { sample, showroomAt, releaseAt, demoBindings, londonStarter } from './sample.js'
+import { showroomSnapshot, showroomAt, releaseAt, demoBindings, londonStarter } from './sample.js'
 
 // The standalone build embeds only allowlisted static artwork.
 const artwork = (path) =>
@@ -721,7 +721,7 @@ function paintActivity(r) {
   following?.offer(panel, r, first?.pinned && first.current ? d.top : null)
   const review = first?.pinned && first.current && handover(ledger).first === d.top &&
     location.protocol === 'http:' && location.hostname === '127.0.0.1' && attentionRoom(rooms, d.top) === r
-  showHistory(panel, items, { add, when, demo, review: review && location.origin + '/atelier#attention' })
+  showHistory(panel, items, { add, when, demo, compare, review: review && location.origin + '/atelier#attention' })
   const scheduled = r.sources.some(k => k.startsWith('job:') || ['planner', 'faults', 'receipts'].includes(k))
   if (scheduled && (!ledger.ok || !Array.isArray(snapshot.runs)))
     add(panel, 'p', 'No fresh run history. Current outcome and delivery unknown.', 'warn')
@@ -1229,7 +1229,7 @@ function preview(name, ids) {
 // Recheck the ordinary local snapshot, never the optional inventory or AI endpoint.
 // In particular, a stale tab may not link an unavailable or renamed schedule.
 async function localSnapshot() {
-  if (demo) return sample(showroomAt)
+  if (demo) return showroomSnapshot()
   const response = await fetch('/state', {
     cache: 'no-store',
     redirect: 'error',
@@ -1413,7 +1413,7 @@ function scheduleEvidence(key) {
     goToRoom(room)
   }, 'gold')
   else button(panel, 'Review unassigned sources', () => unassigned(key))
-  showHistory(panel, [item], { add, when, demo })
+  showHistory(panel, [item], { add, when, demo, compare })
 }
 function findHere() {
   if (document.querySelector('dialog[open]') || root.matches('.on-rounds,.still') ||
@@ -1563,7 +1563,7 @@ function skyline() {
   c.fillStyle = haze
   c.fillRect(0, 0, w, h)
 }
-install({
+const compare = install({
   demo,
   stage,
   add,
@@ -1572,7 +1572,12 @@ install({
   extras: () => definitions,
   resume: (target) => {
     if (!root.hidden) {
-      if (!target) return
+      // The street uses its own renderer. Release the detached replay
+      // room so the next snapshot never repaints it behind the drawer.
+      if (!target) {
+        stage.then(engine => engine?.stage([]))
+        return
+      }
       editor(target)
     } else {
       if (target) {

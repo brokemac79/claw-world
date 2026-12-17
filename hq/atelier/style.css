@@ -697,6 +697,44 @@ input[type='checkbox'] {
 .run-trace .completed { color: var(--mint) }
 .run-trace .error { color: #ffab91 }
 .run-trace .gap { color: var(--dim) }
+.compare-runs {
+  color: var(--mint);
+  border: 1px solid #48706c;
+  padding: 10px 14px;
+}
+.finish-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto;
+}
+.finish-choices button {
+  flex: 1 0 105px;
+  max-width: 210px;
+  padding: 8px 4px;
+  font-size: 13px;
+  background: #0c1b2c;
+  border: 1px solid #2c4254;
+}
+.finish-choices span {
+  display: block;
+  font: 700 20px Space;
+  color: var(--mint);
+}
+.finish-choices .error span { color: #ffab91 }
+.finish-choices small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--pale);
+}
+.finish-choices [aria-pressed=true] {
+  background: #24333f;
+  border-color: var(--gold);
+  box-shadow: inset 0 -3px var(--gold);
+}
 .run-trace time {
   margin-left: auto;
   color: var(--pale);

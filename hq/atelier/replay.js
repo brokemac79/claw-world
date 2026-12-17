@@ -21,6 +21,11 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       minute: '2-digit',
       ...(demo ? { timeZone: 'UTC' } : {}),
     })
+  const finishTime = t => new Date(t).toLocaleString('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    ...(demo ? { timeZone: 'UTC' } : { timeZoneName: 'shortOffset' }),
+  }) + (demo ? ' UTC' : '')
   let generation = 0,
     timer,
     history,
@@ -28,6 +33,8 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     controller
   const exit = () => dialog.close()
   dialog.onclose = () => {
+    // A close event can run after the user has reopened the projector.
+    if (dialog.open) return
     ++generation
     clearTimeout(timer)
     controller?.abort()
@@ -36,18 +43,24 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
     resume(visit)
+    // If a normal snapshot refresh removed the original comparison
+    // button, leave the reader inside the still-open evidence drawer.
+    const drawer = document.getElementById('drawer')
+    if (drawer?.open && !drawer.contains(document.activeElement))
+      document.getElementById('close').focus({ preventScroll: true })
     visit = null
   }
-  function header(title) {
+  function header(title, comparing = false) {
     dialog.replaceChildren()
     const top = add(dialog, 'div', '', 'row')
     add(top, 'h2', title)
-    button(top, demo ? 'Back to showroom' : 'Back to live', exit, 'accent')
+    button(top, comparing ? 'Back to evidence' : demo ? 'Back to showroom' : 'Back to live', exit, 'accent')
     const body = add(dialog, 'div', '', 'archive')
     add(
       body,
       'span',
-      demo
+      comparing ? (demo ? 'Simulated' : 'Private') + ' · Selected finishes · May have gaps'
+      : demo
         ? 'Fictional · 12–13 Dec 2026 · UTC'
         : 'Private · recorded schedules · ' + Intl.DateTimeFormat().resolvedOptions().timeZone,
       'eyebrow',
@@ -137,21 +150,21 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       add(b, 'small', result + ' · ' + receipt + '  /  ' + (route.join(' · ') || 'No room assigned'))
     }
   }
-  function play(rows, title = 'Replay', jump = false) {
+  function play(rows, title = 'Replay', jump = false, comparing = false) {
     const v = ++generation
     clearTimeout(timer)
-    const body = header(title)
+    const body = header(title, comparing)
     body.classList.add('screening')
     const cues = frames(rows)
     let index = jump ? cues.length - 1 : 0,
-      paused = jump || reduced.matches,
+      paused = comparing || jump || reduced.matches,
       lastRoom,
       // If the district is still loading, don't start compiling a second
       // WebGL scene against the first cue's deadline. Seeking stays in 3D.
       behind = !!document.querySelector('#panorama:not([hidden])[data-ready="loading"]'),
       serial = 0
     const tools = add(body, 'div', '', 'tools')
-    button(tools, 'Summary', summary)
+    if (!comparing) button(tools, 'Summary', summary)
     const prev = button(tools, 'Previous', () => seek(index - 1))
     const toggle = button(
       tools,
@@ -176,13 +189,28 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     slider.step = '1'
     slider.setAttribute('aria-label', 'Replay timeline')
     slider.oninput = () => seek(Number(slider.value))
+    const picks = []
+    if (comparing) {
+      tools.hidden = slider.hidden = true
+      const choices = add(body, 'div', '', 'finish-choices')
+      for (const [i, r] of rows.entries()) {
+        const pick = button(choices, '', () => seek(i), r.result)
+        add(pick, 'b', r.label)
+        add(pick, 'span', stamp(r.end))
+        add(pick, 'small', r.report)
+        pick.title = finishTime(r.end)
+        pick.setAttribute('aria-label', [r.label, pick.title, r.report].join(' · '))
+        picks.push(pick)
+      }
+    }
     const caption = add(body, 'div', '', 'caption')
     caption.setAttribute('aria-live', 'polite')
     const scene = add(body, 'div', '', 'projector')
     const footer = add(body, 'div', '', 'location')
     const route = add(footer, 'div', '', 'route')
     const visitButton = button(footer, demo ? 'Open room →' : 'Open live room →', () => {}, 'accent')
-    add(body, 'p', 'Read-only replay · no jobs are run.', 'disclaimer')
+    add(body, 'p', comparing ? 'Frozen comparison · Delivery reports do not prove receipt.'
+      : 'Read-only replay · no jobs are run.', 'disclaimer')
     function seek(i) {
       paused = true
       index = i
@@ -203,27 +231,30 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
         'aria-valuetext',
         stamp(cues[index].time) + ' · ' + r.name + ' · ' + (start ? 'Recorded start' : result),
       )
-      visitButton.hidden = !target
+      visitButton.hidden = comparing || !target
       visitButton.onclick = () => {
         visit = target
         exit()
       }
       toggle.textContent = finished ? 'Replay again' : paused ? 'Play' : 'Pause'
+      picks.forEach((pick, i) => pick.setAttribute('aria-pressed', String(i === index)))
       caption.replaceChildren()
       add(
         caption,
         'span',
-        'Replay ' + (index + 1) + ' / ' + cues.length + ' · ' + stamp(start ? r.at : r.end),
+        comparing ? finishTime(r.end)
+        : 'Replay ' + (index + 1) + ' / ' + cues.length + ' · ' + stamp(start ? r.at : r.end),
         'code',
       )
       add(caption, 'h3', r.name)
       add(
         caption,
         'div',
-        start ? 'Recorded start' : 'Run: ' + result + ' · Delivery: ' + receipt,
+        comparing ? result + ' · ' + r.report
+        : start ? 'Recorded start' : 'Run: ' + result + ' · Delivery: ' + receipt,
         !start && r.result === 'error' ? 'warn' : '',
       )
-      route.textContent = target?.name || 'No room assigned · archive only'
+      route.textContent = target?.name || (comparing ? 'No room assigned' : 'No room assigned · archive only')
       route.title = matches.map((t) => t.name).join(' · ')
       route.setAttribute('aria-label', route.title || route.textContent)
       const state = start
@@ -259,7 +290,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
 
       if (!target) {
         const slip = add(scene, 'section', '', 'archive-slip')
-        add(slip, 'strong', 'Night archive', 'eyebrow')
+        add(slip, 'strong', comparing ? 'Schedule record' : 'Night archive', 'eyebrow')
         const log = add(slip, 'dl')
         function entry(label, value) {
           add(log, 'dt', label)
@@ -269,7 +300,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
         if (!start) {
           entry('Finished', stamp(r.end))
           entry('Run', result)
-          entry('Delivery', receipt)
+          entry('Delivery', comparing ? r.report : receipt)
           if (r.delivery === 'delivered') add(slip, 'small', 'Receipt time not recorded.')
         } else add(slip, 'small', 'Advance to the finish to see the result.')
       }
@@ -298,7 +329,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       }
     }
     show()
-    ;(slider.hidden ? tools.firstElementChild : slider).focus({ preventScroll: true })
+    ;(picks[0] || (slider.hidden ? tools.firstElementChild : slider)).focus({ preventScroll: true })
   }
   async function recorded(signal) {
     const res = await fetch('/ledger/history', {
@@ -322,5 +353,10 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     } catch {
       wait.textContent = 'History unavailable. No conclusions can be drawn. Close and try again.'
     }
+  }
+  // Reuse the room projector above the open drawer. No archive request.
+  return (rows) => {
+    dialog.showModal()
+    play(rows, 'Compare finishes', false, true)
   }
 }

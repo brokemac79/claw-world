@@ -9,6 +9,12 @@ node scripts/night.mjs --demo
 
 Use **one** matching command. Demo verifies the showroom and uses the fictional UTC training night, never private state or history. Private mode verifies HQ, then reads its existing history once. Normal HQ sampling can run. **If HQ has `HQ_ARCHIVE_DIR` set, reading history can update its daily aggregates.** The command itself starts no service, runs no CLI and saves nothing.
 
+In the demo, **Night Shift** contains eleven finishes. Open **Release build**
+from the magnifying glass on the street and choose **Compare finishes**.
+The prior success and the failure are the same 02:06 and 07:49 UTC runs
+you can watch in the replay. The 08:12 showroom includes seven more
+finishes after the night ended. None of them is a new release.
+
 ### Answer from the single JSON line
 
 - Give the dates, zone, coverage and recorded finishes. Say **so far** if `window.inProgress`. `night` is the fixed local Night Shift link for the UI, not a frozen report.

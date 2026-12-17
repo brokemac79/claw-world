@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { collect, handover } from '../hq/atelier/events.js'
 import { blueprint, designCounts } from '../hq/atelier/blueprint.js'
-import { sample, showroomAt } from '../hq/atelier/sample.js'
+import { showroomSnapshot, showroomAt } from '../hq/atelier/sample.js'
 
 export function options(args = process.argv.slice(2), port = process.env.PORT) {
   const rescue = args.length === 3 && args[0] === '--demo' && args[1] === '--rescue' &&
@@ -46,7 +46,7 @@ export async function check({ demo, origin, rescue }, wait = 0) {
   const end = Date.now() + wait
   let triedActivity = false
   for (;;) {
-    const state = demo ? sample(showroomAt) : await (await read('/state')).json()
+    const state = demo ? showroomSnapshot() : await (await read('/state')).json()
     if (!Array.isArray(state.jobs) || !Array.isArray(state.runs)) throw Error('Invalid snapshot')
     if (typeof state.ok !== 'boolean') state.time = undefined
     const ledger = collect(state, demo ? showroomAt : Date.now())

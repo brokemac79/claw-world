@@ -117,11 +117,31 @@ def exercise(browser, origin, demo):
         updated = field.input_value()
         assert "Later success — Not delivered" in updated and updated != text
         assert page.evaluate("copies") == [text]
+        drawer.locator(".compare-runs").tap()
+        compare = page.locator("#night")
+        expect(compare).to_contain_text("Private · Selected finishes")
+        expect(compare.locator(".caption")).to_contain_text("Failed · Delivery reported")
+        compare.locator(".finish-choices button").last.tap()
+        expect(compare.locator(".caption")).to_contain_text("Completed · Not delivered")
+        expect(compare.locator(".caption")).not_to_contain_text("Release build")
+        state["runs"][-1]["delivery"] = "delivered"
+        expect(drawer.locator(".run-trace li").last).to_contain_text("Delivery reported", timeout=16000)
+        expect(compare.locator(".caption")).to_contain_text("Completed · Not delivered")
+        compare.get_by_role("button", name="Back to evidence").tap()
+        expect(drawer.locator("#close")).to_be_focused()
+        drawer.locator(".compare-runs").tap()
+        compare.locator(".finish-choices button").last.tap()
+        expect(compare.locator(".caption")).to_contain_text("Completed · Delivery reported")
+        page.keyboard.press("Escape")
+        expect(drawer.locator(".compare-runs")).to_be_focused()
+        assert page.evaluate("copies") == [text]
         page.set_viewport_size(dict(width=1280, height=720))
         page.evaluate("window.deny = false")
         copy.focus()
         page.keyboard.press("Space")
-        assert page.evaluate("copies") == [text, updated]
+        fresh = field.input_value()
+        assert "Later success — Delivery reported" in fresh
+        assert page.evaluate("copies") == [text, fresh]
         state["runs"].pop()
         expect(status).to_contain_text("Evidence changed", timeout=16000)
         expect(copy).to_be_focused()
@@ -132,7 +152,7 @@ def exercise(browser, origin, demo):
         state["offline"] = True
         expect(ask).to_have_count(0, timeout=16000)
         expect(drawer.locator("#close")).to_be_focused()
-        assert page.evaluate("copies") == [text, updated]
+        assert page.evaluate("copies") == [text, fresh]
         assert all(b-a > 5 for a,b in zip(reads[1:], reads[2:])), reads
     assert not errors, errors
     page.close()

@@ -1,5 +1,4 @@
-import { sample, demoBindings } from '../atelier/sample.js'
-import { training } from '../atelier/shift.js'
+import { showroomSnapshot, demoBindings, releaseAt } from '../atelier/sample.js'
 import { collect, handover } from '../atelier/events.js'
 
 export const job = 'sample' + demoBindings.engineering
@@ -23,10 +22,12 @@ export function snapshot(report, project) {
     (closed ? !/^[a-f0-9]{64}$/.test(receiptSHA256) : receiptSHA256 !== null)
   )
     throw Error('Unverified rehearsal')
-  const { at, runs } = training()
-  const state = sample(at)
+  const state = showroomSnapshot()
+  const at = state.time
   state.jobs = state.jobs.map(({ id, name, agent }) => ({ id, name, agent }))
-  state.runs = runs
+  // Begin with the original night through the failed release, without
+  // the seven unrelated finishes added to the morning showroom.
+  state.runs = state.runs.filter(r => r.end <= releaseAt)
   state.activity = null
   for (const [n, r] of results.entries()) {
     if (

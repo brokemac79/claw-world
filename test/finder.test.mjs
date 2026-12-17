@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { room } from '../hq/atelier/catalogue.js'
 import { directory, matches } from '../hq/atelier/finder.js'
 import { collect, view, attentionRoom, handover } from '../hq/atelier/events.js'
-import { londonStarter, sample, showroomAt } from '../hq/atelier/sample.js'
+import { londonStarter, showroomSnapshot, showroomAt } from '../hq/atelier/sample.js'
 
 function index(rooms, ledger) {
   const priority = { room: attentionRoom(rooms, handover(ledger).first) }
@@ -18,7 +18,7 @@ function index(rooms, ledger) {
 }
 
 test('one failed run lights four windows but leads the finder just once', () => {
-  const { entries, inspected } = index(londonStarter(), collect(sample(showroomAt), showroomAt))
+  const { entries, inspected } = index(londonStarter(), collect(showroomSnapshot(), showroomAt))
   const failures = entries.filter(r => r.tag === 'Failed')
   assert.equal(failures.length, 1)
   assert.equal(entries[0], failures[0])

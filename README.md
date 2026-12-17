@@ -34,7 +34,7 @@ Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC o
 | --- | --- | --- |
 | ![London and its 17 rooms above the Thames](docs/v9/london-390.png) | ![Engineering shows a failed release and missing delivery](docs/v9/release-390.png) | ![The Tokyo replay shows the missing rollback line](docs/v9/tokyo-390.png) |
 
-1. Click **1 failed →** while the rooms load. Press **Enter** in Engineering to see **Activity**. In a second terminal, `npm run --silent brief -- --demo` gives an agent the review link for that same failure.
+1. Click **1 failed →** while the rooms load. Press **Enter** in Engineering to see **Activity**. Choose [**Compare finishes**](docs/v9/compare-390.png) to flip between the 02:06 success and the 07:49 failure. In a second terminal, `npm run --silent brief -- --demo` gives an agent the review link for that same failure.
 2. **[Give your OpenClaw the rescue](http://127.0.0.1:18818/atelier#rescue)** or choose **Rescue with OpenClaw** in Activity. Copy the request for a [fresh disposable project](RESCUE.md). Can your agent fix the build and prove the right file reached the local Tokyo inbox? Follow its own checks. [Our OpenClaw’s rehearsal](docs/AGENT-REHEARSAL.md) took a different route from the replay.
 3. **[Watch the recorded repair](http://127.0.0.1:18818/#tokyo)** without an agent. Compare a passing build sent to the wrong desk with the final Tokyo receipt. Tap the hash to check the files. The recording never changes your project.
 4. At **08:14**, choose **Review the note for reception**. A caller wants to know which booking time to trust. Play both desks offline, send an objection back to London or ask OpenClaw for [a second opinion](RELAY.md).
@@ -76,7 +76,7 @@ For repeat conversations, the [optional morning handover skill](skills/claw-worl
 
 1. Ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the current snapshot without a model or extra inventory. Connections start off. You approve the plan and keep existing rooms. **Review setup** is the separate one-time inventory.
 2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. Completion alone cannot prove an invoice was paid.
-3. **Front desk** summarises work across the installation. **Activity** shows evidence for one room. Layouts stay in this browser, separate from the showroom. [Classic HQ](http://127.0.0.1:18774/overview#building) retains the original building and shift views.
+3. **Front desk** summarises work across the installation. **Activity** shows evidence for one room. Use [**Compare finishes**](docs/v9/README.md#compare-finishes) to check whether the run and its delivery both changed. Layouts stay in this browser, separate from the showroom. [Classic HQ](http://127.0.0.1:18774/overview#building) retains the original building and shift views.
 
 **Hand work across time zones.** Open **Claw World** or the brief’s [world link](http://127.0.0.1:18774/atelier#world). Choose two cities. Drag the clock to move daylight, find a shared half hour or prepare a 9 am handover. The planner assumes 09–17 Monday to Friday and uses browser time zone rules. It cannot see holidays or calendars. **Compare upcoming runs** shows the next reported start per schedule in both cities. **Plan with OpenClaw** drafts a request without the schedule list. You decide whether to send it.
 

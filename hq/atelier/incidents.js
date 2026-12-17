@@ -62,7 +62,31 @@ function episode({ before, failed, latest }, row) {
   if (latest.state === 'completed') row('Later success', latest)
 }
 
-function timeline(parent, item, add, when) {
+// Replay exactly the finishes visible in this episode. No lookup by name,
+// no fabricated starts and no wider history read for a private room.
+export function comparison(item) {
+  if (item.conflict || item.unknown || !item.recent) return []
+  const rows = []
+  episode(item, (label, event) => {
+    if (!event) return
+    rows.push({
+      id: event.id,
+      job: event.keys.find(k => k.startsWith('job:'))?.slice(4),
+      agent: event.keys.find(k => k.startsWith('agent:'))?.slice(6),
+      name: item.name,
+      end: event.at,
+      result: event.state === 'completed' ? 'ok' : 'error',
+      delivery: event.delivery,
+      label,
+      report: delivery(event.delivery),
+    })
+  })
+  if (rows.length < 2 || !rows[0].job || rows.some((r, i) =>
+    r.job !== rows[0].job || (i && r.end <= rows[i - 1].end))) return []
+  return rows
+}
+
+function timeline(parent, item, add, when, compare) {
   const { name, status, conflict, current, unknown, recent } = item
   const section = add(parent, 'section', '', 'run-trace')
   if (!item.pinned || !current) {
@@ -85,6 +109,11 @@ function timeline(parent, item, add, when) {
     }
   }
   episode(item, row)
+  const rows = compare && comparison(item)
+  if (rows?.length) {
+    const key = add(section, 'button', 'Compare finishes →', 'compare-runs')
+    key.onclick = () => compare(rows)
+  }
   if (!recent) add(section, 'small', 'No result shown in the last 24 hours. Current outcome unknown.')
   else if (unknown) add(section, 'small', 'These records do not establish the latest result.')
 }
@@ -159,17 +188,17 @@ function askOpenClaw(panel, first, add, demo, review) {
   }
 }
 
-export function showHistory(panel, items, { add, when, demo, review }) {
+export function showHistory(panel, items, { add, when, demo, review, compare }) {
   if (!items.length) return
   askOpenClaw(panel, items[0], add, demo, review)
   const box = add(panel, 'section', '', 'run-history')
   add(box, 'h3', 'Run history')
   add(box, 'small', (demo ? 'Simulated · ' : '') + 'Recent snapshot only · May have gaps')
-  timeline(box, items[0], add, when)
+  timeline(box, items[0], add, when, compare)
   if (items.length > 1) {
     const rest = add(box, 'details', '', 'other-runs')
     add(rest, 'summary', 'Other schedules with failures · ' + (items.length - 1))
-    for (const item of items.slice(1)) timeline(rest, item, add, when)
+    for (const item of items.slice(1)) timeline(rest, item, add, when, compare)
   }
 }
 
@@ -197,6 +226,8 @@ export function updateActivity(drawer, live, content) {
     // a new pinned failure. Keep focus, but follow the current offer.
     const follow = live.querySelector('.follow-offer .follow-key')
     if (follow) follow.onclick = content.querySelector('.follow-offer .follow-key').onclick
+    const newer = content.querySelectorAll('.compare-runs')
+    live.querySelectorAll('.compare-runs').forEach((key, i) => { key.onclick = newer[i].onclick })
     return
   }
   const y = drawer.scrollTop

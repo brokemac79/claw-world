@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { collect, view, attentionRoom, handover } from '../hq/atelier/events.js'
-import { histories } from '../hq/atelier/incidents.js'
+import { histories, comparison } from '../hq/atelier/incidents.js'
 import { sample } from '../hq/atelier/sample.js'
 
 const now = Date.UTC(2026, 10, 13, 8)
@@ -15,6 +15,26 @@ function read(runs, sources = ['job:a'], extra = {}) {
   return histories(view(sources, ledger), ledger, state, now)
 }
 const missed = run(4, 'error', 'delivered')
+
+test('compare only selected, distinct finishes in one room, never by name', () => {
+  const rows = [missed, run(9, 'ok', 'not-requested'), run(3, 'ok', 'not-delivered'),
+    run(7, 'ok', 'not-delivered', 'b'), run(6, 'error', 'delivered', 'b')]
+  const [current, recovered] = read(rows, ['planner'])
+  const picks = comparison(recovered)
+  assert.deepEqual(picks.map(r => [r.job, r.result, r.report]), [
+    ['a', 'ok', 'Not requested'], ['a', 'error', 'Delivery reported'], ['a', 'ok', 'Not delivered'],
+  ])
+  assert.deepEqual(comparison(current).map(r => r.job), ['b', 'b'])
+  assert.ok(picks.every(r => !('at' in r)))
+  assert.deepEqual(comparison(read(rows, ['faults'])[0]), [])
+  assert.deepEqual(comparison(read([missed, run(6, 'ok'), run(1, 'skipped')])[0]), [])
+  assert.deepEqual(comparison(read([missed, run(6, 'ok'), run(2, 'ok'), run(2, 'error')])[0]), [])
+  assert.deepEqual(comparison(read([missed, { ...missed, id: 'copy' }])[0]), [])
+  assert.deepEqual(comparison(read([run(1440, 'error'), run(1490, 'ok')])[0]), [])
+  const streak = [run(9, 'ok'), ...[8, 7, 6, 5, 4].map(i => run(i, 'error')), run(3, 'ok')]
+  assert.deepEqual(comparison(read(streak)[0]).map(r => r.label),
+    ['Prior success', 'Failed', 'Latest failure', 'Later success'])
+})
 
 test('latest episode: nearest known prior success, repeated failures, subsequent execution vs receipt', () => {
   const rows = [missed, run(20, 'error'), run(6, 'ok'), run(12, 'ok'), run(2, 'error')]
@@ -72,7 +92,7 @@ test('conflicting simultaneous results or receipts cannot prove recovery in eith
   }
 })
 
-test('simulated Activity uses its own partial evidence, never the replay archive', () => {
+test('a partial reading with no earlier success never fills the gap from the demo', () => {
   const s = sample(now)
   const [item] = read(s.runs, ['planner'], s)
   assert.ok(item.pinned && item.current)

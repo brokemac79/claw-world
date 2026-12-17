@@ -1,49 +1,6 @@
-import { demoBindings, showroomAt, releaseAt } from './sample.js'
 import { night } from '../loft/metrics.js'
+export { training } from './sample.js'
 
-// Classic's training shift, UTC. Keys are the showroom's stable work IDs.
-// Never substitute this data for missing private history.
-export function training() {
-  const at = showroomAt
-  const names = [
-    'Research digest',
-    'Release build',
-    'Home energy forecast',
-    'Knowledge index',
-    'Weather brief',
-    'Build status',
-  ]
-  const routes = ['research', 'engineering', 'home', 'library', 'weather', 'project']
-  const records = [
-    [-103, 4, 187],
-    [-42, 0, 152],
-    [-10, 1, 280],
-    [24, 0, 219],
-    [126, 1, 276],
-    [202, 2, 333],
-    [252, 3, 99],
-    [330, 4, 156],
-    [392, 5, 213],
-    [444, 0, 270],
-    [469, 1, 327],
-  ]
-  return {
-    at,
-    complete: true,
-    runs: records.map(([minute, i, seconds]) => {
-      const end = Date.UTC(2026, 11, 13, 0, minute)
-      return {
-        id: 'training-' + minute,
-        name: names[i],
-        job: 'sample' + demoBindings[routes[i]],
-        end,
-        at: end - seconds * 1000,
-        result: end === releaseAt ? 'error' : 'ok',
-        delivery: end === releaseAt ? 'not-delivered' : minute === 252 ? 'not-requested' : 'delivered',
-      }
-    }),
-  }
-}
 export function shift(h, utc = false) {
   if (!h || !Array.isArray(h.runs) || !Number.isFinite(h.at)) throw Error('No history')
   const [from, to] = utc ? [Date.UTC(2026, 11, 12, 22), Date.UTC(2026, 11, 13, 8)] : night(h.at)
