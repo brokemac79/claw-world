@@ -26,6 +26,10 @@ For a guided handover, return the brief’s `rounds` link. The owner’s browser
 
 Run the brief again. Use the same mode and port. Start with a gateway warning, then latest failed runs, then pending human decisions. Report unknowns as unknown. Counts cover up to the last 100 scheduled runs. An error counts once per current job if its latest recorded run was an error within 24 hours. Completion does not confirm delivery. If an owner fixes something, wait for a new reading and verify before claiming recovery. Do not infer a job name from a room name.
 
+**“Has anything changed?”** With private HQ running, use `npm run --silent watch` on the same PORT. It compares two readings 20 seconds apart, then exits. Start it before the work: it remembers nothing from earlier visits. To change the interval use `npm run --silent watch -- --seconds 30` (1–60; short waits may see cached data).
+
+Lead with `current.priority` and share `review` if present. Report new and continuing failures, verified recoveries and their delivery separately. A later success does not prove what fixed it. `newWaiting` counts sessions newly waiting, not permission requests. Null means unknown. On `partial`, report only confirmed counts and flag unresolved schedules. Exit 2 means no fresh, advancing schedule pair; use the current brief, not “nothing changed”. Exit 1: check private mode and PORT. No demo, storage or retries of work.
+
 ## When the owner asks to see the whole World
 
 For a short example, give them the fictional showroom URL with `#tokyo`. The replay shows three recorded local checks and an animated receipt. It works offline in the film edition too. For an actual repair of the fictional release, follow [RESCUE.md](RESCUE.md) only when asked. The owner's own checks will appear under **Follow the receipt** after delivery is verified.
