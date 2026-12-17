@@ -34,6 +34,7 @@ const args = process.argv.slice(2)
 const now = Date.now()
 const cases = {
   'health --json': {ok: true},
+  'cron runs --all --limit 200 --offset 0 --sort desc --json': {entries: [], hasMore: true},
   'cron list --json': {jobs: [{id:'SYNTHETIC_PRIVATE',name:'SYNTHETIC_PRIVATE'}]},
   'cron runs --all --limit 100 --json': {entries: [
     {jobId:'SYNTHETIC_PRIVATE',runId:'run',status:'error',ts:now-40000,
@@ -104,6 +105,32 @@ def run(*args, code=0):
     return result.stdout.strip()
 
 
+def handover(demo, report, origin):
+    # Run the optional skill's commands from the checkout without installing a skill.
+    def read(name):
+        args = [node, "scripts/" + name + ".mjs"] + (["--demo"] if demo else [])
+        result = subprocess.run(args, cwd=project, env=env, timeout=25, capture_output=True,
+                                text=True, encoding="utf-8")
+        assert marker not in result.stdout + result.stderr
+        assert result.returncode == 0
+        record = json.loads(result.stdout)
+        assert record["mode"] == report["mode"]
+        return record
+
+    current = read("brief")
+    assert current["fresh"] and current["review"] == report["review"]
+    assert current["priority"] == "failed run"
+    overnight = read("night")
+    assert overnight["night"] == origin + "/atelier#night"
+    if demo:
+        assert overnight["counts"]["total"] == 11 and overnight["counts"]["failed"] == 1
+        assert overnight["counts"]["delivery"]["reported"] == 9
+    else:
+        assert overnight["currentPriority"] == "failed run"
+        assert overnight["coverage"] == "partial" and overnight["counts"]["total"] == 0
+    print(report["mode"], "skill commands and separate history coverage OK")
+
+
 @contextmanager
 def server(args):
     with socket.socket() as sock:
@@ -157,6 +184,16 @@ def verify_links(browser, report, origin, demo):
     page.goto(report["building"])
     expect(page.locator("#panorama[data-ready=yes]")).to_be_visible(timeout=30000)
     expect(page.locator("#mode")).to_have_text("Simulated" if demo else "Private")
+    if demo:
+        page.goto(origin + "/atelier#my-hq")
+        expect(page.locator(".ki-request")).to_contain_text("private brief")
+        expect(page.locator(".ki-status")).to_contain_text("Preview only")
+        page.keyboard.press("Escape")
+        expect(page.locator(".ki-dialog")).to_have_count(0)
+    else:
+        expect(page.locator(".ki-open,.ki-dialog,.cinema")).to_have_count(0)
+        for part in ["invite.js", "invite.css"]:
+            assert page.request.get(origin + "/voyage/" + part).status == 403
     label = "Engineering" if demo else "Repairs"
     expect(page.locator("#priority")).to_have_accessible_name("1 failed · Review " + label)
     page.goto(report["world"])
@@ -224,6 +261,7 @@ with tempfile.TemporaryDirectory(prefix="claw handoff ") as folder, sync_playwri
             report = json.loads(run("run", "--silent", "brief", *args))
             assert report["mode"] == ("simulated" if demo else "private")
             assert report["fresh"] and report["failedLastRuns24h"] == 1
+            handover(demo, report, origin)
             assert "HQ already running" in run("run", "setup", *args)
             wrong = [] if demo else ["--", "--demo"]
             run("run", "--silent", "brief", *wrong, code=1)
@@ -250,7 +288,7 @@ with tempfile.TemporaryDirectory(prefix="claw handoff ") as folder, sync_playwri
         else:
             assert set(trace.read_text().splitlines()) == {
                 "health --json", "cron list --json", "cron runs --all --limit 100 --json",
-                "gateway call sessions.list"}
+                "gateway call sessions.list", "cron runs --all --limit 200 --offset 0 --sort desc --json"}
         print(report["mode"], "clean archive, npm, CLI isolation, reuse, wrong mode, links, shutdown OK",
               round(time.monotonic() - start, 1), "seconds")
     browser.close()

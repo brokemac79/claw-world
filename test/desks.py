@@ -158,6 +158,13 @@ try:
         expect(b.locator('.dr-stamp')).to_have_text('Accepted')
         b.wait_for_timeout(700)
         shot(b, 'agreed')
+        b.locator('.tk-desk .ki-open').click()
+        expect(b.locator('.ki-request')).to_contain_text('private brief')
+        assert r['head'] not in b.locator('.ki-dialog').inner_text()
+        b.keyboard.press('Escape')
+        expect(b.locator('.tk-desk .ki-open')).to_be_focused()
+        expect(b.locator('.dr-stamp')).to_have_text('Accepted')
+        assert b.evaluate('copies') == []
         save(b, final)
         receipt = run(london, 'show')
         assert receipt['status'] == 'accepted'

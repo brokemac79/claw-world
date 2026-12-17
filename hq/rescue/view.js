@@ -3,6 +3,7 @@ import { londonStarter } from '../atelier/sample.js'
 import { collect, view } from '../atelier/events.js'
 import { install } from '../atelier/replay.js'
 import { job, snapshot } from './snapshot.js'
+import { offerSetup } from '../voyage/invite.js'
 
 const el = (id) => document.getElementById(id)
 const rooms = londonStarter()
@@ -80,6 +81,8 @@ function receiptPanel(root, { frame, visit }) {
     const hash = add(root, 'code', '', 'flight-sha')
     const note = add(root, 'p', '', 'vw-note')
     note.setAttribute('aria-live', 'polite')
+    const home = button(root, 'Return to HQ', visit, 'vw-hot')
+    const next = offerSetup(root)
     for (const [n, e] of receipt.rows.entries()) {
       const time = new Date(e.at).toISOString().slice(11, 16)
       const stage = e.state === 'error' ? 0 : e.delivery === 'delivered' ? 2 : 1
@@ -87,6 +90,7 @@ function receiptPanel(root, { frame, visit }) {
         for (const b of steps.children) b.setAttribute('aria-pressed', String(b === line))
         label.textContent = ['No dispatch', 'Delivery missing', 'Approved · Built · Received'][stage]
         hash.textContent = stage === 2 ? receipt.hash : ''
+        next.hidden = stage !== 2
         note.textContent = [
           'The file failed the build check. There was no Tokyo receipt at this point.',
           'The build passed. This check could not confirm a matching file in the local Tokyo inbox.',
@@ -101,7 +105,7 @@ function receiptPanel(root, { frame, visit }) {
         steps.scrollTop = steps.scrollHeight
       }
     }
-    button(root, 'Return to HQ', visit, 'vw-hot').focus({ preventScroll: true })
+    home.focus({ preventScroll: true })
   }
   return { start, back: () => false }
 }

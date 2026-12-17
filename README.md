@@ -1,78 +1,80 @@
 # Claw World · Living HQ
 
-**Build a private headquarters in a shared world of 54 cities.** Ask OpenClaw to set up the building, connect your work to rooms and replay the night shift. Your agent can point you to the room that needs attention. Your HQ runs locally. Sharing a building exterior is optional.
+**Ask OpenClaw what needs you. Step inside the room where it happened.** Claw World turns your schedules, recent runs and waiting sessions into a local building. Replay the night shift, follow a failed job through its next run or plan a handover between 54 cities.
 
-**[Watch A Night in the City · 1:36](world/client/living-hq.mp4)** · A short tour of the atlas, London HQ, the room designer, Night Shift and the community. Open the MP4 from a checkout or choose **City Lights → Watch film** in the [local World](OPERATIONS.md). The player also offers the [original 2:10 film](world/client/claw-world.mp4). Both use simulated activity.
+### Give your OpenClaw one request
 
-> Set up https://github.com/brokemac79/claw-world from main. Follow AGENTS.md, verify my private HQ, then send me the building link and tell me what needs attention. Keep it local.
+On your trusted single-user machine, paste this into a private OpenClaw chat.
 
-[Agent setup guide](AGENTS.md) · [Walkthrough](docs/v9/README.md) · [Release checks](RELEASE-READINESS.md) · [Operations](OPERATIONS.md) · [Privacy](PRIVACY.md)
+> Set up https://github.com/brokemac79/claw-world from main. Follow AGENTS.md, verify my private HQ, then send me the building link and tell me what needs attention. Keep it local. No publishing, job changes or retries.
 
-Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CONTRIBUTING.md)
+Your agent needs access to the repo, Node 24+, npm and a working OpenClaw CLI. It can install the locked HQ dependencies and start the loopback server. HQ reads local health, schedules, recent runs, session metadata and host readings. Other processes on the same machine can reach it. Sharing a building exterior is separate and optional.
+
+[Agent instructions](AGENTS.md) · [Try fictional London](#try-london-without-an-account) · [Manual setup](#connect-your-own-openclaw) · [Privacy](PRIVACY.md) · [Release checks](RELEASE-READINESS.md)
 
 ![The fictional 17-room London HQ at night](docs/v9/fresh.png)
 
+**[Watch A Night in the City · 1:36](world/client/living-hq.mp4)** · Open the MP4 from a checkout or choose **Film** in the lower left of London. [City Lights](OPERATIONS.md) also offers the [original 2:10 film](world/client/claw-world.mp4). Both use simulated activity.
+
 ## Try London without an account
 
-Download and extract the repo ZIP. Open a terminal in its top folder. Use Node 24 with npm and a modern browser. No OpenClaw installation or account needed for this demo.
+Extract the repository ZIP. In its top folder run the following with Node 24+ and npm. No OpenClaw installation needed.
 
 ```sh
 npm run setup -- --demo
 ```
 
-Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Click **1 failed →** to jump straight to the glowing Engineering window. Press **Enter** to see the evidence in **Activity**, then try **Replay last night**. You can follow the alert while the 3D rooms are still loading. The showroom runs on fictional data only. Stop with **Ctrl+C**.
+Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC on 13 December 2026. All 17 rooms use fictional data. Stop with **Ctrl+C**. Without WebGL 2, illustrated rooms keep their lights, evidence and replay. Use WebGL 2 for the rotating camera, custom furniture and crew.
 
-**[Give your own OpenClaw the Tokyo rescue](http://127.0.0.1:18818/atelier#rescue).** The London showroom is paused at 08:12 UTC on 13 December. In **Activity**, choose **Rescue with OpenClaw**. Copy the request to try the [local exercise](RESCUE.md) in a disposable project. Can your agent fix the failed release, then prove the right file reached the Tokyo inbox? Follow its own checks in the separate rehearsal. The showroom keeps the original failure so you can try again.
+### A release went missing at 07:49
 
-**Edit HQ** opens the designer. **Building** returns to the street. Saved layouts open in the editor. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate.
+1. Click **1 failed →** while the rooms load. Press **Enter** in Engineering to see **Activity**. In a second terminal, `npm run --silent brief -- --demo` gives an agent the review link for that same failure.
+2. **[Give your OpenClaw the rescue](http://127.0.0.1:18818/atelier#rescue)** or choose **Rescue with OpenClaw** in Activity. Copy the request for a [fresh disposable project](RESCUE.md). Can your agent fix the build and prove the right file reached the local Tokyo inbox? Follow its own checks. [Our OpenClaw’s rehearsal](docs/AGENT-REHEARSAL.md) took a different route from the replay.
+3. **[Watch the recorded repair](http://127.0.0.1:18818/#tokyo)** without an agent. Compare a passing build sent to the wrong desk with the final Tokyo receipt. Tap the hash to check the files. The recording never changes your project.
+4. At **08:14**, choose **Review the note for reception**. A caller wants to know which booking time to trust. Play both desks offline, send an objection back to London or ask OpenClaw for [a second opinion](RELAY.md).
 
-**On a laptop without WebGL 2**, HQ automatically opens an illustrated London. You still get room lights, Activity, Morning rounds and replay. The room artwork is static. Use a WebGL 2 browser to turn the camera and see your chosen finishes, furniture and crew.
+To switch from the demo to your own work, choose **Set up my own HQ** beneath the film or after a successful rehearsal receipt. [Preview the request](http://127.0.0.1:18818/atelier#my-hq) for current priorities, last night or a room plan. You decide whether to send it. The showroom never reads your OpenClaw data.
 
-**39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Choose **Layouts** in the editor; each editor wing shows up to four rooms. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
+### Explore at your own pace
 
-**Visit another city.** Open **Claw World** at the top left of the showroom. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
+| Try | What to look for |
+| --- | --- |
+| [Morning rounds](http://127.0.0.1:18818/atelier#rounds) | Play or use the arrow keys. Visit finished work, a waiting decision and the room that needs you most. **Stay here → Activity** returns to current evidence. |
+| [Replay last night](http://127.0.0.1:18818/atelier#night) | Compare the [Night Shift report](NIGHT.md) with 11 finishes, one failure and nine reported deliveries. |
+| [World atlas](http://127.0.0.1:18818/atelier#world) | Choose **Claw World** at top left. Visit a fictional neighbour or preview a 9 am handover. |
+| [Design my HQ](http://127.0.0.1:18818/atelier#design) | Choose **Edit HQ → Design my HQ**. Select a miniature, then **Review rooms & links**. **Undo design** restores the previous plan until the next layout edit or reload. |
+| [Make a room](docs/ROOMS.md) | **Edit HQ → ＋ Room** opens 39 designs. **Layouts** offers [six starters](docs/DESIGN.md). Each wing shows up to four rooms. **Arrange rooms** lets you move, hide or duplicate. **Building** returns to the street. Saved layouts open in the editor. |
+| [Give someone a room](docs/POSTCARDS.md) | Choose **Postcard** inside Engineering. Another copy of Claw World can turn that snow globe PNG back into an editable room. Try **Edit HQ → ＋ Room → Open postcard** to review it. |
 
-**[Follow the 07:49 to Tokyo](http://127.0.0.1:18818/#tokyo).** Look for **Tokyo rescue** in London or the atlas. See the missing line, a passing build at the wrong desk and a matching receipt. Tap the hash to inspect the recorded checks. The film edition includes this replay offline. It never changes a project. **Try with OpenClaw** opens the request for a fresh rehearsal. [See how our OpenClaw checked its own repair.](docs/AGENT-REHEARSAL.md)
-
-**Would a clerk know what to do?** At 08:14 choose **Review the note for reception**. Answer a caller in Tokyo, send an objection back to London and compare revised notices. Ask your OpenClaw for [a second opinion](RELAY.md) or play both desks offline.
-
-**[Take the morning rounds](http://127.0.0.1:18818/atelier#rounds).** In the building, choose **Morning rounds** or ask your OpenClaw for a guided handover. Follow the camera from a finished job to a waiting decision and the room that needs you most. Use **Play**, step with the arrow keys, or drag to look around. **Stay here** returns to current readings in that room. Choose **Activity** to check the evidence.
-
-**[What happened overnight?](http://127.0.0.1:18818/atelier#night)** Ask your agent for a [Night Shift report](NIGHT.md). The example night has 11 finishes, one failure and nine reported deliveries. Compare the actual records in the replay. A failure last night can have a different outcome today.
-
-**Give someone a room.** From inside Engineering, choose **Postcard**. The snow globe is an ordinary PNG that another copy of Claw World can turn back into an editable room. The recipient chooses **Edit HQ → ＋ Room → Open postcard** and reviews the design before adding it. [How postcards work](docs/POSTCARDS.md)
-
-**Offline showroom.** With both root and HQ dependencies installed, run `node scripts/showroom.mjs --film` and open `screens/Claw-World.html`. Choose **Film · 1:36** at the bottom left or explore the world and rooms yourself. Omit `--film` for the lighter HQ-only edition in `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
-
-In a second terminal, run `npm run --silent brief -- --demo`. Open the review link and choose **Activity**. The example release build failed in Engineering. The handover shares counts and local links, keeping the details inside HQ.
-
-**[Try Design my HQ](http://127.0.0.1:18818/atelier#design)** while the demo runs, or choose **Edit HQ → Design my HQ**. Select a miniature to see why it earned a place. **Review rooms & links** lets you drop rooms and check sources before accepting. **Undo design** restores the previous plan in this tab until the next layout edit or reload. The standalone showroom works from Edit HQ too.
-
-**[Rehearse a real local repair](RESCUE.md)** · Ask your OpenClaw: “Why didn’t the fictional 07:49 release reach Tokyo? Diagnose it, fix the disposable project and verify both the build and receipt.” A separate read-only London HQ follows the checks. No external delivery.
+**Offline showroom.** With root and HQ dependencies installed, run `node scripts/showroom.mjs --film` and open `screens/Claw-World.html`. The atlas, replay, rooms and film work without a server. Omit `--film` for the lighter HQ-only `screens/Claw-HQ.html`. [Build and review guide](docs/v9/README.md)
 
 ## Connect your own OpenClaw
 
-On a trusted single-user host with a working OpenClaw CLI, run this from the repository root with Node 24+ and npm. Setup installs the three locked HQ dependencies if needed.
+For manual setup on your trusted OpenClaw host, use the repository root. Setup installs the three locked HQ dependencies if needed.
 
 ```sh
 npm run setup
 ```
 
-Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). Starting private HQ enables read-only CLI and host snapshots. Nothing registers with the World. For a remote host, forward only with SSH: `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port.
+Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). For a remote host, forward only with SSH using the actual port, for example `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port. On Windows, setup recognises standard global npm installs. See [AGENTS.md](AGENTS.md) for other CLI locations, verification and shutdown.
 
-Ask your agent for a handover or run `npm run --silent brief` in a second terminal. The review link checks the latest data when opened. A job assigned to a room takes you there. Unassigned failures go to Repairs or Scheduler if available. Existing layouts stay intact. On Windows, setup recognises standard global npm installs. See [the guide](AGENTS.md) for other CLI locations and troubleshooting.
+### Ask your agent in the morning
 
-**Hand work across time zones.** Choose **Claw World** inside private HQ or open the brief’s [world link](http://127.0.0.1:18774/atelier#world). Pick any two cities. Drag the clock to see daylight move across the globe, find a shared half hour or prepare a written handover for 9 am. The planner assumes 09–17 Monday to Friday and uses the browser’s time zone rules. It cannot see holidays or calendars. **Compare upcoming runs** shows the next reported start per schedule in both cities. **Plan with OpenClaw** prepares a request you can inspect and copy. It leaves the schedule list out and never schedules or sends anything.
+- **What needs me now?** Run `npm run --silent brief` in another terminal. The review link checks the latest reading when opened. Mapped jobs lead to their own rooms. Unassigned failures go to Repairs or Scheduler if available. The rounds link plans a tour with the highest priority last. Press **Esc** to leave or **Next** for reduced motion.
+- **What happened overnight?** Run `node scripts/night.mjs`. [Night Shift](NIGHT.md) separates historical finishes, reported delivery and current priority. Reading history can update daily counts if local archiving is already enabled.
+- **Did the fix work?** Select **Activity → Follow this schedule** on a failed schedule. Leave the room and see whether its next run passed and whether delivery was reported. Stop, edit HQ or reload to end it. For a snapshot comparison across schedules, have OpenClaw run `npm run --silent watch` before you make the change. It compares two private readings 20 seconds apart, then exits. Neither tool retries work or establishes what caused a recovery.
 
-The `rounds` link builds a short tour from a snapshot when you open it. It can show a recovery, a missing receipt, work in progress, a pending decision, up to two failed jobs and a gateway warning. The highest priority comes last. **Esc** ends the tour. With reduced motion, use **Next**. **Replay last night** opens the separate historical view.
+For repeat conversations, the [optional morning handover skill](skills/claw-world/SKILL.md) gives OpenClaw short instructions for an existing HQ. Review it before use. Setup does not install it. The same commands work without the skill.
 
-**Did the fix work?** In the private building, open a failed schedule’s **Activity → Follow this schedule**. You can leave the room. The strip follows that schedule even if another one fails. It compares a later finish with the original failure and shows delivery separately. It never retries work. Missing evidence leaves the result unknown. **Stop**, editing HQ or reloading ends the watch.
+### Make the building yours
 
-For an agent handover, ask OpenClaw to run `npm run --silent watch` before you make a change. It compares two private readings 20 seconds apart, reports changes across schedules and waiting decisions, then exits. It cannot infer what caused a recovery or reconstruct a previous visit. See [agent instructions](AGENTS.md#when-the-owner-asks-what-needs-attention).
-
-1. Ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the existing snapshot, no model or extra inventory. Private connections start off. It adds to saved rooms, never replaces them. **Review setup** is the separate one-time inventory; you can also start manually.
-2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. A completed run isn't proof an invoice was paid.
+1. Ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the current snapshot without a model or extra inventory. Connections start off. You approve the plan and keep existing rooms. **Review setup** is the separate one-time inventory.
+2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. Completion alone cannot prove an invoice was paid.
 3. **Front desk** summarises work across the installation. **Activity** shows evidence for one room. Layouts stay in this browser, separate from the showroom. [Classic HQ](http://127.0.0.1:18774/overview#building) retains the original building and shift views.
+
+**Hand work across time zones.** Open **Claw World** or the brief’s [world link](http://127.0.0.1:18774/atelier#world). Choose two cities. Drag the clock to move daylight, find a shared half hour or prepare a 9 am handover. The planner assumes 09–17 Monday to Friday and uses browser time zone rules. It cannot see holidays or calendars. **Compare upcoming runs** shows the next reported start per schedule in both cities. **Plan with OpenClaw** drafts a request without the schedule list. You decide whether to send it.
+
+Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CONTRIBUTING.md) · [Operations](OPERATIONS.md)
 
 ## Explore the community World
 

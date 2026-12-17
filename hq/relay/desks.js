@@ -1,5 +1,6 @@
 import { inspectRelay, writeLetter } from './notice.js'
 import { filenames, openExchange, opinion } from './exchange.js'
+import { offerSetup } from '../voyage/invite.js'
 
 const response = {
   owner: 'Who switches back?',
@@ -212,6 +213,7 @@ export function desks(root, fly, explain) {
       add(card, 'b', agreed ? 'Accepted' : 'Revise', 'dr-stamp')
       add(body, 'p', 'Tokyo · ' + last.text)
       button(body, 'Play again', start, 'dr-link')
+      offerSetup(body)
     }
     if (view.next) button(body, 'Ask OpenClaw for an opinion', showQuestion, 'dr-link')
     exchange()

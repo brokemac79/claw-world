@@ -8,7 +8,8 @@ const files = new Map(Object.keys(assets).map((k) => [k, k === '/atelier' ? '/at
 // A finite list of public art and simulation modules. No Worker, API or account code.
 for (const name of ['atlas', 'geo', 'sim', 'city', 'sky', 'lanterns'])
   files.set('/world/client/' + name + '.js', '/../world/client/' + name + '.js')
-for (const name of ['launch.js', 'voyage.js', 'globe.js', 'time.js', 'tokyo.js', 'trace.js', 'voyage.css'])
+for (const name of ['launch.js', 'voyage.js', 'globe.js', 'time.js', 'tokyo.js', 'trace.js',
+  'voyage.css', 'invite.js', 'invite.css'])
   files.set('/voyage/' + name, '/voyage/' + name)
 files.set('/', '/atelier/index.html')
 for (const name of ['dm-sans', 'space-grotesk'])
@@ -115,6 +116,7 @@ createServer(async (req, res) => {
     const html = raw.toString().replace('<html', '<html data-demo')
     if (trial) return res.end(html.replace('data-rescue=""', 'data-rescue="' + project + '"'))
     const world = '<link rel="stylesheet" href="/voyage/voyage.css">' +
+      '<link rel="stylesheet" href="/voyage/invite.css">' +
       '<link rel="stylesheet" href="/voyage/desks.css">' +
       '<script type="module" src="/voyage/launch.js"></script>'
     res.end(path === '/atelier/index.html' ? html.replace('</head>', world + '</head>') : html)

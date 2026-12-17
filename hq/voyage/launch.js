@@ -1,4 +1,6 @@
 // Loaded exclusively by the fictional preview and the portable World edition.
+import { invite, offerSetup } from './invite.js'
+
 const badge = document.querySelector('.arrival .brand')
 const button = document.createElement('button')
 button.type = 'button'
@@ -26,6 +28,23 @@ async function explore(replay = false, source = replay ? ticket : button, agent 
 }
 button.onclick = () => explore()
 ticket.onclick = () => explore(true)
+// Keep the street clear. Give the viewer a choice at the film instead.
+const cinema = document.querySelector('.cinema')
+if (cinema) {
+  const actions = document.createElement('div')
+  actions.className = 'ki-film'
+  cinema.append(actions)
+  const repair = document.createElement('button')
+  repair.type = 'button'
+  repair.className = 'accent'
+  repair.textContent = 'Try the Tokyo rescue'
+  repair.onclick = () => {
+    cinema.close()
+    explore(true, document.querySelector('.film-key'), true)
+  }
+  actions.append(repair)
+  offerSetup(actions).addEventListener('click', () => cinema.querySelector('video').pause())
+}
 document.getElementById('drawer').addEventListener('rehearse', event => {
   if (event.target.matches('.room-signal .rehearse')) explore(true, event.target, true)
 })
@@ -33,6 +52,7 @@ function route() {
   if (location.hash === '#world') explore()
   else if (location.hash === '#tokyo') explore(true)
   else if (location.hash === '#rescue') explore(true, ticket, true)
+  else if (location.hash === '#my-hq' && !document.querySelector('dialog[open]')) invite(button)
   else journey?.close()
 }
 route()
