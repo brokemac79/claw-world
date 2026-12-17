@@ -14,6 +14,41 @@ export function scheduleName(jobs, job) {
   return (job.name || 'Schedule') + suffix
 }
 
+// A shared room's headline may belong to a sibling schedule. Match the
+// archived finish to the current ledger by schedule ID, never by title.
+export function selectedStatus(row, ledger) {
+  const jobs = ledger.jobs.filter(job => job.id === row.job)
+  const name = jobs.length === 1 ? scheduleName(ledger.jobs, jobs[0]) : row.name || 'Schedule'
+  const unknown = message => ({
+    name, status: message + (row.result === 'error' ? ' Recovery unknown.' : ''),
+  })
+  if (!ledger.ok) return unknown('No fresh reading.')
+  if (jobs.length !== 1) return unknown('No unique schedule match.')
+  const latest = ledger.events.find(e =>
+    e.id.startsWith('run:') && e.keys.includes('job:' + row.job))
+  if (!latest || latest.at <= row.end)
+    return unknown('No newer result for this schedule in the current reading.')
+  if (!latest.current || !latest.confirmed || latest.conflict || latest.id === 'run:' + row.id)
+    return unknown(ledger.partial ? 'Partial reading.' : 'No reliable later result.')
+  const status = latest.state === 'error' ? 'Later run failed'
+    : row.result === 'error' ? 'Run recovered' : 'Later run completed'
+  return { name, status, latest }
+}
+
+export function showSelection(panel, rows, ledger, { add, when, demo }) {
+  const box = add(panel, 'section', '', 'rewind-evidence')
+  add(box, 'small', (demo ? 'SIMULATED' : 'RECORDED') + '   /   REWIND HQ')
+  const results = new Map([['error', 'Failed'], ['ok', 'Completed'], ['skipped', 'Skipped']])
+  for (const row of rows) {
+    const { name, status, latest } = selectedStatus(row, ledger)
+    const line = add(box, 'div')
+    add(line, 'strong', name)
+    add(line, 'p', [when(row.end), results.get(row.result) || 'Unknown', delivery(row.delivery)].join(' · '))
+    add(line, 'p', latest ? [when(latest.at), status, delivery(latest.delivery)].join(' · ') : status)
+  }
+  add(panel, 'h3', 'All room activity')
+}
+
 export function histories(room, ledger, snapshot, now) {
   if (!ledger.ok || !Array.isArray(snapshot.runs)) return []
   const runs = room.events.filter(e => e.id.startsWith('run:'))

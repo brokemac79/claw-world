@@ -62,8 +62,8 @@ def exercise(browser, origin=None):
         saved = json.dumps(dict(version=1, extras=[], rooms=[
             room(1, 0, ["job:blue"]), room(2, 3, ["job:red"]), room(3, 3, ["job:blue", "job:red"]),
             room(4, 3, ["job:unlinked"], True)]))
-        page.add_init_script("if(location.protocol==='http:') localStorage.setItem('atelier:local:v1'," +
-                             json.dumps(saved) + ")")
+        page.add_init_script("if(location.protocol==='http:' && !localStorage.getItem('atelier:local:v1')) "
+                             "localStorage.setItem('atelier:local:v1'," + json.dumps(saved) + ")")
 
     def no_overflow():
         assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth + 1 &&
@@ -218,6 +218,18 @@ def exercise(browser, origin=None):
     expect(night).to_be_hidden()
     expect(root.locator('.rail .reading')).to_contain_text("Engineering · Error" if demo else "Suite 1 ·")
     expect(root.get_by_role("button", name="Activity", exact=True)).to_be_focused(timeout=30000)
+    page.keyboard.press("Enter")
+    selection = page.locator("#panel .rewind-evidence")
+    expect(selection).to_be_visible()
+    expect(selection).to_contain_text("02:06" if demo else "blue report")
+    expect(selection).to_contain_text("Later run failed" if demo else "No unique schedule match")
+    if demo:
+        expect(selection).to_contain_text("07:49 UTC · Later run failed · Not delivered")
+    expect(page.locator("#panel")).to_contain_text("All room activity")
+    page.screenshot(path=shots / (prefix + ("-selection" if demo else "-missing") + ".png"))
+    page.keyboard.press("Escape")
+    root.get_by_role("button", name="Building", exact=True).click()
+    expect(root.locator(".vista")).to_have_attribute("data-view", "building")
     assert requests == ([] if demo else ["read", "read"])
     # The agent shares a fixed link. Resolve the latest recorded failure
     # afresh, grouping simultaneous finishes. No timestamps travel in the URL.
@@ -250,6 +262,23 @@ def exercise(browser, origin=None):
         expect(key).to_have_count(0)
         expect(player).to_have_count(0)
         assert requests == ["read"] * 5
+        # The second Studio finishes first. Its number must still agree
+        # with Find, even on a night when the first room has no finish.
+        same = [room(1, 0, ["job:red"]), room(2, 0, ["job:blue"])]
+        for place in same:
+            place["name"] = "Studio"
+        plan = json.dumps(dict(version=1, extras=[], rooms=same))
+        page.evaluate("plan=>localStorage.setItem('atelier:local:v1', plan)", plan)
+        for first in (True, False):
+            rows[:] = [run("blue", 3, "ok")]
+            if first:
+                rows.append(run("red", 5, "error"))
+            page.goto("about:blank")
+            page.goto(url + "#rewind")
+            expect(player).to_be_visible(timeout=60000)
+            choose.select_option(label="Studio · 2 of 2 · Headquarters · Room 2")
+            expect(caption).to_contain_text("blue report")
+        assert requests == ["read"] * 7
     assert not errors, errors
     print("Rewind OK", prefix, "offline London and film" if demo else "partial private fixture and wings")
     page.close()

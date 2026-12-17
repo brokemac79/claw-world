@@ -2998,3 +2998,17 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
   .walking .folio-foot button { padding: 6px; font-size: 13px }
   .plan-walk .rail { padding: 3px 6px; margin: 2px auto }
 }
+
+.rewind-evidence {
+  padding: 14px 18px;
+  background: linear-gradient(120deg, #10303b, #0c1a2b);
+  border: 1px solid #41657b;
+  border-left: 3px solid #78e3cd;
+  border-radius: 4px 14px 14px 4px;
+  overflow-wrap: anywhere;
+}
+.rewind-evidence small { font-weight: 700; color: #7eecd8; letter-spacing: .08em }
+.rewind-evidence strong { display: block; margin-top: 6px; font: 700 20px/1.2 Space }
+.rewind-evidence p { margin: 6px 0 0; padding: 0; border: none; color: #fff1cb }
+.rewind-evidence p + p { color: #d5e6f4 }
+.rewind-evidence div + div { border-top: 1px solid #41657b; margin-top: 10px; padding-top: 6px }

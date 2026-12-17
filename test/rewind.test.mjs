@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { selectedStatus } from '../hq/atelier/incidents.js'
+import { collect } from '../hq/atelier/events.js'
 import { rewind } from '../hq/atelier/rewind.js'
 import { destinations, shift, training } from '../hq/atelier/shift.js'
 import { londonStarter } from '../hq/atelier/sample.js'
@@ -105,4 +107,29 @@ test('the real showroom rewinds Engineering from 07:49 to 02:06 UTC across all 1
       assert.ok(!d.top || d.top.at <= step.time)
     }
   }
+})
+
+test('a sibling recovery cannot clear the selected finish when its schedule falls out of view', () => {
+  const time = Date.now()
+  const jobs = ['a', 'b'].map(id => ({ id, name: 'Report' }))
+  const failure = { ...run('a1', 'a', time - 1000, 'error', 'not-delivered'), name: 'Report' }
+  const sibling = [run('b2', 'b', time - 10, 'ok', 'delivered'),
+    run('b1', 'b', time - 500, 'error', 'not-delivered')]
+  const read = (more, override) => selectedStatus(failure,
+    collect({ jobs, runs: sibling.concat(more), time, ...override }, time))
+  assert.equal(read([]).name, 'Report · 1 of 2')
+  const ok = run('a2', 'a', time - 100, 'ok', 'not-delivered')
+  const error = { ...ok, id: 'a3', result: 'error' }
+  for (const value of [
+    read([]), read([failure]), read([ok], { runsPartial: true }),
+    read([ok], { time: time - 75000 }), read([ok, error]),
+    read([ok], { jobs: jobs.concat(jobs[0]) }),
+    read([{ ...ok, id: failure.id }]), read([ok, { ...error, result: 'skipped', end: time }]),
+  ]) {
+    assert.match(value.status, /Recovery unknown/)
+    assert.equal(value.latest, undefined)
+  }
+  assert.equal(read([ok]).status, 'Run recovered')
+  assert.equal(read([ok]).latest.delivery, 'not-delivered')
+  assert.equal(read([error]).status, 'Later run failed')
 })

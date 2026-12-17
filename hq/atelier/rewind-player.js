@@ -2,7 +2,7 @@ import { outcome, destinations } from './shift.js'
 
 // A time step is one recorded instant, even if several schedules finished
 // together. The slider moves from finish to finish, not through wall time.
-export function rewindControls({ root, add, button, reel, demo, partial, show, leave }) {
+export function rewindControls({ root, add, button, reel, pages, demo, partial, show, leave }) {
   const bar = add(root, 'section', '', 'rewind')
   bar.setAttribute('aria-label', 'Rewind HQ')
   const text = add(bar, 'div', '', 'rewind-caption')
@@ -14,15 +14,24 @@ export function rewindControls({ root, add, button, reel, demo, partial, show, l
   const trail = add(bar, 'div', '', 'rewind-trail')
   const hint = add(trail, 'span', 'Trace a room')
   const enter = button(trail, demo ? 'Visit room →' : 'Open live room →',
-    () => leave(linked[Number(choose.value)]), 'rewind-enter')
+    () => leave(linked[Number(choose.value)], steps[i].rows), 'rewind-enter')
   const choose = add(trail, 'select')
   choose.setAttribute('aria-label', 'Trace a room')
   const all = reel.steps.map((step, index) => ({ ...step, index }))
-  const linked = [...new Set(all.flatMap(step => step.rooms))]
+  // Assign numbers using the same floors and room slots as Find, even if
+  // the other Studio has no finishes or the two jobs finish in reverse.
+  const locations = new Map()
+  for (const [wing, page] of pages.entries()) for (const deck of page.decks)
+    deck.rooms.forEach((room, index) => locations.set(room,
+      (pages.length > 1 ? 'Wing ' + (wing + 1) + ' · ' : '') + deck.title + ' · Room ' + (index + 1)))
+  const order = [...locations.keys()]
+  const available = new Set(all.flatMap(step => step.rooms))
+  const linked = order.filter(room => available.has(room))
+  const fold = name => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
   choose.add(new Option('All rooms', ''))
   for (const [n, room] of linked.entries()) {
-    const unique = linked.filter(r => r.name === room.name)
-    const suffix = unique.length === 1 ? '' : ' · ' + (unique.indexOf(room) + 1) + ' of ' + unique.length
+    const unique = order.filter(r => fold(r.name) === fold(room.name))
+    const suffix = unique.length === 1 ? '' : ' · ' + (unique.indexOf(room) + 1) + ' of ' + unique.length + ' · ' + locations.get(room)
     choose.add(new Option(room.name + suffix, String(n)))
   }
   trail.hidden = !linked.length

@@ -67,7 +67,7 @@ export function visit({
   let drag,
     swallow = false,
     hover
-  let frozen, endGuide, glide, cue, trace
+  let frozen, endGuide, glide, cue, trace, initialFinishes
   function endRounds() {
     endGuide?.()
     endGuide = frozen = null
@@ -87,7 +87,7 @@ export function visit({
     root.classList.add('on-rounds', 'on-rewind')
     if (demo) root.dataset.fictional = ''
     endGuide = rewindControls({
-      reel, root, partial, demo, add, button,
+      reel, root, pages, partial, demo, add, button,
       show(readings, step, selection) {
         trace = selection
         cue = step.rooms
@@ -105,9 +105,9 @@ export function visit({
           measure()
         }
       },
-      leave(room) {
+      leave(room, finishes) {
         endRounds()
-        if (room) return back(room)
+        if (room) return back(room, finishes)
         if (home.wing !== wing || !view.city) {
           initialRoom = home.pick
           loadSafe(home.wing)
@@ -301,7 +301,7 @@ export function visit({
       if (ready) invalidate()
     }
   }
-  function go(deck = null, pick = null) {
+  function go(deck = null, pick = null, finishes) {
     const from = view.layout
     Object.assign(view, {
       deck,
@@ -345,7 +345,7 @@ export function visit({
       'reading',
     )
     caption.setAttribute('aria-live', 'polite')
-    caption.id = 'room-reading'
+    caption.id = model ? 'model-room-reading' : 'room-reading'
     trigger?.setAttribute('aria-describedby', caption.id)
     if (!deck && pages.length > 1) {
       const pager = button(rail, 'Wing ' + (wing + 1) + ' / ' + pages.length, () =>
@@ -366,7 +366,8 @@ export function visit({
       key.setAttribute('aria-label', 'Morning rounds')
     }
     if (pick && !model) {
-      button(rail, 'Activity', () => activity(pick), 'accent')
+      const see = button(rail, 'Activity', () => activity(pick, finishes), 'accent')
+      if (finishes) see.title = 'Compare the selected finish with this room’s current activity'
       button(rail, 'Edit room', () => edit(pick), 'gold')
       button(rail, 'Postcard', () => give(pick, extras))
     }
@@ -485,8 +486,9 @@ export function visit({
       : illustratedCity(art, entries, profile, extras, stateName, invalidate)
     const initial = entries.get(initialRoom?.key)
     initialRoom = null
-    if (initial) go(initial.d, initial.r)
+    if (initial) go(initial.d, initial.r, initialFinishes)
     else go()
+    initialFinishes = null
     if (initial && focusActivity) rail.querySelector('.accent')?.focus({ preventScroll: true })
     focusActivity = false
     if (startRounds) {
@@ -500,14 +502,15 @@ export function visit({
       if (!stopped) fail(e)
     })
   }
-  async function review(room) {
+  async function review(room, finishes) {
     if (frozen || stopped) return
     const item = entries.get(room.key)
-    if (item && view.city) go(item.d, room)
+    if (item && view.city) go(item.d, room, finishes)
     else {
       const n = pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(room)))
       if (n < 0) return
       initialRoom = room
+      initialFinishes = finishes
       try { await load(n) } catch (e) { if (!stopped) fail(e) }
     }
     if (!stopped && view.pick === room) rail.querySelector('.accent')?.focus({ preventScroll: true })

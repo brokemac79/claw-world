@@ -25,7 +25,9 @@ For a full summary, open the `night` link. Choose **Rewind HQ** there to start a
 
 ![The 02:06 release selected in Engineering on the original London building](docs/v9/rewind.png)
 
-In private HQ, **Open live room** switches to the room’s current reading. **All rooms** restores the complete timeline at the selected instant. **Summary** or **Esc** returns to the same archive. If you arrived through the film, closing that summary returns to the paused film.
+In private HQ, **Open live room** switches to the room’s current reading. Choose **Activity** to pin the selected finish above the rest of the room. A later run must belong to that exact schedule. A same-named neighbour’s success cannot prove recovery. If the reading is incomplete or inconclusive, check the delivery line separately and treat recovery as unknown. Duplicate rooms show their building location even when only one has a recorded finish.
+
+**All rooms** restores the complete timeline at the selected instant. **Summary** or **Esc** returns to the same archive. If you arrived through the film, closing that summary returns to the paused film.
 
 - Rewind reuses the open archive. No extra history request, job action or saved playback position. Normal HQ sampling continues.
 - Each room shows its latest recorded finish up to the selected instant. The gaps on the slider count events, not elapsed minutes. Room assignments are the ones you have today.

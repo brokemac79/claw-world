@@ -20,7 +20,7 @@ import {
   validName,
 } from './catalogue.js'
 import { collect, view, handover, attentionRoom } from './events.js'
-import { histories, showHistory, updateActivity } from './incidents.js'
+import { histories, showHistory, updateActivity, showSelection } from './incidents.js'
 import { followSchedule } from './follow.js'
 import { showroomSnapshot, showroomAt, releaseAt, demoBindings, londonStarter } from './sample.js'
 
@@ -88,9 +88,9 @@ function warn(msg) {
   $('notice').hidden = !msg
   $('notice').textContent = msg
 }
-let activeRoom
+let activeRoom, selectedFinishes
 function open(title) {
-  activeRoom = null
+  activeRoom = selectedFinishes = null
   panel.replaceChildren()
   $('title').textContent = title
   if (!drawer.open) drawer.showModal()
@@ -709,14 +709,16 @@ function render() {
     }
   })
 }
-function activity(r) {
+function activity(r, finishes) {
   open(r.name)
+  selectedFinishes = finishes
   activeRoom = r
   paintActivity(r)
 }
 function paintActivity(r) {
   const panel = document.createDocumentFragment()
   const d = data(r)
+  if (selectedFinishes) showSelection(panel, selectedFinishes, ledger, { add, when, demo })
   const items = histories(d, ledger, snapshot, readingTime())
   const first = items[0]
   if (first?.pinned && first.current) {
@@ -1614,12 +1616,12 @@ const compare = install({
     const prior = focus
     cinema?.close()
     if (!panorama) await building()
-    const restore = (room) => {
+    const restore = (room, finishes) => {
       if (document.querySelector('dialog[open]')) return
       if (room) {
         back(room)
         refresh()
-        goToRoom(room)
+        if (visible().includes(room)) panorama?.review(room, finishes)
         return
       }
       if (editing) editor(prior)
