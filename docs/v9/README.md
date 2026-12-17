@@ -59,11 +59,31 @@ opens in the editor as before: choose **Building** to see *that* layout.
 Do not reset someone’s HQ to test the demo. Neither path requires an account,
 a live installation, World services or a capability scan.
 
+### Follow the release from Engineering to Tokyo
+
+Choose **1 failed** on the street and open **Activity** in Engineering.
+The [original run](release-390.png) stopped at 07:49 UTC. Choose **Rescue
+with OpenClaw**. You can copy a [fresh rehearsal request](../../RESCUE.md)
+into your own agent chat or [watch three recorded checks](tokyo-390.png)
+in the film edition. The replay works offline. A fresh case records its
+own checks and may take [a different route](../AGENT-REHEARSAL.md).
+
+At 08:14 in the replay, choose **Review the note for reception** to
+try the [two-desk exercise](../../RELAY.md). Even a perfect file can
+leave a busy clerk guessing. [This example ends in agreement](second-opinion.png).
+You can also leave an objection open.
+
+To try your own work, choose **Film → Set up my own HQ** or use the
+same option on a successful rehearsal receipt. You can [preview the
+request](setup-390.png) and choose what to see first. The fictional
+showroom stays disconnected. Only send the request to your own OpenClaw
+in a private chat if you want it to start or reuse a private HQ.
+
 ## Compare the actual scenes
 
-Open the images at native size. Left is the World tour’s London → Inside HQ
-iframe; right is a clean standalone visit. Both use reduced motion to hold
-the same traffic and dish positions.
+Open the images at native size. The first column of images shows the
+original World tour’s London → Inside HQ view. The second shows the
+local showroom and the lighter, offline HQ file. Both use reduced motion.
 
 | Viewport | World original | V9 showroom |
 | --- | --- | --- |
@@ -81,6 +101,15 @@ unchanged. Without its tour footer the district gets about 66 more vertical
 pixels on desktop. No side panel. On a phone the whole tower stays in frame;
 use the floor keys rather than trying to read miniature window labels.
 [Landscape floor](london-landscape.png) reflows on rotation.
+
+In tall portrait windows, look past the roof to see the clock tower,
+the wheel, the Shard and light on the Thames. The skyline is scenery.
+It never reads your location or represents a time, weather report or job.
+With the film edition built, run `python test/skyline.py` to check the
+portrait moon, rotate between phone and desktop, orbit the building and
+return from the editor. Use `python test/invite.py` for the request
+preview, `python test/desks.py` for the two desks and `python test/rescue.py`
+for a disposable local repair.
 
 1. Drag the street to orbit. Tap a bay or choose **R / 1 / G / B** for the
    roof, first floor, headquarters or basement. Choose **G** for the

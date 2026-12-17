@@ -28,6 +28,10 @@ Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC o
 
 ### A release went missing at 07:49
 
+| [Find the lit window](docs/v9/london-390.png) | [Read the evidence](docs/v9/release-390.png) | [Inspect the file](docs/v9/tokyo-390.png) |
+| --- | --- | --- |
+| ![London and its 17 rooms above the Thames](docs/v9/london-390.png) | ![Engineering shows a failed release and missing delivery](docs/v9/release-390.png) | ![The Tokyo replay shows the missing rollback line](docs/v9/tokyo-390.png) |
+
 1. Click **1 failed →** while the rooms load. Press **Enter** in Engineering to see **Activity**. In a second terminal, `npm run --silent brief -- --demo` gives an agent the review link for that same failure.
 2. **[Give your OpenClaw the rescue](http://127.0.0.1:18818/atelier#rescue)** or choose **Rescue with OpenClaw** in Activity. Copy the request for a [fresh disposable project](RESCUE.md). Can your agent fix the build and prove the right file reached the local Tokyo inbox? Follow its own checks. [Our OpenClaw’s rehearsal](docs/AGENT-REHEARSAL.md) took a different route from the replay.
 3. **[Watch the recorded repair](http://127.0.0.1:18818/#tokyo)** without an agent. Compare a passing build sent to the wrong desk with the final Tokyo receipt. Tap the hash to check the files. The recording never changes your project.

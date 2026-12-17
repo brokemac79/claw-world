@@ -411,7 +411,7 @@ export function visit({
     frame.classList.toggle('illustrated', !renderer)
     view.renderer = renderer
     view.city = renderer
-      ? district({ ...current, name: profile.name.toUpperCase() })
+      ? district({ ...current, name: profile.name.toUpperCase(), skyline: true })
       : illustratedCity(art, entries, profile, extras, stateName, invalidate)
     const initial = entries.get(initialRoom?.key)
     initialRoom = null
