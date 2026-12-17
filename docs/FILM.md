@@ -2,6 +2,28 @@
 
 [Watch the 96-second film](../world/client/living-hq.mp4) or choose **Film → Chapters** in the London showroom. The instrumental score has no spoken dialogue. The captions below accompany recordings of fictional work, local file checks and illustrated city sequences.
 
+## Step inside the film
+
+Open **Film** at the lower left of London or use **Find → Explore → Watch the film**. The gold button follows the film. Select any chapter to skip ahead. Try **Make this gift** at 1:21, change the furniture and save your own postcard.
+
+| Chapter | What the gold button opens |
+| --- | --- |
+| London | Morning rounds through your current showroom layout |
+| Night Shift | Eleven fictional finishes, including the 07:49 failure |
+| The replay | A chance to work out why a passing build missed Tokyo |
+| Local check | The three **recorded** file hashes, checked again in the browser |
+| My HQ | A design preview based on the fictional schedules |
+| The city | A Tokyo street where you can open a neighbour’s lobby |
+| A gift | The Home snow globe with Honey, a reading bench and Ant |
+
+Close a preview or press **Esc** to return to the paused film. In Tokyo, back out through the replay or atlas. **Stay here** on the last stop of Morning rounds leaves you inside the room. Opening a scene never changes a layout or starts an agent.
+
+**Try the Tokyo rescue** shows the request for a fresh exercise. A fresh result requires your agent to run the local checks. **Set up my own HQ** previews a separate request. Both leave you in control of what you send.
+
+The scenes work in the local showroom and the portable film edition. The MP4 alone is a recording. The compact edition omits the film.
+
+![Film paused at the local check with the recorded hashes ready to inspect](v9/chapters.png)
+
 ## 0:00 · London
 
 A globe gives way to London HQ. The terminal shows `npm run setup -- --demo` followed by `npm run --silent brief -- --demo`. The brief from the local demo reports 11 schedules, one failed latest run and one waiting decision.
@@ -56,3 +78,17 @@ A [postcard](POSTCARDS.md) saved in one browser profile becomes a disconnected f
 - **1:21** I can even give someone a room for Clawmas.
 - **1:25** They open the snow globe and step inside. No job links travel with it.
 - **1:31** Ask your OpenClaw to set up Claw World and take you home.
+
+## Replay the browser checks
+
+After installing the [test dependencies](../RELEASE-READINESS.md), run these commands from the checkout. They use disposable browser profiles and fictional data.
+
+```sh
+node scripts/showroom.mjs
+node scripts/showroom.mjs --film
+python3 test/film.py
+python3 test/film.py --webgl
+python3 test/invite.py
+```
+
+The film checks both the offline file at desktop size and the local demo at 320 pixels wide. They cover all seven actions, the return time, keyboard focus, entry from Find, staying in Engineering, and a damaged saved layout. The invitation check also covers clipboard refusal and the film-free edition.

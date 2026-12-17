@@ -14,7 +14,7 @@ Your agent needs access to the repo, Node 24+, npm and a working OpenClaw CLI. I
 
 ![The fictional 17-room London HQ at night](docs/v9/fresh.png)
 
-**[Watch A Night in the City · 1:36](world/client/living-hq.mp4)** · Open the MP4 or choose **Film → Chapters** in the lower left of London. Jump to the fresh local check at **0:45** or the snow globe at **1:21**. [Read the walkthrough and captions](docs/FILM.md). [City Lights](OPERATIONS.md) also offers the [original 2:10 film](world/client/claw-world.mp4). Both use simulated activity.
+**[Watch A Night in the City · 1:36](world/client/living-hq.mp4)** · For the interactive version, choose **Film → Chapters** in the lower left of London. The gold button takes you inside each scene. Inspect the recorded hashes at **0:45** or make the snow globe at **1:21**, then return to the paused film. [Walkthrough and captions](docs/FILM.md). [City Lights](OPERATIONS.md) also offers the [original 2:10 film](world/client/claw-world.mp4). Both use simulated activity.
 
 ## Try London without an account
 

@@ -54,7 +54,9 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     dialog.replaceChildren()
     const top = add(dialog, 'div', '', 'row')
     add(top, 'h2', title)
-    button(top, comparing ? 'Back to evidence' : demo ? 'Back to showroom' : 'Back to live', exit, 'accent')
+    const back = document.querySelector('.cinema[open]') ? 'Back to film'
+      : comparing ? 'Back to evidence' : demo ? 'Back to showroom' : 'Back to live'
+    button(top, back, exit, 'accent')
     const body = add(dialog, 'div', '', 'archive')
     add(
       body,

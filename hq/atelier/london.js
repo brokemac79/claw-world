@@ -31,6 +31,7 @@ export function visit({
   focusActivity,
   rounds,
   startRounds,
+  backToFilm,
   fail,
 }) {
   const pages = wings(rooms)
@@ -68,7 +69,7 @@ export function visit({
     root.classList.remove('on-rounds')
     layers.inert = false
   }
-  function tour() {
+  function tour(onReturn) {
     if (frozen || !rounds) return
     const plan = rounds()
     // Keep the room animation and the caption on the same reading. Polling
@@ -96,10 +97,11 @@ export function visit({
           loadSafe(n)
         }
       },
-      leave() {
+      leave(stay) {
         endRounds()
         sync()
         measure()
+        if (!stay && onReturn) return onReturn()
         const action = rail.querySelector('.accent, .rounds-key') || rail.firstElementChild
         action?.focus({ preventScroll: true })
       },
@@ -304,7 +306,7 @@ export function visit({
     more.setAttribute('aria-label', 'Zoom in')
     more.disabled = !!pick && !renderer
     if (rounds && !deck) {
-      const key = button(rail, '☀ ', tour, 'rounds-key')
+      const key = button(rail, '☀ ', () => tour(), 'rounds-key')
       add(key, 'span', 'Morning ')
       add(key, 'span', 'rounds')
       key.setAttribute('aria-label', 'Morning rounds')
@@ -432,7 +434,8 @@ export function visit({
     focusActivity = false
     if (startRounds) {
       startRounds = false
-      tour()
+      tour(backToFilm)
+      backToFilm = null
     }
   }
   function loadSafe(n) {
@@ -544,5 +547,5 @@ export function visit({
     ? pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(initialRoom)))
     : 0
   loadSafe(Math.max(0, firstWing))
-  return { stop, sync, review }
+  return { stop, sync, review, tour }
 }

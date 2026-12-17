@@ -1,5 +1,6 @@
 // Loaded exclusively by the fictional preview and the portable World edition.
 import { invite, offerSetup } from './invite.js'
+import { filmBlocked, filmStop } from '../atelier/app.js'
 
 const badge = document.querySelector('.arrival .brand')
 const button = document.createElement('button')
@@ -16,11 +17,19 @@ ticket.textContent = '07:49　Tokyo rescue →'
 ticket.title = 'Try the fictional release with your OpenClaw or watch the repair'
 document.getElementById('panorama').append(ticket)
 let journey
-async function explore(replay = false, source = replay ? ticket : button, agent = false) {
+async function explore(replay = false, source = replay ? ticket : button, agent = false, scene) {
   try {
-    journey ??= (await import('./voyage.js')).createVoyage(button)
-    journey.open(replay, source, agent)
+    if (!journey) {
+      const { createVoyage } = await import('./voyage.js')
+      journey ??= createVoyage(button)
+    }
+    if (scene && !source.closest('.cinema[open]')) return
+    journey.open(replay, source, agent, scene)
   } catch (error) {
+    if (scene) {
+      source.textContent = 'Retry scene ↗'
+      return
+    }
     button.title = 'The atlas could not open. Try again.'
     button.lastChild.textContent = 'Retry world'
     console.error(error)
@@ -38,19 +47,53 @@ if (cinema) {
   chapters.add(new Option('Chapters', ''))
   // Keep the exact boundaries from living-hq.mp4, including fractional
   // seconds. The menu also works when the film is embedded offline.
-  for (const [time, title] of [
-    [0, 'London'], [19.2, 'Night Shift'], [36, 'The replay'], [45.6, 'Local check'],
-    [57.6, 'My HQ'], [67.2, 'The city'], [81.6, 'A gift'],
-  ]) {
+  const stops = [
+    [0, 'London', 'Morning rounds', 'rounds'],
+    [19.2, 'Night Shift', 'Replay last night', 'night'],
+    [36, 'The replay', 'Replay Tokyo', 'tokyo'],
+    [45.6, 'Local check', 'Recorded hashes', 'hashes'],
+    [57.6, 'My HQ', 'Design my HQ', 'plan'],
+    [67.2, 'The city', 'Visit Tokyo', 'street'],
+    [81.6, 'A gift', 'Make this gift', 'gift'],
+  ]
+  for (const [time, title] of stops) {
     const clock = Math.floor(time / 60) + ':' + String(Math.floor(time % 60)).padStart(2, '0')
     chapters.add(new Option(clock + ' · ' + title, String(time)))
+  }
+  const scene = document.createElement('button')
+  scene.type = 'button'
+  scene.className = 'ki-scene'
+  const sync = () => {
+    const [, , action, name] = stops.findLast(([time]) => time <= film.currentTime) || stops[0]
+    const blocked = filmBlocked(name)
+    if (scene.dataset.stop === name && scene.disabled === !!blocked) return
+    scene.dataset.stop = name
+    scene.disabled = !!blocked
+    scene.textContent = blocked || action + ' ↗'
+  }
+  for (const event of ['play', 'timeupdate', 'seeking', 'seeked', 'ended']) film.addEventListener(event, sync)
+  sync()
+  // Do not switch destinations between pressing the button and releasing it.
+  scene.onpointerdown = event => { if (event.button === 0) film.pause() }
+  scene.onkeydown = event => { if (event.key === ' ') film.pause() }
+  scene.onclick = () => {
+    film.pause()
+    scene.focus({ preventScroll: true })
+    const name = scene.dataset.stop
+    if (['tokyo', 'hashes', 'street'].includes(name))
+      explore(name !== 'street', scene, false, name)
+    else filmStop(name, scene)
   }
   chapters.onchange = () => {
     if (!chapters.value) return
     film.currentTime = Number(chapters.value)
+    sync()
     chapters.value = ''
   }
-  cinema.querySelector('.row button').before(chapters)
+  const exit = cinema.querySelector('.row button')
+  exit.className = 'ki-exit'
+  exit.setAttribute('aria-label', 'Close film')
+  exit.before(scene, chapters)
   const actions = document.createElement('div')
   actions.className = 'ki-film'
   cinema.append(actions)

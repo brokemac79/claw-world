@@ -150,12 +150,12 @@ export function createVoyage(trigger, receiptPanel = null) {
     },
     visit: () => receiptPanel ? close() : find('.vw-fly').click(),
   })
-  function replay(direct, agent = false) {
+  function replay(direct, agent = false, hashes = false) {
     fromHQ = direct
     motion = null
     show('tokyo')
     choose(towns.find(t => t.name === 'Tokyo').key, true)
-    tokyo.start(agent)
+    tokyo.start(agent, hashes)
   }
   find('.vw-trace').onclick = () => replay(false)
 
@@ -202,7 +202,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     find('.vw-badge').textContent = receiptPanel ? 'Local rehearsal' :
       mode === 'tokyo' ? 'Simulated replay' : 'Simulated'
     for (const id of ['atlas', 'street', 'request', 'tokyo']) find('.vw-' + id).hidden = mode !== id
-    const home = receiptPanel ? 'HQ' : opener?.closest('#drawer') ? 'Activity' :
+    const home = receiptPanel ? 'HQ' : opener?.closest('.cinema') ? 'Film' : opener?.closest('#drawer') ? 'Activity' :
       trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
     upLabel = mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? '‹ ' + home : '‹ Atlas'
     find('.vw-up').textContent = upLabel
@@ -253,11 +253,11 @@ export function createVoyage(trigger, receiptPanel = null) {
   function close() {
     if (ui.open) ui.close()
   }
-  function open(caseOnly = false, source = trigger, agent = false) {
-    // Keep the exact reading and scroll position under the fictional exercise.
-    // All other dialogs still own focus until dismissed.
+  function open(caseOnly = false, source = trigger, agent = false, filmScene) {
+    // Only the active drawer or the paused film may open a scene above it.
     const parent = document.querySelector('dialog[open]')
-    if (!ui.open && parent && !(agent && source.closest('#drawer') === parent)) return
+    if (!ui.open && parent && !(agent && source.closest('#drawer') === parent) &&
+        !(filmScene && source.closest('.cinema') === parent)) return
     opener = source
     if (!ui.open) ui.showModal()
     clearInterval(timer)
@@ -269,7 +269,10 @@ export function createVoyage(trigger, receiptPanel = null) {
       if (mode === 'atlas' && !morning && !document.hidden && time !== minute()) updateTime()
     }, 10000)
     updateMotion()
-    if (caseOnly || receiptPanel) replay(true, agent)
+    if (filmScene === 'street') {
+      choose(towns.find(t => t.name === 'Tokyo').key, true)
+      street()
+    } else if (caseOnly || receiptPanel) replay(true, agent, filmScene === 'hashes')
     else find('.vw-up').focus({ preventScroll: true })
   }
   ui.onclose = () => {

@@ -470,18 +470,44 @@ if (demo && (!document.documentElement.hasAttribute('data-offline') || packedFil
   const video = add(cinema, 'video')
   video.controls = video.playsInline = true
   video.setAttribute('aria-label', 'Claw World · Simulated tour')
-  cinema.onclose = () => video.pause()
+  cinema.onclose = () => { if (!cinema.open) video.pause() }
   button(root, '▶　Film · 1:36', () => {
     if (!video.src) video.src = packedFilm ? packedFilm.content.textContent : '/living-hq.mp4'
     cinema.showModal()
     video.play().catch(() => {}) // Native controls remain available if autoplay is blocked.
   }, 'film-key')
 }
+// The film is exclusive to the showroom. These are the same controls a
+// visitor can use from the street. Opening a preview never accepts it.
+export function filmBlocked(name) {
+  if (broken && (name === 'plan' || name === 'rounds')) return 'Layout unavailable'
+  return name === 'rounds' && !visible().length ? 'No visible rooms' : ''
+}
+export function filmStop(name, key) {
+  const cinema = key.closest('.cinema[open]')
+  if (!demo || !cinema || filmBlocked(name)) return
+  if (name === 'night') return $('replay').click()
+  if (name === 'gift') return giftStudio('#gift/home/Honey/Reading%20bench/Ant')
+  if (name === 'plan') return design()
+  if (name !== 'rounds') return
+  const back = () => {
+    if (document.querySelector('dialog[open]')) return
+    cinema.showModal()
+    key.focus({ preventScroll: true })
+  }
+  cinema.close()
+  if (panorama && !root.hidden) panorama.tour(back)
+  else building(null, true, false, back)
+}
+function leaveFilm() {
+  document.querySelector('.cinema[open]')?.close()
+}
 const quietKey = root.querySelector('.still-key')
 quietKey.onclick = () => {
   quietKey.textContent = root.classList.toggle('still') ? 'Leave quiet view' : 'Quiet view'
 }
 function editor(r = null) {
+  leaveFilm()
   following?.clear()
   panorama?.stop()
   panorama = null
@@ -511,7 +537,8 @@ document.querySelector('header .brand').onclick = (e) => {
   e.preventDefault()
   if (visible().length) building()
 }
-async function building(initialRoom = null, startRounds = false, focusActivity = false) {
+async function building(initialRoom = null, startRounds = false, focusActivity = false, backToFilm) {
+  leaveFilm()
   const ticket = ++rev
   panorama?.stop()
   panorama = null
@@ -545,6 +572,7 @@ async function building(initialRoom = null, startRounds = false, focusActivity =
       activity,
       initialRoom,
       startRounds,
+      backToFilm,
       rounds: () => {
         refresh()
         const at = readingTime()
@@ -1262,7 +1290,7 @@ function design() {
     demo,
     prior,
     read: designReading,
-    manual: plans,
+    manual() { leaveFilm(); plans() },
     add,
     button,
     thumb,
@@ -1574,6 +1602,7 @@ const compare = install({
   rooms: () => rooms,
   extras: () => definitions,
   resume: (target) => {
+    if (target) leaveFilm()
     if (!root.hidden) {
       // The street uses its own renderer. Release the detached replay
       // room so the next snapshot never repaints it behind the drawer.

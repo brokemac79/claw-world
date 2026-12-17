@@ -103,7 +103,7 @@ export function guide({ root, stops, at, demo, add, button, show, leave, glide }
   prev.setAttribute('aria-label', 'Previous stop')
   const play = button(controls, 'Play', () => timer ? pause() : schedule())
   const next = button(controls, 'Next →', () => step(1), 'gold')
-  const close = button(controls, '×', leave)
+  const close = button(controls, '×', () => leave())
   close.setAttribute('aria-label', 'End rounds')
   function pause() {
     clearTimeout(timer)
@@ -124,7 +124,7 @@ export function guide({ root, stops, at, demo, add, button, show, leave, glide }
   function step(by = 0) {
     pause()
     if (current + by < 0) return
-    if (current + by >= stops.length) return leave()
+    if (current + by >= stops.length) return leave(!!stops[current].room)
     current += by
     const stop = stops[current]
     const last = current === stops.length - 1

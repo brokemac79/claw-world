@@ -18,8 +18,17 @@
 }
 .ki-film button { width: auto; font: 700 15px DM }
 .cinema:has(.ki-film) { height: fit-content }
-.cinema .ki-chapters {
+.cinema .ki-scene {
   margin-left: auto;
+  color: #102433;
+  background: var(--gold);
+  border: 1px solid #ffe2a6;
+  font: 750 14px DM;
+  white-space: nowrap;
+  padding: 9px 13px;
+}
+.cinema .ki-scene:hover { background: #ffe7ba }
+.cinema .ki-chapters {
   width: auto;
   max-width: 52%;
   min-width: 0;
@@ -31,9 +40,16 @@
   border-radius: 9px;
   cursor: pointer;
 }
-@media (max-width: 540px) {
+@media (max-width: 680px) {
   .cinema:has(.ki-chapters) > .row > b { display: none }
-  .cinema .ki-chapters { margin-left: 0 }
+  .cinema .ki-scene { margin: 0 auto 0 0 }
+}
+@media (max-width: 475px) {
+  .cinema .ki-exit { font-size: 0; width: 36px; height: 38px; padding: 0 }
+  .cinema .ki-exit::after { content: '×'; font-size: 21px }
+  .cinema .ki-chapters { width: 99px; padding: 7px 4px; font-size: 13px }
+  .cinema .ki-scene { font-size: 13px; padding: 8px 7px }
+  .cinema:has(.ki-film) > .row { gap: 4px }
 }
 .cinema:has(.ki-film) video { max-height: max(120px, calc(96dvh - 140px)) }
 .ki-dialog {

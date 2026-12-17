@@ -231,9 +231,10 @@ export function makeTokyo(root, { frame, visit, explain }) {
     }
   }
   return {
-    start(agent = false) {
+    start(agent = false, hashes = false) {
       directRequest = agent
-      select(0)
+      select(hashes ? trace.length - 1 : 0)
+      if (hashes) section('detail', find('.tk-detail .tk-back'))
       if (agent && review !== 'mismatch') section('agent', find('.tk-copy'))
     },
     back, stop,
