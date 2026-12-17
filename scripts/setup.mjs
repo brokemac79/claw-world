@@ -1,11 +1,13 @@
 // One foreground process. No service, browser automation, account or gateway changes.
-import { existsSync, readFileSync } from 'node:fs'
+import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:net'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
-import { join } from 'node:path'
-import { options, check } from './hq-check.mjs'
+import { delimiter, isAbsolute, join } from 'node:path'
+import { request, verified } from './brief.mjs'
+
+class SetupError extends Error {}
 
 const root = fileURLToPath(new URL('../hq/', import.meta.url))
 const read = file => JSON.parse(readFileSync(join(root, file), 'utf8'))
@@ -20,18 +22,42 @@ function installed() {
   } catch { return false }
 }
 function npm(args) {
-  if (!process.env.npm_execpath) throw Error('Use npm run setup from the repository root.')
+  if (!process.env.npm_execpath) throw new SetupError('Use npm run setup from the repository root.')
   return execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
     cwd: root, encoding: 'utf8', windowsHide: true, timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'],
   })
 }
 
+function usable(file, mode) {
+  try {
+    accessSync(file, mode)
+    return statSync(file).isFile()
+  } catch { return false }
+}
+
+// Resolve only what the server can launch. Never run a second CLI probe or
+// silently fall back to another installation after an explicit override.
+function cliAvailable() {
+  const windows = process.platform === 'win32'
+  let entry = process.env.HQ_OPENCLAW_ENTRY
+  if (!entry && windows && process.env.npm_execpath) {
+    const file = join(npm(['root', '-g']).trim(), 'openclaw', 'openclaw.mjs')
+    if (usable(file, constants.R_OK)) {
+      process.env.HQ_OPENCLAW_ENTRY = file
+      return true
+    }
+  }
+  if (entry) return isAbsolute(entry) && entry.endsWith('.mjs') && usable(entry, constants.R_OK)
+  return (process.env.PATH || '').split(delimiter).some(dir =>
+    dir && usable(join(dir, windows ? 'openclaw.exe' : 'openclaw'), constants.X_OK))
+}
+
 async function main() {
-  if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Use Node 24 or newer with npm.')
-  const config = options()
+  if (Number(process.versions.node.split('.')[0]) < 24) throw new SetupError('Use Node 24 or newer with npm.')
+  const config = request()
   if (config.rescue) {
     const { status } = await import('../hq/rescue/project.mjs')
-    try { status(config.rescue) } catch { throw Error('Rehearsal not found or invalid. See RESCUE.md.') }
+    try { status(config.rescue) } catch { throw new SetupError('Rehearsal not found or invalid. See RESCUE.md.') }
   }
   const probe = createServer()
   try {
@@ -39,40 +65,41 @@ async function main() {
     await once(probe, 'listening')
     await new Promise(resolve => probe.close(resolve))
   } catch (e) {
-    if (e.code !== 'EADDRINUSE') throw Error('Could not bind the local HQ port.')
+    if (e.code !== 'EADDRINUSE') throw new SetupError('Could not bind the local HQ port.')
     let existing
-    try { existing = await check(config, 30000) }
-    catch { throw Error('Port occupied. Leave the listener alone and set a different PORT.') }
+    try { existing = await verified(config) }
+    catch { throw new SetupError('Port ' + config.port + ' occupied. Leave the listener alone and set a free PORT for both setup and brief.') }
     console.log('HQ already running', JSON.stringify(existing))
     if (!existing.fresh) process.exitCode = 2
     return
   }
-  if (config.rescue && !installed()) throw Error('Install the locked HQ dependencies first. See RESCUE.md.')
+  // An existing HQ can be reused even if this terminal has no CLI.
+  if (!config.demo && !cliAvailable()) {
+    console.error('OpenClaw CLI unavailable. Check PATH or set HQ_OPENCLAW_ENTRY to the absolute path of openclaw.mjs. For a simulation use npm run setup -- --demo.')
+    process.exitCode = 2
+    return
+  }
+  if (config.rescue && !installed()) throw new SetupError('Install the locked HQ dependencies first. See RESCUE.md.')
   if (!installed()) {
     console.log('Installing locked HQ dependencies with lifecycle scripts disabled…')
     try { npm(['ci', '--ignore-scripts', '--no-audit', '--no-fund']) }
-    catch { throw Error('HQ install failed. Check npm access and run npm --prefix hq ci --ignore-scripts.') }
-    if (!installed()) throw Error('Incomplete HQ dependency install.')
+    catch { throw new SetupError('HQ install failed. Check npm access and run npm --prefix hq ci --ignore-scripts.') }
+    if (!installed()) throw new SetupError('Incomplete HQ dependency install.')
   }
   process.env.PORT = String(config.port)
   if (config.demo) {
     process.env.SHOWROOM_HOST = '127.0.0.1'
     await import('../hq/preview.mjs')
   } else {
-    if (process.platform === 'win32' && !process.env.HQ_OPENCLAW_ENTRY) {
-      const entry = join(npm(['root', '-g']).trim(), 'openclaw', 'openclaw.mjs')
-      if (existsSync(entry)) process.env.HQ_OPENCLAW_ENTRY = entry
-    }
     await import('../hq/server.mjs')
   }
-  const result = await check(config, 45000)
+  const result = await verified(config, 45000)
   if (result.fresh) console.log('HQ ready', JSON.stringify(result))
-  else console.warn('HQ is open but the private feed is unavailable. Verify CLI access. Run npm run brief to retry.')
+  else console.warn('HQ is open but the private feed is unavailable.', result.nextStep)
 }
 main().catch(error => {
   // Never echo a child process, a snapshot or its environment.
-  console.error(error.code || error.cause || error instanceof TypeError
-    ? 'Unable to verify HQ. Check the local port, Node version and CLI path.'
-    : error.message)
+  console.error(error instanceof SetupError ? error.message
+    : 'Unable to verify HQ. Check the local port, Node version and CLI path.')
   process.exit(1)
 })
