@@ -28,6 +28,8 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pic
 
 In a second terminal, run `npm run --silent brief -- --demo`. Open the review link and choose **Activity**. The example release build failed in Engineering. The handover shares counts and local links, keeping the details inside HQ.
 
+**[Try Design my HQ](http://127.0.0.1:18818/atelier#design)** while the demo runs, or choose **Edit HQ → Design my HQ**. Select a miniature to see why it earned a place. **Review rooms & links** lets you drop rooms and check sources before accepting. **Undo design** restores the previous plan in this tab until the next layout edit or reload. The standalone showroom works from Edit HQ too.
+
 ## Connect your own OpenClaw
 
 On a trusted single-user host with a working OpenClaw CLI, run this from the repository root with Node 24+ and npm. Setup installs the three locked HQ dependencies if needed.
@@ -40,7 +42,7 @@ Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http:
 
 Ask your agent for a handover or run `npm run --silent brief` in a second terminal. The review link checks the latest data when opened. A job assigned to a room takes you there. Unassigned failures go to Repairs or Scheduler if available. Existing layouts stay intact. On Windows, setup recognises standard global npm installs. See [the guide](AGENTS.md) for other CLI locations and troubleshooting.
 
-1. Start manually, or choose **Design my HQ** to authorise a one-time inventory. Review the proposed rooms and apply only if you like them. Rules work offline. Optional AI uses an already installed local Ollama model to choose the layout strategy; [details](docs/ROOMS.md#designing-locally).
+1. Ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the existing snapshot, no model or extra inventory. Private connections start off. It adds to saved rooms, never replaces them. **Review setup** is the separate one-time inventory; you can also start manually.
 2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. A completed run isn't proof an invoice was paid.
 3. **Front desk** summarises work across the installation. **Activity** shows evidence for one room. Layouts stay in this browser, separate from the showroom. [Classic HQ](http://127.0.0.1:18774/overview#building) retains the original building and shift views.
 

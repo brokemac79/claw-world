@@ -2019,3 +2019,125 @@ body:not(.quiet) .district.tall {
     flex-shrink: 0;
   }
 }
+
+/* The drawing table uses the same miniature sets as the offline catalogue. */
+#design { margin-top: 10px; }
+#accepted {
+  background:#103632; padding:8px 16px; text-align:center; color:var(--mint);
+}
+#revert { margin-left:8px; padding:6px 12px }
+.visiting > #accepted { display:none }
+body:has(#folio[open]) { overflow:hidden }
+#folio {
+  margin:auto; width:min(1120px,96vw); height:min(740px,95dvh);
+  border:1px solid #466074; border-radius:18px; overflow:hidden;
+  box-shadow:0 28px 90px #000a;
+}
+#folio[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto }
+#folio::backdrop { background:#030913b8; backdrop-filter:blur(7px) }
+.folio-head,.folio-foot,.measure {
+  display:flex; align-items:center; justify-content:space-between; gap:10px
+}
+.folio-head,.folio-foot { padding:14px 24px; background:#0c1b29 }
+.folio-head { border-bottom:1px solid #384959 }
+.folio-head [tabindex="-1"] { outline:none }
+.folio-head button { font:24px/1 DM; padding:7px 13px }
+.folio-head small,.measure,.folio-level small,.ticket small {
+  font:700 11px Space; letter-spacing:1.6px; color:var(--gold); text-transform:uppercase
+}
+.folio-head h2 { margin-top:4px }
+.folio-body { overflow:auto; overscroll-behavior:contain }
+.folio-foot {
+  border-top:1px solid #384959; justify-content:flex-end; flex-wrap:wrap
+}
+.folio-foot span { margin-right:auto; color:var(--dim); font-size:14px }
+.folio-note { margin:10% auto; padding:20px; max-width:480px; text-align:center; font-size:18px }
+.drawing { display:grid; min-height:100%; grid-template-columns:minmax(0,1fr) 316px }
+.elevation {
+  padding:18px 26px 25px; display:flex; flex-direction:column; justify-content:center;
+  background:
+    linear-gradient(#709fc213 1px,transparent 1px) center/24px 24px,
+    linear-gradient(90deg,#709fc213 1px,transparent 1px) center/24px 24px,
+    radial-gradient(ellipse at 48% 46%,#205275,#112e47 65%,#0a2035);
+}
+.measure { color:#b3cee4; margin-bottom:6px }
+.measure b { color:var(--mint) }
+.folio-level {
+  display:flex; align-items:center; justify-content:center; position:relative;
+  padding:7px 0 7px 26px; border-bottom:1px solid #90bcce87;
+  box-shadow:0 8px 10px -8px #0008
+}
+.folio-level small { position:absolute; left:0; writing-mode:vertical-rl; transform:rotate(180deg); color:#b4d4ea }
+.model-room {
+  width:25%; display:grid; justify-items:center; align-items:center;
+  padding:2px 0 5px; border:1px solid transparent; background:transparent;
+  font:600 14px Space; color:#d5e8f5;
+}
+.model-room img { width:100%; max-height:clamp(78px,14.5vh,140px); object-fit:contain; filter:drop-shadow(0 7px 4px #00112294) }
+.model-room span { padding:3px 4px; border-radius:5px }
+.model-room:hover { background:#81f4d115 }
+.model-room[aria-pressed=true] {
+  background:radial-gradient(#ffc38347,#ffc3830c); border-color:var(--gold);
+}
+.model-room[aria-pressed=true] span { background:var(--gold); color:#251915 }
+.folio-side {
+  display:flex; flex-direction:column; justify-content:center; padding:22px;
+  border-left:1px solid #355060; font-size:14px
+}
+.folio-side h3 { margin:0; font-size:23px; line-height:1.15 }
+.folio-side > p:last-child { margin:17px 0 0; font-size:13px }
+.ticket {
+  position:relative; padding:20px; border-radius:4px; color:#272120;
+  background:linear-gradient(128deg,#fff2d6,#e7d4b0);
+  box-shadow:0 6px 14px #0006; max-height:300px; overflow:auto
+}
+.ticket small { color:#824625 }
+.ticket h3 { margin-top:8px; font-size:26px }
+.ticket p { color:#56483a }
+.clue { border-top:1px dashed #97775199; padding:6px 0; font-weight:700 }
+.room-list { width:min(800px,100%); margin:auto; padding:12px 26px 28px }
+.choice { display:grid; grid-template-columns:90px 190px 1fr; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #314552 }
+.choice img { width:100% }
+.choice small { color:var(--gold); margin-left:30px }
+.pick { display:flex; align-items:center; gap:10px; margin:0; min-height:38px; cursor:pointer; color:var(--pale); font-weight:650 }
+.pick input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--mint) }
+.choice > :last-child .pick { font-weight:400; color:#c6d9ea }
+@media (prefers-reduced-motion:no-preference) {
+  .model-room img { transition:transform .2s }
+  .model-room[aria-pressed=true] img { transform:translateY(-3px) }
+}
+@media (max-width:960px) {
+  .drawing { grid-template-columns:minmax(0,1fr) 264px }
+  .folio-side { padding:14px }
+  .elevation { padding:12px }
+  .model-room { font-size:12px }
+  .folio-foot span { flex:1; min-width:160px }
+}
+@media (max-width:760px) {
+  #folio { width:100%; height:100dvh; border:0; border-radius:0 }
+  .drawing { display:block }
+  .folio-head,.folio-foot { padding:10px 14px; gap:6px }
+  .folio-head h2,.folio-side h3 { font-size:21px }
+  .folio-head small,.measure,.folio-level small,.ticket small { font-size:10px; letter-spacing:1px }
+  .elevation { padding:12px 8px }
+  .folio-level { padding:4px 0 4px 16px }
+  .model-room { font-size:clamp(11px,3.2vw,14px); padding-bottom:1px }
+  .model-room span { padding:2px 1px }
+  .model-room img { max-height:83px }
+  .folio-side { border:0 }
+  .folio-side p,.ticket h3 { margin:6px 0 }
+  .ticket { padding:12px 16px }
+  .folio-foot span { font-size:12px; flex:1 1 100% }
+  .folio-foot button { font-size:14px; padding:10px 8px }
+  .choice { grid-template-columns:90px 1fr }
+  .choice > :last-child { grid-column:1/-1 }
+  .room-list { padding:8px 16px 18px }
+  .pick { min-height:42px }
+}
+
+.clue span { display:block; color:#804322; font-size:12px; font-weight:600 }
+@media (min-width:761px) {
+  .single-level .model-room { width:33%; max-width:320px; flex-shrink:1; padding:12px 0 }
+  .single-level .model-room img { max-height:220px }
+  .single-level .model-room span { font-size:17px }
+}

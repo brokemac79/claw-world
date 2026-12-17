@@ -1,3 +1,4 @@
+import { folio } from './folio.js'
 import { copyRoom } from './visual.js'
 import { daylight, finishes, elevation, storeys, levelAt, streetHeight, tram } from './house.js'
 import { install } from './replay.js'
@@ -112,8 +113,9 @@ function starter(ids) {
     if (demo && Object.hasOwn(demoBindings, r.type)) r.sources = ['job:sample' + demoBindings[r.type]]
   return a
 }
+let baseline, undo
 try {
-  const raw = localStorage.getItem(storage)
+  const raw = (baseline = localStorage.getItem(storage))
   known = !!raw
   if (raw) ({ rooms, extras, definitions } = restore(JSON.parse(raw)))
   else rooms = demo || shiftLink ? londonStarter(demo) : starter(templates['Personal Assistant'])
@@ -122,12 +124,23 @@ try {
   broken = true
   warn('Saved layout unreadable. Reset from Layouts to enable saving. Classic HQ is unchanged.')
 }
+function endUndo() {
+  undo = null
+  $('accepted').hidden = true
+}
+const conflict =
+  'Layout changed in another tab. Reload to see the saved version; no changes saved here.'
 function save() {
   if (broken) return
+  endUndo()
   try {
+    if (localStorage.getItem(storage) !== baseline) return warn(conflict)
     known = true
     $('welcome').hidden = true
-    localStorage.setItem(storage, JSON.stringify({ version: 1, rooms, extras }))
+    $('inventory').hidden = demo
+    const next = JSON.stringify({ version: 1, rooms, extras })
+    localStorage.setItem(storage, next)
+    baseline = next
   } catch {
     warn('Browser storage unavailable. Changes will last only in this tab.')
   }
@@ -1039,42 +1052,13 @@ function connected(ids, report) {
   review()
 }
 
-function preview(name, ids, report) {
+function preview(name, ids) {
   open(name)
-  if (report) {
-    add(
-      panel,
-      'p',
-      report.method +
-        ' · ' +
-        report.jobs +
-        ' schedules · ' +
-        report.agents +
-        ' agents' +
-        (report.partial ? ' · incomplete discovery' : ''),
-    )
-    add(
-      panel,
-      'p',
-      'Review the suggestions. Only built-in feeds are preselected; assign individual jobs yourself.',
-    )
+  for (const [i, id] of ids.entries()) {
+    const d = definition(id)
+    const line = add(panel, 'div', floorName(Math.floor(i / 4)) + ' · ' + d.name, 'record')
+    add(line, 'small', d.about)
   }
-  const list = add(panel, 'div')
-  const picks = [...ids]
-  function review() {
-    list.replaceChildren()
-    for (const [i, id] of picks.entries()) {
-      const d = definition(id)
-      const line = add(list, 'div', floorName(Math.floor(i / 4)) + ' · ' + d.name, 'record')
-      add(line, 'small', report?.options[id] || d.about)
-      if (report)
-        button(line, 'Remove', () => {
-          picks.splice(i, 1)
-          review()
-        })
-    }
-  }
-  review()
   if (!ids.length) add(panel, 'p', 'Add your own rooms from the catalogue.')
   button(
     panel,
@@ -1085,23 +1069,100 @@ function preview(name, ids, report) {
         !confirm('Replace your current rooms and mappings? Imported designs are kept.')
       )
         return
-      rooms = starter(picks)
+      rooms = starter(ids)
       floor = page = 0
       commit()
-      if (!picks.length) catalog()
+      if (!ids.length) catalog()
     },
     'gold',
   )
   button(panel, 'Keep current layout', close)
 }
+// Recheck the ordinary local snapshot, never the optional inventory or AI endpoint.
+// In particular, a stale tab may not link an unavailable or renamed schedule.
+async function designReading() {
+  if (demo) return collect(sample())
+  try {
+    const response = await fetch('/state', {
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(7000),
+    })
+    if (!response.ok) return collect()
+    const s = await response.json()
+    if (typeof s.ok !== 'boolean' || !Array.isArray(s.jobs) || !Array.isArray(s.runs))
+      return collect()
+    return collect(s, s.serverTime || Date.now())
+  } catch {
+    return collect()
+  }
+}
+
 function design() {
-  open('Design my HQ')
+  if (broken) return warn('Saved layout unreadable. Design paused to protect your work.')
+  const before = baseline
+  const prior = known ? rooms : []
+  const previous = { rooms, floor, page, focus, known, welcome: $('welcome').hidden }
+  folio({
+    dialog: $('folio'),
+    demo,
+    prior,
+    read: designReading,
+    manual: plans,
+    add,
+    button,
+    thumb,
+    floorName,
+    accept(next) {
+      try {
+        const value = JSON.stringify({ version: 1, rooms: next, extras })
+        restore(JSON.parse(value))
+        if (before !== baseline || localStorage.getItem(storage) !== before) return conflict
+        localStorage.setItem(storage, value)
+        baseline = value
+      } catch {
+        return 'Could not save this design. Your layout has not been replaced.'
+      }
+      undo = { before, previous }
+      rooms = next
+      known = true
+      $('welcome').hidden = true
+      $('inventory').hidden = demo
+      $('accepted').hidden = false
+      locate(rooms[prior.length])
+      editor()
+      // Until the modal closes the editor is inert, including the undo button.
+      queueMicrotask(() => $('revert').focus())
+    },
+  })
+}
+$('revert').onclick = () => {
+  if (!undo) return
+  const { before, previous } = undo
+  try {
+    if (localStorage.getItem(storage) !== baseline) {
+      endUndo()
+      return warn(conflict)
+    }
+    if (before === null) localStorage.removeItem(storage)
+    else localStorage.setItem(storage, before)
+    baseline = before
+  } catch {
+    return warn('Unable to restore the previous layout. Check browser storage.')
+  }
+  endUndo()
+  ;({ rooms, floor, page, known } = previous)
+  $('welcome').hidden = previous.welcome
+  $('inventory').hidden = demo || !known
+  editor(previous.focus)
+  $('design').focus({ preventScroll: true })
+}
+function inventory() {
+  open('One-time inventory')
   add(
     panel,
     'p',
-    demo
-      ? 'This showroom uses invented work. No inspection or model call will run.'
-      : 'Once, read local OpenClaw schedule, agent and eligible skill lists. Compare names on this computer. A skill is a hint, not proof of a connection.',
+    'Once, read local OpenClaw schedule, agent and eligible skill lists. Compare names on this computer. A skill is a hint, not proof of a connection.',
   )
   if (!demo)
     add(
@@ -1110,14 +1171,12 @@ function design() {
       'Optional AI: only counts and candidate room types go to your own loopback Ollama model (HQ_LOCAL_MODEL). No chats, IDs, skill or job names. Falls back to local rules.',
     )
   async function ask(ai) {
-    if (demo)
-      return preview(
-        'Sample proposal',
-        ['operations', 'automation', 'post', 'project', 'news', 'studio', 'agents', 'control'],
-        { method: 'Simulated · not AI', jobs: snapshot.jobs.length, agents: 3, options: {} },
-      )
     panel.replaceChildren()
-    const wait = add(panel, 'p', ai ? 'Inspecting locally and arranging rooms…' : 'Inspecting locally…')
+    const wait = add(
+      panel,
+      'p',
+      ai ? 'Inspecting locally and arranging rooms…' : 'Inspecting locally…',
+    )
     try {
       const res = await fetch(ai ? '/design' : '/discover', {
         method: 'POST',
@@ -1138,8 +1197,9 @@ function design() {
       }
       if (!drawer.open || !wait.isConnected) return
       if (pending()) {
-        wait.textContent = 'Schedule inventory changed or is incomplete. Try again or choose manually.'
-        button(panel, 'Inspect again', design)
+        wait.textContent =
+          'Schedule inventory changed or is incomplete. Try again or choose manually.'
+        button(panel, 'Inspect again', inventory)
         button(panel, 'Choose manually', plans)
         return
       }
@@ -1149,12 +1209,7 @@ function design() {
       if (wait.isConnected) button(panel, 'Choose manually', plans)
     }
   }
-  button(
-    panel,
-    demo ? 'Preview sample proposal' : 'Inspect once · local rules',
-    () => ask(false),
-    'gold',
-  )
+  button(panel, 'Inspect once · local rules', () => ask(false), 'gold')
   if (!demo) button(panel, 'Inspect once + use local AI', () => ask(true), 'accent')
   button(panel, 'Choose manually instead', plans)
 }
@@ -1182,7 +1237,9 @@ $('manage').onclick = manage
 $('plus').onclick = () => catalog()
 $('design').onclick = design
 $('welcome').hidden = demo || known || broken
-$('begin').onclick = design
+$('begin').onclick = inventory
+$('inventory').hidden = demo || !known
+$('inventory').onclick = inventory
 $('manual').onclick = () => {
   $('welcome').hidden = true
   plans()
@@ -1312,11 +1369,14 @@ if (shiftLink) {
   openShift()
   setTimeout(poll, 6000)
 } else {
-  if (demo && !known && !broken) building()
+  if (demo && !known && !broken && location.hash !== '#design') building()
   else render()
   poll()
 }
+if (location.hash === '#design') design()
 window.addEventListener('hashchange', () => {
+  if (document.querySelector('dialog[open]')) return
+  if (location.hash === '#design') design()
   if (['#shift', '#attention'].includes(location.hash)) openShift()
 })
 

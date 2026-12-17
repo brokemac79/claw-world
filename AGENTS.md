@@ -6,8 +6,15 @@ When the owner asks for setup, finish with a verified, clickable HQ and a short 
 2. Start **`npm run setup`** as a managed background terminal command. It installs just the locked HQ dependencies if needed, with lifecycle scripts disabled. The server remains in the foreground of that terminal. Retain its handle to stop it later. Do not install a service, change OpenClaw, enable a connector, register a listing, or publish anything as part of setup.
 3. Wait for **HQ ready**. Run **`npm run --silent brief`** in the same checkout and environment. If setup reports an existing HQ, reuse it and run the same check. Exit 0 with `mode=private` and `fresh=true` confirms a current local snapshot. Report the gateway separately. A healthy gateway can still have failed jobs.
 4. Give the owner the returned `building` link, the mode and a one-sentence reading. If there is a `review` link, include it and suggest **Activity**. It resolves the current highest priority locally when opened. Don't paste raw state, job names, session details or logs. Never retry a job or grant permissions on the owner's behalf as part of setup.
+5. Offer **[Design my HQ](#when-the-owner-asks-for-a-personal-design)** using the returned `design` link. The owner reviews and accepts, not the agent.
 
 For a **demo**, or if OpenClaw isn't installed, use `npm run setup -- --demo` and `npm run --silent brief -- --demo`. Clearly label it simulated. It reads no OpenClaw data. This also works on a separate computer with a copy of the project. A successful demo does not establish that private data is connected.
+
+## When the owner asks for a personal design
+
+Run the same brief (same mode and port). Use `designEstimate` only as a starting estimate, before browser edits: “I’d group 11 schedules into a 12-room plan, putting a failed run first. Design my HQ → …”. Use the real counts and `firstReason`; never guess a failure, suggest a zero-room design or say anything is already linked. For null or empty estimates, explain that there is no fresh match and offer manual setup. Use the exact returned `design` URL. The owner’s browser rechecks work and excludes saved mappings, so the result may change.
+
+Do not read raw state into chat, send work to a model, run Inspect, change browser storage, select feeds or click Accept on the owner's behalf. If the link opens on a remote host, use the loopback instructions below.
 
 ## When the owner asks what needs attention
 

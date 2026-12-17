@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { collect, handover } from '../hq/atelier/events.js'
+import { blueprint, designCounts } from '../hq/atelier/blueprint.js'
 import { sample } from '../hq/atelier/sample.js'
 
 export function options(args = process.argv.slice(2), port = process.env.PORT) {
@@ -30,13 +31,16 @@ export async function check({ demo, origin }, wait = 0) {
     const state = demo ? sample() : await (await read('/state')).json()
     if (!Array.isArray(state.jobs) || !Array.isArray(state.runs)) throw Error('Invalid snapshot')
     if (typeof state.ok !== 'boolean') state.time = undefined
-    const { summary } = handover(collect(state))
+    const ledger = collect(state)
+    const { summary } = handover(ledger)
     if (summary.fresh || state.offline || Date.now() >= end) {
       const url = origin + '/atelier'
       return {
         mode: demo ? 'simulated' : 'private',
         building: url + '#shift',
         ...summary,
+        design: url + '#design',
+        designEstimate: designCounts(blueprint(ledger, [], demo)),
         ...(summary.priority ? { review: url + '#attention' } : {}),
       }
     }

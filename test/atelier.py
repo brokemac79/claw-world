@@ -112,10 +112,10 @@ with sync_playwright() as pw:
             click("Close")
         print(name, flush=True)
     a.locator("#design").click()
-    click("Preview sample proposal")
-    click("Use layout")
+    click("Review rooms & links →")
+    click("Accept & link 11")
     cap("suggested")
-    assert len(saved()["rooms"]) == 8
+    assert len(saved()["rooms"]) == 12
     a.evaluate("""async()=>{const {catalogue,layout}=await import('/atelier/catalogue.js')
  localStorage['atelier:sample:v1']=JSON.stringify({version:1,extras:[],rooms:layout(catalogue.map(d=>d.id))})}""")
     a.reload()

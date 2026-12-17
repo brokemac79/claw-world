@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
             a.route("**/*", guard)
             a.goto(url + "/atelier")
-            a.locator("#design").click()
+            a.locator("#begin").click()
             a.get_by_text("Inspect once · local rules").click()
             expect(a.locator("#panel")).to_contain_text("Post Office", timeout=18000)
             a.locator("#close").click()

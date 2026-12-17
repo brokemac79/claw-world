@@ -30,6 +30,10 @@
       </nav>
     </header>
     <div id="notice" role="status" hidden></div>
+    <div id="accepted" hidden role="status">
+      Design saved in this browser. Undo before editing or reloading.
+      <button id="revert" class="gold">Undo design</button>
+    </div>
     <main>
       <section id="city" aria-label="Building">
         <canvas id="sky" aria-hidden="true"></canvas>
@@ -46,6 +50,7 @@
           <time id="clock"></time>
         </div>
         <button id="replay" class="nightkey">☾　Replay last night <small>Night Shift　→</small></button>
+        <button id="design" class="accent">✧ Design my HQ</button>
         <div id="welcome" hidden>
           <h3>Bring your HQ to life</h3>
           <p>
@@ -58,10 +63,11 @@
         </div>
         <div id="desk"></div>
         <button id="unmapped"></button>
-        <button id="design" class="accent">✧ Design my HQ</button>
+        <button id="inventory" hidden>Review setup · one-time inventory</button>
         <p id="privacy"></p>
       </aside>
     </main>
+    <dialog id="folio" aria-label="Design my HQ"></dialog>
     <dialog id="night" aria-label="Night Shift"></dialog>
     <dialog id="drawer" aria-labelledby="title">
       <div class="row">

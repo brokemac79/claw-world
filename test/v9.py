@@ -50,7 +50,7 @@ def exercise(a):
     )
 
     saved = load()
-    click("✧ Design my HQ")
+    a.locator("#inventory").click()
     click("Inspect once · local rules")
     expect(a.locator("#title")).to_have_text("Rooms & connections", timeout=20000)
     a.locator("#panel .gold").wait_for()

@@ -2,17 +2,32 @@ import { room, definition } from './catalogue.js'
 
 // Strong clues only. One name can mean two things: leave it open in that case.
 const clues = {
-  post: /\b(inbox|gmail|email|imap|mailbox|himalaya)\b/,
+  post: /\b(inbox|gmail|email|imap|mailbox|himalaya|morning post)\b/,
   engineering: /\b(github|gitlab|codex|build|deployment|pull request)\b/,
   library: /\b(knowledge|obsidian|wiki)\b/,
-  reception: /\b(calendar|agenda|appointment|reminder)\b/,
+  reception: /\b(calendar|agenda|appointment|reminders?|family diary)\b/,
   project: /\b(trello|kanban|jira|todoist)\b/,
-  treasury: /\b(invoice|xero|expenses)\b/,
-  news: /\b(news|briefing)\b/,
+  treasury: /\b(invoices?|xero|expenses)\b/,
+  news: /\b(news|briefing|bulletin)\b/,
   recording: /\b(podcast|recording)\b/,
-  home: /\b(thermostat|vacuum|home assistant)\b/,
+  home: /\b(thermostat|vacuum|home assistant|home energy)\b/,
+  research: /\b(research|arxiv|papers)\b/,
+  studio: /\b(film|video|image editing)\b/,
+  weather: /\b(weather|rainfall)\b/,
+  sales: /\b(crm|prospects?|leads)\b/,
+  board: /\b(meetings?|minutes of meeting|transcript)\b/,
+  social: /\b(linkedin|twitter|social media)\b/,
+  trading: /\b(stocks|trading|markets?)\b/,
+  support: /\b(helpdesk|support tickets?)\b/,
+  gym: /\b(workouts?|fitness)\b/,
+  shopping: /\b(shopping|groceries|price watch)\b/,
+  kitchen: /\b(recipes?|meal plan)\b/,
+  classroom: /\b(tutor|study|lessons?)\b/,
+  travel: /\b(flights?|itinerary|travel)\b/,
+  archives: /\b(archive|documents?|pdf)\b/,
 }
 export function matches(label) {
+  if (typeof label !== 'string' || label.length > 200 || /[<>\p{Cc}\p{Cf}]/u.test(label)) return []
   const text = label.toLowerCase().replace(/[_-]/g, ' ')
   return Object.keys(clues).filter((id) => clues[id].test(text))
 }
