@@ -5,7 +5,7 @@ export const job = 'sample' + demoBindings.engineering
 
 // Same fixed clock and immutable archive as Night Shift. Later checks are a
 // separate morning shift; never rewrite the original or float it with wall time.
-export function snapshot(report, project) {
+export function snapshot(report, project, previous) {
   const { results, revision, pending, closed, receiptSHA256 } = report
   const last = results?.at(-1)
   if (
@@ -18,10 +18,17 @@ export function snapshot(report, project) {
     typeof pending !== 'boolean' ||
     revision !== 2 * (results.length - 1) + Number(pending) ||
     closed !== (last.tokyo === 'received') ||
-    (closed && pending) ||
-    (closed ? !/^[a-f0-9]{64}$/.test(receiptSHA256) : receiptSHA256 !== null)
+    (pending && (closed || results.length === 15)) ||
+    (closed ? typeof receiptSHA256 !== 'string' || !/^[a-f0-9]{64}$/.test(receiptSHA256) : receiptSHA256 !== null)
   )
     throw Error('Unverified rehearsal')
+  // Checks are append-only. A missed poll can skip revisions, but a lost
+  // read cannot authorise a rewrite or replace a closed receipt.
+  if (previous && (
+    revision < previous.revision ||
+    (previous.closed && receiptSHA256 !== previous.receiptSHA256) ||
+    previous.results.some((r, i) => r.build !== results[i]?.build || r.tokyo !== results[i]?.tokyo)
+  )) throw Error('Inconsistent rehearsal')
   const state = showroomSnapshot()
   const at = state.time
   state.jobs = state.jobs.map(({ id, name, agent }) => ({ id, name, agent }))

@@ -27,7 +27,9 @@ let ledger = collect(),
   receipt,
   routeMap,
   hold,
-  revision = -1
+  previous,
+  flightRoot,
+  unavailable = false
 const stateName = (state) =>
   state === 'pending' && hold ? hold : state[0].toUpperCase() + state.slice(1)
 function data(room) {
@@ -52,7 +54,7 @@ function activity(room) {
   el('room').textContent = room.name + ' · UTC'
   const log = el('log')
   log.replaceChildren()
-  add(log, 'p', ledger.ok ? 'Fictional work · newest first' : 'Evidence unavailable')
+  add(log, 'p', ledger.ok ? 'Fictional work · newest first' : 'Evidence unavailable · Retrying automatically')
   for (const e of data(room).events) {
     const row = add(
       log,
@@ -71,6 +73,7 @@ el('dismiss').onclick = () => el('records').close()
 // Built from this case's checked results, including unsuccessful attempts.
 // Neither the rehearsal handle nor its local paths cross into the map.
 function receiptPanel(root, { frame, visit }) {
+  flightRoot = root
   function start() {
     root.replaceChildren()
     add(root, 'div', 'Fictional delivery · UTC', 'tk-over')
@@ -166,14 +169,17 @@ function paint(result) {
     rows: data(target).events.filter(e => e.id.startsWith('run:')).slice(0, r.checks + 1).reverse(),
   } : null
   el('flight').hidden = !receipt
-  if (!receipt) routeMap?.close()
+  if (!receipt) {
+    routeMap?.close()
+    flightRoot?.replaceChildren()
+  }
   hold = r?.pending ? 'Awaiting check' : passed && !r.closed ? 'Delivery missing' : null
   el('build').textContent = r ? (passed ? 'Passed' : 'Failed') : 'Unknown'
   el('delivery').textContent = r ? (r.closed ? 'Received' : 'Not received') : 'Unknown'
   el('build').classList.toggle('ok', passed)
   el('delivery').classList.toggle('ok', !!r?.closed)
   el('attempt').textContent = !r
-    ? 'Offline'
+    ? 'Retrying automatically'
     : r.checks
       ? 'Recheck ' + r.checks + ' · Local only'
       : 'Original run'
@@ -189,7 +195,7 @@ function paint(result) {
             ? 'Check failed'
             : 'Build stopped'
   el('guide').textContent = !r
-    ? 'Check the rehearsal server and reopen the link from the brief.'
+    ? 'Keep this page open. It will check the local evidence again without repeating the build or delivery.'
     : r.pending
       ? 'Showing the last checked result. Ask OpenClaw to run the independent check.'
       : r.closed
@@ -202,6 +208,7 @@ function paint(result) {
   el('digest').textContent = r?.closed ? 'SHA-256 · ' + result.receiptSHA256.slice(0, 12) + '…' : ''
   building?.sync()
   if (el('records').open) activity(selected)
+  else if (!result) el('log').replaceChildren()
 }
 async function poll() {
   try {
@@ -210,14 +217,17 @@ async function poll() {
       redirect: 'error',
       signal: AbortSignal.timeout(4000),
     })
-    if (!res.ok) throw Error()
-    const data = snapshot(await res.json(), project)
-    const next = data.summary.rehearsal.revision
-    if (next < revision) throw Error()
-    if (!ledger.ok || next !== revision) paint(data)
-    revision = next
+    if (res.status !== 200) throw Error()
+    const report = await res.json()
+    const data = snapshot(report, project, previous)
+    if (unavailable || report.revision !== previous?.revision) paint(data)
+    previous = report
+    unavailable = false
   } catch {
-    paint(null)
+    // Retain the last accepted checks for validation only. Clear proof once,
+    // including the open map, without repeatedly announcing the same outage.
+    if (!unavailable) paint(null)
+    unavailable = true
   }
   setTimeout(poll, 2000)
 }
