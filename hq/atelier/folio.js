@@ -35,6 +35,7 @@ function why(group, demo) {
 export function folio({
   dialog,
   demo,
+  temporary,
   prior,
   skyline,
   profile,
@@ -51,7 +52,8 @@ export function folio({
   dialog.replaceChildren()
   const head = add(dialog, 'div', '', 'folio-head')
   const heading = add(head, 'div')
-  add(heading, 'small', demo ? 'SIMULATED   /   LOCAL PREVIEW' : 'PRIVATE   /   LOCAL PREVIEW')
+  add(heading, 'small', (demo ? 'SIMULATED' : 'PRIVATE') +
+    (temporary ? '   /   UNTIL RELOAD' : '   /   LOCAL PREVIEW'))
   add(heading, 'h2', 'Design my HQ')
   const x = button(head, '×', exit)
   x.setAttribute('aria-label', 'Close preview')
@@ -118,7 +120,7 @@ export function folio({
     const additions = () => layoutRooms().slice(prior.length)
     const summary = () =>
       prior.length
-        ? 'Add only. Keep ' + count(prior.length, 'saved room') + ' and all existing links.'
+        ? 'Add only. Keep ' + count(prior.length, temporary ? 'current room' : 'saved room') + ' and all existing links.'
         : london ? 'London · 17 rooms. Spare rooms stay disconnected.'
         : 'Replace the starter only. Undo before editing or reloading.'
     let selected = draft[0]
@@ -178,7 +180,7 @@ export function folio({
           })
           key.setAttribute('aria-pressed', String(london === value))
         }
-      } else add(choices, 'span', 'Include your saved rooms in the preview')
+      } else add(choices, 'span', 'Include your current rooms in the preview')
       button(choices, 'Walk inside →', walk, 'accent')
       const layout = add(body, 'div', '', 'drawing')
       const board = add(layout, 'div', '', 'elevation')
@@ -275,7 +277,7 @@ export function folio({
         list,
         'p',
         summary() +
-          ' ' +
+          (temporary ? ' Changes disappear on reload. ' : ' ') +
           (demo ? 'Simulated schedules are preselected.' : 'Only ticked sources will be linked.') +
           ' Unticked sources stay disconnected.',
       )

@@ -124,11 +124,30 @@ function starter(ids) {
     if (demo && Object.hasOwn(demoBindings, r.type)) r.sources = ['job:sample' + demoBindings[r.type]]
   return a
 }
-let baseline, undo
+// A browser can deny access to storage (including the getter on file:).
+// Keep that page entirely in memory, even if access returns. Never overwrite
+// a layout or appearance we could not read at startup.
+let store, baseline, undo
+const temporaryNote = 'Browser storage unavailable. Existing layouts are untouched. Changes disappear on reload.'
+let temporary = false
 try {
-  const raw = (baseline = localStorage.getItem(storage))
-  known = !!raw
-  if (raw) ({ rooms, extras, definitions } = restore(JSON.parse(raw)))
+  store = window.localStorage
+  baseline = store.getItem(storage)
+} catch {
+  const data = new Map()
+  store = {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: key => data.delete(key),
+  }
+  baseline = null
+  temporary = true
+  warn(temporaryNote)
+  $('design-confirmation').textContent = 'Temporary design. Changes disappear on reload.'
+}
+try {
+  known = baseline !== null
+  if (known) ({ rooms, extras, definitions } = restore(JSON.parse(baseline)))
   else rooms = demo || shiftLink ? londonStarter(demo) : starter(templates['Personal Assistant'])
   floor = visible()[0]?.floor ?? 0
 } catch {
@@ -145,12 +164,12 @@ function save() {
   if (broken) return
   endUndo()
   try {
-    if (localStorage.getItem(storage) !== baseline) return warn(conflict)
+    if (store.getItem(storage) !== baseline) return warn(conflict)
     known = true
     $('welcome').hidden = true
     $('inventory').hidden = demo
     const next = JSON.stringify({ version: 1, rooms, extras })
-    localStorage.setItem(storage, next)
+    store.setItem(storage, next)
     baseline = next
   } catch {
     warn('Browser storage unavailable. Changes will last only in this tab.')
@@ -253,7 +272,8 @@ function desk() {
       ? 'Fictional activity. No OpenClaw access. '
       : ledger.partial ? 'Incomplete schedule or run data. Only observed results shown. '
       : 'All sources, counted once. Runs aren’t proof of external outcomes. ') +
-    'Crew at rest and scenery are decorative. Layout saved in this browser only.' +
+    'Crew at rest and scenery are decorative. ' +
+    (temporary ? temporaryNote : 'Layout saved in this browser only.') +
     (snapshot.feedError ? ' External feed file invalid.' : '')
 }
 function priority() {
@@ -272,6 +292,7 @@ function status() {
   panorama?.sync()
   const alert = priority()
   $('mode').textContent = demo ? 'Simulated' : alert && !ledger.partial ? 'Private' : $('badge').textContent
+  if (temporary) $('mode').append(document.createElement('br'), 'Until reload')
   const action = $('priority')
   action.hidden = !alert
   if (alert) {
@@ -313,7 +334,7 @@ const profile = {
   finish: 'Copper',
 }
 try {
-  const p = JSON.parse(localStorage.getItem(profileKey))
+  const p = JSON.parse(store.getItem(profileKey))
   if (
     p &&
     validName(p.name) &&
@@ -362,7 +383,7 @@ function customise() {
       if (!validName(next.name) || !validName(next.alias)) return alert('Use short plain names.')
       Object.assign(profile, next)
       try {
-        localStorage.setItem(profileKey, JSON.stringify(profile))
+        store.setItem(profileKey, JSON.stringify(profile))
       } catch {
         warn('Appearance is temporary.')
       }
@@ -910,8 +931,8 @@ function acceptGift(copy) {
   try {
     const value = JSON.stringify({ version: 1, rooms: next, extras })
     restore(JSON.parse(value))
-    if (localStorage.getItem(storage) !== baseline) return conflict
-    localStorage.setItem(storage, value)
+    if (store.getItem(storage) !== baseline) return conflict
+    store.setItem(storage, value)
     baseline = value
   } catch {
     return 'Could not save the room. Check browser storage. Nothing was added.'
@@ -928,7 +949,8 @@ function acceptGift(copy) {
 function giftStudio(fragment) {
   studio({
     fragment,
-    destination: (demo ? 'Simulated HQ' : 'Private HQ') + ' · ' + floorName(floor),
+    destination: (demo ? 'Simulated HQ' : 'Private HQ') + ' · ' + floorName(floor) +
+      (temporary ? ' · Until reload' : ''),
     accept: acceptGift,
   })
 }
@@ -1099,13 +1121,14 @@ function plans() {
     panel,
     'Reset layout and blueprints',
     () => {
-      if (confirm('Clear all rooms, connections and imported designs from this browser?')) {
+      if (confirm(temporary ? 'Clear the temporary layout in this tab?' :
+        'Clear all rooms, connections and imported designs from this browser?')) {
         broken = false
         rooms = demo ? londonStarter() : starter(templates['Personal Assistant'])
         extras = []
         definitions = []
         floor = page = 0
-        warn('')
+        warn(temporary ? temporaryNote : '')
         commit()
       }
     },
@@ -1290,6 +1313,7 @@ function design() {
   folio({
     dialog: $('folio'),
     demo,
+    temporary,
     profile,
     extras: definitions,
     skyline: known ? null : londonStarter(false),
@@ -1304,8 +1328,8 @@ function design() {
       try {
         const value = JSON.stringify({ version: 1, rooms: next, extras })
         restore(JSON.parse(value))
-        if (before !== baseline || localStorage.getItem(storage) !== before) return conflict
-        localStorage.setItem(storage, value)
+        if (before !== baseline || store.getItem(storage) !== before) return conflict
+        store.setItem(storage, value)
         baseline = value
       } catch {
         return 'Could not save this design. Your layout has not been replaced.'
@@ -1328,12 +1352,12 @@ $('revert').onclick = () => {
   if (!undo) return
   const { before, previous } = undo
   try {
-    if (localStorage.getItem(storage) !== baseline) {
+    if (store.getItem(storage) !== baseline) {
       endUndo()
       return warn(conflict)
     }
-    if (before === null) localStorage.removeItem(storage)
-    else localStorage.setItem(storage, before)
+    if (before === null) store.removeItem(storage)
+    else store.setItem(storage, before)
     baseline = before
   } catch {
     return warn('Unable to restore the previous layout. Check browser storage.')

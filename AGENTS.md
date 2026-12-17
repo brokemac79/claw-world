@@ -14,6 +14,8 @@ For a **demo**, or if OpenClaw isn't installed, use `npm run setup -- --demo` an
 
 If WebGL 2 is unavailable, HQ automatically uses illustrated rooms with the same names, status and Activity. Leave browser settings alone. A working brief verifies the reading, not 3D rendering. Custom decor and crew need WebGL 2 to appear.
 
+If the browser shows **Until reload**, tell the owner that the layout is temporary. The page could not access browser storage at startup. Keep any saved layout intact. An unreadable layout is a separate problem. Never reset a layout on the owner’s behalf.
+
 ## When the owner asks for a personal design
 
 Run the same brief (same mode and port). Use `designEstimate` only as a starting estimate, before browser edits: “I’d group 11 schedules into a 12-room plan, putting a failed run first. Design my HQ → …”. Use the real counts and `firstReason`; never guess a failure, suggest a zero-room design or say anything is already linked. For null or empty estimates, explain that there is no fresh match and offer manual setup. Use the exact returned `design` URL. For a first plan, suggest **London · 17 rooms → Walk inside** to preview the building with spare windows disconnected. The owner’s browser rechecks work and excludes saved mappings, so the result may change.
