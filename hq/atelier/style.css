@@ -545,6 +545,121 @@ input[type='checkbox'] {
   margin-top: 10px;
   color: #fff2d0;
 }
+/* Activity only. Keep the current run and its receipt beside the scrollback. */
+#drawer:has(.room-signal) > .row {
+  height: 66px;
+  padding-block: 10px;
+}
+#drawer:has(.room-signal) #title,
+.room-signal strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+#drawer:has(.room-signal) #title {
+  font: 700 19px/1.15 Space;
+}
+#panel > .room-signal {
+  position: sticky;
+  top: 66px;
+  z-index: 1;
+  box-shadow: 0 7px 16px #07121caa;
+  max-height: 36dvh;
+  overflow-y: auto;
+}
+.run-history {
+  margin: 16px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.run-history h3 {
+  margin: 0;
+  font: 700 20px Space;
+}
+.run-history small {
+  display: block;
+  color: var(--dim);
+}
+.run-trace {
+  margin: 14px 0;
+}
+.run-trace > b {
+  display: block;
+  unicode-bidi: plaintext;
+}
+.run-trace > strong {
+  color: var(--gold);
+  font-size: 14px;
+}
+.run-trace ol {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.run-trace li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 0 0 12px 20px;
+  margin-left: 5px;
+  position: relative;
+  font-size: 14px;
+}
+.run-trace li:last-child { padding-bottom: 0 }
+.run-trace li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 0;
+  height: 100%;
+  border-left: 1px solid #425867;
+}
+.run-trace li::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: -5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: #0b1824;
+}
+.run-trace .completed { color: var(--mint) }
+.run-trace .error { color: #ffab91 }
+.run-trace .gap { color: var(--dim) }
+.run-trace time {
+  margin-left: auto;
+  color: var(--pale);
+  font-variant-numeric: tabular-nums;
+}
+.run-trace li small {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.run-history summary {
+  padding: 12px 0;
+  color: var(--mint);
+  font-weight: 650;
+  cursor: pointer;
+  border-top: 1px solid var(--edge);
+}
+.ask-local p, .ask-local code {
+  margin: 0 0 10px;
+  user-select: all;
+}
+.ask-local code {
+  display: block;
+  font-size: 13px;
+}
+@media (max-width: 480px), (max-height: 650px) {
+  #panel:has(.run-history) { padding: 10px 14px 32px }
+  #panel > .room-signal { padding: 10px 12px; font-size: 14px }
+  .room-signal strong { font-size: 17px; margin-top: 3px }
+  .room-signal div, .room-signal p { margin-top: 4px }
+}
 .record .tools {
   margin-bottom: 0;
 }

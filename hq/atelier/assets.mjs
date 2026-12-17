@@ -6,7 +6,7 @@ export const assets = {
   '/atelier': 'text/html',
   '/atelier/style.css': 'text/css',
   ...Object.fromEntries(
-    'app london wings visual house replay shift rounds connect blueprint folio catalogue events sample workshop stage gifts postcard snow'
+    'app london wings visual house replay shift rounds connect blueprint folio catalogue events incidents sample workshop stage gifts postcard snow'
       .split(' ')
       .map((k) => ['/atelier/' + k + '.js', 'text/javascript']),
   ),

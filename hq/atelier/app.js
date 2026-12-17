@@ -19,6 +19,7 @@ import {
   validName,
 } from './catalogue.js'
 import { collect, view, handover, attentionRoom } from './events.js'
+import { histories, showHistory, updateActivity } from './incidents.js'
 import { sample, demoBindings, londonStarter } from './sample.js'
 
 // The standalone build embeds only allowlisted static artwork.
@@ -83,7 +84,9 @@ function warn(msg) {
   $('notice').hidden = !msg
   $('notice').textContent = msg
 }
+let activeRoom
 function open(title) {
+  activeRoom = null
   panel.replaceChildren()
   $('title').textContent = title
   if (!drawer.open) drawer.showModal()
@@ -629,14 +632,20 @@ function render() {
 }
 function activity(r) {
   open(r.name)
+  activeRoom = r
+  paintActivity(r)
+}
+function paintActivity(r) {
+  const panel = document.createDocumentFragment()
   const d = data(r)
-  if (d.top?.keys.includes('faults')) {
+  const items = histories(d, ledger, snapshot, Date.now() + offset)
+  const first = items[0]
+  if (first?.pinned && first.current) {
     // A room can contain more than 100 records. Show the briefing's evidence
     // before the chronological history, even when many newer jobs are active.
     const signal = add(panel, 'section', '', 'room-signal')
-    const job = ledger.jobs.find((j) => d.top.keys.includes('job:' + j.id))
     add(signal, 'small', 'Latest run failed　·　' + when(d.top.at))
-    add(signal, 'strong', job?.name || d.top.label)
+    add(signal, 'strong', first.name)
     const delivery = {
       delivered: 'Delivery was reported. The run still failed.',
       'not-delivered': 'The result was not delivered.',
@@ -644,12 +653,24 @@ function activity(r) {
     }
     add(signal, 'p', Object.hasOwn(delivery, d.top.delivery)
       ? delivery[d.top.delivery] : 'No delivery confirmation.')
-    const failed = d.events.filter(e => e.keys.includes('faults')).length
+    const failed = items.filter(item => item.current).length
     const waiting = d.events.filter(e => e.state === 'pending').length
     if (failed > 1 || d.active || waiting)
       add(signal, 'div', [failed + ' failed', d.active + ' running', waiting + ' waiting'].join('　·　'))
   }
-  add(panel, 'p', definition(r.type, definitions).about + ' · ' + stateName(d.state))
+  const review = first?.pinned && first.current && handover(ledger).first === d.top &&
+    location.protocol === 'http:' && location.hostname === '127.0.0.1' && attentionRoom(rooms, d.top) === r
+  showHistory(panel, items, { add, when, demo, review: review && location.origin + '/atelier#attention' })
+  const scheduled = r.sources.some(k => k.startsWith('job:') || ['planner', 'faults', 'receipts'].includes(k))
+  if (scheduled && (!ledger.ok || !Array.isArray(snapshot.runs)))
+    add(panel, 'p', 'No fresh run history. Current outcome and delivery unknown.', 'warn')
+  else if (r.sources.some(k => k.startsWith('job:')) && !d.events.some(e => e.id.startsWith('run:')))
+    add(panel, 'p', 'No scheduled results in this reading. Outcome and delivery unknown.')
+  const top = items.find(item => item.latest === d.top)
+  const label = top && !top.current && (top.conflict || top.unknown) ? 'Latest result unclear'
+    : d.top?.id.startsWith('run:') && d.state === 'error' && !top?.current ? 'Recorded error'
+    : stateName(d.state)
+  add(panel, 'p', definition(r.type, definitions).about + ' · ' + label)
   if (d.caution) add(panel, 'p', d.caution + ' · time alone cannot confirm a stall.', 'warn')
   if (d.detail) add(panel, 'h3', d.detail)
   for (const k of r.sources) {
@@ -657,7 +678,7 @@ function activity(r) {
     add(
       panel,
       'p',
-      (s?.label || k) +
+      (k.startsWith('job:') && !s?.available ? 'Linked schedule' : s?.label || k) +
         ' · ' +
         (s?.available
           ? 'checked ' + when(s.at)
@@ -677,6 +698,7 @@ function activity(r) {
     'p',
     'Current snapshots and up to 100 recent scheduled runs. Completion describes the run, not the business outcome. Resolve permissions in OpenClaw.',
   )
+  updateActivity(drawer, $('panel'), panel)
 }
 function edit(r) {
   if (!root.hidden) editor(r)
@@ -1285,6 +1307,7 @@ $('classic').hidden = demo
 function refresh() {
   ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, Date.now() + offset)
   status()
+  if (drawer.open && activeRoom) paintActivity(activeRoom)
   if (!$('night').open) stage.then((engine) => engine?.update(data))
 }
 async function readSnapshot(force = false) {
