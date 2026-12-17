@@ -26,6 +26,8 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pic
 
 **Visit another city.** Open **Claw World** at the top left of HQ. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
 
+**[Take the morning rounds](http://127.0.0.1:18818/atelier#rounds).** In the building, choose **Morning rounds** or ask your OpenClaw for a guided handover. Follow the camera from a finished job to a waiting decision and the room that needs you most. Use **Play**, step with the arrow keys, or drag to look around. **Stay here** returns to current readings in that room. Choose **Activity** to check the evidence.
+
 **Give someone a room.** From inside Engineering, choose **Postcard**. The snow globe is an ordinary PNG that another copy of Claw World can turn back into an editable room. The recipient chooses **Edit HQ → ＋ Room → Open postcard** and reviews the design before adding it. [How postcards work](docs/POSTCARDS.md)
 
 **Offline showroom.** With both root and HQ dependencies installed, run `node scripts/showroom.mjs --film` and open `screens/Claw-World.html`. Choose **Film · 1:36** at the bottom left or explore the world and rooms yourself. Omit `--film` for the lighter HQ-only edition in `screens/Claw-HQ.html`. [Single-file build and review guide](docs/v9/README.md).
@@ -47,6 +49,8 @@ npm run setup
 Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). Starting private HQ enables read-only CLI and host snapshots. Nothing registers with the World. For a remote host, forward only with SSH: `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port.
 
 Ask your agent for a handover or run `npm run --silent brief` in a second terminal. The review link checks the latest data when opened. A job assigned to a room takes you there. Unassigned failures go to Repairs or Scheduler if available. Existing layouts stay intact. On Windows, setup recognises standard global npm installs. See [the guide](AGENTS.md) for other CLI locations and troubleshooting.
+
+The `rounds` link builds a short tour from a snapshot when you open it. It can show a recovery, a missing receipt, work in progress, a pending decision, up to two failed jobs and a gateway warning. The highest priority comes last. **Esc** ends the tour. With reduced motion, use **Next**. **Replay last night** opens the separate historical view.
 
 1. Ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the existing snapshot, no model or extra inventory. Private connections start off. It adds to saved rooms, never replaces them. **Review setup** is the separate one-time inventory; you can also start manually.
 2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. A completed run isn't proof an invoice was paid.

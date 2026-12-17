@@ -7,6 +7,7 @@ import { createRoom } from '../loft/room.js'
 import { rig, noteProjectionCost } from './stage.js'
 import { wings } from './wings.js'
 import { give } from './gifts.js'
+import { guide } from './rounds.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -24,6 +25,8 @@ export function visit({
   edit,
   activity,
   initialRoom,
+  rounds,
+  startRounds,
   fail,
 }) {
   const pages = wings(rooms)
@@ -53,6 +56,50 @@ export function visit({
   let drag,
     swallow = false,
     hover
+  let frozen, endGuide, glide
+  function endRounds() {
+    endGuide?.()
+    endGuide = frozen = null
+    root.classList.remove('on-rounds')
+    layers.inert = false
+  }
+  function tour() {
+    if (frozen || !rounds) return
+    const plan = rounds()
+    // Keep the room animation and the caption on the same reading. Polling
+    // continues for the rest of HQ. Leaving the tour returns to the latest.
+    frozen = new Map(rooms.filter(r => !r.hidden).map(r => [r, data(r)]))
+    root.classList.add('on-rounds')
+    layers.inert = true
+    endGuide = guide({
+      root, ...plan, add, button,
+      glide(on) {
+        // Move the physical inspection camera only during explicit playback.
+        glide = on && view.pick ? { start: performance.now(), from: view.az } : null
+      },
+      show(room) {
+        if (!room) {
+          initialRoom = null
+          if (view.city) go()
+          return
+        }
+        const item = entries.get(room.key)
+        if (item) return go(item.d, room)
+        const n = pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(room)))
+        if (n >= 0) {
+          initialRoom = room
+          loadSafe(n)
+        }
+      },
+      leave() {
+        endRounds()
+        sync()
+        measure()
+        const action = rail.querySelector('.accent, .rounds-key') || rail.firstElementChild
+        action?.focus({ preventScroll: true })
+      },
+    })
+  }
   function release() {
     ready = false
     for (const room of bank.values()) room.dispose()
@@ -66,6 +113,7 @@ export function visit({
   }
   function stop() {
     stopped = true
+    endRounds()
     version++
     controls.abort()
     cancelAnimationFrame(request)
@@ -86,6 +134,11 @@ export function visit({
     if (!dirty && (!moving || ms - last < delay)) return
     const before = performance.now()
     try {
+      if (moving && glide && view.pick) {
+        const t = Math.max(0, Math.min(1, (ms - glide.start) / 8600))
+        const direction = glide.from < 0 ? 1 : -1
+        view.az = glide.from + direction * 0.31 * (0.5 - 0.5 * Math.cos(Math.PI * t))
+      }
       paintCutaway(view, ms, dirty, tick++)
     } catch (err) {
       fail(err)
@@ -144,7 +197,7 @@ export function visit({
   function sync(changed = entries) {
     for (const [key, item] of changed) {
       const { r, tile, label } = item
-      const d = data(r)
+      const d = frozen?.get(r) || data(r)
       const state = stateName(d.state) + (d.missing && d.top ? ' · partial' : '')
       const title = r.name + ' · ' + state
       if (tile.title !== title) {
@@ -223,6 +276,12 @@ export function visit({
     less.setAttribute('aria-label', 'Zoom out')
     less.disabled = !deck
     button(rail, '+', () => into(), 'lens').setAttribute('aria-label', 'Zoom in')
+    if (rounds && !deck) {
+      const key = button(rail, '☀ ', tour, 'rounds-key')
+      add(key, 'span', 'Morning ')
+      add(key, 'span', 'rounds')
+      key.setAttribute('aria-label', 'Morning rounds')
+    }
     if (pick) {
       button(rail, 'Activity', () => activity(pick), 'accent')
       button(rail, 'Edit room', () => edit(pick), 'gold')
@@ -297,6 +356,10 @@ export function visit({
     initialRoom = null
     if (initial) go(initial.d, initial.r)
     else go()
+    if (startRounds) {
+      startRounds = false
+      tour()
+    }
     // Put the actual skyline and architecture on screen first. Yield regularly
     // during furnishing so the rail, replay and editor remain available.
     await nextFrame()
@@ -378,7 +441,7 @@ export function visit({
   frame.addEventListener(
     'wheel',
     (e) => {
-      if (e.ctrlKey || e.metaKey || !e.deltaY || !view.city) return
+      if (frozen || e.ctrlKey || e.metaKey || !e.deltaY || !view.city) return
       e.preventDefault()
       const now = performance.now(),
         gap = now - wheel
@@ -390,7 +453,7 @@ export function visit({
   document.addEventListener(
     'keydown',
     (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || !view.city)
+      if (frozen || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || !view.city)
         return
       if (e.key === 'Escape') {
         if (root.classList.contains('still')) root.querySelector('.still-key').click()

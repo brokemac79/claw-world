@@ -188,7 +188,12 @@ export function handover(ledger) {
 // from room names, a URL parameter or a private name in a chat message.
 export function attentionRoom(rooms, event) {
   if (!event) return
-  const keys = [...event.keys.filter(k => k.startsWith('job:')), 'gateway', 'faults', 'decisions', 'planner', 'sessions']
+  const keys = [
+    ...event.keys.filter(k => k.startsWith('job:')),
+    'gateway', 'faults', 'decisions', 'planner', 'sessions',
+    ...event.keys.filter(k => k.startsWith('agent:')),
+    'receipts',
+  ]
   for (const key of keys) {
     if (!event.keys.includes(key)) continue
     const match = rooms.find(r => !r.hidden && r.sources.includes(key))

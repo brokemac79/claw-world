@@ -20,6 +20,8 @@ Do not read raw state into chat, send work to a model, run Inspect, change brows
 
 ## When the owner asks what needs attention
 
+For a guided handover, return the brief’s `rounds` link. The owner’s browser plans Morning rounds when the link opens. It uses a snapshot, so the route may change between visits. End with **Stay here → Activity** to see current evidence in the last room. If there is no linked room, use **Edit HQ → Front desk**. A tour cannot grant permission, change a schedule or retry a job.
+
 Run the brief again. Use the same mode and port. Start with a gateway warning, then latest failed runs, then pending human decisions. Report unknowns as unknown. Counts cover up to the last 100 scheduled runs. An error counts once per current job if its latest recorded run was an error within 24 hours. Completion does not confirm delivery. If an owner fixes something, wait for a new reading and verify before claiming recovery. Do not infer a job name from a room name.
 
 ## When the owner asks to see the whole World

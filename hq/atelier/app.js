@@ -3,6 +3,7 @@ import { copyRoom } from './visual.js'
 import { give, receive } from './gifts.js'
 import { daylight, finishes, elevation, storeys, levelAt, streetHeight, tram } from './house.js'
 import { install } from './replay.js'
+import { itinerary } from './rounds.js'
 import { proposal, approve, describe } from './connect.js'
 import {
   templates,
@@ -25,7 +26,8 @@ const artwork = (path) =>
   document.documentElement.hasAttribute('data-offline') ? window.showroomArt[path] : path
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
-const shiftLink = ['#shift', '#attention'].includes(location.hash)
+const shiftLinks = ['#shift', '#attention', '#rounds']
+const shiftLink = shiftLinks.includes(location.hash)
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
 const drawer = $('drawer'),
   panel = $('panel'),
@@ -462,10 +464,11 @@ document.querySelector('header .brand').onclick = (e) => {
   e.preventDefault()
   if (visible().length) building()
 }
-async function building(initialRoom = null) {
+async function building(initialRoom = null, startRounds = false) {
   const ticket = ++rev
   panorama?.stop()
   panorama = null
+  if (root.classList.contains('still')) quietKey.click()
   document.body.classList.remove('quiet')
   document.body.classList.add('visiting')
   $('address').textContent = demo ? 'London   /   Inside HQ' : profile.name
@@ -493,6 +496,12 @@ async function building(initialRoom = null) {
       add,
       activity,
       initialRoom,
+      startRounds,
+      rounds: () => {
+        refresh()
+        const at = Date.now() + (Number.isFinite(offset) ? offset : 0)
+        return { demo, at, stops: itinerary(rooms, ledger, at) }
+      },
       edit,
       fail,
     })
@@ -1382,10 +1391,21 @@ new ResizeObserver(skyline).observe($('city'))
 async function openShift() {
   if (broken || !visible().length) return render()
   const attention = location.hash === '#attention'
+  const rounds = location.hash === '#rounds'
   const ticket = ++rev
   await readSnapshot(true)
+  // An idle HQ starts sampling on its first read. Give it a short chance
+  // to include session activity before freezing a walk or resolving an alert.
+  if (!demo && (attention || rounds)) {
+    for (const ms of [600, 1200]) {
+      if (ticket !== rev || snapshot.offline || (ledger.ok && ledger.sources.get('sessions')?.available)) break
+      await new Promise(resolve => setTimeout(resolve, ms))
+      if (ticket !== rev) return
+      await readSnapshot(true)
+    }
+  }
   if (ticket !== rev) return
-  if (!attention) return building()
+  if (!attention) return building(null, rounds)
   const target = attentionRoom(rooms, handover(ledger).first)
   if (target) return building(target)
   editor()
@@ -1405,7 +1425,7 @@ if (location.hash === '#design') design()
 window.addEventListener('hashchange', () => {
   if (document.querySelector('dialog[open]')) return
   if (location.hash === '#design') design()
-  if (['#shift', '#attention'].includes(location.hash)) openShift()
+  if (shiftLinks.includes(location.hash)) openShift()
 })
 
 // Small, deliberately decorative street beneath the working cutaway.

@@ -44,17 +44,26 @@ export async function check({ demo, origin, rescue }, wait = 0) {
     }
   }
   const end = Date.now() + wait
+  let triedActivity = false
   for (;;) {
     const state = demo ? sample() : await (await read('/state')).json()
     if (!Array.isArray(state.jobs) || !Array.isArray(state.runs)) throw Error('Invalid snapshot')
     if (typeof state.ok !== 'boolean') state.time = undefined
     const ledger = collect(state)
     const { summary } = handover(ledger)
+    // The first request after an idle period starts session sampling.
+    // Retry once if schedules arrived first. Unavailable remains unknown.
+    if (!demo && summary.fresh && summary.waitingSessions == null && !triedActivity && Date.now() + 750 < end) {
+      triedActivity = true
+      await sleep(750)
+      continue
+    }
     if (summary.fresh || state.offline || Date.now() >= end) {
       const url = origin + '/atelier'
       return {
         mode: demo ? 'simulated' : 'private',
         building: url + '#shift',
+        rounds: url + '#rounds',
         ...summary,
         design: url + '#design',
         designEstimate: designCounts(blueprint(ledger, [], demo)),
