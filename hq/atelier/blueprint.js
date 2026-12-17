@@ -159,7 +159,7 @@ export function draftRooms(plan, simulated, prior = []) {
 
 // Pack only into free editor slots. Never reorder, rename, replace or reconnect
 // a saved room, even when its design matches one of the proposed rooms.
-export function compose(draft, prior) {
+export function compose(draft, prior, skyline) {
   const result = [...prior]
   let floor = 0
   for (const g of draft) {
@@ -167,5 +167,25 @@ export function compose(draft, prior) {
     while (result.filter((r) => r.floor === floor).length >= 4) floor++
     result.push({ ...g.room, floor, sources: g.items.filter((i) => i.link).map((i) => i.key) })
   }
-  return result
+  if (!skyline || prior.length) return result
+  // Preserve the original footprint, never the starter's feeds. Reserve
+  // exact matches before assigning spare windows to other kinds of work.
+  const slots = skyline.map(r => ({ ...r, sources: [] }))
+  const available = new Set(slots.map((_, i) => i))
+  const extra = []
+  function place(i, r) {
+    if (i === undefined) throw Error('Not enough windows')
+    available.delete(i)
+    slots[i] = { ...r, floor: slots[i].floor }
+  }
+  for (const r of result) {
+    const i = slots.findIndex((s, k) => available.has(k) && s.type === r.type)
+    if (i === -1) extra.push(r)
+    else place(i, r)
+  }
+  // Prefer unused decorative spaces to the original building's utilities.
+  const free = [...available].sort((a, b) =>
+    Number(!!skyline[a].sources.length) - Number(!!skyline[b].sources.length))
+  for (const r of extra) place(free.shift(), r)
+  return slots
 }

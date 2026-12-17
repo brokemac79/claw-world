@@ -1288,6 +1288,9 @@ function design() {
   folio({
     dialog: $('folio'),
     demo,
+    profile,
+    extras: definitions,
+    skyline: known ? null : londonStarter(false),
     prior,
     read: designReading,
     manual() { leaveFilm(); plans() },
@@ -1318,6 +1321,7 @@ function design() {
     },
   })
 }
+button($('accepted'), 'Visit my HQ →', () => building(), 'accent')
 $('revert').onclick = () => {
   if (!undo) return
   const { before, previous } = undo

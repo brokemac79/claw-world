@@ -2947,3 +2947,54 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
 @media (prefers-reduced-motion: reduce) {
   .on-rewind .window { transition: none }
 }
+
+.plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  background: #0b1a29;
+  border-bottom: 1px solid #334b5c;
+}
+.plan-actions > span { font-size: 14px; color: var(--dim) }
+.plan-actions button { font: 700 14px DM; padding: 9px 15px; min-height: 38px }
+.plan-actions [aria-pressed=true] { background: #48351f; border-color: var(--gold); color: #ffdbab }
+.plan-actions .accent { margin-left: auto }
+.folio-body:has(.plan-actions) .drawing { min-height: calc(100% - 59px) }
+.landmark .folio-level { flex-wrap: wrap; padding-block: 2px }
+.landmark .model-room { font-size: 12px; padding: 1px 0 2px }
+.landmark .model-room img { max-height: clamp(38px, 8.2vh, 82px) }
+.landmark .model-room span { padding: 0 3px }
+.model-room.spare:not([aria-pressed=true]) { opacity: .65; filter: saturate(.45) }
+.model-room.spare:hover { opacity: 1 }
+.spare-list { padding: 12px; border-radius: 9px; background: #0c2132; font-size: 14px }
+#folio.walking { width: 98vw; max-width: none; height: 97dvh; max-height: none }
+.walking .folio-body { overflow: hidden }
+.plan-walk {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
+  background: #070f1c;
+}
+.plan-walk[data-ready=loading] .window.preview .miniature { display: block }
+.plan-walk .rail { grid-row: 2; max-width: 98%; margin: 6px auto }
+.plan-walk .lighting { max-width: 92%; white-space: normal }
+#accepted .accent { margin-left: 8px; padding: 6px 12px }
+@media (max-width: 660px) {
+  .plan-actions { flex-wrap: wrap; gap: 5px; padding: 8px 9px }
+  .plan-actions button { font-size: 13px; padding: 8px 10px; flex: 1; white-space: nowrap }
+  .plan-actions span { flex: 1 1 135px; font-size: 12px }
+  .landmark .model-room span { font-size: 11px; overflow-wrap: anywhere }
+  .plan-walk .rail { gap: 4px; padding: 4px 6px }
+  .plan-walk .rail button { font-size: 12px; padding: 6px }
+  .plan-walk .reading { max-width: 145px; white-space: normal }
+}
+@media (max-height: 520px) {
+  #folio.walking[open] { grid-template-rows: minmax(0, 1fr) auto }
+  #folio.walking .folio-head { display: none }
+  .walking .folio-foot { padding: 6px; justify-content: space-between }
+  .walking .folio-foot span { flex: 1 1 100px; font-size: 12px }
+  .walking .folio-foot button { padding: 6px; font-size: 13px }
+  .plan-walk .rail { padding: 3px 6px; margin: 2px auto }
+}

@@ -36,6 +36,9 @@ export function folio({
   dialog,
   demo,
   prior,
+  skyline,
+  profile,
+  extras,
   read,
   accept,
   manual,
@@ -56,8 +59,16 @@ export function folio({
   const foot = add(dialog, 'div', '', 'folio-foot')
   const status = add(body, 'p', 'Checking the local snapshot…', 'folio-note')
   status.setAttribute('role', 'status')
+  let model
+  function stopModel() {
+    model?.stop()
+    model = null
+    dialog.oncancel = null
+    dialog.classList.remove('walking')
+  }
   dialog.onclose = () => {
     if (dialog.open) return
+    stopModel()
     dialog.replaceChildren()
     if (location.hash === '#design')
       history.replaceState(history.state, '', location.href.split('#')[0])
@@ -102,25 +113,78 @@ export function folio({
       return
     }
     const draft = draftRooms(plan, demo, prior)
-    const additions = () => compose(draft, prior).slice(prior.length)
+    let london = false
+    const layoutRooms = () => compose(draft, prior, london ? skyline : null)
+    const additions = () => layoutRooms().slice(prior.length)
     const summary = () =>
       prior.length
         ? 'Add only. Keep ' + count(prior.length, 'saved room') + ' and all existing links.'
+        : london ? 'London · 17 rooms. Spare rooms stay disconnected.'
         : 'Replace the starter only. Undo before editing or reloading.'
     let selected = draft[0]
     function page() {
+      stopModel()
       body.replaceChildren()
       foot.replaceChildren()
       body.scrollTop = 0
       heading.tabIndex = -1
       heading.focus({ preventScroll: true })
     }
+    async function walk() {
+      page()
+      dialog.classList.add('walking')
+      const root = add(body, 'div', '', 'plan-walk')
+      root.dataset.ready = 'loading'
+      add(root, 'div', '', 'vista')
+      const wait = add(root, 'div', 'Lighting the rooms…', 'lighting')
+      wait.setAttribute('role', 'status')
+      add(root, 'div', '', 'rail').setAttribute('aria-label', 'Preview camera')
+      const rooms = layoutRooms().filter(r => !r.hidden).map(r => ({ ...r, sources: [] }))
+      add(foot, 'span', (demo ? 'Simulated' : 'Private') + ' · ' + count(rooms.length, 'room') + ' · No live readings')
+      const back = button(foot, '‹ Floor plan', preview)
+      button(foot, 'Review rooms & links →', review, 'gold')
+      back.focus({ preventScroll: true })
+      dialog.oncancel = e => { e.preventDefault(); preview() }
+      function fail() {
+        if (!alive() || !root.isConnected) return
+        model?.stop()
+        model = null
+        wait.hidden = false
+        wait.textContent = 'Preview unavailable. Return to the plan.'
+      }
+      try {
+        const { visit } = await import('./london.js')
+        if (!alive() || !root.isConnected) return
+        model = visit({
+          root, rooms, extras, profile, model: true, add, button, fail,
+          stateName: () => 'Preview',
+          data: () => ({
+            state: 'idle', mode: 'idle', label: 'Preview', active: 0,
+            jobs: [], staff: [], signals: {}, top: null,
+          }),
+        })
+      } catch { fail() }
+    }
     function preview() {
       page()
+      const choices = add(body, 'div', '', 'plan-actions')
+      if (skyline) {
+        for (const [name, value] of [['Compact', false], ['London · 17 rooms', true]]) {
+          const key = button(choices, name, () => {
+            if (value === london) return
+            london = value
+            preview()
+            body.querySelector('.plan-actions [aria-pressed=true]').focus({ preventScroll: true })
+          })
+          key.setAttribute('aria-pressed', String(london === value))
+        }
+      } else add(choices, 'span', 'Include your saved rooms in the preview')
+      button(choices, 'Walk inside →', walk, 'accent')
       const layout = add(body, 'div', '', 'drawing')
       const board = add(layout, 'div', '', 'elevation')
       const rooms = additions()
-      const levels = [...new Set(rooms.map((r) => r.floor))].reverse()
+      if (london) board.classList.add('landmark')
+      const levels = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a)
       if (levels.length === 1) board.classList.add('single-level')
       const title = add(board, 'div', '', 'measure')
       add(title, 'b', prior.length ? 'New rooms' : 'Floor plan')
@@ -130,7 +194,7 @@ export function folio({
         const line = add(board, 'div', '', 'folio-level')
         add(line, 'small', floorName(floor))
         for (const r of rooms.filter((r) => r.floor === floor)) {
-          const g = draft.find((g) => g.room.key === r.key)
+          const g = draft.find((g) => g.room.key === r.key) || { room: r, spare: true, items: [] }
           const bay = button(
             line,
             '',
@@ -141,6 +205,7 @@ export function folio({
             },
             'model-room',
           )
+          if (g.spare) bay.classList.add('spare')
           thumb(bay, r.type).loading = 'eager'
           add(bay, 'span', r.name)
           bays.set(g, bay)
@@ -162,7 +227,8 @@ export function folio({
         note,
         'p',
         [
-          'Failed runs first, then decisions and active work. Select a room to see why.',
+          london ? 'Bright rooms have proposals. Dim rooms are spare. Select one to see its plan.'
+            : 'Failed runs first, then decisions and active work. Select a room to see why.',
           plan.kept ? plan.kept + ' already assigned.' : '',
           plan.uncertain ? plan.uncertain + ' unclear; left for manual review.' : '',
           plan.deferred ? plan.deferred + ' beyond this plan.' : '',
@@ -179,7 +245,9 @@ export function folio({
         const r = rooms.find((r) => r.key === g.room.key)
         add(ticket, 'small', floorName(r.floor).toUpperCase() + '   /   DESIGN NOTE')
         add(ticket, 'h3', r.name)
-        add(ticket, 'p', why(g, demo))
+        add(ticket, 'p', g.spare
+          ? 'A spare room in the London building. No connections. Furnish it or give it work later.'
+          : why(g, demo))
         for (const i of g.items) {
           const line = add(ticket, 'div', '', 'clue')
           add(line, 'bdi', i.label)
@@ -211,6 +279,7 @@ export function folio({
           (demo ? 'Simulated schedules are preselected.' : 'Only ticked sources will be linked.') +
           ' Unticked sources stay disconnected.',
       )
+      const spares = london ? add(list, 'p', '', 'spare-list') : null
       const labels = []
       function check(p, text, checked, change) {
         const field = add(p, 'label', '', 'pick')
@@ -256,7 +325,7 @@ export function folio({
           const error =
             JSON.stringify(plan) !== JSON.stringify(current)
               ? 'Work changed or went stale. Close and reopen to review a fresh plan.'
-              : accept(compose(draft, prior))
+              : accept(layoutRooms())
           if (error) {
             tally.textContent = error
             return
@@ -272,10 +341,14 @@ export function folio({
           floor.textContent = r ? floorName(r.floor) : 'Not included'
           options.hidden = !r
         }
+        if (spares) {
+          const names = rooms.filter(r => !draft.some(g => r.key === g.room.key)).map(r => r.name)
+          spares.textContent = 'Spare windows without links · ' + names.join(' · ')
+        }
         const n = rooms.flatMap((r) => r.sources).length
         tally.textContent = count(rooms.length, 'new room') + ' · ' + count(n, 'new link')
         apply.textContent = n ? 'Accept & link ' + n : 'Accept without links'
-        apply.disabled = back.disabled = !rooms.length
+        apply.disabled = back.disabled = !draft.some(g => g.include)
       }
       update()
     }

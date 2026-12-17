@@ -13,7 +13,9 @@ import { makeRenderer, illustrations, illustratedCity, miniature } from './illus
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
-let renderer
+// The design dialog can open over an existing street. Its canvas and
+// renderer must never take over the owner's camera.
+let streetRenderer, modelRenderer
 
 export function visit({
   root,
@@ -33,8 +35,10 @@ export function visit({
   rounds,
   startRounds,
   backToFilm,
+  model = false,
   fail,
 }) {
+  let renderer = model ? modelRenderer : streetRenderer
   const pages = wings(rooms)
   const frame = root.querySelector('.vista'),
     rail = root.querySelector('.rail'),
@@ -184,7 +188,7 @@ export function visit({
   function draw(ms) {
     request = 0
     if (stopped || !view.city || document.hidden || !canvas.clientWidth) return
-    if (document.querySelector('dialog[open]')) return
+    if (model ? !root.closest('dialog[open]') : document.querySelector('dialog[open]')) return
     const moving = ready && !!renderer && !reduced.matches
     if (moving) request = requestAnimationFrame(draw)
     if (!dirty && (!moving || ms - last < delay)) return
@@ -361,7 +365,7 @@ export function visit({
       add(key, 'span', 'rounds')
       key.setAttribute('aria-label', 'Morning rounds')
     }
-    if (pick) {
+    if (pick && !model) {
       button(rail, 'Activity', () => activity(pick), 'accent')
       button(rail, 'Edit room', () => edit(pick), 'gold')
       button(rail, 'Postcard', () => give(pick, extras))
@@ -470,6 +474,8 @@ export function visit({
     }
     sync()
     renderer ??= makeRenderer(T, canvas, { powerPreference: 'high-performance' })
+    if (model) modelRenderer = renderer
+    else streetRenderer = renderer
     const art = renderer ? null : await illustrations()
     if (ticket !== version) return
     frame.classList.toggle('illustrated', !renderer)

@@ -104,6 +104,76 @@ def exercise(browser, demo, base, url):
     )
     capture("plan")
     assert not current()
+    if "--walk" in sys.argv:
+        click("London · 17 rooms")
+        expect(sheet.locator(".model-room")).to_have_count(17)
+        expect(sheet.locator(".model-room.spare")).to_have_count(5 if demo else 14)
+        expect(sheet.locator(".ticket")).to_contain_text("Engineering")
+        p.evaluate("Promise.all([...document.querySelectorAll('#folio img')].map(i=>i.decode()))")
+        capture("skyline")
+        sheet.locator(".model-room.spare").first.click()
+        expect(sheet.locator(".ticket")).to_contain_text("No connections")
+        click("Walk inside →")
+        model = sheet.locator(".plan-walk")
+        expect(model).to_have_attribute("data-ready", "yes", timeout=90000)
+        expect(model.locator(".window")).to_have_count(17)
+        expect(model.locator(".vista.illustrated")).to_have_count(int("--no-webgl" in sys.argv))
+        assert model.locator(".window").evaluate_all("els => els.every(e => e.dataset.state==='idle')")
+        assert model.locator(".window").evaluate_all("els => els.every(e => e.title.endsWith(' · Preview'))")
+        expect(model.locator(".window.priority")).to_have_count(0)
+        assert not current()
+        assert "GitHub nightly" not in sheet.inner_text()
+        assert "Release build" not in sheet.inner_text()
+        capture("walk")
+        for w, h in [(320, 568), (667, 375), (390, 844)]:
+            p.set_viewport_size(dict(width=w, height=h))
+            expect(model.locator(".vista")).to_be_in_viewport(ratio=1)
+            assert model.locator(".vista").evaluate("el=>el.clientHeight>150")
+            capture("walk-" + str(w))
+            expect(sheet.get_by_text("‹ Floor plan", exact=True)).to_be_in_viewport(ratio=1)
+            expect(sheet.get_by_text("Review rooms & links →", exact=True)).to_be_in_viewport(ratio=1)
+        click("Zoom to Headquarters")
+        expect(model.locator(".window:visible")).to_have_count(8)
+        click("Engineering · Preview")
+        expect(model.locator(".rail")).to_contain_text("Engineering · Preview")
+        for name in ["Postcard", "Edit room", "Activity"]:
+            expect(model.get_by_role("button", name=name, exact=True)).to_have_count(0)
+        capture("model-room")
+        p.keyboard.press("Escape")
+        expect(model).to_have_count(0)
+        expect(sheet.locator(".model-room")).to_have_count(17)
+        click("Review rooms & links →")
+        assert not current()
+        expect(sheet.locator(".spare-list")).to_contain_text("without links")
+        source = 'job:sample6'
+        if not demo:
+            expect(sheet.locator("input:checked")).to_have_count(3)
+            source = sheet.locator(".pick").filter(has_text="GitHub nightly build").inner_text().split(' · ')[-1]
+            sheet.get_by_label("GitHub nightly build", exact=False).check()
+        click("‹ Preview")
+        click("Compact")
+        expect(sheet.locator(".model-room")).to_have_count(12 if demo else 3)
+        click("London · 17 rooms")
+        click("Review rooms & links →")
+        click("Accept & link 11" if demo else "Accept & link 1")
+        expect(p.locator("#revert")).to_be_focused()
+        saved = json.loads(current())["rooms"]
+        assert len(saved) == 17
+        assert [sum(r['floor'] == f for r in saved) for f in [-1,0,1,2]] == [4,8,3,2]
+        links = [k for r in saved for k in r['sources']]
+        assert len(links) == (11 if demo else 1) and all(k.startswith('job:') for k in links)
+        assert saved[6]['type'] == 'engineering'
+        assert saved[6]['sources'] == [source]
+        click("Visit my HQ →")
+        expect(p.locator("#panorama")).to_have_attribute("data-ready", "yes", timeout=90000)
+        expect(p.locator("#panorama .window.priority")).to_have_attribute("title", "Engineering · Error")
+        click("Edit HQ")
+        click("Undo design")
+        assert not current()
+        p.set_viewport_size(dict(width=1280, height=720))
+        p.locator("#design").click()
+        expect(sheet.locator(".model-room")).to_have_count(12 if demo else 3)
+        print(mode, "walkthrough, link isolation, London, live room and undo OK", flush=True)
     click("Post Office")
     expect(sheet.locator(".ticket")).to_contain_text(
         "Morning post" if demo else "Inbox digest"

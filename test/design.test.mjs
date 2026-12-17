@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { blueprint, compose, draftRooms, matched, designCounts } from '../hq/atelier/blueprint.js'
 import { room, restore } from '../hq/atelier/catalogue.js'
-import { sample } from '../hq/atelier/sample.js'
+import { sample, londonStarter } from '../hq/atelier/sample.js'
 import { collect, view } from '../hq/atelier/events.js'
 import { destinations, training } from '../hq/atelier/shift.js'
 
@@ -151,4 +151,29 @@ test('bounded review never exceeds v1 room capacity or pretends to cover the res
   const large = blueprint(ledger(named(...Array(180).fill('Inbox'))))
   assert.equal(matched(large), 100)
   assert.equal(large.deferred + matched(large), 180)
+})
+
+test('London preserves its footprint, not its original links, and fits two build rooms', () => {
+  const jobs = named('GitHub nightly build', 'Build checks', 'Inbox digest', 'Invoice')
+  const runs = [{ id: 'one', job: 'work0', end: now - 100, result: 'error' }]
+  const draft = draftRooms(blueprint(ledger(jobs, { runs })), false)
+  const sky = londonStarter(false)
+  const before = JSON.stringify(sky)
+  assert.ok(sky.some(r => r.sources.length))
+  assert.deepEqual(compose(draft, [], sky).flatMap(r => r.sources), [])
+  draft[0].items[0].link = true
+  draft[1].items[0].link = true
+  draft[2].include = false
+  draft[2].items[0].link = true
+  const rooms = compose(draft, [], sky)
+  assert.equal(rooms.length, 17)
+  assert.deepEqual([-1, 0, 1, 2].map(f => rooms.filter(r => r.floor === f).length), [4, 8, 3, 2])
+  assert.equal(rooms[6].key, draft[0].room.key)
+  assert.equal(rooms.filter(r => r.type === 'engineering').length, 2)
+  assert.deepEqual(rooms.flatMap(r => r.sources).sort(), ['job:work0', 'job:work1'])
+  assert.ok(!rooms.some(r => r.key === draft[2].room.key))
+  assert.equal(JSON.stringify(sky), before)
+  restore({ version: 1, rooms, extras: [] })
+  const saved = [room('garden')]
+  assert.deepEqual(compose(draft, saved, sky), compose(draft, saved))
 })
