@@ -135,7 +135,14 @@ if(req.headers.host!==host+':'+port)return res.writeHead(403).end()
    return res.end(JSON.stringify(result))
   }catch{return res.writeHead(503).end()}finally{designing=false}
  }
- if((!['none','same-origin'].includes(req.headers['sec-fetch-site']||'none')&&!Object.hasOwn(routes,p)&&p!=='/')|| (req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)||!Object.hasOwn(files,p)||req.method!=='GET')return res.writeHead(403).end()
+ // A click in a chat opens the static shell. Its subsequent private
+ // reads still have to originate in HQ. Never extend this to frames.
+ const site=req.headers['sec-fetch-site']||'none'
+ const handover=p==='/atelier'&&['cross-site','same-site'].includes(site)&&
+   req.headers['sec-fetch-mode']==='navigate'&&req.headers['sec-fetch-dest']==='document'
+ if((!['none','same-origin'].includes(site)&&!handover&&!Object.hasOwn(routes,p)&&p!=='/')||
+   (req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)||
+   !Object.hasOwn(files,p)||req.method!=='GET')return res.writeHead(403).end()
 if(p==='/loft/floor.mp4'){
   const clip=readFileSync(new URL(asset(p),import.meta.url))
   const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
