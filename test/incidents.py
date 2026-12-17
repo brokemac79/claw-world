@@ -57,6 +57,8 @@ try:
         ]
         state = dict(ok=True, jobs=jobs, runs=runs, activity={"time": now, "staff": []})
 
+        http_status = 200
+
         def guard(route):
             req = route.request
             if (
@@ -79,7 +81,9 @@ try:
                 route.abort()
             elif req.url == origin + "/state":
                 t = int(time.time() * 1000)
-                route.fulfill(json={"time": t, "serverTime": t, **state})
+                route.fulfill(
+                    status=http_status, json={"time": t, "serverTime": t, **state}
+                )
             else:
                 route.continue_()
 
@@ -137,6 +141,24 @@ try:
         expect(trace.locator("li").last).to_contain_text("Not delivered")
         p.set_viewport_size({"width": 1280, "height": 760})
         capture("recovered")
+        # A fresh-looking error body isn't a reading. A malformed response
+        # must clear the drawer and not kill the normal polling loop.
+        runs.pop()
+        http_status = 503
+        expect(panel).to_contain_text("No fresh run history", timeout=16000)
+        expect(pin).to_have_count(0)
+        http_status = 200
+        expect(pin).to_have_count(1, timeout=16000)
+        state["ok"] = None
+        state["activity"] = {"staff": "invalid"}
+        expect(panel).to_contain_text("No fresh run history", timeout=16000)
+        expect(pin).to_have_count(0)
+        state.update(ok=True, activity=None)
+        expect(pin).to_have_count(1, timeout=16000)
+        runs.append({**runs[2], "id": "tied", "result": "ok"})
+        expect(panel).to_contain_text("Conflicting records", timeout=16000)
+        expect(pin).to_have_count(0)
+        expect(p.locator(".rail .reading")).not_to_contain_text("Error")
         state["time"] = now - 80000
         expect(panel).to_contain_text("No fresh run history", timeout=16000)
         expect(panel.locator(".run-history")).to_have_count(0)

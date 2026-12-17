@@ -34,21 +34,72 @@ export function adapters(input, now = Date.now()) {
     return x
   })
 }
+const identifier = value => typeof value === 'string' && !!value.trim()
+const receipt = value => ['delivered', 'not-delivered', 'not-requested'].includes(value) ? value : 'unknown'
+
+// Decide before filtering unrecognised results or collapsing repeated rows.
+// The newest finish is authoritative only if identity, result and receipt agree.
+// A dispute in the past rules out a recovery story, not a clear later failure.
+function evidence(jobs, runs, now) {
+  const byJob = new Map(), byId = new Map()
+  for (const job of jobs) {
+    byJob.set(job.id, { ambiguous: byJob.has(job.id), times: new Map(), dispute: 0, end: 0 })
+  }
+  function disagree(r) {
+    const group = byJob.get(r.job)
+    if (group) group.dispute = Math.max(group.dispute, r.end)
+  }
+  for (const r of runs) {
+    const group = byJob.get(r.job)
+    if (!timestamp(r.end, now)) {
+      if (group) group.unordered = true
+      continue
+    }
+    if (identifier(r.id)) {
+      const copy = byId.get(r.id)
+      if (copy && (copy.job !== r.job || copy.end !== r.end || copy.agent !== r.agent)) {
+        disagree(copy)
+        disagree(r)
+      }
+      byId.set(r.id, r)
+    } else disagree(r)
+    if (!group) continue
+    group.end = Math.max(group.end, r.end)
+    const peer = group.times.get(r.end)
+    if (peer && (peer.result !== r.result || receipt(peer.delivery) !== receipt(r.delivery))) disagree(r)
+    group.times.set(r.end, r)
+  }
+  for (const group of byJob.values()) {
+    const last = group.times.get(group.end)
+    group.conflict = group.ambiguous || group.dispute > 0
+    group.unknown = group.ambiguous || !!group.unordered ||
+      (!!last && (group.dispute === group.end || !['ok', 'error'].includes(last.result)))
+  }
+  return byJob
+}
+
 const unique = (a) => [...new Map(a.map((e) => [e.id, e])).values()]
 export function collect(s = {}, now = Date.now()) {
+  s ??= {}
   const sources = new Map(),
     events = []
   function add(key, label, available = true, at = now, detail = '') {
     sources.set(key, { key, label, available, at, detail })
   }
   const fresh = (t) => Number.isFinite(t) && now - t < 75000 && t <= now + 5000
-  const ok = !s.offline && fresh(s.time),
-    active = fresh(s.activity?.time) && now - s.activity.time < 30000
-  const jobs = s.jobs || [],
-    runs = s.runs || [],
-    staff = s.activity?.staff || []
+  const hasJobs = Array.isArray(s.jobs) && s.jobs.every(j => identifier(j?.id))
+  const hasRuns = Array.isArray(s.runs) && s.runs.every(r => identifier(r?.job))
+  const jobs = hasJobs ? s.jobs : [], runs = hasRuns ? s.runs : []
+  // The designer can use a schedule list alone, but it cannot prove a run.
+  const ok = !s.offline && fresh(s.time) && (s.ok === undefined || typeof s.ok === 'boolean') &&
+    hasJobs && (hasRuns || s.runs === undefined)
+  const active = fresh(s.activity?.time) && now - s.activity.time < 30000 &&
+    Array.isArray(s.activity.staff) && s.activity.staff.every(p => identifier(p?.id))
+  const staff = active ? s.activity.staff : []
+  const groups = ok ? evidence(jobs, runs, now) : new Map()
+  const uncertain = !hasRuns || [...groups.values()].some(g => g.unknown)
   const agents = new Set(
-    [...(s.agents || []), ...jobs.map((j) => j.agent), ...staff.map((p) => p.agent)].filter(Boolean),
+    [...(Array.isArray(s.agents) ? s.agents : []), ...jobs.map((j) => j.agent), ...staff.map((p) => p.agent)].filter(Boolean),
   )
   for (const [k, v] of Object.entries(feeds)) {
     if (k === 'sessions' || k === 'decisions') add(k, v, active, s.activity?.time)
@@ -75,7 +126,11 @@ export function collect(s = {}, now = Date.now()) {
       keys: ['gateway'],
     })
   for (const a of agents) add('agent:' + a, 'Agent · ' + a, active, s.activity?.time)
-  for (const j of jobs) add('job:' + j.id, j.name, ok, s.time)
+  for (const j of jobs) {
+    const key = 'job:' + j.id
+    add(key, j.name, ok, s.time)
+    sources.get(key).uncertain = !hasRuns || groups.get(j.id)?.unknown
+  }
   if (active)
     for (const p of staff) {
       const keys = ['sessions']
@@ -90,7 +145,7 @@ export function collect(s = {}, now = Date.now()) {
       })
     }
   if (ok) {
-    const latest = new Set()
+    const counted = new Set()
     for (const j of jobs) {
       const keys = ['planner', 'job:' + j.id]
       if (j.agent) keys.push('agent:' + j.agent)
@@ -99,19 +154,25 @@ export function collect(s = {}, now = Date.now()) {
       if (j.active)
         events.push({ id: 'active:' + j.id, keys, label: j.name, at: j.active, state: 'running' })
     }
-    for (const r of [...runs].sort((a, b) => b.end - a.end)) {
+    for (const r of unique(runs).sort((a, b) => b.end - a.end)) {
       if (!timestamp(r.end, now)) continue
-      const job = jobs.find((j) => j.id === r.job),
-        keys = ['planner']
-      if (job) keys.push('job:' + r.job)
+      const group = groups.get(r.job)
+      const confirmed = !!group && !group.unknown && group.end === r.end
+      const current = confirmed && now - r.end < 86400000
+      const keys = ['planner']
+      if (group) keys.push('job:' + r.job)
       if (r.agent) keys.push('agent:' + r.agent)
-      if (job && !latest.has(r.job) && now - r.end < 86400000 && r.result === 'error')
+      if (current && r.result === 'error' && !counted.has(r.job)) {
         keys.push('faults')
-      latest.add(r.job)
+        counted.add(r.job)
+      }
       if (['delivered', 'not-delivered'].includes(r.delivery)) keys.push('receipts')
       if (!['ok', 'error'].includes(r.result)) continue
       events.push({
         id: 'run:' + r.id,
+        current,
+        confirmed,
+        conflict: group?.conflict,
         keys,
         label: r.name + ' · run' + (keys.includes('receipts') ? ' / ' + r.delivery : ''),
         at: r.end,
@@ -120,19 +181,23 @@ export function collect(s = {}, now = Date.now()) {
       })
     }
   }
-  for (const f of s.feeds || []) {
+  let external = []
+  if (s.feeds) {
+    try { external = adapters(s.feeds, now) } catch { /* independent of the schedule reading */ }
+  }
+  for (const f of external) {
     const k = 'feed:' + f.source
     add(k, f.name, fresh(f.observed), f.observed)
     if (fresh(f.observed)) for (const e of f.events) events.push({ ...e, id: k + ':' + e.id, keys: [k] })
   }
-  return { sources, events: unique(events).sort((a, b) => b.at - a.at), jobs: ok ? jobs : [], ok }
+  return { sources, events: unique(events).sort((a, b) => b.at - a.at), jobs: ok ? jobs : [], staff, ok, uncertain }
 }
 export function view(sources, ledger) {
   const selected = sources.map((k) => ledger.sources.get(k))
   const events = ledger.events.filter((e) => e.keys.some((k) => sources.includes(k)))
   const now = events.filter((e) => e.state !== 'next'),
     next = events.filter((e) => e.state === 'next').at(-1)
-  const missing = selected.some((s) => !s?.available)
+  const missing = selected.some((s) => !s?.available || s.uncertain)
   // A broad room may have dozens of jobs. Mirror the agent's handover priority.
   // Only the latest failed result per schedule carries the faults key. Historical
   // errors stay in chronological order and cannot mask a recovery.
@@ -141,8 +206,9 @@ export function view(sources, ledger) {
     now.find((e) => e.keys.includes('faults')) ||
     now.find((e) => e.state === 'pending') ||
     now.find((e) => e.state === 'running') ||
-    now[0]
-  const state = top?.state || (!sources.length ? 'disconnected' : missing ? 'unavailable' : 'idle')
+    now.find(e => e.current !== false)
+  const unavailable = missing || now.length > 0
+  const state = top?.state || (!sources.length ? 'disconnected' : unavailable ? 'unavailable' : 'idle')
   const jobs = ledger.jobs.filter(
     (j) =>
       sources.includes('planner') ||
@@ -176,7 +242,7 @@ export function handover(ledger) {
       fresh: ledger.ok,
       gateway: gateway ? 'check' : ledger.ok ? 'responding' : 'unknown',
       schedules: ledger.ok ? ledger.jobs.length : null,
-      failedLastRuns24h: ledger.ok ? faults.length : null,
+      failedLastRuns24h: ledger.ok && (!ledger.uncertain || faults.length) ? faults.length : null,
       waitingSessions: ledger.sources.get('sessions')?.available ? waiting.length : null,
       priority: gateway ? 'gateway' : faults.length ? 'failed run' : waiting.length ? 'decision' : null,
     },

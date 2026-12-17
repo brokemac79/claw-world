@@ -1,6 +1,4 @@
-// Only a failed scheduled run visible in this room can start a history.
-// The raw snapshot can veto a conclusion (e.g. skipped or ambiguous runs),
-// never supply another room's events or an explanation for a failure.
+// Use the shared verdict, but show only the events this room can see.
 const delivery = (value) => {
   switch (value) {
     case 'delivered': return 'Delivery reported'
@@ -23,24 +21,15 @@ export function histories(room, ledger, snapshot, now) {
     const siblings = ledger.jobs.filter(j => j.name === job.name)
     const suffix = siblings.length > 1 ? ' · ' + (siblings.indexOf(job) + 1) + ' of ' + siblings.length : ''
     const name = (job.name || 'Schedule') + suffix
-    const records = snapshot.runs.filter(r => r.job === job.id)
     const latest = visible[0]
-    // The ledger omits skipped results and deduplicates run IDs. Don't
-    // mistake its first visible row for proof when the snapshot disagrees.
-    const unknown = records.some(r => !Number.isSafeInteger(r.end) || r.end <= 0 || r.end > latest.at)
-    const disputed = records.filter(r => records.some(other =>
-      (r.id === other.id && r.end !== other.end) ||
-      (r.end === other.end && (r.result !== other.result || delivery(r.delivery) !== delivery(other.delivery)))
-    ))
-    const ambiguous = ledger.jobs.some(j => j !== job && j.id === job.id)
-    const conflict = ambiguous || disputed.length > 0
-    const latestConflict = ambiguous || disputed.some(r => r.end === latest.at)
+    const conflict = latest.conflict
+    const unknown = !latest.confirmed
     // A later completion supersedes an error only for this exact job.
     // Times are finish times, not proof of a retry or external delivery.
     const before = visible.find(e => e.state === 'completed' && e.at < failure.at)
     const failed = visible.filter(e => e.state === 'error' && (!before || e.at > before.at))
     const recent = now - latest.at < 86400000
-    const current = !latestConflict && !unknown && recent && latest.keys.includes('faults')
+    const current = latest.current && latest.keys.includes('faults')
     const status = current ? 'Latest run failed'
       : conflict ? 'Conflicting records'
       : unknown ? 'Latest outcome unknown'

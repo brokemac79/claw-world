@@ -47,6 +47,11 @@ const fixture = {
     ],
   },
 }
+if (process.env.FIXTURE === 'conflicting-runs') {
+  const history = fixture['cron runs']
+  history.entries.unshift({ ...history.entries[0], status: 'ok' })
+  history.total = 2
+}
 function stub() {
   throw Error('Unexpected subprocess')
 }

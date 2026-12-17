@@ -31,12 +31,12 @@ export function itinerary(rooms, ledger, at) {
     const job = run.keys.find(k => k.startsWith('job:'))
     if (!job || seen.has(job)) continue
     seen.add(job)
-    if (run.state !== 'completed') continue
+    if (!run.current || run.state !== 'completed') continue
     const dest = linked(run)
     if (!dest) continue
     // Prefer a recovery, then a job-specific room with a receipt. A shared
     // Scheduler can be showing the failure of a different job at the same time.
-    const fixed = runs.some(r => r.keys.includes(job) && r.state === 'error' && r.at < run.at)
+    const fixed = !run.conflict && runs.some(r => r.keys.includes(job) && r.state === 'error' && r.at < run.at)
     const rank = 1 + 4 * Number(fixed) + 2 * Number(dest.sources.includes(job)) +
       Number(run.delivery === 'delivered')
     if (rank <= score) continue
@@ -68,7 +68,9 @@ export function itinerary(rooms, ledger, at) {
   const lines = [
     summary.gateway === 'check' ? 'Gateway check failed.' : '',
     summary.fresh
-      ? count(summary.schedules, 'schedule') + ' · ' + count(summary.failedLastRuns24h, 'failure') + ' to review (24h).'
+      ? count(summary.schedules, 'schedule') + ' · ' + (summary.failedLastRuns24h == null
+        ? 'Failure count unknown.'
+        : count(summary.failedLastRuns24h, 'failure') + ' to review (24h).')
       : 'No fresh schedule reading. Check the connection to OpenClaw.',
     summary.waitingSessions == null ? 'Session status unknown.' : count(summary.waitingSessions, 'decision') + ' waiting.',
   ]

@@ -75,9 +75,11 @@ if(process.env.HQ_ARCHIVE_DIR){
 async function sample(){
 try{
 const [h,j,r]=await Promise.all([health(),cli('cron','list'),cli('cron','runs','--all','--limit','100')])
+if(typeof h?.ok!=='boolean'||!j.jobs.every(x=>typeof x.id==='string'&&x.id.trim())||
+ !r.entries.every(x=>typeof x.jobId==='string'&&x.jobId.trim()))throw Error('Invalid reading')
 const jobs=j.jobs.map(({id,name,state:s={},agentId,effectiveAgentId})=>({id:hash(id),name,agent:effectiveAgentId||agentId,next:s.nextRunAtMs,active:s.runningAtMs}))
 const runs=r.entries.map(x=>normalise(x,jobs))
-state={...state,jobs,runs:[...new Map(runs.map(x=>[x.id,x])).values()].sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
+state={...state,jobs,runs:runs.sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
 if(Date.now()-viewed<20000)setTimeout(sample,14000);else polling=false
 }
 const files={...assets,'/':'text/html','/state':'application/json'}

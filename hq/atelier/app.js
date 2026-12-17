@@ -193,8 +193,7 @@ function data(r) {
     activity: r.sources.includes('sessions') ? snapshot.activity : null,
     incident: v.state === 'error',
     signals: {},
-    staff:
-      snapshot.activity?.staff?.filter((p) => v.events.some((e) => e.id === 'session:' + p.id)) || [],
+    staff: ledger.staff.filter((p) => v.events.some((e) => e.id === 'session:' + p.id)),
     headline: v.top?.label?.slice(0, 25),
   }
 }
@@ -1139,18 +1138,22 @@ function preview(name, ids) {
 }
 // Recheck the ordinary local snapshot, never the optional inventory or AI endpoint.
 // In particular, a stale tab may not link an unavailable or renamed schedule.
+async function localSnapshot() {
+  if (demo) return sample()
+  const response = await fetch('/state', {
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(7000),
+  })
+  if (!response.ok) throw Error('Unavailable')
+  const s = await response.json()
+  if (!Array.isArray(s.jobs) || !Array.isArray(s.runs)) throw Error('Invalid snapshot')
+  if (typeof s.ok !== 'boolean') s.time = undefined
+  return s
+}
 async function designReading() {
-  if (demo) return collect(sample())
   try {
-    const response = await fetch('/state', {
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(7000),
-    })
-    if (!response.ok) return collect()
-    const s = await response.json()
-    if (typeof s.ok !== 'boolean' || !Array.isArray(s.jobs) || !Array.isArray(s.runs))
-      return collect()
+    const s = await localSnapshot()
     return collect(s, s.serverTime || Date.now())
   } catch {
     return collect()
@@ -1313,10 +1316,8 @@ function refresh() {
 async function readSnapshot(force = false) {
   try {
     if (force || !document.hidden) {
-      snapshot = demo
-        ? sample()
-        : await (await fetch('/state', { cache: 'no-store', signal: AbortSignal.timeout(7000) })).json()
-      offset = snapshot.serverTime - Date.now()
+      snapshot = await localSnapshot()
+      offset = Number.isSafeInteger(snapshot.serverTime) ? snapshot.serverTime - Date.now() : 0
     }
   } catch {
     snapshot = { offline: true }
