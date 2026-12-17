@@ -2569,3 +2569,15 @@ body:has(#folio[open]) { overflow:hidden }
   .rounds-story h2 span { display: inline-block; font-size: 13px; margin: 0 0 0 7px }
   .rounds-controls { max-width: 45% }
 }
+/* Activity · optional, local handoff */
+.ask-local { margin: 12px 0; border-bottom: 1px solid var(--edge) }
+.ask-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.ask-bar b { font: 700 18px Space }
+.ask-local button { color: var(--mint); min-height: 44px }
+.ask-local small { display: block; margin-top: 6px; color: var(--dim) }
+.ask-local [role=status]:not(:empty) { color: var(--gold) }
+.ask-local summary { cursor: pointer; padding: 11px 0; color: var(--mint); font-weight: 650 }
+.ask-local textarea { font: 16px/1.4 DM; height: min(32dvh, 15rem); resize: vertical; scroll-margin-bottom: 60px }
+.ask-local textarea::selection { color: #08121e; background: var(--mint) }
+.ask-local :is(summary, textarea):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px }
+.ask-local .ask-select { margin: 6px 0 10px }

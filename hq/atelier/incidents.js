@@ -49,8 +49,21 @@ export function histories(room, ledger, snapshot, now) {
     Number(b.current) - Number(a.current) || b.latest.at - a.latest.at)
 }
 
+// Both views use the same bounded sequence and fixed labels.
+function episode({ before, failed, latest }, row) {
+  row(before ? 'Prior success' : 'No earlier success shown', before)
+  if (failed.length > 3) {
+    row('Failed', failed.at(-1))
+    row((failed.length - 2) + ' more failed runs')
+    row('Latest failure', failed[0])
+  } else {
+    for (const e of failed.slice().reverse()) row('Failed', e)
+  }
+  if (latest.state === 'completed') row('Later success', latest)
+}
+
 function timeline(parent, item, add, when) {
-  const { name, status, conflict, latest, before, failed, current, unknown, recent } = item
+  const { name, status, conflict, current, unknown, recent } = item
   const section = add(parent, 'section', '', 'run-trace')
   if (!item.pinned || !current) {
     add(section, 'b', name)
@@ -71,21 +84,84 @@ function timeline(parent, item, add, when) {
       add(li, 'small', delivery(event.delivery))
     }
   }
-  row(before ? 'Prior success' : 'No earlier success shown', before)
-  if (failed.length > 3) {
-    row('Failed', failed.at(-1))
-    row((failed.length - 2) + ' more failed runs')
-    row('Latest failure', failed[0])
-  } else {
-    for (const e of failed.slice().reverse()) row('Failed', e)
-  }
-  if (latest.state === 'completed') row('Later success', latest)
+  episode(item, row)
   if (!recent) add(section, 'small', 'No result shown in the last 24 hours. Current outcome unknown.')
   else if (unknown) add(section, 'small', 'These records do not establish the latest result.')
 }
 
+// Construct from the first visible episode only. Never interpolate a label,
+// name, status, DOM value or link. Even the delivery vocabulary is closed.
+export function incidentPrompt(item, demo) {
+  const { current, conflict, unknown, recent, latest } = item
+  const lines = [
+    (demo ? 'Simulated demo' : 'Private snapshot') + ' · One schedule. History may have gaps.',
+  ]
+  const row = (label, run) => lines.push(run ? label + ' — ' + delivery(run.delivery) : label)
+  if (conflict) {
+    if (current) {
+      lines.push('Earlier records conflict. No reliable comparison.')
+      row('Latest run failed', latest)
+    } else lines.push('Conflicting records. Current outcome and delivery unknown.')
+  } else {
+    episode(item, row)
+    lines.push(unknown ? 'Latest outcome and delivery unknown.'
+      : !recent ? 'Historical only. Current outcome and delivery unknown.'
+      : current ? 'Latest run failed.'
+      : latest.state === 'completed' ? 'Run recovered. Cause unknown.'
+      : 'Earlier failure. Current outcome unknown.')
+  }
+  lines.push('Run success does not prove delivery. Reported delivery does not prove receipt.',
+    'Using only this summary, briefly interpret the evidence and suggest one safe check for me. ' +
+    'No guesses, tools, commands, writes or retries.')
+  return lines.join('\n')
+}
+
+function askOpenClaw(panel, first, add, demo, review) {
+  const prompt = incidentPrompt(first, demo)
+  const ask = add(panel, 'section', '', 'ask-local')
+  const bar = add(ask, 'div', '', 'ask-bar')
+  add(bar, 'b', 'Ask OpenClaw')
+  const copy = add(bar, 'button', 'Copy prompt', 'ask-copy')
+  add(ask, 'small', (demo ? 'Simulated' : 'Private') +
+    ' · Clipboard: a question plus anonymous run and delivery labels and counts for the first schedule. Nothing is sent.')
+  const status = add(ask, 'small')
+  status.setAttribute('role', 'status')
+  const preview = add(ask, 'details', '', 'ask-preview')
+  add(preview, 'summary', 'Preview prompt')
+  const field = add(preview, 'textarea', prompt)
+  field.readOnly = true
+  field.setAttribute('aria-label', 'Anonymous prompt for OpenClaw')
+  const select = add(preview, 'button', 'Select text', 'ask-select')
+  function selectText() {
+    if (field.value !== prompt) field.value = prompt
+    preview.open = true
+    status.textContent = 'Text selected. Use Copy or Ctrl/Cmd+C.'
+    field.focus({ preventScroll: true })
+    field.select()
+    field.scrollTop = 0
+    field.scrollIntoView({ block: 'end' })
+  }
+  select.onclick = selectText
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt)
+      status.textContent = 'Copied. Paste into OpenClaw to ask.'
+    } catch {
+      if (!ask.isConnected) return
+      if (ask.contains(document.activeElement) || document.activeElement === document.body) selectText()
+      else status.textContent = 'Copy unavailable. Open the preview and select the text.'
+    }
+  }
+  if (!demo && review) {
+    const local = add(preview, 'div', '', 'ask-review')
+    add(local, 'small', 'Local review link · not copied · priority may change')
+    add(local, 'code', review)
+  }
+}
+
 export function showHistory(panel, items, { add, when, demo, review }) {
   if (!items.length) return
+  askOpenClaw(panel, items[0], add, demo, review)
   const box = add(panel, 'section', '', 'run-history')
   add(box, 'h3', 'Run history')
   add(box, 'small', (demo ? 'Simulated · ' : '') + 'Recent snapshot only · May have gaps')
@@ -95,15 +171,6 @@ export function showHistory(panel, items, { add, when, demo, review }) {
     add(rest, 'summary', 'Other schedules with failures · ' + (items.length - 1))
     for (const item of items.slice(1)) timeline(rest, item, add, when)
   }
-  const ask = add(box, 'details', '', 'ask-local')
-  add(ask, 'summary', 'Ask OpenClaw to investigate')
-  add(ask, 'p', 'Use only ' + (demo ? 'the simulated' : 'my local') +
-    ' HQ snapshot. Compare failed runs with prior and later results. Check delivery separately. ' +
-    'No names, IDs, error text, changes or retries.')
-  if (review) {
-    add(ask, 'small', 'Current priority · may change when opened')
-    add(ask, 'code', review)
-  }
 }
 
 // Normal snapshot polls also refresh an open drawer. Do not disturb the
@@ -111,14 +178,51 @@ export function showHistory(panel, items, { add, when, demo, review }) {
 export function updateActivity(drawer, live, content) {
   for (const el of content.querySelectorAll('details'))
     el.open = !!live.querySelector('.' + el.className + '[open]')
+  const ask = live.querySelector('.ask-local')
+  const next = content.querySelector('.ask-local')
+  const field = ask?.querySelector('textarea')
+  const changed = ask && next && field.defaultValue !== next.querySelector('textarea').defaultValue
+  // Compare the prompt, not browser-added textarea styles or feedback.
+  const keep = ask && next && !changed
+  if (keep) {
+    const link = ask.querySelector('.ask-review')
+    const replacement = next.querySelector('.ask-review')
+    if (link && !replacement) link.remove()
+    if (!link && replacement) ask.querySelector('details').append(replacement)
+  }
   if (live.childElementCount === content.childElementCount &&
-      [...content.children].every((child, i) => child.isEqualNode(live.children[i]))) return
+      [...content.children].every((child, i) =>
+        keep && child === next ? live.children[i] === ask : child.isEqualNode(live.children[i]))) return
   const y = drawer.scrollTop
   const focused = document.activeElement
   const restore = live.contains(focused)
   const selector = focused.tagName === 'SUMMARY' ? '.' + focused.parentElement.className + ' summary'
-    : focused.classList.contains('follow-key') ? '.follow-key' : 'button:not(.follow-key)'
-  live.replaceChildren(content)
-  if (restore) (live.querySelector(selector) || drawer.querySelector('#close')).focus({ preventScroll: true })
+    : focused === field ? '.ask-local textarea'
+    : focused.classList.contains('ask-copy') ? '.ask-copy'
+    : focused.classList.contains('ask-select') ? '.ask-select'
+    : focused.classList.contains('follow-key') ? '.follow-key' : ':scope > button'
+  // Keep selection, scroll and pending clipboard feedback on unrelated polls.
+  // A changed prompt must never inherit a stale partial selection or “Copied”.
+  const selected = focused === field && field.selectionStart !== field.selectionEnd
+  if (keep) {
+    // Detaching even the same textarea loses the selection on mobile.
+    for (const child of [...live.children]) if (child !== ask) child.remove()
+    while (content.firstChild && content.firstChild !== next) live.insertBefore(content.firstChild, ask)
+    next.remove()
+    live.append(content)
+  } else {
+    if (changed && (ask.contains(focused) || ask.querySelector('details').open))
+      next.querySelector('[role=status]').textContent = 'Evidence changed. Review the updated prompt.'
+    live.replaceChildren(content)
+  }
   drawer.scrollTop = y
+  if (restore && !focused.isConnected) {
+    const target = live.querySelector(selector) || drawer.querySelector('#close')
+    target.focus({ preventScroll: true })
+    if (selected && changed) {
+      target.select()
+      target.scrollTop = 0
+    }
+    if (changed && next.contains(target)) target.scrollIntoView({ block: 'nearest' })
+  }
 }
