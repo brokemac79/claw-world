@@ -192,7 +192,13 @@ export function updateActivity(drawer, live, content) {
   }
   if (live.childElementCount === content.childElementCount &&
       [...content.children].every((child, i) =>
-        keep && child === next ? live.children[i] === ask : child.isEqualNode(live.children[i]))) return
+        keep && child === next ? live.children[i] === ask : child.isEqualNode(live.children[i]))) {
+    // isEqualNode ignores handlers. Identical names and minute labels can hide
+    // a new pinned failure. Keep focus, but follow the current offer.
+    const follow = live.querySelector('.follow-offer .follow-key')
+    if (follow) follow.onclick = content.querySelector('.follow-offer .follow-key').onclick
+    return
+  }
   const y = drawer.scrollTop
   const focused = document.activeElement
   const restore = live.contains(focused)
