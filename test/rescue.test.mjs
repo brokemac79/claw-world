@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -50,6 +50,8 @@ test('agent repairs data, never an outcome field; separate byte oracle, receipt 
   assert.equal(summary.priority, null)
   assert.equal(summary.failedLastRuns24h, 0)
   assert.equal(record.results.length, 4)
+  assert.equal(record.receiptSHA256, done.proof.inboxSHA256)
+  assert.throws(() => snapshot({ ...record, receiptSHA256: null }, done.project))
   const failed = ledger.events.find((e) => e.at === Date.UTC(2026, 11, 13, 7, 49))
   assert.equal(failed.state, 'error')
   assert.equal(failed.delivery, 'not-delivered')
@@ -90,6 +92,22 @@ test('no arbitrary paths, desk, extra arguments, forged evidence, copied links o
       unlinkSync(receipt)
     } catch {}
     writeFileSync(receipt, original, { flag: 'wx', mode: 0o600 })
+  }
+})
+
+test('rescue entry points refuse missing or extra arguments without suggesting private setup', () => {
+  for (const action of ['serve', 'brief']) {
+    for (const args of [[], ['--demo'], ['a'.repeat(32), '--open-house']]) {
+      const result = spawnSync(process.execPath, ['scripts/rescue.mjs', action, ...args], {
+        env: { SystemRoot: process.env.SystemRoot, PORT: '29379' },
+        encoding: 'utf8',
+        timeout: 5000,
+      })
+      assert.equal(result.status, 1)
+      assert.equal(result.stdout, '')
+      assert.match(result.stderr, /No verified rehearsal/)
+      assert.doesNotMatch(result.stderr, /npm run setup|private|a{32}/)
+    }
   }
 })
 

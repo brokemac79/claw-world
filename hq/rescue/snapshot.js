@@ -7,7 +7,7 @@ export const job = 'sample' + demoBindings.engineering
 // Same fixed clock and immutable archive as Night Shift. Later checks are a
 // separate morning shift; never rewrite the original or float it with wall time.
 export function snapshot(report, project) {
-  const { results, revision, pending, closed } = report
+  const { results, revision, pending, closed, receiptSHA256 } = report
   const last = results?.at(-1)
   if (
     !project ||
@@ -19,7 +19,8 @@ export function snapshot(report, project) {
     typeof pending !== 'boolean' ||
     revision !== 2 * (results.length - 1) + Number(pending) ||
     closed !== (last.tokyo === 'received') ||
-    (closed && pending)
+    (closed && pending) ||
+    (closed ? !/^[a-f0-9]{64}$/.test(receiptSHA256) : receiptSHA256 !== null)
   )
     throw Error('Unverified rehearsal')
   const { at, runs } = training()
@@ -56,6 +57,7 @@ export function snapshot(report, project) {
         : 'failed run'
   return {
     ledger,
+    receiptSHA256,
     summary: {
       ...summary,
       gateway: 'not checked',

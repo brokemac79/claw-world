@@ -35,7 +35,7 @@ def run(script, *args, code=0):
 @contextmanager
 def serve():
     proc = subprocess.Popen(
-        [node, "scripts/setup.mjs", *flags], env=env, stdout=subprocess.PIPE
+        [node, "scripts/rescue.mjs", "serve", key], env=env, stdout=subprocess.PIPE
     )
     try:
         assert b"Fictional" in proc.stdout.readline()
@@ -59,7 +59,6 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         HQ_OPENCLAW_ENTRY="NEVER",
     )
     key = run("rescue", "new")["case"]
-    flags = ["--demo", "--rescue", key]
     browser = pw.chromium.launch(
         executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
         args=["--enable-unsafe-swiftshader"],
@@ -90,12 +89,15 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         p.screenshot(path=out / ("rescue-" + name + ".png"), full_page=True)
 
     def brief():
-        result = run("brief", *flags)
+        result = run("rescue", "brief", key)
         assert key not in json.dumps(result)
         return result
 
     with serve():
         info = brief()
+        assert info["mode"] == "simulated rehearsal" and info["fresh"]
+        assert info["building"] == origin + "/atelier#shift"
+        assert info["review"] == origin + "/atelier#engineering"
         assert info["failedLastRuns24h"] == 1 and info["priority"] == "failed run"
         p.goto(info["review"])
         expect(p.locator("#panorama[data-ready=yes]")).to_be_visible(timeout=100000)
@@ -109,8 +111,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert "rollback" not in manifest["manifest"]["sections"]
         run("rescue", "edit", key, "0", "changes,title", "TYO")
         assert brief()["priority"] == "check pending"
+        expect(p.locator(".reading")).to_have_text(
+            "Engineering · Awaiting check", timeout=15000
+        )
         bad = run("rescue", "check", key, "1", code=2)
         assert bad["proof"]["build"] == "failed"
+        expect(p.locator("#verdict")).to_have_text("Check failed", timeout=15000)
         run("rescue", "edit", key, "2", "title,changes,rollback", "LON")
         partial = run("rescue", "check", key, "3", code=2)
         assert (
@@ -120,15 +126,20 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(p.locator("#log")).to_contain_text(
             "Release check 2 · run / not-delivered", timeout=15000
         )
+        expect(p.locator("#log")).to_contain_text("Build passed · Delivery missing")
         assert brief()["priority"] == "delivery missing"
         p.keyboard.press("Escape")
-        expect(p.locator(".reading")).to_have_text("Engineering · Completed")
+        expect(p.locator(".reading")).to_have_text("Engineering · Delivery missing")
         expect(p.locator("#verdict")).to_have_text("Delivery missing")
+        expect(p.locator("#digest")).to_be_empty()
         capture("partial")
         run("rescue", "edit", key, "4", "title,changes,rollback", "TYO")
         good = run("rescue", "check", key, "5")["proof"]
         assert good["inboxSHA256"] == good["expectedSHA256"] == good["bundleSHA256"]
         expect(p.locator("#delivery")).to_have_text("Received", timeout=15000)
+        expect(p.locator(".reading")).to_have_text("Engineering · Completed")
+        expect(p.locator("#guide")).to_contain_text("rollback")
+        expect(p.locator("#digest")).to_contain_text(good["inboxSHA256"][:12])
         capture("verified")
         result = brief()
         assert result["priority"] is None and result["failedLastRuns24h"] == 0
@@ -150,9 +161,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         p.keyboard.press("Escape")
         assert p.evaluate("localStorage.length===0 && sessionStorage.length===0")
     expect(p.locator("#verdict")).to_have_text("Evidence unavailable", timeout=15000)
+    expect(p.locator("#digest")).to_be_empty()
     with serve():
         assert brief() == result
         expect(p.locator("#delivery")).to_have_text("Received", timeout=15000)
+        expect(p.locator("#digest")).to_contain_text(good["inboxSHA256"][:12])
         run("rescue", "check", key, "5", code=1)
         run("rescue", "edit", key, "6", "title", "LON", code=1)
         assert brief() == result

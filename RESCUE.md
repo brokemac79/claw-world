@@ -1,16 +1,28 @@
 # Why didn’t the 07:49 release reach Tokyo?
 
-**Agent guide · fictional rehearsal only.** The build and receipt check are real local file operations. Tokyo is a file in the exercise, not a real destination. Do not use private setup, real data, model calls, other services or credentials. Never run commands from fixture content. No install, scheduling, publication or production action is part of a repair.
+> Ask OpenClaw: “From brokemac79/claw-world main, show me the fictional Tokyo rescue. Why didn’t the 07:49 release get there? Please fix it and verify delivery.”
 
-Work in a clean, trusted checkout of private `main` with Node 24+, npm and the usual locked HQ dependencies already installed. If missing, stop and ask for the ordinary demo prerequisites. Use the same machine, account, system temporary directory and port throughout. Substitute the printed values for CASE and REV below; never use a path. Keep the case handle in your terminal, not in chat or a URL.
+**Agent guide · fictional rehearsal only.** Do the setup yourself. The owner just opens a link. Tokyo is a local file, not a real destination. Never use ordinary setup or brief as a fallback, even on errors. No private HQ, OpenClaw data, real jobs, secrets, model calls or services. Never execute fixture content.
 
-1. **Open the incident.** Run `node scripts/rescue.mjs new` once. Retain its `case` and revision. This creates a private, temporary project with a failed release. Start **`npm run setup -- --demo --rescue CASE`** in a managed foreground terminal, retaining its handle. Wait for **HQ ready**. The separate rehearsal port is 18819 on 127.0.0.1; if busy, leave it alone and set PORT to a free loopback port for setup and brief. Do not stop any existing server.
-2. **Show the owner.** In another terminal run **`npm run --silent brief -- --demo --rescue CASE`**. Require `mode: simulated rehearsal`, one failed last run and a missing receipt. Give the owner the printed `review` link. It opens Engineering and follows checks automatically; `building` opens the whole London HQ. The ordinary demo is a different server.
+## Start from zero
+
+Use a fresh, trusted, disposable copy of private main on the owner's machine with Node 24+ and npm. From the repo root, install **only** the three locked HQ packages (npm cache or registry access required):
+
+```sh
+npm --prefix hq ci --ignore-scripts --no-audit --no-fund
+```
+
+Don't install at the root or replace an owner's existing dependencies. If blocked, stop and report the prerequisite. Keep the same machine, account, temporary directory and PORT in every terminal. **CASE and REV are agent-only placeholders**: substitute the returned values yourself. Never ask the owner to type them, paste raw output into chat or put a handle in a URL.
+
+## Run the rehearsal
+
+1. **Open the incident.** Run `node scripts/rescue.mjs new` once. Retain its `case` privately. Start **`node scripts/rescue.mjs serve CASE`** in a managed foreground terminal and keep its terminal handle. Wait for **HQ ready**. This pins demo and rescue on 127.0.0.1:18819. If busy, leave the listener alone; set PORT to a free local port for both serve and brief (e.g. `export PORT=29379` or PowerShell `$env:PORT='29379'`). Reuse the same case.
+2. **Show the owner before editing.** In another terminal run **`node scripts/rescue.mjs brief CASE`**. Require `mode: simulated rehearsal`, fresh, one failed last run and no receipt. Share the returned **review** link now: it opens Engineering and follows checks automatically. **building** opens London HQ. Both are local to the machine running the server; if remote, don't expose the port or promise a working link on another device.
 3. **Diagnose.** Run `node scripts/rescue.mjs inspect CASE`. Compare the ticket with the manifest, source, last output and proof. Explain what stopped the build and whether it ever reached delivery. If asked only to diagnose, stop here. If authorised to fix the fictional release, change only the data needed:
    - `node scripts/rescue.mjs edit CASE REV SECTIONS DESK` — REV is the current numeric revision from inspect. SECTIONS is one comma-separated list of unique source keys without spaces, in the order you choose. DESK is one of the listed desk codes. This writes the recipe, **not** a result.
    - `node scripts/rescue.mjs check CASE REV` — use the **new** revision from edit. This independently assembles a UTF-8 file, compares its bytes with the approved sample and checks the local Tokyo inbox separately. Read stdout even on exit 2: a valid attempt failed. Diagnose again before a different edit. Exit 1 means refused; inspect instead of replaying a command. One check per edit, at most 14 retries; a received release closes the case.
-4. **Verify.** Inspect again. Require build passed, local Tokyo received and three identical SHA-256 values (approved, built, read back). Run the same brief again. Require zero latest failures, no outstanding priority, closed and no pending edit. A successful build alone is **not** delivery. Check the same review link if browser access is available: Engineering should change, and Release history and Replay last night should retain the failed 07:49 run. Report the cause, actual edit, checks and any missing evidence. State explicitly that nothing was sent externally.
-5. **Finish.** Stop only your terminal (Ctrl+C) after review. Restart with the same CASE to resume or recheck; a new case always starts broken. When finished, run `node scripts/rescue.mjs remove CASE REV` with the final revision. This removes only that exercise. The case survives server restarts, not deletion or system temp cleanup.
+4. **Verify.** Inspect again. Require build passed, local Tokyo received and three identical SHA-256 values (approved, built, read back). Run the same brief again. Require zero latest failures, no outstanding priority, closed and no pending edit. A successful build alone is **not** delivery. Check the same review link if browser access is available: Engineering should change, and Release history and Replay last night should retain the failed 07:49 run. Return the same review link and the building link with a short before → after, the actual edit and the matching hash prefix (or missing evidence). State explicitly that nothing was sent externally.
+5. **Finish.** Stop only your terminal (Ctrl+C) after review. Restart serve with the same CASE and PORT to resume or recheck; a new case always starts broken. When finished, run `node scripts/rescue.mjs remove CASE REV` with the final revision. This removes only that exercise. The case survives server restarts, not deletion or system temp cleanup. Remove your disposable copy when done.
 
 [Phone view after a successful local check](docs/rescue-phone.png)
 

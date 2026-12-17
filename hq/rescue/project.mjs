@@ -114,6 +114,7 @@ export function status(id) {
     revision,
     pending,
     closed,
+    receiptSHA256: closed ? results.at(-1).inboxSHA256 : null,
     results: results.map(({ build, tokyo }) => ({ build, tokyo })),
   }
 }

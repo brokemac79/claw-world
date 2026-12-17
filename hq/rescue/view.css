@@ -78,6 +78,11 @@ body {
   color: #e0e8ed;
   margin: 20px 0;
 }
+#digest:not(:empty) {
+  display: block;
+  margin: 0 0 14px;
+  color: var(--gold);
+}
 .dispatch small {
   display: block;
   margin-top: 16px;

@@ -23,15 +23,20 @@ function button(parent, name, fn, cls) {
 let ledger = collect(),
   building,
   selected,
+  hold,
   revision = -1
-const stateName = (state) => state[0].toUpperCase() + state.slice(1)
+const stateName = (state) =>
+  state === 'pending' && hold ? hold : state[0].toUpperCase() + state.slice(1)
 function data(room) {
   const v = view(room.sources, ledger)
+  // A completed build is not a completed rescue. Keep run history unchanged.
+  const state = room === target && hold ? 'pending' : v.state
   return {
     ...v,
-    mode: v.state,
-    label: stateName(v.state),
-    incident: v.state === 'error',
+    state,
+    mode: state,
+    label: stateName(state),
+    incident: state === 'error',
     offline: !ledger.ok,
     sun: 0,
     staff: [],
@@ -52,7 +57,8 @@ function activity(room) {
       new Date(e.at).toISOString().slice(11, 16) + ' · ' + e.label,
       'record',
     )
-    add(row, 'small', stateName(e.state))
+    const buildOnly = e.state === 'completed' && e.delivery === 'not-delivered'
+    add(row, 'small', buildOnly ? 'Build passed · Delivery missing' : stateName(e.state))
   }
   if (!el('records').open) el('records').showModal()
 }
@@ -98,6 +104,7 @@ function paint(result) {
   ledger = result?.ledger || collect()
   const r = result?.summary.rehearsal
   const passed = r?.build === 'passed'
+  hold = r?.pending ? 'Awaiting check' : passed && !r.closed ? 'Delivery missing' : null
   el('build').textContent = r ? (passed ? 'Passed' : 'Failed') : 'Unknown'
   el('delivery').textContent = r ? (r.closed ? 'Received' : 'Not received') : 'Unknown'
   el('build').classList.toggle('ok', passed)
@@ -123,10 +130,13 @@ function paint(result) {
     : r.pending
       ? 'Showing the last checked result. Ask OpenClaw to run the independent check.'
       : r.closed
-        ? 'Build and inbox bytes matched the approved release. The original failure stays in history.'
+        ? 'The missing rollback line was restored. Build and Tokyo copy match the approved bytes.'
         : passed
           ? 'The build passed, but there is no local Tokyo receipt. Check the destination.'
-          : 'Ask OpenClaw: “Why didn’t the 07:49 release reach Tokyo? Inspect this rehearsal and fix it.”'
+          : r.checks
+            ? 'The new file still differs from the approved release. Check the lines and their order.'
+            : 'The file did not match the approved release. OpenClaw can inspect the missing line locally.'
+  el('digest').textContent = r?.closed ? 'SHA-256 · ' + result.receiptSHA256.slice(0, 12) + '…' : ''
   building?.sync()
   if (el('records').open) activity(selected)
 }
