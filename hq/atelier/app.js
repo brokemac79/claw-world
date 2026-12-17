@@ -1,6 +1,6 @@
 import { folio } from './folio.js'
 import { copyRoom } from './visual.js'
-import { give, receive } from './gifts.js'
+import { give, receive, studio } from './gifts.js'
 import { daylight, finishes, elevation, storeys, levelAt, streetHeight, tram } from './house.js'
 import { install } from './replay.js'
 import { itinerary } from './rounds.js'
@@ -865,6 +865,38 @@ function thumb(p, id) {
   img.src = artwork('/atelier/thumbs/' + id + '.webp')
   return img
 }
+// Keep the preview open on failure. Never let a stale tab overwrite another
+// layout, or show a room in the building before its save actually succeeds.
+function acceptGift(copy) {
+  if (broken) return 'Saved layout unreadable. No room added.'
+  if (rooms.length >= 100) return 'Room limit reached. No room added.'
+  copy.floor = floor
+  const next = [...rooms, copy]
+  try {
+    const value = JSON.stringify({ version: 1, rooms: next, extras })
+    restore(JSON.parse(value))
+    if (localStorage.getItem(storage) !== baseline) return conflict
+    localStorage.setItem(storage, value)
+    baseline = value
+  } catch {
+    return 'Could not save the room. Check browser storage. Nothing was added.'
+  }
+  endUndo()
+  rooms = next
+  known = true
+  $('welcome').hidden = true
+  $('inventory').hidden = demo
+  locate(copy)
+  close()
+  building(copy)
+}
+function giftStudio(fragment) {
+  studio({
+    fragment,
+    destination: (demo ? 'Simulated HQ' : 'Private HQ') + ' · ' + floorName(floor),
+    accept: acceptGift,
+  })
+}
 function catalog(selected = null) {
   open('Room catalogue')
   add(
@@ -879,13 +911,9 @@ function catalog(selected = null) {
   input.type = 'search'
   const tools = add(panel, 'div', '', 'tools')
   if (!selected) {
+    button(tools, 'Postcard studio', () => giftStudio(), 'accent')
     button(tools, 'Import blueprint', importRoom)
-    receive(tools, copy => {
-      if (rooms.length >= 100) return alert('Room limit reached')
-      copy.floor = floor
-      rooms.push(copy)
-      commit(copy)
-    })
+    receive(tools, acceptGift)
   } else add(panel, 'p', 'Connecting · ' + selected.label + ' · ' + selected.key)
   button(tools, 'Custom room', () => create('garden', true))
   const grid = add(panel, 'div', '', 'shelf')
@@ -1519,11 +1547,18 @@ if (shiftLink) {
   else render()
   poll()
 }
+// Only fictional showrooms accept external gift links. An owner can
+// compose locally or import the original PNG by hand in the catalogue.
+function openGift() {
+  if (demo && /^#gift(?:$|\/)/.test(location.hash)) giftStudio(location.hash)
+}
+openGift()
 if (location.hash === '#design') design()
 window.addEventListener('hashchange', () => {
   if (document.querySelector('dialog[open]')) return
   if (location.hash === '#design') design()
   if (shiftLinks.includes(location.hash)) openShift()
+  openGift()
 })
 
 // Small, deliberately decorative street beneath the working cutaway.

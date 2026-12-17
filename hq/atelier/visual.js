@@ -22,6 +22,19 @@ export function visual(x) {
     crew: x.crew,
   }
 }
+// The fragment is a compact spelling of the same four public choices.
+// Reject ambiguous encodings, arbitrary text and extra fields.
+export function readGift(fragment) {
+  if (typeof fragment !== 'string' || fragment.length > 128) throw Error('Invalid gift')
+  const [prefix, ...fields] = fragment.split('/')
+  if (prefix !== '#gift' || fields.length !== 4) throw Error('Invalid gift')
+  const [design, theme, furniture, crew] = fields.map(field => {
+    const value = decodeURIComponent(field)
+    if (encodeURIComponent(value) !== field) throw Error('Invalid gift')
+    return value
+  })
+  return visual({ version: 1, kind: 'visual', design, theme, furniture, crew })
+}
 export function project(r, extras = []) {
   return visual({
     version: 1,

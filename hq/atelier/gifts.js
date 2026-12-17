@@ -1,4 +1,5 @@
-import { project, copyRoom } from './visual.js'
+import { project, copyRoom, readGift, visual } from './visual.js'
+import { catalogue, themes, furniture, crew } from './catalogue.js'
 import { maxCardBytes, readCard } from './postcard.js'
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -12,7 +13,7 @@ function add(parent, name, value, cls = '') {
 
 // A brief snow shower when the owner shakes the globe. The actual room is
 // rendered only once and stays visible when motion is disabled.
-function snowfall(stage) {
+function snowfall(stage, welcome = false) {
   const layer = add(stage, 'canvas', '', 'gift-snow')
   layer.setAttribute('aria-hidden', 'true')
   layer.width = layer.height = 600
@@ -58,6 +59,7 @@ function snowfall(stage) {
   toggle()
   stage.onclick = shake
   reduce.addEventListener('change', toggle)
+  if (welcome && !reduce.matches) shake()
   return () => { stop(); reduce.removeEventListener('change', toggle) }
 }
 
@@ -112,12 +114,14 @@ async function preview(choices, accept) {
     ? 'Rebuilt from four design choices. Adds one room with no connections. Your other rooms stay as they are.'
     : 'The PNG includes these four design choices. Your room name, activity and connections stay here. Nothing is uploaded.')
   const actions = add(box, 'div', '', 'gift-actions')
-  let url, stop
+  let url, stop, button
   if (accept) {
-    const button = add(actions, 'button', 'Add disconnected room', 'gold')
+    button = add(actions, 'button', 'Add disconnected room', 'gold')
+    button.disabled = true
     button.onclick = () => {
-      dialog.close()
-      accept(demo)
+      const error = accept(demo)
+      if (error) status.textContent = error
+      else dialog.close()
     }
   }
   const status = add(box, 'small', accept
@@ -139,6 +143,7 @@ async function preview(choices, accept) {
     mount.replaceChildren(canvas)
     stop = snowfall(mount)
     mount.title = 'Shake the snow globe'
+    if (button) button.disabled = false
     if (!accept) {
       url = URL.createObjectURL(png)
       const download = add(actions, 'a', 'Save postcard PNG', 'gold')
@@ -146,7 +151,133 @@ async function preview(choices, accept) {
       download.download = 'Claw-World-' + choices.design + '.png'
     }
   } catch {
-    mount.textContent = 'A WebGL 2 browser is needed to render this miniature.'
+    mount.textContent = 'This miniature could not be drawn. Reopen the postcard to try again.'
     if (!accept) status.textContent = 'No file was created.'
   }
+}
+
+// A studio never accepts a room instance. Even a preset with a built-in
+// feed becomes a fresh, disconnected room only after explicit approval.
+export function studio({ fragment, destination, accept }) {
+  const dialog = add(document.body, 'dialog', '', 'gift studio')
+  dialog.setAttribute('aria-label', 'Postcard studio')
+  const bar = add(dialog, 'div', '', 'row')
+  add(bar, 'span', '✦　Claw World　 /　 Postcard studio')
+  const close = add(bar, 'button', 'Close')
+  close.onclick = () => dialog.close()
+  let url, stop, timer, revision = 0
+  function clear() {
+    clearTimeout(timer)
+    stop?.()
+    stop = null
+    if (url) URL.revokeObjectURL(url)
+    url = null
+  }
+  dialog.onclose = () => {
+    clear()
+    dialog.remove()
+    if (fragment && location.hash === fragment) {
+      try { history.replaceState(history.state, '', location.href.split('#')[0]) } catch {}
+    }
+  }
+  let original
+  try {
+    original = fragment && fragment !== '#gift'
+      ? readGift(fragment)
+      : visual({ version: 1, kind: 'visual', design: 'home', theme: 'Honey',
+          furniture: 'Reading bench', crew: 'Ant' })
+  } catch {
+    add(dialog, 'p', 'This gift link is incomplete or unknown. Ask for the original postcard PNG.', 'studio-error')
+    dialog.showModal()
+    return
+  }
+  const box = add(dialog, 'div', '', 'studio-spread')
+  const globe = add(box, 'button', '', 'gift-globe')
+  globe.setAttribute('aria-label', 'Shake the snow globe')
+  const form = add(box, 'section', '', 'studio-form')
+  add(form, 'h2', fragment && fragment !== '#gift' ? 'A room for you' : 'Give a room')
+  add(form, 'p', 'Keep it or send the PNG to a friend. It carries just these four choices.')
+  const fields = add(form, 'div', '', 'studio-fields')
+  const picks = {}
+  for (const [key, name, values] of [
+    ['design', 'Room', catalogue],
+    ['theme', 'Finish', themes],
+    ['furniture', 'Furniture', furniture],
+    ['crew', 'Crew', crew],
+  ]) {
+    const label = add(fields, 'label', name)
+    const select = add(label, 'select')
+    picks[key] = select
+    for (const item of values) add(select, 'option', item.name ?? item).value = item.id ?? item
+    select.onchange = () => draw()
+  }
+  const tools = add(form, 'div', '', 'studio-tools')
+  add(tools, 'button', '✧ Surprise me').onclick = () => {
+    const current = picks.design.selectedIndex
+    for (const select of Object.values(picks))
+      select.selectedIndex = Math.floor(Math.random() * select.length)
+    if (picks.design.selectedIndex === current)
+      picks.design.selectedIndex = (current + 1) % picks.design.length
+    draw()
+  }
+  const reset = add(tools, 'button', 'Start over')
+  reset.onclick = start
+  const status = add(form, 'small', '', 'studio-status')
+  status.setAttribute('role', 'status')
+  const download = add(form, 'a', 'Save postcard PNG', 'gold')
+  const insert = add(form, 'button', 'Add disconnected room')
+  add(form, 'small', destination + ' · Stays on this device.')
+  function start() {
+    for (const key of Object.keys(picks)) picks[key].value = original[key]
+    draw()
+  }
+  // Revoke stale downloads immediately, including during rapid key presses.
+  // The rendered preview, accepted room and PNG must always agree.
+  function draw() {
+    const ticket = ++revision
+    clear()
+    const choices = visual({
+      version: 1, kind: 'visual',
+      ...Object.fromEntries(Object.entries(picks).map(([key, field]) => [key, field.value])),
+    })
+    reset.disabled = Object.keys(picks).every(key => choices[key] === original[key])
+    globe.disabled = insert.disabled = true
+    globe.setAttribute('aria-busy', 'true')
+    download.removeAttribute('href')
+    download.setAttribute('aria-disabled', 'true')
+    status.textContent = 'Lighting the snow globe…'
+    const current = () => dialog.open && revision === ticket
+    timer = setTimeout(async () => {
+      try {
+        const { postcard } = await import('./snow.js')
+        if (!current()) return
+        const { canvas, png, illustrated } = await postcard(choices)
+        if (!current()) return
+        globe.replaceChildren(canvas)
+        stop = snowfall(globe, ticket === 1)
+        globe.removeAttribute('aria-busy')
+        url = URL.createObjectURL(png)
+        download.href = url
+        download.download = 'Claw-World-' + choices.design + '.png'
+        download.removeAttribute('aria-disabled')
+        insert.disabled = false
+        insert.onclick = () => {
+          if (!current() || !url) return
+          const error = accept(copyRoom(choices))
+          if (error) status.textContent = error
+          else dialog.close()
+        }
+        status.textContent = illustrated
+          ? 'Illustration only. The file keeps your finish, furniture and crew for 3D.'
+          : 'Ready to save　·　1,200 × 1,200 PNG'
+      } catch {
+        if (!current()) return
+        globe.replaceChildren()
+        globe.removeAttribute('aria-busy')
+        status.textContent = 'Could not draw this postcard. Choose another design or reopen the studio.'
+      }
+    }, ticket === 1 ? 0 : 110)
+  }
+  dialog.showModal()
+  start()
 }

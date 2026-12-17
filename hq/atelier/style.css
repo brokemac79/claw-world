@@ -2508,6 +2508,102 @@ body:has(#folio[open]) { overflow:hidden }
   .gift-box > :not(.gift-globe) { grid-column: 2 }
 }
 
+/* A public snow globe printed alongside four editable design choices. */
+.studio {
+  width: min(956px, 96vw);
+  background: radial-gradient(ellipse at 8% 55%, #133c51, transparent 73%), #0b1829;
+  border-color: #c69a5d96;
+  overscroll-behavior: contain;
+}
+.studio > .row {
+  padding: 9px 20px;
+  font: 700 13px Space, sans-serif;
+  color: #ffdba7;
+  background: #091423;
+}
+.studio > .row span { letter-spacing: .06em }
+.studio > .row button { flex-shrink: 0; color: var(--pale); padding: 9px 14px }
+.studio::backdrop { background: radial-gradient(ellipse, #0f3954b8, #030c19f5); backdrop-filter: blur(8px) }
+.studio-error { margin: 30px }
+.studio-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.23fr) minmax(360px, 1fr);
+  align-items: center;
+  gap: 26px;
+  padding: 22px 28px 24px 22px;
+}
+.studio .gift-globe {
+  width: 100%;
+  margin: auto;
+  border-radius: 16px;
+  box-shadow: 0 14px 35px #01091673;
+}
+.studio .gift-globe[aria-busy] { opacity: .55 }
+.studio .gift-globe[aria-busy]:empty::after { content: '✦'; font: 58px Georgia; color: #ffcc89 }
+.studio-form { min-width: 0 }
+.studio-form h2 { font: italic clamp(34px,3.5vw,48px)/1.07 Georgia, serif; color: #ffe9c5 }
+.studio-form p { color: #cedfea; margin: 10px 0 16px; max-width: 41ch }
+.studio-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px 12px;
+}
+.studio-fields label { margin: 0; color: #c0d5e7; min-width: 0 }
+.studio-fields select { margin: 4px 0 0; font-weight: 600; font-size: 15px; padding: 9px; background: #14283a }
+.studio-tools { display: flex; justify-content: space-between; margin: 4px 0 9px; border-bottom: 1px solid #3c5566 }
+.studio-tools button { border: none; padding: 10px 0; background: transparent; font-size: 14px; color: #c0d5e7 }
+.studio-tools button:first-child { color: var(--mint) }
+.studio-tools button:enabled:hover { color: var(--gold) }
+.studio-form small { display: block; color: #b5cddd; font-size: 13px; margin-top: 10px }
+.studio-form > :is(a, button) {
+  display: block;
+  width: 100%;
+  text-align: center;
+  border-radius: 9px;
+  margin-top: 8px;
+  padding: 11px 5px;
+}
+.studio a[aria-disabled] { pointer-events: none; opacity: .48 }
+@media (max-width: 739px) {
+  .studio { width: min(96vw, 480px); max-height: 98dvh }
+  .studio > .row { padding: 6px 12px; font-size: 12px }
+  .studio > .row span { letter-spacing: 0 }
+  .studio-spread { display: block; padding: 12px 15px 16px }
+  .studio .gift-globe { width: min(100%, 35dvh); border-radius: 10px }
+  .studio-form h2 { font-size: 29px; text-align: center; margin-top: 10px }
+  .studio-form p { font-size: 14px; text-align: center; margin: 5px auto 10px }
+  .studio-fields { gap: 6px }
+  .studio-fields select { font-size: 14px; padding: 9px 4px }
+  .studio-tools { margin: 0 0 5px }
+  .studio-form small { margin-top: 6px; text-align: center }
+}
+@media (max-width: 360px) {
+  .studio > .row { font-size: 11px; padding-inline: 9px }
+  .studio > .row button { padding-inline: 9px }
+}
+@media (max-height: 700px) and (max-width: 739px) {
+  .studio .gift-globe { width: min(100%, 31dvh) }
+  .studio-form p { display: none }
+  .studio-form h2 { margin: 7px 0; font-size: 25px }
+  .studio-spread { padding: 8px 12px }
+}
+@media (min-width: 550px) and (max-height: 570px) {
+  .studio { width: min(880px, 98vw); max-height: 98dvh }
+  .studio > .row { padding: 4px 14px }
+  .studio-spread { display: grid; padding: 9px 12px; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(310px, 1.16fr) }
+  .studio .gift-globe { position: sticky; top: 54px; width: min(100%, 76dvh); align-self: start; margin: 0 auto }
+  .studio-form p { display: none }
+  .studio-form h2 { font-size: 25px; margin: 0 0 4px }
+  .studio-form small { margin-top: 4px; font-size: 12px }
+  .studio-fields { gap: 4px 10px }
+  .studio-fields label { font-size: 13px }
+  .studio-fields select { margin-top: 1px; font-size: 14px; padding: 7px 4px }
+  .studio-tools { margin-block: 0 }
+  .studio-tools button { padding-block: 7px }
+  .studio-form > :is(a, button) { display: inline-block; width: 49%; font-size: 13px; padding: 10px 2px; margin-top: 6px }
+  .studio-form > button { margin-left: 2% }
+}
+
 /* The briefing takes the camera rail's place, outside the 3D viewport. */
 .rail .rounds-key { color: var(--gold); border-color: #eaaa6255; white-space: nowrap }
 #panorama.on-rounds { grid-template-columns: minmax(0, 1fr) !important }
