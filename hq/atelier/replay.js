@@ -1,4 +1,5 @@
-import { definition, catalogue } from './catalogue.js'
+import { definition } from './catalogue.js'
+import { miniature as illustrate } from './illustrated.js'
 import {
   shift,
   training,
@@ -53,12 +54,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
   }
   function miniature(parent, target) {
     if (!target) return
-    const { i } = definition(definition(target.type, extras()).design)
-    const pic = add(parent, 'span', '', 'miniature')
-    pic.setAttribute('aria-hidden', 'true')
-    const rows = Math.ceil(catalogue.length / 6)
-    pic.style.backgroundSize = '600% ' + rows * 100 + '%'
-    pic.style.backgroundPosition = (i % 6) * 20 + '% ' + (Math.floor(i / 6) / (rows - 1)) * 100 + '%'
+    illustrate(add(parent, 'span', '', 'miniature'), definition(target.type, extras()).design)
   }
   function summary() {
     ++generation

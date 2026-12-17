@@ -8,7 +8,7 @@ import { rig, noteProjectionCost } from './stage.js'
 import { wings } from './wings.js'
 import { give } from './gifts.js'
 import { guide } from './rounds.js'
-import { makeRenderer, illustrations, illustratedCity } from './illustrated.js'
+import { makeRenderer, illustrations, illustratedCity, miniature } from './illustrated.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -21,6 +21,7 @@ export function visit({
   profile,
   data,
   stateName,
+  priority,
   button,
   add,
   edit,
@@ -47,6 +48,7 @@ export function visit({
   let wing,
     current,
     version = 0,
+    scene = 0,
     ready = false,
     stopped = false,
     dirty = true,
@@ -102,6 +104,7 @@ export function visit({
     })
   }
   function release() {
+    scene++
     ready = false
     for (const room of bank.values()) room.dispose()
     bank.clear()
@@ -203,8 +206,10 @@ export function visit({
   const observer = new ResizeObserver(measure)
   observer.observe(frame)
   function sync(changed = entries) {
+    const alert = !frozen && priority?.()
     for (const [key, item] of changed) {
       const { r, tile, label } = item
+      tile.classList.toggle('priority', alert?.room === r)
       const d = frozen?.get(r) || data(r)
       const state = stateName(d.state) + (d.missing && d.top ? ' · partial' : '')
       const title = r.name + ' · ' + state
@@ -299,6 +304,49 @@ export function visit({
       button(rail, 'Postcard', () => give(pick, extras))
     }
     measure()
+    const ticket = ++scene
+    furnish(ticket).catch(e => {
+      if (ticket === scene) fail(e)
+    })
+  }
+  // A direct link or a stop on rounds only needs its own room. If the owner
+  // moves during loading, let the new view take priority and keep finished sets.
+  async function furnish(ticket) {
+    if (!renderer) {
+      ready = true
+      invalidate()
+      return
+    }
+    const needed = []
+    for (const item of entries.values()) {
+      const { tile, r } = item
+      const missing = !tile.hidden && !bank.has(r.key)
+      tile.classList.toggle('preview', missing)
+      if (missing) needed.push(item)
+    }
+    ready = !needed.length
+    if (ready) return
+    root.dataset.ready = 'loading'
+    note.hidden = false
+    // First paint the street and the exact room designs. Yield during assembly
+    // so a slow graphics stack doesn't lock the owner out of Activity.
+    await nextFrame()
+    for (const item of needed) {
+      if (ticket !== scene) return
+      const { r } = item
+      const room = await createRoom(canvas, null, rig(r, extras), renderer)
+      if (ticket !== scene) {
+        room.dispose()
+        return
+      }
+      bank.set(r.key, room)
+      sync([[r.key, item]])
+      if (bank.size % 4 === 0) await nextFrame()
+    }
+    if (ticket !== scene) return
+    ready = true
+    sync()
+    invalidate()
   }
   function into() {
     if (view.pick) {
@@ -342,9 +390,10 @@ export function visit({
           'window',
         )
         tile.dataset.room = r.type
+        const c = { id: r.key, i: entries.size, design: rig(r, extras).id }
+        miniature(add(tile, 'span', '', 'miniature'), c.design)
         const name = add(tile, 'span', '', 'room-sign')
         add(name, 'b', r.name)
-        const c = { id: r.key, i: entries.size, design: rig(r, extras).id }
         const item = { r, c, tile, d, label: add(name, 'em') }
         entries.set(r.key, item)
         tile.onpointerenter = tile.onfocus = () => {
@@ -372,33 +421,23 @@ export function visit({
       startRounds = false
       tour()
     }
-    if (!renderer) {
-      ready = true
-      invalidate()
-      return
-    }
-    // Put the actual skyline and architecture on screen first. Yield regularly
-    // during furnishing so the rail, replay and editor remain available.
-    await nextFrame()
-    for (const { r } of entries.values()) {
-      if (ticket !== version) return
-      const room = await createRoom(canvas, null, rig(r, extras), renderer)
-      if (ticket !== version) {
-        room.dispose()
-        return
-      }
-      bank.set(r.key, room)
-      sync([[r.key, entries.get(r.key)]])
-      if (bank.size % 4 === 0) await nextFrame()
-    }
-    ready = true
-    sync()
-    invalidate()
   }
   function loadSafe(n) {
     load(n).catch((e) => {
       if (!stopped) fail(e)
     })
+  }
+  async function review(room) {
+    if (frozen || stopped) return
+    const item = entries.get(room.key)
+    if (item && view.city) go(item.d, room)
+    else {
+      const n = pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(room)))
+      if (n < 0) return
+      initialRoom = room
+      try { await load(n) } catch (e) { if (!stopped) fail(e) }
+    }
+    if (!stopped && view.pick === room) rail.querySelector('.accent')?.focus({ preventScroll: true })
   }
   frame.addEventListener(
     'pointerdown',
@@ -492,5 +531,5 @@ export function visit({
     ? pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(initialRoom)))
     : 0
   loadSafe(Math.max(0, firstWing))
-  return { stop, sync }
+  return { stop, sync, review }
 }

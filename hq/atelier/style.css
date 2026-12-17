@@ -1731,6 +1731,10 @@ body:not(.quiet) .district.tall {
 }
 #address {
   border-left: 1px solid #ffffff26;
+  min-width: 0;
+  max-width: min(24vw, 32ch);
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 6px 22px;
   font-size: 14px;
   color: #c9d4e4;
@@ -1738,8 +1742,25 @@ body:not(.quiet) .district.tall {
 }
 #source {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
   font-size: 13px;
   color: #ffdc99;
+}
+#panorama .arrival #priority {
+  font: 700 13px DM;
+  color: #ffac8e;
+  border: 1px solid #ff896952;
+  border-radius: 8px;
+  background: #351b1b;
+  padding: 6px 10px;
+  margin-left: 10px;
+}
+#panorama .arrival #priority.waiting { color: #ffdc91; background: #302618; border-color: #ffce7b66 }
+#panorama .arrival #priority:is(:focus-visible,:hover) {
+  color: #1f1310;
+  background: #ffb391;
 }
 #source:before {
   content: '●';
@@ -1780,16 +1801,39 @@ body:not(.quiet) .district.tall {
 }
 .lighting {
   position: absolute;
-  left: 50%;
-  bottom: 12%;
-  transform: translateX(-50%);
+  right: 14px;
+  bottom: 11%;
   border: 1px solid #ffcc6d66;
   background: #051021ed;
   color: #ffcf85;
-  border-radius: 12px;
-  padding: 10px 14px;
+  border-radius: 8px;
+  font: 600 12px DM;
+  padding: 5px 9px;
   white-space: nowrap;
   pointer-events: none;
+}
+.window .miniature {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(92cqw, 130cqh, 720px);
+}
+#panorama[data-ready='loading'] .window.preview .miniature {
+  display: block;
+}
+.vista[data-view='building'] .window .miniature {
+  width: 95%;
+  height: 84%;
+  bottom: 12%;
+  background-color: #271e1b;
+  box-shadow: inset 0 0 7px #ffaa4944;
+}
+.vista[data-view='floor'] .window .miniature {
+  bottom: 36px;
+  height: calc(100% - 38px);
+  width: auto;
+  max-width: 94%;
 }
 .window {
   background: none;
@@ -1817,6 +1861,29 @@ body:not(.quiet) .district.tall {
   outline-offset: -1px;
   background: #ffc05712;
 }
+.vista[data-view='building'] .window.priority {
+  box-shadow: inset 0 0 0 2px var(--signal), 0 0 18px var(--signal);
+  border-radius: 3px;
+}
+.vista:not(.illustrated)[data-view='building'] .window.priority::after {
+  content: '!';
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(13px, 2.7cqh, 21px);
+  aspect-ratio: 1;
+  right: 3%;
+  top: 4%;
+  border-radius: 50%;
+  background: var(--signal);
+  color: #13121a;
+  border: 1px solid #211a17;
+  font: 800 clamp(10px, 1.95cqh, 16px) Space;
+  pointer-events: none;
+}
+.vista[data-view='building'] .window.priority[data-state='pending']::after { content: '?' }
+.still .vista[data-view='building'] .window.priority { box-shadow: none }
+.still .window.priority::after { visibility: hidden }
 .room-sign {
   position: absolute;
   left: 50%;
@@ -2040,6 +2107,7 @@ body:not(.quiet) .district.tall {
 }
 .still .rail,
 .still .lift-keys,
+.still #source,
 .still .arrival > *:not(.still-key) {
   display: none;
 }
@@ -2090,12 +2158,12 @@ body:not(.quiet) .district.tall {
     font-size: 12px;
   }
 }
-@media (max-width: 910px) {
+@media (max-width: 1090px) {
   #address {
     display: none;
   }
 }
-@media (max-width: 690px) {
+@media (max-width: 860px) {
   .arrival {
     gap: 6px;
     padding: 8px 12px;
@@ -2118,6 +2186,8 @@ body:not(.quiet) .district.tall {
   #panorama #replay {
     margin-left: auto;
   }
+}
+@media (max-width: 690px) {
   .rail {
     gap: 2px;
     padding: 4px;
@@ -2129,8 +2199,10 @@ body:not(.quiet) .district.tall {
   }
 }
 @media (max-width: 545px) {
-  #source {
-    margin-right: 25%;
+  #panorama .arrival #priority {
+    font-size: 11px;
+    padding: 5px;
+    margin-left: 6px;
   }
   #panorama #replay {
     margin-left: 0;
@@ -2153,9 +2225,11 @@ body:not(.quiet) .district.tall {
     grid-template-columns: 1fr auto auto;
   }
   .arrival .brand {
-    grid-column: 1 / 3;
+    grid-column: 1;
+    grid-row: 1;
   }
   #source {
+    grid-column: 2 / 4;
     margin: 0;
     justify-self: end;
   }

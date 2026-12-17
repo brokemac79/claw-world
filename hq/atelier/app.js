@@ -250,12 +250,35 @@ function desk() {
     'Crew at rest and scenery are decorative. Layout saved in this browser only.' +
     (snapshot.feedError ? ' External feed file invalid.' : '')
 }
+function priority() {
+  const { summary, first } = handover(ledger)
+  if (!first) return
+  const room = attentionRoom(rooms, first)
+  const label = summary.priority === 'gateway' ? 'Check gateway'
+    : summary.priority === 'decision' ? summary.waitingSessions + ' waiting'
+    : summary.failedLastRuns24h + ' failed'
+  return { room, label, waiting: summary.priority === 'decision' }
+}
 function status() {
   desk()
   const day = daylight(profile.light)
   $('city').classList.toggle('daylight', day)
   panorama?.sync()
-  $('source').textContent = demo ? 'Simulated' : $('badge').textContent
+  const alert = priority()
+  $('mode').textContent = demo ? 'Simulated' : alert ? 'Private' : $('badge').textContent
+  const action = $('priority')
+  action.hidden = !alert
+  if (alert) {
+    const prompt = alert.label + ' · Review ' + (alert.room?.name || 'at the Front desk')
+    action.textContent = alert.label + ' →'
+    action.setAttribute('aria-label', prompt)
+    action.title = prompt
+    action.classList.toggle('waiting', alert.waiting)
+  } else {
+    action.removeAttribute('aria-label')
+    action.removeAttribute('title')
+    action.textContent = ''
+  }
   const exterior = house.querySelector('.exterior')
   if (exterior) paintStreet(exterior)
   for (const el of house.querySelectorAll('[data-key]')) {
@@ -461,6 +484,17 @@ function editor(r = null) {
   render()
 }
 $('editor').onclick = () => editor()
+$('priority').onclick = () => {
+  // Recheck the age and destination of the current reading, even in a tab
+  // that has just woken. Never infer a job from the displayed room name.
+  refresh()
+  const alert = priority()
+  if (!alert) return
+  if (alert.room) return panorama ? panorama.review(alert.room) : building(alert.room)
+  editor()
+  warn('The priority has no visible linked room. Review unassigned sources at the Front desk.')
+  $('unmapped').focus()
+}
 // The editor brand returns to the same model, with no file or server navigation.
 document.querySelector('header .brand').onclick = (e) => {
   e.preventDefault()
@@ -494,6 +528,7 @@ async function building(initialRoom = null, startRounds = false) {
       profile,
       data,
       stateName,
+      priority,
       button,
       add,
       activity,

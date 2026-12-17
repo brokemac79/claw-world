@@ -4,6 +4,17 @@ import { definition, catalogue } from './catalogue.js'
 import { daylight, elevation, lamps, storeys, streetHeight } from './house.js'
 
 let sheet, limited = false
+
+// A single sheet of neutral renders supplies the windows and replay cues.
+// The caller owns the name, status and interaction for the actual instance.
+export function miniature(pic, id) {
+  const { i } = definition(id)
+  const rows = Math.ceil(catalogue.length / 6)
+  pic.setAttribute('aria-hidden', 'true')
+  pic.style.backgroundSize = '600% ' + rows * 100 + '%'
+  pic.style.backgroundPosition = (i % 6) * 20 + '% ' + (Math.floor(i / 6) / (rows - 1)) * 100 + '%'
+}
+
 export function makeRenderer(T, canvas = document.createElement('canvas'), options = {}) {
   if (limited) return null
   const attributes = { alpha: true, antialias: true, ...options }
