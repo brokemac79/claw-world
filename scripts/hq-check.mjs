@@ -4,16 +4,18 @@ import { blueprint, designCounts } from '../hq/atelier/blueprint.js'
 import { sample } from '../hq/atelier/sample.js'
 
 export function options(args = process.argv.slice(2), port = process.env.PORT) {
-  if (args.length > 1 || (args.length && args[0] !== '--demo'))
+  const rescue = args.length === 3 && args[0] === '--demo' && args[1] === '--rescue' &&
+    /^[a-f0-9]{32}$/.test(args[2]) ? args[2] : null
+  if (!rescue && (args.length > 1 || (args.length && args[0] !== '--demo')))
     throw Error('Use no arguments for private HQ or --demo for the fictional showroom.')
   const demo = args.includes('--demo')
-  const number = Number(port || (demo ? 18818 : 18774))
+  const number = Number(port || (rescue ? 18819 : demo ? 18818 : 18774))
   if (!Number.isInteger(number) || number < 1024 || number > 65535)
     throw Error('PORT must be a local port from 1024 to 65535.')
-  return { demo, port: number, origin: 'http://127.0.0.1:' + number }
+  return { demo, rescue, port: number, origin: 'http://127.0.0.1:' + number }
 }
 
-export async function check({ demo, origin }, wait = 0) {
+export async function check({ demo, origin, rescue }, wait = 0) {
   const read = async path => {
     const res = await fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(4000) })
     if (!res.ok) throw Error('Unavailable')
@@ -22,9 +24,24 @@ export async function check({ demo, origin }, wait = 0) {
   const html = await (await read('/atelier')).text()
   if (!html.includes('id="panorama"') || html.includes('<html data-demo') !== demo)
     throw Error('Unexpected server')
-  for (const asset of ['/atelier/app.js', '/three.module.min.js', '/space.woff2']) {
+  if (html.includes('data-rescue=') !== !!rescue) throw Error('Unexpected server')
+  for (const asset of [rescue ? '/rescue/view.js' : '/atelier/app.js', '/three.module.min.js', '/space.woff2']) {
     const res = await read(asset)
     await res.body.cancel()
+  }
+  if (rescue) {
+    const { tag, status } = await import('../hq/rescue/project.mjs')
+    const { snapshot } = await import('../hq/rescue/snapshot.js')
+    const report = await (await read('/rescue')).json()
+    if (JSON.stringify(report) !== JSON.stringify(status(rescue)))
+      throw Error('Rehearsal changed or unavailable')
+    const { summary } = snapshot(report, tag(rescue))
+    return {
+      mode: 'simulated rehearsal',
+      building: origin + '/atelier#shift',
+      review: origin + '/atelier#engineering',
+      ...summary,
+    }
   }
   const end = Date.now() + wait
   for (;;) {

@@ -1,0 +1,46 @@
+<!doctype html>
+<html data-rescue="" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Release rehearsal · Claw HQ</title>
+    <link rel="icon" href="/loft/mark.svg" />
+    <link rel="stylesheet" href="/atelier/style.css" />
+    <link rel="stylesheet" href="/rescue/view.css" />
+    <script type="module" src="/rescue/view.js"></script>
+  </head>
+  <body>
+    <section id="panorama" aria-label="London HQ">
+      <div class="arrival">
+        <span class="brand"><img src="/loft/mark.svg" alt="" />Claw HQ</span>
+        <span class="tag">Fictional rehearsal</span>
+        <button id="replay">Replay last night</button>
+      </div>
+      <div class="vista"></div>
+      <div class="lighting" role="status">Lighting London…</div>
+      <div class="rail"></div>
+    </section>
+    <section class="dispatch" aria-label="Release evidence">
+      <div class="route"><b>LON</b><i></i><b>TYO</b></div>
+      <h1>Tokyo release</h1>
+      <p>07:49 UTC · The original build failed before dispatch.</p>
+      <div class="receipt" role="status">
+        <small id="attempt"></small>
+        <strong id="verdict">Checking local evidence…</strong>
+        <div>Build <b id="build">—</b></div>
+        <div>Tokyo inbox <b id="delivery">—</b></div>
+      </div>
+      <p id="guide"></p>
+      <button id="history">Release history</button>
+      <small>Read-only · Local files only. No real release or external delivery.</small>
+    </section>
+    <dialog id="records" aria-labelledby="room">
+      <div class="row">
+        <h2 id="room"></h2>
+        <button id="dismiss">Close</button>
+      </div>
+      <section id="log"></section>
+    </dialog>
+    <dialog id="night" aria-label="Night Shift"></dialog>
+  </body>
+</html>

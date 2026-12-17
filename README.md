@@ -34,6 +34,8 @@ In a second terminal, run `npm run --silent brief -- --demo`. Open the review li
 
 **[Try Design my HQ](http://127.0.0.1:18818/atelier#design)** while the demo runs, or choose **Edit HQ → Design my HQ**. Select a miniature to see why it earned a place. **Review rooms & links** lets you drop rooms and check sources before accepting. **Undo design** restores the previous plan in this tab until the next layout edit or reload. The standalone showroom works from Edit HQ too.
 
+**[Rehearse a real local repair](RESCUE.md)** · Ask your OpenClaw: “Why didn’t the fictional 07:49 release reach Tokyo? Diagnose it, fix the disposable project and verify both the build and receipt.” A separate read-only London HQ follows the checks. No external delivery.
+
 ## Connect your own OpenClaw
 
 On a trusted single-user host with a working OpenClaw CLI, run this from the repository root with Node 24+ and npm. Setup installs the three locked HQ dependencies if needed.

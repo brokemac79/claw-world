@@ -29,6 +29,10 @@ function npm(args) {
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Use Node 24 or newer with npm.')
   const config = options()
+  if (config.rescue) {
+    const { status } = await import('../hq/rescue/project.mjs')
+    try { status(config.rescue) } catch { throw Error('Rehearsal not found or invalid. See RESCUE.md.') }
+  }
   const probe = createServer()
   try {
     probe.listen(config.port, '127.0.0.1')
@@ -43,6 +47,7 @@ async function main() {
     if (!existing.fresh) process.exitCode = 2
     return
   }
+  if (config.rescue && !installed()) throw Error('Install the locked HQ dependencies first. See RESCUE.md.')
   if (!installed()) {
     console.log('Installing locked HQ dependencies with lifecycle scripts disabled…')
     try { npm(['ci', '--ignore-scripts', '--no-audit', '--no-fund']) }

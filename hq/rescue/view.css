@@ -1,0 +1,160 @@
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  background: #09131f;
+}
+.arrival .tag,
+.route {
+  font: 700 12px Space;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.arrival #replay {
+  margin-left: auto;
+}
+.dispatch {
+  padding: clamp(16px, 2vw, 32px);
+  border-left: 1px solid #ffffff1f;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(ellipse at top, #233d51, transparent 65%), #0a1724;
+}
+.route {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.route i {
+  flex: 1;
+  border-top: 1px dashed #dca769;
+  position: relative;
+}
+.route i:after {
+  content: '›';
+  position: absolute;
+  top: -14px;
+  right: -3px;
+  font: 22px Space;
+}
+.dispatch h1 {
+  font-size: 32px;
+}
+.receipt {
+  padding: 20px 18px;
+  border-radius: 10px;
+  background: #fae5bf;
+  color: #362514;
+  box-shadow: 0 6px 15px #0003;
+}
+.receipt #attempt {
+  margin: 0 0 4px;
+  color: #85521c;
+  font: 700 11px Space;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.receipt strong {
+  display: block;
+  font: 700 20px Space;
+  padding-bottom: 10px;
+}
+.receipt > div {
+  border-top: 1px dashed #926a47a0;
+  padding-top: 10px;
+  margin-top: 7px;
+  display: flex;
+  justify-content: space-between;
+}
+.receipt b {
+  color: #90350c;
+}
+.receipt b.ok {
+  color: #005746;
+}
+#guide {
+  color: #e0e8ed;
+  margin: 20px 0;
+}
+.dispatch small {
+  display: block;
+  margin-top: 16px;
+}
+#log {
+  padding: 12px 22px;
+}
+#log small {
+  display: block;
+}
+@media (max-width: 920px) {
+  body {
+    display: block;
+  }
+  #panorama {
+    height: 57dvh;
+    min-height: 330px;
+  }
+  #panorama .arrival {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #panorama .arrival .tag {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+  .dispatch {
+    display: block;
+  }
+  .dispatch h1 {
+    font-size: 24px;
+  }
+  .route {
+    float: right;
+    width: 32%;
+    margin-top: 6px;
+  }
+  .receipt {
+    padding: 12px 16px;
+  }
+  .receipt strong {
+    padding: 0;
+  }
+  #guide {
+    margin: 12px 0;
+  }
+}
+@media (max-width: 460px) {
+  .arrival .brand {
+    font-size: 0;
+  }
+  .arrival .brand img {
+    width: 22px;
+  }
+  #panorama .arrival #replay {
+    font-size: 11px;
+    margin: 0 0 0 auto;
+  }
+  .route {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .rail .reading {
+    order: -1;
+    width: 100%;
+    text-align: center;
+    padding: 1px;
+  }
+  .rail {
+    margin: 3px auto 6px;
+  }
+  .rail button {
+    padding: 5px 7px;
+  }
+  #panorama {
+    height: 51dvh;
+  }
+}

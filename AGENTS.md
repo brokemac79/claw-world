@@ -1,5 +1,7 @@
 # Set up Claw World for an owner
 
+**Fictional Tokyo release rescue?** Only on explicit request, follow [the rehearsal guide](RESCUE.md) instead of normal setup. Never retry a real job.
+
 When the owner asks for setup, finish with a verified, clickable HQ and a short handover. Use the existing OpenClaw installation on the owner's trusted single-user machine. The private HQ reads local health, schedules, recent runs, active session metadata and host readings. No credentials, plugin installation, OAuth, cloud deployment or database setup are required for HQ.
 
 1. Use a fresh checkout of `main` or the existing clean copy. Keep existing edits. Run from the repository root with Node 24+ (also satisfy the installed CLI's Node requirement) and npm. Use the owner's normal CLI environment. If the repo is inaccessible, request access or a ZIP. Never request a token in chat.

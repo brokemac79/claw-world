@@ -26,6 +26,20 @@ files.set('/loft/mark.svg', '/loft/mark.svg')
 const host = process.env.SHOWROOM_HOST || '127.0.0.1',
   port = Number(process.env.PORT || 18818)
 const origin = 'http://' + host + ':' + port
+// Opt-in local rehearsal. No generic file mapping, execution or browser writes.
+let trial, project
+if (process.argv.includes('--rescue')) {
+  const { options } = await import('../scripts/hq-check.mjs')
+  const { rescue } = options()
+  if (!rescue || host !== '127.0.0.1') throw Error('Rehearsal requires loopback demo setup')
+  const { status } = await import('./rescue/project.mjs')
+  trial = () => status(rescue)
+  project = trial().project
+  files.set('/', '/rescue/index.html')
+  files.set('/atelier', '/rescue/index.html')
+  for (const name of ['view.js', 'snapshot.js', 'view.css'])
+    files.set('/rescue/' + name, '/rescue/' + name)
+}
 const house = process.argv.includes('--open-house') ? exhibition(origin) : null
 if (house) {
   if (host !== '127.0.0.1') throw Error('Open House requires IPv4 loopback')
@@ -33,6 +47,24 @@ if (house) {
   for (const ext of ['js', 'css']) files.set('/atelier/exhibit.' + ext, '/atelier/exhibit.' + ext)
 }
 createServer(async (req, res) => {
+  if (trial) {
+    if (req.method !== 'GET' || req.headers.host !== host + ':' + port)
+      return res.writeHead(403).end()
+    if (req.url === '/rescue') {
+      // Allow navigation from chat to the page, not cross-origin reads of its evidence.
+      const site = req.headers['sec-fetch-site']
+      if ((req.headers.origin && req.headers.origin !== origin) ||
+          (site && !['none', 'same-origin'].includes(site))) return res.writeHead(403).end()
+      res.setHeader('Cache-Control', 'no-store')
+      res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
+      res.setHeader('Content-Type', 'application/json')
+      try {
+        return res.end(JSON.stringify(trial()))
+      } catch {
+        return res.writeHead(503).end()
+      }
+    }
+  }
   if (house && req.headers.host === host + ':' + port && req.url === '/exhibit')
     return house.request(req, res)
   if (req.headers.host === host + ':' + port && req.url === '/living-hq.mp4' && req.method === 'GET') {
@@ -71,11 +103,12 @@ createServer(async (req, res) => {
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy':
         "default-src 'self'; connect-src " +
-        (house ? "'self'" : "'none'") +
+        (house || trial ? "'self'" : "'none'") +
         "; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     })
     if (type !== 'text/html') return res.end(raw)
     const html = raw.toString().replace('<html', '<html data-demo')
+    if (trial) return res.end(html.replace('data-rescue=""', 'data-rescue="' + project + '"'))
     const world = '<link rel="stylesheet" href="/voyage/voyage.css">' +
       '<script type="module" src="/voyage/launch.js"></script>'
     res.end(path === '/atelier/index.html' ? html.replace('</head>', world + '</head>') : html)
