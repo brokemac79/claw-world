@@ -4,6 +4,7 @@ import { sun } from '../../world/client/sim.js'
 import { neighbourhood } from '../../world/client/city.js'
 import { samples, lobby, greetings } from '../../world/client/lanterns.js'
 import { zones, reading, nextMorning, handoverText } from './time.js'
+import { makeTokyo, envelope } from './tokyo.js'
 
 const towns = places.flatMap(p => p.towns)
 const london = towns[0]
@@ -49,7 +50,9 @@ const frame = `
       <div class="vw-sentence" aria-live="polite"></div>
       <button class="vw-fly vw-hot"></button>
       <button class="vw-plan">Plan with OpenClaw</button>
+      <button class="vw-trace">07:49　Replay the Tokyo rescue →</button>
     </div>
+    <div class="vw-tokyo" hidden></div>
     <div class="vw-street" hidden>
       <div class="vw-over">Neighbourhood　/　Public lobby</div>
       <h2></h2>
@@ -75,7 +78,7 @@ const frame = `
     </div>
   </section>`
 
-export function createVoyage(trigger) {
+export function createVoyage(trigger, receiptPanel = null) {
   const ui = document.createElement('dialog')
   ui.className = 'voyage'
   ui.setAttribute('aria-label', 'Claw World atlas')
@@ -98,6 +101,7 @@ export function createVoyage(trigger) {
   let target = towns[6], mode = 'atlas', scene, neighbour, morning = false
   let time, flight, midpoint, view, motion, drag, hits = [], last = 0, loop = 0
   let manualPause = false, w, h, timer
+  let chapter = 0, sent = 0, fromHQ = false, opener
   const still = () => reduced.matches || manualPause
   const minute = () => Math.floor(Date.now() / 60000) * 60000
   const resetView = () => {
@@ -123,6 +127,26 @@ export function createVoyage(trigger) {
     invalidate()
   }
   const resize = new ResizeObserver(size)
+  // A live rehearsal supplies its own checks. Its map must never use the
+  // showroom's recorded sequence, even if the owner made the same repair.
+  const tokyo = (receiptPanel || makeTokyo)(find('.vw-tokyo'), {
+    frame(index, at, utc) {
+      chapter = index
+      sent = still() ? -Infinity : performance.now()
+      time = at
+      find('.vw-caption').textContent = utc + ' London　·　' + asClock(target.key, at).clock + ' Tokyo'
+      resetView()
+    },
+    visit: () => receiptPanel ? close() : find('.vw-fly').click(),
+  })
+  function replay(direct) {
+    fromHQ = direct
+    motion = null
+    show('tokyo')
+    choose(towns.find(t => t.name === 'Tokyo').key, true)
+    tokyo.start()
+  }
+  find('.vw-trace').onclick = () => replay(false)
 
   function updateTime() {
     const now = minute(), zone = zones[target.key]
@@ -161,11 +185,14 @@ export function createVoyage(trigger) {
   function show(next) {
     mode = next
     ui.dataset.view = mode
-    for (const id of ['atlas', 'street', 'request']) find('.vw-' + id).hidden = mode !== id
-    const home = trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
-    find('.vw-up').textContent = mode === 'atlas' ? '‹ ' + home : '‹ Atlas'
+    find('.vw-badge').textContent = receiptPanel ? 'Local rehearsal' :
+      mode === 'tokyo' ? 'Simulated replay' : 'Simulated'
+    for (const id of ['atlas', 'street', 'request', 'tokyo']) find('.vw-' + id).hidden = mode !== id
+    const home = receiptPanel ? 'HQ' : trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
+    find('.vw-up').textContent = mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? '‹ ' + home : '‹ Atlas'
     find('.vw-home').textContent = 'Return to ' + home + ' →'
-    canvas.setAttribute('aria-label', mode === 'street' ?
+    canvas.setAttribute('aria-label', mode === 'tokyo' ?
+      'Fictional release from London to Tokyo. Use the replay controls for each check.' : mode === 'street' ?
       'Street scene. Choose a fictional lobby in the directory or select a building.' :
       'Interactive globe. Drag to rotate or use the city selector.')
     find('.vw-console').scrollTop = 0
@@ -197,17 +224,24 @@ export function createVoyage(trigger) {
 
   function back() {
     const before = mode
+    if (mode === 'tokyo') {
+      if (tokyo.back()) return
+      if (fromHQ) return close()
+    }
     scene = neighbour = undefined
     show('atlas')
     choose(target.key, true)
-    find(before === 'request' ? '.vw-plan' : '.vw-fly').focus({ preventScroll: true })
+    find(before === 'tokyo' ? '.vw-trace' : before === 'request' ? '.vw-plan' : '.vw-fly')
+      .focus({ preventScroll: true })
   }
   function close() {
     if (ui.open) ui.close()
   }
-  function open() {
-    if (ui.open || document.querySelector('dialog[open]')) return
-    ui.showModal()
+  function open(caseOnly = false, source = trigger) {
+    if (!ui.open && document.querySelector('dialog[open]')) return
+    opener = source
+    if (!ui.open) ui.showModal()
+    clearInterval(timer)
     show('atlas')
     choose(target.key, true)
     size()
@@ -216,7 +250,8 @@ export function createVoyage(trigger) {
       if (mode === 'atlas' && !morning && !document.hidden && time !== minute()) updateTime()
     }, 10000)
     updateMotion()
-    find('.vw-up').focus({ preventScroll: true })
+    if (caseOnly || receiptPanel) replay(true)
+    else find('.vw-up').focus({ preventScroll: true })
   }
   ui.onclose = () => {
     clearInterval(timer)
@@ -224,8 +259,9 @@ export function createVoyage(trigger) {
     cancelAnimationFrame(loop)
     loop = 0
     scene = neighbour = motion = drag = undefined
-    if (trigger.isConnected) trigger.focus({ preventScroll: true })
-    if (location.hash === '#world') {
+    if (opener?.getClientRects().length) opener.focus({ preventScroll: true })
+    else if (trigger.isConnected) trigger.focus({ preventScroll: true })
+    if (['#world', '#tokyo'].includes(location.hash)) {
       try { history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
@@ -237,6 +273,7 @@ export function createVoyage(trigger) {
     }
   }
   function updateMotion() {
+    if (still() && mode === 'tokyo') sent = -Infinity
     pause.hidden = reduced.matches
     pause.setAttribute('aria-pressed', String(manualPause))
     pause.textContent = manualPause ? 'Play motion' : 'Pause motion'
@@ -324,10 +361,28 @@ export function createVoyage(trigger) {
         else c.lineTo(...v)
         start = false
       }
-      c.lineWidth = 2
-      c.strokeStyle = '#ffc583'
+      const replaying = mode === 'tokyo'
+      c.lineWidth = replaying ? 2.5 : 2
+      c.strokeStyle = replaying ? '#ffddac99' : '#ffc583'
+      if (replaying) c.setLineDash([5, 7])
       c.stroke()
-      const here = point((t * .19) % 1)
+      c.setLineDash([])
+      const elapsed = replaying && chapter === 2 ? (performance.now() - sent) / 2850 : 0
+      const position = ease(clamp(elapsed))
+      if (replaying && position > 0) {
+        c.beginPath()
+        let move = true
+        for (let i = 0; i <= 80; i++) {
+          const p = point(i * position / 80)
+          if (!p) { move = true; continue }
+          if (move) c.moveTo(...p)
+          else c.lineTo(...p)
+          move = false
+        }
+        c.strokeStyle = '#95fbda'
+        c.stroke()
+      }
+      const here = !replaying && point((t * .19) % 1)
       if (here) {
         halo(c, ...here, 17, '#ff8520')
         circle(c, ...here, 4, '#fff3da')
@@ -337,7 +392,7 @@ export function createVoyage(trigger) {
       for (const town of target === london ? [target] : [target, london]) {
         if (!visible(town.loc)) continue
         const [x, y] = proj(town.loc)
-        const hue = town === target ? '#ff8565' : '#ffda8b'
+        const hue = town === target ? (position === 1 ? '#81f4d1' : '#ff8565') : '#ffda8b'
         halo(c, x, y, 25, hue)
         circle(c, x, y, 7, '#0c1b26')
         circle(c, x, y, 5, hue)
@@ -358,6 +413,7 @@ export function createVoyage(trigger) {
         labels.push({ x: xx, y: yy, pad })
         hits.unshift({ x: xx, y: yy, key: town.key, pad })
       }
+      if (replaying) envelope(c, point, position, short ? .75 : 1.05, chapter, elapsed)
     })
   }
 
@@ -402,7 +458,7 @@ export function createVoyage(trigger) {
   }
 
   canvas.onpointerdown = e => {
-    if (drag || e.button !== 0 || mode === 'request') return
+    if (drag || e.button !== 0 || mode === 'request' || mode === 'tokyo') return
     motion = null
     drag = { x: e.clientX, y: e.clientY, view: view.slice(), id: e.pointerId }
     canvas.setPointerCapture(e.pointerId)

@@ -83,6 +83,35 @@ body {
   margin: 0 0 14px;
   color: var(--gold);
 }
+#flight { margin-bottom: 8px; width: 100% }
+#history { width: 100% }
+.flight-steps {
+  display: grid;
+  gap: 6px;
+  max-height: max(200px, 28dvh);
+  overflow: auto;
+  padding: 4px;
+}
+.flight-steps button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.flight-steps [aria-pressed=true] { color: #291603; background: #ffdfa9 }
+.flight-label {
+  color: var(--mint);
+  font: 700 14px Space;
+  margin: 16px 0 6px;
+}
+.flight-sha {
+  display: block;
+  font: 13px/1.45 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+  color: #d8e7f7;
+}
 .dispatch small {
   display: block;
   margin-top: 16px;

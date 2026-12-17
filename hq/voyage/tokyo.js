@@ -1,0 +1,220 @@
+import { trace } from './trace.js'
+
+// These are the three results of a fixed disposable exercise. Recalculate the
+// embedded files in the browser, never claim to read the offline agent's inbox.
+export async function verifyTrace(rows, digest = globalThis.crypto?.subtle) {
+  if (!digest) return 'unavailable'
+  try {
+    if (!Array.isArray(rows) || rows.length !== 3) return 'mismatch'
+    const encoder = new TextEncoder()
+    for (const [i, row] of rows.entries()) {
+      const bytes = new Uint8Array(await digest.digest('SHA-256', encoder.encode(row.file)))
+      const hash = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')
+      const passed = hash === rows[0].expectedSHA256
+      const delivered = row.desk === 'TYO' && passed
+      if (hash !== row.bundleSHA256 || row.expectedSHA256 !== rows[0].expectedSHA256 ||
+          passed !== (i > 0) || delivered !== (i === 2) ||
+          row.desk !== ['TYO', 'LON', 'TYO'][i] ||
+          row.build !== (passed ? 'passed' : 'failed') ||
+          row.tokyo !== (delivered ? 'received' : 'not-delivered') ||
+          row.inboxSHA256 !== (delivered ? hash : null)) return 'mismatch'
+    }
+    return 'match'
+  } catch {
+    return 'unavailable'
+  }
+}
+
+const request = 'From https://github.com/brokemac79/claw-world on main, follow RESCUE.md for the fictional Tokyo release. Show me Engineering before the repair. Why didn’t the 07:49 release get there? Fix only the disposable project. Check the build and local receipt separately, show me what changed and keep the original failure in history. No real jobs, private data, deployment or external delivery.'
+const times = trace.map(r => new Date(r.at).toISOString().slice(11, 16))
+const chapters = [
+  ['The 07:49 to Tokyo', 'Engineering stopped the release. Tokyo needed three lines. One was missing.', 'Compare the next build →'],
+  ['Right file. Wrong desk.', 'The rollback line fixed the build. This test routed it to London. Tokyo still had no receipt.', 'Follow the final check →'],
+  ['Received in Tokyo', 'The next check routed the same file to the local Tokyo inbox. Its bytes matched the approved release.', 'Explore Tokyo →'],
+]
+
+const ticket = `
+  <div class="tk-over">Fictional case replay</div>
+  <nav aria-label="Recorded checks" class="tk-tabs">
+    <button>07:49</button><button>08:13</button><button>08:14</button>
+  </nav>
+  <div class="tk-main">
+    <div aria-live="polite" aria-atomic="true">
+      <h2></h2><p class="tk-story"></p>
+    </div>
+    <div class="tk-paper">
+      <div class="tk-bill"><span>Release file</span><strong></strong></div>
+      <div class="tk-lines"></div>
+      <div class="tk-proof"><span>Build <b></b></span><span>Tokyo <b></b></span></div>
+    </div>
+    <button class="tk-hashes"></button>
+    <button class="vw-hot tk-next"></button>
+    <button class="tk-ask">Try with OpenClaw</button>
+  </div>
+  <div class="tk-detail" hidden>
+    <h2>File evidence</h2>
+    <p class="tk-result"></p>
+    <dl></dl>
+    <button class="tk-back">‹ Back to replay</button>
+  </div>
+  <div class="tk-agent" hidden>
+    <h2>Your agent’s turn</h2>
+    <p>Give your OpenClaw this request. It needs repo access, Node 24+ and npm on the same computer.</p>
+    <div class="tk-request" tabindex="0"></div>
+    <button class="vw-hot tk-copy">Copy request</button>
+    <button class="tk-back">‹ Back to replay</button>
+    <p class="vw-note" role="status"></p>
+  </div>
+  <p class="vw-note tk-note">Recorded checks · UTC · No external delivery</p>`
+
+export function makeTokyo(root, { frame, visit }) {
+  root.innerHTML = ticket
+  const find = s => root.querySelector(s)
+  const tabs = [...root.querySelectorAll('.tk-tabs button')]
+  const sections = ['main', 'detail', 'agent']
+  const next = find('.tk-next')
+  const hashButton = find('.tk-hashes')
+  const ask = find('.tk-ask')
+  const message = find('.tk-agent .vw-note')
+  const prompt = find('.tk-request')
+  const text = (tag, value) => {
+    const element = document.createElement(tag)
+    element.textContent = value
+    return element
+  }
+  let current = 0, pane, review = 'checking'
+  function attest() {
+    const lines = {
+      checking: 'Checking the embedded files…',
+      match: 'Your browser rechecked the embedded build files. The inbox hash comes from the recorded local check.',
+      unavailable: 'Recorded hashes only. This browser could not recheck the files.',
+      mismatch: 'File check failed. Do not rely on this copy of the replay.',
+    }
+    find('.tk-result').textContent = lines[review]
+    hashButton.textContent = review === 'mismatch' ? 'File check failed' :
+      'SHA-256　' + trace[current].bundleSHA256.slice(0, 12) + '…　↗'
+    hashButton.setAttribute('aria-label', 'Compare recorded SHA-256 hashes')
+    next.disabled = review === 'mismatch'
+  }
+  verifyTrace(trace).then(result => {
+    review = result
+    attest()
+    if (review === 'mismatch') section('detail')
+  })
+
+  function section(name, focus) {
+    pane = name
+    for (const id of sections) find('.tk-' + id).hidden = name !== id
+    message.textContent = ''
+    if (focus) focus.focus({ preventScroll: true })
+    root.parentElement.scrollTop = 0
+  }
+  function back() {
+    if (pane === 'main') return false
+    section('main', pane === 'detail' ? hashButton : ask)
+    return true
+  }
+  function select(index, focus = tabs[index]) {
+    current = index
+    const row = trace[index]
+    const [title, body, action] = chapters[index]
+    root.dataset.step = String(index)
+    tabs.forEach((button, i) => {
+      button.textContent = times[i]
+      button.setAttribute('aria-pressed', String(i === index))
+    })
+    find('.tk-main h2').textContent = title
+    find('.tk-story').textContent = body
+    find('.tk-bill strong').textContent = 'Desk  ' + row.desk
+    const expected = trace[2].file.trimEnd().split('\n')
+    const actual = row.file.trimEnd().split('\n')
+    find('.tk-lines').replaceChildren(...expected.map((line, i) => {
+      const missing = actual[i] !== line
+      const item = text('div', (missing ? '− ' : i === 2 ? '+ ' : '  ') + line)
+      if (missing) item.className = 'tk-missing'
+      else if (i === 2) item.className = 'tk-added'
+      if (missing) item.append(text('small', 'missing'))
+      return item
+    }))
+    const statuses = root.querySelectorAll('.tk-proof b')
+    statuses[0].textContent = row.build === 'passed' ? 'Passed' : 'Failed'
+    statuses[1].textContent = row.tokyo === 'received' ? 'Received' : 'No receipt'
+    statuses[0].classList.toggle('tk-ok', row.build === 'passed')
+    statuses[1].classList.toggle('tk-ok', row.tokyo === 'received')
+    const details = find('dl')
+    details.replaceChildren()
+    for (const [name, hash] of [
+      ['Approved file', row.expectedSHA256],
+      ['Built file', row.bundleSHA256],
+      ['Local Tokyo inbox', row.inboxSHA256],
+    ]) {
+      details.append(text('dt', name), text('dd', hash || 'No receipt'))
+    }
+    next.textContent = action
+    attest()
+    section(review === 'mismatch' ? 'detail' : 'main', focus)
+    frame(index, row.at, times[index])
+  }
+  tabs.forEach((b, i) => { b.onclick = () => select(i) })
+  next.onclick = () => current === trace.length - 1 ? visit() : select(current + 1, next)
+  ask.onclick = () => section('agent', find('.tk-copy'))
+  hashButton.onclick = () => section('detail', find('.tk-detail .tk-back'))
+  for (const b of root.querySelectorAll('.tk-back')) b.onclick = back
+  prompt.textContent = request
+  find('.tk-copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(request)
+      message.textContent = 'Copied. Paste it into your own OpenClaw chat.'
+    } catch {
+      prompt.focus()
+      const range = document.createRange()
+      range.selectNodeContents(prompt)
+      window.getSelection().removeAllRanges()
+      window.getSelection().addRange(range)
+      message.textContent = 'Request selected. Use your device’s Copy command.'
+    }
+  }
+  return { start: () => select(0), back }
+}
+
+// The destination changes only after the recorded inbox check. No message
+// moves on the first two legs. The arc represents the fictional journey.
+export function envelope(c, point, fraction, size, status, elapsed) {
+  const where = point(fraction)
+  if (!where) return
+  const [x, y] = where
+  const ink = ['#ff856a', '#ffd086', '#81f4d1'][status]
+  c.save()
+  c.translate(x, y)
+  c.scale(size, size)
+  if (status === 2 && elapsed >= 1 && elapsed < 1.42) {
+    const f = (elapsed - 1) / .42
+    c.globalAlpha = 1 - f
+    c.strokeStyle = ink
+    c.lineWidth = 2
+    c.beginPath()
+    c.arc(0, 0, 20 + 60 * f, 0, Math.PI * 2)
+    c.stroke()
+    c.globalAlpha = 1
+  }
+  c.shadowColor = ink
+  c.shadowBlur = 18
+  c.fillStyle = '#ffe2ac'
+  c.beginPath()
+  c.roundRect(-16, -11, 32, 22, 3)
+  c.fill()
+  c.shadowBlur = 0
+  c.lineWidth = 1.6
+  c.strokeStyle = '#704222'
+  c.stroke()
+  c.beginPath()
+  c.moveTo(-15, -9)
+  c.lineTo(0, 2)
+  c.lineTo(15, -9)
+  c.stroke()
+  c.fillStyle = '#be3c2c'
+  c.beginPath()
+  c.arc(0, 1, 3.7, 0, Math.PI * 2)
+  c.fill()
+  c.restore()
+}

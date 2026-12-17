@@ -26,6 +26,8 @@ Run the brief again. Use the same mode and port. Start with a gateway warning, t
 
 ## When the owner asks to see the whole World
 
+For a short example, give them the fictional showroom URL with `#tokyo`. The replay shows three recorded local checks and an animated receipt. It works offline in the film edition too. For an actual repair of the fictional release, follow [RESCUE.md](RESCUE.md) only when asked. The owner's own checks will appear under **Follow the receipt** after delivery is verified.
+
 Use the fictional showroom and give the owner the demo URL with `#world` for the interactive atlas, local times, streets and simulated lobbies. **Claw World** in the building also opens the atlas. The portable film edition includes this experience. The [96-second film](world/client/living-hq.mp4) plays locally.
 
 For a shared street with trial accounts, use `npm ci --ignore-scripts` at the repository root in a clean checkout, then run `npm run preview` in a separate managed terminal. Verify `http://127.0.0.1:18817/api/me` reports `mode=trial` before trying fictional data. The preview uses local D1 and may request public GitHub updates. **City Lights → Watch film** plays the new film. **Take the tour** launches the original interactive journey. Leave accounts, publication and the connector off unless requested.

@@ -7,20 +7,29 @@ button.append(badge.querySelector('img'), 'Claw World')
 button.setAttribute('aria-label', 'Explore Claw World')
 button.title = 'Explore the world and visit a neighbour'
 badge.replaceWith(button)
+const ticket = document.createElement('button')
+ticket.type = 'button'
+ticket.className = 'tokyo-key'
+ticket.textContent = '07:49　Tokyo rescue →'
+ticket.title = 'Replay a fictional OpenClaw rescue'
+document.getElementById('panorama').append(ticket)
 let journey
-async function explore() {
+async function explore(replay = false) {
   try {
     journey ??= (await import('./voyage.js')).createVoyage(button)
-    journey.open()
+    journey.open(replay, replay ? ticket : button)
   } catch (error) {
     button.title = 'The atlas could not open. Try again.'
     button.lastChild.textContent = 'Retry world'
     console.error(error)
   }
 }
-button.onclick = explore
-if (location.hash === '#world') explore()
-window.addEventListener('hashchange', () => {
+button.onclick = () => explore()
+ticket.onclick = () => explore(true)
+function route() {
   if (location.hash === '#world') explore()
+  else if (location.hash === '#tokyo') explore(true)
   else journey?.close()
-})
+}
+route()
+window.addEventListener('hashchange', route)

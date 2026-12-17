@@ -26,6 +26,8 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pic
 
 **Visit another city.** Open **Claw World** at the top left of HQ. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
 
+**[Follow the 07:49 to Tokyo](http://127.0.0.1:18818/#tokyo).** Look for **Tokyo rescue** in London or the atlas. See the missing line, a passing build at the wrong desk and a matching receipt. Tap the hash to inspect the recorded checks. The film edition includes this replay offline. It never changes a project. **Try with OpenClaw** gives you a request to run a fresh [local rehearsal](RESCUE.md).
+
 **[Take the morning rounds](http://127.0.0.1:18818/atelier#rounds).** In the building, choose **Morning rounds** or ask your OpenClaw for a guided handover. Follow the camera from a finished job to a waiting decision and the room that needs you most. Use **Play**, step with the arrow keys, or drag to look around. **Stay here** returns to current readings in that room. Choose **Activity** to check the evidence.
 
 **Give someone a room.** From inside Engineering, choose **Postcard**. The snow globe is an ordinary PNG that another copy of Claw World can turn back into an editable room. The recipient chooses **Edit HQ → ＋ Room → Open postcard** and reviews the design before adding it. [How postcards work](docs/POSTCARDS.md)

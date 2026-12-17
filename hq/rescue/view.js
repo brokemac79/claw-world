@@ -23,6 +23,8 @@ function button(parent, name, fn, cls) {
 let ledger = collect(),
   building,
   selected,
+  receipt,
+  routeMap,
   hold,
   revision = -1
 const stateName = (state) =>
@@ -64,6 +66,55 @@ function activity(room) {
 }
 el('history').onclick = () => activity(target)
 el('dismiss').onclick = () => el('records').close()
+
+// Built from this case's checked results, including unsuccessful attempts.
+// Neither the rehearsal handle nor its local paths cross into the map.
+function receiptPanel(root, { frame, visit }) {
+  function start() {
+    root.replaceChildren()
+    add(root, 'div', 'Fictional delivery · UTC', 'tk-over')
+    add(root, 'h2', 'The Tokyo receipt')
+    add(root, 'p', 'Every check from this rehearsal. Pick a time to replay the result.')
+    const steps = add(root, 'div', '', 'flight-steps')
+    const label = add(root, 'div', '', 'flight-label')
+    const hash = add(root, 'code', '', 'flight-sha')
+    const note = add(root, 'p', '', 'vw-note')
+    note.setAttribute('aria-live', 'polite')
+    for (const [n, e] of receipt.rows.entries()) {
+      const time = new Date(e.at).toISOString().slice(11, 16)
+      const stage = e.state === 'error' ? 0 : e.delivery === 'delivered' ? 2 : 1
+      const line = button(steps, '', () => {
+        for (const b of steps.children) b.setAttribute('aria-pressed', String(b === line))
+        label.textContent = ['No dispatch', 'Delivery missing', 'Approved · Built · Received'][stage]
+        hash.textContent = stage === 2 ? receipt.hash : ''
+        note.textContent = [
+          'The file failed the build check. There was no Tokyo receipt at this point.',
+          'The build passed. This check could not confirm a matching file in the local Tokyo inbox.',
+          'All three SHA-256 values matched. The Tokyo inbox is a local file. No external delivery.',
+        ][stage]
+        frame(stage, e.at, time)
+      })
+      add(line, 'span', time)
+      add(line, 'strong', ['Build failed', 'Passed · No receipt', 'Received locally'][stage])
+      if (n === receipt.rows.length - 1) {
+        line.click()
+        steps.scrollTop = steps.scrollHeight
+      }
+    }
+    button(root, 'Return to HQ', visit, 'vw-hot').focus({ preventScroll: true })
+  }
+  return { start, back: () => false }
+}
+el('flight').onclick = async () => {
+  try {
+    const { createVoyage } = await import('../voyage/voyage.js')
+    if (!receipt) return
+    routeMap ??= createVoyage(el('flight'), receiptPanel)
+    routeMap.open()
+  } catch {
+    el('flight').textContent = 'Retry the map'
+  }
+}
 function open(room) {
   building?.stop()
   building = visit({
@@ -104,6 +155,14 @@ function paint(result) {
   ledger = result?.ledger || collect()
   const r = result?.summary.rehearsal
   const passed = r?.build === 'passed'
+  // Only the original incident and this case's checks belong on the map.
+  // Earlier successful training runs are still available in Activity.
+  receipt = r?.closed ? {
+    hash: result.receiptSHA256,
+    rows: data(target).events.filter(e => e.id.startsWith('run:')).slice(0, r.checks + 1).reverse(),
+  } : null
+  el('flight').hidden = !receipt
+  if (!receipt) routeMap?.close()
   hold = r?.pending ? 'Awaiting check' : passed && !r.closed ? 'Delivery missing' : null
   el('build').textContent = r ? (passed ? 'Passed' : 'Failed') : 'Unknown'
   el('delivery').textContent = r ? (r.closed ? 'Received' : 'Not received') : 'Unknown'
