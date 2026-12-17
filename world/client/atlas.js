@@ -226,7 +226,7 @@ export function atlas(c, community=false){
    marks.push({p,x,y,home,on});hits.push({x,y,r:region?25:12,p})
   }
   fx?.({proj,visible,places,focus,amount})
-  if((!cinema||sky)&&(amount<.13||region)){
+  if(!sky?.hideLabels&&(!cinema||sky)&&(amount<.13||region)){
    marks.sort((a,b)=>Number(b.on)-Number(a.on)||Number(b.home)-Number(a.home))
    for(const {p,x,y,home,on} of marks){
     if(!region&&!on&&!home&&labels.length>=(small?3:6))continue

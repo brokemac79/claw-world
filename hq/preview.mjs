@@ -5,6 +5,11 @@ import { readFile, stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { assets } from './atelier/assets.mjs'
 const files = new Map(Object.keys(assets).map((k) => [k, k === '/atelier' ? '/atelier/index.html' : k]))
+// A finite list of public art and simulation modules. No Worker, API or account code.
+for (const name of ['atlas', 'geo', 'sim', 'city', 'sky', 'lanterns'])
+  files.set('/world/client/' + name + '.js', '/../world/client/' + name + '.js')
+for (const name of ['launch.js', 'voyage.js', 'time.js', 'voyage.css'])
+  files.set('/voyage/' + name, '/voyage/' + name)
 files.set('/', '/atelier/index.html')
 for (const name of ['dm-sans', 'space-grotesk'])
   files.set(
@@ -69,7 +74,11 @@ createServer(async (req, res) => {
         (house ? "'self'" : "'none'") +
         "; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     })
-    res.end(type === 'text/html' ? raw.toString().replace('<html', '<html data-demo') : raw)
+    if (type !== 'text/html') return res.end(raw)
+    const html = raw.toString().replace('<html', '<html data-demo')
+    const world = '<link rel="stylesheet" href="/voyage/voyage.css">' +
+      '<script type="module" src="/voyage/launch.js"></script>'
+    res.end(path === '/atelier/index.html' ? html.replace('</head>', world + '</head>') : html)
   } catch {
     res.writeHead(404).end()
   }

@@ -1,0 +1,439 @@
+import { atlas, places, clamp, halo, circle, pill } from '../../world/client/atlas.js'
+import { geoInterpolate } from '../../world/client/geo.js'
+import { sun } from '../../world/client/sim.js'
+import { neighbourhood } from '../../world/client/city.js'
+import { samples, lobby, greetings } from '../../world/client/lanterns.js'
+import { zones, reading, nextMorning, handoverText } from './time.js'
+
+const towns = places.flatMap(p => p.towns)
+const london = towns[0]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const ease = x => x * x * (3 - 2 * x)
+const delta = (a, b) => ((b - a + 540) % 360 + 360) % 360 - 180
+const asClock = (key, when) => reading(zones[key], when)
+const dotData = places.map(() => ({ count: 0 }))
+
+// All markup is constant. Towns, times and the copyable request use text nodes.
+const frame = `
+  <div class="vw-bar">
+    <button class="vw-up">‹ London HQ</button>
+    <span class="vw-logo">Claw World</span>
+    <span class="vw-badge">Simulated</span>
+    <button class="vw-pause" aria-pressed="false">Pause motion</button>
+  </div>
+  <div class="vw-scene">
+    <canvas aria-label="Interactive globe. Drag to rotate or use the city selector."></canvas>
+    <div class="vw-glass">
+      <button class="vw-centre" title="Re-centre view" aria-label="Re-centre view">◎</button>
+      <div class="vw-caption"></div>
+    </div>
+  </div>
+  <section class="vw-console" aria-label="Journey">
+    <div class="vw-atlas">
+      <div class="vw-over">World atlas　/　54 cities</div>
+      <div class="vw-picker">
+        <select aria-label="Destination city"></select>
+        <button class="vw-prev" aria-label="Previous destination">‹</button>
+        <button class="vw-next" aria-label="Next destination">›</button>
+      </div>
+      <div class="vw-country"></div>
+      <div class="vw-times">
+        <div><span>London</span><strong></strong><small></small></div>
+        <b aria-hidden="true">⟶</b>
+        <div><span></span><strong></strong><small></small></div>
+      </div>
+      <div class="vw-when" role="group" aria-label="Preview time">
+        <button aria-pressed="true">Now</button>
+        <button aria-pressed="false">Next 9 am there</button>
+      </div>
+      <div class="vw-sentence" aria-live="polite"></div>
+      <button class="vw-fly vw-hot"></button>
+      <button class="vw-plan">Plan with OpenClaw</button>
+    </div>
+    <div class="vw-street" hidden>
+      <div class="vw-over">Neighbourhood　/　Public lobby</div>
+      <h2></h2>
+      <div class="vw-door"></div>
+      <div class="vw-who"></div>
+      <p class="vw-welcome"></p>
+      <div class="vw-neighbours">
+        <button aria-label="Previous neighbour">‹</button>
+        <select aria-label="Visit a fictional neighbour"></select>
+        <button aria-label="Next neighbour">›</button>
+      </div>
+      <button class="vw-home vw-hot">Return to London HQ →</button>
+      <p class="vw-note">Fictional neighbours. Visitors see a lobby. Your rooms and job history stay local.</p>
+    </div>
+    <div class="vw-request" hidden>
+      <div class="vw-over">Morning handover</div>
+      <h2>Ask OpenClaw</h2>
+      <p>Preview the plan with your agent. Nothing is scheduled or sent by this page.</p>
+      <textarea aria-label="Handover request" readonly spellcheck="false"></textarea>
+      <button class="vw-copy vw-hot">Copy request</button>
+      <p role="status" class="vw-note"></p>
+      <button class="vw-back">Back to the globe</button>
+    </div>
+  </section>`
+
+export function createVoyage(trigger) {
+  const ui = document.createElement('dialog')
+  ui.className = 'voyage'
+  ui.setAttribute('aria-label', 'Claw World atlas')
+  ui.innerHTML = frame
+  document.body.append(ui)
+  const find = s => ui.querySelector(s)
+  const canvas = find('canvas')
+  const c = canvas.getContext('2d', { alpha: false })
+  const earth = atlas(c)
+  const select = find('.vw-picker select')
+  for (const country of places) {
+    const group = document.createElement('optgroup')
+    group.label = country.name
+    for (const town of country.towns) group.append(new Option(town.name, town.key))
+    select.append(group)
+  }
+  const people = find('.vw-neighbours select')
+  const timeButtons = [...ui.querySelectorAll('.vw-when button')]
+  const pause = find('.vw-pause')
+  let target = towns[6], mode = 'atlas', scene, neighbour, morning = false
+  let time, flight, midpoint, view, motion, drag, hits = [], last = 0, loop = 0
+  let manualPause = false, w, h, timer
+  const still = () => reduced.matches || manualPause
+  const minute = () => Math.floor(Date.now() / 60000) * 60000
+  const resetView = () => {
+    if (mode === 'street') {
+      const door = scene.tiles.find(tile => tile.resident === neighbour)
+      view = [door.x, door.y - 50]
+    } else view = [...midpoint]
+    motion = drag = null
+    invalidate()
+  }
+  function invalidate() {
+    last = 0
+    if (!loop && ui.open && !document.hidden) loop = requestAnimationFrame(draw)
+  }
+  function size() {
+    const scale = Math.min(devicePixelRatio, 1.65)
+    w = canvas.clientWidth
+    h = canvas.clientHeight
+    if (!w || !h) return
+    canvas.width = Math.round(w * scale)
+    canvas.height = Math.round(h * scale)
+    c.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0)
+    invalidate()
+  }
+  const resize = new ResizeObserver(size)
+
+  function updateTime() {
+    const now = minute(), zone = zones[target.key]
+    // Freeze a planned moment until the visitor changes it. Never silently roll a copied plan.
+    time = morning ? nextMorning(zone, now) : now
+    const home = asClock(0, time), away = asClock(target.key, time)
+    const pair = ui.querySelectorAll('.vw-times div')
+    for (const [side, town, value] of [[pair[0], london, home], [pair[1], target, away]]) {
+      side.querySelector('span').textContent = town.name
+      side.querySelector('strong').textContent = value.clock
+      side.querySelector('small').textContent = value.date
+    }
+    const next = asClock(0, nextMorning(zone, now))
+    find('.vw-sentence').textContent = '9 am in ' + target.name + ' falls at ' + next.clock +
+      ' in London on ' + next.date + '.'
+    find('.vw-caption').textContent = mode === 'street' ? 'Select a building or drag to explore' :
+      (morning ? 'Next 9 am' : 'Now') + '　·　' + new Date(time).toISOString().slice(11, 16) + ' UTC'
+    timeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === Number(morning))))
+    invalidate()
+  }
+
+  function choose(key, snap = false) {
+    target = towns[(key + towns.length) % towns.length]
+    select.value = target.key
+    find('.vw-country').textContent = places[target.country].name + '　·　' + zones[target.key].replaceAll('_', ' ')
+    find('.vw-fly').textContent = 'Visit ' + target.name + '　→'
+    flight = geoInterpolate(london.loc, target.loc)
+    midpoint = flight(.5)
+    // Look up at the route from slightly south of its midpoint. Keep both endpoints visible.
+    midpoint[1] -= Math.max(0, Math.min(23, 80 - flight.distance * 90 / Math.PI))
+    if (snap || still() || !view) resetView()
+    else motion = { from: view.slice(), to: midpoint, start: performance.now(), duration: 650 }
+    updateTime()
+  }
+
+  function show(next) {
+    mode = next
+    ui.dataset.view = mode
+    for (const id of ['atlas', 'street', 'request']) find('.vw-' + id).hidden = mode !== id
+    const home = trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
+    find('.vw-up').textContent = mode === 'atlas' ? '‹ ' + home : '‹ Atlas'
+    find('.vw-home').textContent = 'Return to ' + home + ' →'
+    canvas.setAttribute('aria-label', mode === 'street' ?
+      'Street scene. Choose a fictional lobby in the directory or select a building.' :
+      'Interactive globe. Drag to rotate or use the city selector.')
+    find('.vw-console').scrollTop = 0
+    drag = null
+    hits = []
+    invalidate()
+  }
+
+  function visit(slot) {
+    const count = people.options.length
+    people.selectedIndex = (slot + count) % count
+    neighbour = scene.tiles.find(t => t.resident?.slot === people.selectedIndex).resident
+    find('.vw-door').replaceChildren(lobby(neighbour))
+    find('.vw-who').textContent = neighbour.alias
+    find('.vw-welcome').textContent = '“' + greetings[neighbour.greeting] + '”'
+    resetView()
+  }
+
+  function street() {
+    const residents = samples(target.key)
+    scene = neighbourhood(target, residents)
+    show('street')
+    people.replaceChildren(...residents.map(r => new Option(r.alias, r.slot)))
+    find('.vw-street h2').textContent = target.name
+    find('.vw-caption').textContent = 'Select a building or drag to explore'
+    visit(target.key % residents.length)
+    find('.vw-up').focus({ preventScroll: true })
+  }
+
+  function back() {
+    const before = mode
+    scene = neighbour = undefined
+    show('atlas')
+    choose(target.key, true)
+    find(before === 'request' ? '.vw-plan' : '.vw-fly').focus({ preventScroll: true })
+  }
+  function close() {
+    if (ui.open) ui.close()
+  }
+  function open() {
+    if (ui.open || document.querySelector('dialog[open]')) return
+    ui.showModal()
+    show('atlas')
+    choose(target.key, true)
+    size()
+    resize.observe(canvas)
+    timer = setInterval(() => {
+      if (mode === 'atlas' && !morning && !document.hidden && time !== minute()) updateTime()
+    }, 10000)
+    updateMotion()
+    find('.vw-up').focus({ preventScroll: true })
+  }
+  ui.onclose = () => {
+    clearInterval(timer)
+    resize.disconnect()
+    cancelAnimationFrame(loop)
+    loop = 0
+    scene = neighbour = motion = drag = undefined
+    if (trigger.isConnected) trigger.focus({ preventScroll: true })
+    if (location.hash === '#world') {
+      try { history.replaceState(null, '', location.pathname + location.search) } catch {}
+    }
+  }
+  ui.oncancel = e => {
+    if (mode !== 'atlas' || motion?.fly) {
+      e.preventDefault()
+      if (motion?.fly) resetView()
+      else back()
+    }
+  }
+  function updateMotion() {
+    pause.hidden = reduced.matches
+    pause.setAttribute('aria-pressed', String(manualPause))
+    pause.textContent = manualPause ? 'Play motion' : 'Pause motion'
+    if (still() && motion) {
+      if (motion.fly) street()
+      else resetView()
+    }
+    invalidate()
+  }
+  pause.onclick = () => { manualPause = !manualPause; updateMotion() }
+  reduced.addEventListener('change', updateMotion)
+  document.addEventListener('visibilitychange', () => {
+    if (!ui.open || document.hidden) return
+    if (mode === 'atlas' && !morning) updateTime()
+    invalidate()
+  })
+  find('.vw-up').onclick = () => mode === 'atlas' ? close() : back()
+  find('.vw-home').onclick = close
+  find('.vw-centre').onclick = resetView
+  find('.vw-prev').onclick = () => choose(target.key - 1)
+  find('.vw-next').onclick = () => choose(target.key + 1)
+  select.onchange = () => choose(Number(select.value))
+  people.onchange = () => visit(people.selectedIndex)
+  find('.vw-neighbours button:first-child').onclick = () => visit(people.selectedIndex - 1)
+  find('.vw-neighbours button:last-child').onclick = () => visit(people.selectedIndex + 1)
+  timeButtons.forEach((b, i) => b.onclick = () => { morning = Boolean(i); updateTime() })
+  find('.vw-fly').onclick = () => {
+    if (still()) return street()
+    motion = { from: view.slice(), to: target.loc, start: performance.now(), duration: 1150, fly: true }
+    invalidate()
+  }
+  find('.vw-plan').onclick = () => {
+    motion = null
+    morning = true
+    updateTime()
+    show('request')
+    find('textarea').value = handoverText(target, time)
+    find('.vw-request .vw-note').textContent = 'Paste this into your own OpenClaw chat.'
+    find('.vw-copy').focus({ preventScroll: true })
+  }
+  find('.vw-back').onclick = back
+  find('.vw-copy').onclick = async () => {
+    const input = find('textarea')
+    const message = find('.vw-request .vw-note')
+    if (time <= Date.now()) {
+      message.textContent = 'This time has passed. Go back to refresh the plan.'
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(input.value)
+      message.textContent = 'Copied. You decide where to paste it.'
+    } catch {
+      input.focus()
+      input.select()
+      message.textContent = 'Text selected. Use your device’s Copy command.'
+    }
+  }
+
+  function globe(t, zoom) {
+    const [lon, lat] = view
+    const sky = { sun: sun(time), data: dotData, layer: 0, tint: '#ffcc80', hideLabels: true }
+    const short = w < 560
+    earth.draw(w, h, t, lon, lat, target.country, zoom, null, short, true, sky)
+    hits = []
+    earth.overlay(({ proj, visible }) => {
+      for (const p of places) {
+        if (!visible(p.loc)) continue
+        const [x, y] = proj(p.loc)
+        circle(c, x, y, 2.8, '#ffe1a3')
+        hits.push({ x, y, key: p.towns[0].key })
+      }
+      const point = f => {
+        const loc = flight(f)
+        if (!visible(loc)) return null
+        const [x, y] = proj(loc)
+        const factor = 1 + Math.sin(f * Math.PI) * Math.min(.22, flight.distance * .13)
+        return [w / 2 + (x - w / 2) * factor, h / 2 + (y - h / 2) * factor]
+      }
+      c.beginPath()
+      let start = true
+      for (let i = 0; i <= 80; i++) {
+        const v = point(i / 80)
+        if (!v) { start = true; continue }
+        if (start) c.moveTo(...v)
+        else c.lineTo(...v)
+        start = false
+      }
+      c.lineWidth = 2
+      c.strokeStyle = '#ffc583'
+      c.stroke()
+      const here = point((t * .19) % 1)
+      if (here) {
+        halo(c, ...here, 17, '#ff8520')
+        circle(c, ...here, 4, '#fff3da')
+      }
+      if (zoom > .18) return
+      const labels = []
+      for (const town of target === london ? [target] : [target, london]) {
+        if (!visible(town.loc)) continue
+        const [x, y] = proj(town.loc)
+        const hue = town === target ? '#ff8565' : '#ffda8b'
+        halo(c, x, y, 25, hue)
+        circle(c, x, y, 7, '#0c1b26')
+        circle(c, x, y, 5, hue)
+        const size = short ? 12 : 14
+        c.font = 'bold ' + size + 'px DM'
+        const pad = c.measureText(town.name).width / 2 + 14
+        const xx = clamp(x, pad + 6, w - pad - 6)
+        const yy = [y - 34, y + 35, y + 68, y - 68].find(v => v > 18 && v < h - 43 &&
+          labels.every(label => Math.abs(label.y - v) > 33 || Math.abs(label.x - xx) > pad + label.pad))
+        if (!yy) continue
+        c.lineWidth = 1
+        c.strokeStyle = hue
+        c.beginPath()
+        c.moveTo(x, y)
+        c.lineTo(xx, yy)
+        c.stroke()
+        pill(c, xx, yy, town.name, town === target ? 'home' : 'hot', size)
+        labels.push({ x: xx, y: yy, pad })
+        hits.unshift({ x: xx, y: yy, key: town.key, pad })
+      }
+    })
+  }
+
+  function block(t) {
+    const z = clamp(Math.min(w / 660, h / 460), .52, 1.65)
+    const camera = { x: view[0], y: view[1], k: z / clamp(w / 580, .68, 1) }
+    const selected = scene.tiles.find(p => p.resident === neighbour)
+    hits = scene.draw(c, w, h, t, camera, null, selected, true, { time, quiet: true, clean: true })
+      .filter(v => v.p.resident)
+    const hit = hits.find(v => v.p === selected)
+    if (!hit) return
+    const x = hit.x, y = hit.y - hit.h / 2
+    halo(c, x, y, 36, '#ffa45c', .75)
+    circle(c, x, y, 5, '#ffe4a1')
+    if (x < 0 || x > w || y < 14 || y > h) return
+    const xx = clamp(x, 68, w - 68), yy = Math.max(y - 24, 18)
+    pill(c, xx, yy, neighbour.alias, 'hot', w < 520 ? 11 : 14)
+  }
+
+  function draw(ms) {
+    loop = 0
+    if (!ui.open || document.hidden || !w || !h) return
+    if (!still() && !drag && !motion && ms - last < 65 && last) {
+      loop = requestAnimationFrame(draw)
+      return
+    }
+    last = ms
+    const t = still() ? 2 : ms / 1000
+    let zoom = 0
+    if (motion) {
+      const k = clamp((ms - motion.start) / motion.duration)
+      view = motion.from.map((v, i) => v + ease(k) * (i ? motion.to[i] - v : delta(v, motion.to[i])))
+      if (motion.fly) zoom = ease(clamp((k - .38) / .62)) * .92
+      if (k === 1) {
+        if (motion.fly) street()
+        motion = null
+      }
+    }
+    if (mode === 'street') block(t)
+    else globe(t, zoom)
+    if (!still() && !loop) loop = requestAnimationFrame(draw)
+  }
+
+  canvas.onpointerdown = e => {
+    if (drag || e.button !== 0 || mode === 'request') return
+    motion = null
+    drag = { x: e.clientX, y: e.clientY, view: view.slice(), id: e.pointerId }
+    canvas.setPointerCapture(e.pointerId)
+  }
+  canvas.onpointermove = e => {
+    if (!drag || e.pointerId !== drag.id) return
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return
+    drag.moved = true
+    const [x, y] = drag.view
+    if (mode === 'street') {
+      const scale = clamp(Math.min(w / 660, h / 460), .52, 1.65)
+      view = [clamp(x - dx / scale, -470, 470), clamp(y - dy / scale, -340, 270)]
+    } else view = [(x - 175 * dx / w) % 360, clamp(y + 155 * dy / h, -78, 78)]
+    invalidate()
+  }
+  canvas.onpointerup = e => {
+    if (!drag || e.pointerId !== drag.id) return
+    const click = !drag.moved
+    drag = null
+    if (!click) return
+    const x = e.offsetX, y = e.offsetY
+    if (mode === 'street') {
+      const hit = hits.find(v => Math.abs(x - v.x) < v.w / 2 && Math.abs(y - v.y) < v.h / 2)
+      if (hit) visit(hit.p.resident.slot)
+    } else {
+      const hit = hits.find(v => v.pad ? Math.abs(x - v.x) < v.pad && Math.abs(y - v.y) < 17 :
+        Math.hypot(x - v.x, y - v.y) < 17)
+      if (hit) choose(hit.key)
+    }
+  }
+  canvas.onpointercancel = canvas.onlostpointercapture = () => { drag = null }
+  return { open, close }
+}

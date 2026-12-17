@@ -1,0 +1,231 @@
+/* World edition only. The building keeps its original camera, lights and film control. */
+.arrival .voyage-link {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff4df;
+  white-space: nowrap;
+}
+.arrival .voyage-link::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid var(--mint);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+.arrival .voyage-link:hover { color: var(--mint) }
+.voyage {
+  --ink: #040910;
+  --warm: #ff8765;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  border: none;
+  padding: 0;
+  color: #fff6e9;
+  background: var(--ink);
+  overflow: hidden;
+}
+.voyage[open] {
+  display: grid;
+  grid-template-columns: clamp(340px, 33%, 476px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.vw-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 18px;
+  padding: 13px clamp(16px, 3vw, 52px);
+  border-bottom: 1px solid #ffffff1f;
+  align-items: center;
+  background: #08121f;
+}
+.vw-bar button, .vw-centre { background: #101e2c; border-color: #304351; font-size: 14px }
+.vw-logo { font: 700 21px Space; letter-spacing: -.6px }
+.vw-badge { margin-left: auto; color: #ffcf87; font-size: 13px }
+.vw-badge::before { content: '●'; margin-right: 7px; text-shadow: 0 0 10px #ffbb67 }
+.vw-scene {
+  grid-area: 2 / 2;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.vw-scene canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.vw-scene canvas:active { cursor: grabbing }
+.vw-glass {
+  position: absolute;
+  bottom: 14px;
+  left: 15px;
+  right: 15px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vw-centre {
+  pointer-events: auto;
+  padding: 0;
+  height: 40px;
+  width: 40px;
+  font-size: 24px;
+  border-radius: 50%;
+}
+.vw-caption { font-size: 13px; color: #c9daea; background: #040d18d4; padding: 6px 10px; border-radius: 7px }
+.vw-console {
+  grid-area: 2 / 1;
+  display: flex;
+  min-height: 0;
+  padding: clamp(20px, 3vw, 46px);
+  background: radial-gradient(110% 78% at 5% 12%, #163249 0%, #0a1828 58%, #081320 100%);
+  box-shadow: 12px 0 50px #03070c66;
+  border-right: 1px solid #90c6d12b;
+  overflow: auto;
+  z-index: 1;
+}
+.vw-console > div { margin: auto 0; width: 100%; min-width: 0 }
+.vw-over {
+  color: var(--mint);
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+.vw-picker, .vw-neighbours { display: flex; align-items: center; gap: 7px }
+.vw-picker select, .vw-console h2 {
+  color: #fff4df;
+  margin: 0;
+  font: 700 clamp(24px, 2.8vw, 44px)/1.25 Space;
+  letter-spacing: -1.2px;
+  border: none;
+  padding: 0;
+  background-color: transparent;
+}
+.vw-picker select {
+  cursor: pointer;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  field-sizing: fixed;
+  max-width: 100%;
+}
+.voyage :is(option, optgroup) { background: #102439; color: #f0f5f7; font: 16px DM }
+.vw-picker button, .vw-neighbours button {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  font: 700 22px Space;
+  padding: 0;
+}
+.vw-country { color: #bfcede; font-size: 13px; margin: 7px 0 0 }
+.vw-times {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border-top: 1px solid #ccedff2b;
+  margin: clamp(16px, 4vh, 42px) 0 15px;
+  padding-top: clamp(14px, 3.5vh, 32px);
+  gap: 10px;
+}
+.vw-times div { min-width: 0 }
+.vw-times div:last-of-type { text-align: right }
+.vw-times div:last-of-type strong { color: #ffcb8b }
+.vw-times span { font-weight: 700; display: block }
+.vw-times small { font-size: 13px; color: #bed0de }
+.vw-times strong { display: block; font: 700 clamp(26px, 2.65vw, 40px)/1.27 Space; letter-spacing: -1px; font-variant-numeric: tabular-nums }
+.vw-times b { color: #87adbf; font-size: 24px; font-weight: 400 }
+.vw-when { display: flex; background: #030c17; border-radius: 9px; padding: 4px; gap: 3px }
+.vw-when button { background: transparent; font-size: 14px; padding: 8px; border: 0; flex: 1 0 auto; color: #c2d6e5 }
+.vw-when [aria-pressed=true] { background: #20444a; color: #9dfadd; border-radius: 6px }
+.vw-sentence, .vw-console p { font-size: 15px; color: #c9d5e4; margin: 14px 0 20px; line-height: 1.45 }
+.vw-sentence { min-height: 2.9em }
+.voyage .vw-hot, .vw-plan, .vw-back {
+  display: block;
+  font-weight: 750;
+  font-size: 16px;
+  margin-top: 10px;
+  width: 100%;
+  padding: 13px 10px;
+}
+.voyage .vw-hot { color: #20100a; background: var(--warm); border: 0 }
+.voyage .vw-hot:hover { background: #ffa27c }
+.vw-console .vw-note { font-size: 13px; color: #a4bccf; margin: 13px 0 0 }
+.vw-door canvas { display: block; width: 100%; background: #040a13; border-radius: 14px; border: 1px solid #ffc18875; margin: 16px 0 }
+.vw-who { font: 700 22px Space; color: #ffcd91 }
+.vw-console .vw-welcome { margin: 4px 0 16px }
+.vw-neighbours select { width: 100%; min-width: 0 }
+.vw-request textarea { width: 100%; font: 14px/1.45 DM; resize: vertical; height: clamp(144px, 34vh, 326px); color: #e7f0fa; background: #071322; border-color: #324a60 }
+.voyage[data-view=request] canvas { cursor: default }
+@media (max-width: 945px) {
+  .arrival:has(.voyage-link) #address { display: none }
+}
+@media (max-width: 690px) {
+  #panorama .arrival .voyage-link { padding: 0; font-size: 17px; justify-self: start; min-height: 26px }
+  .vw-logo { display: none }
+  .vw-bar { padding: 8px 10px; gap: 8px }
+  .vw-badge { font-size: 11px }
+  .vw-bar button { font-size: 12px; padding: 8px }
+}
+@media (max-width: 740px) and (orientation: portrait), (max-width: 540px) {
+  .voyage[open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(142px, 1fr) auto;
+    overflow-y: auto;
+  }
+  .vw-scene { grid-area: 2 / 1 }
+  .vw-glass { bottom: 4px; left: 9px; right: 9px }
+  .vw-centre { height: 34px; width: 34px; font-size: 20px }
+  .vw-caption { font-size: 11px }
+  .vw-console {
+    grid-area: 3 / 1;
+    align-self: end;
+    padding: 14px 18px max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid #64a1ae57;
+    border-right: none;
+    max-height: 62dvh;
+  }
+  .vw-console > div { max-width: 510px; margin: 0 auto }
+  .vw-over { font-size: 10px; margin-bottom: 3px }
+  .vw-picker select, .vw-console h2 { font-size: 26px }
+  .vw-country { margin-top: 0; font-size: 12px }
+  .vw-times { margin: 10px 0; padding-top: 8px }
+  .vw-times span, .vw-times small { font-size: 12px }
+  .vw-times strong { font-size: 24px }
+  .vw-times b { font-size: 19px }
+  .vw-sentence { margin: 8px 0; font-size: 13px; min-height: 0 }
+  .vw-when button { font-size: 13px; padding: 6px }
+  .voyage .vw-hot, .vw-plan, .vw-back { font-size: 14px; padding: 10px 6px; margin-top: 8px }
+  .vw-door canvas { width: auto; height: min(16vh, 130px); max-width: 100%; margin: 8px auto }
+  .vw-console .vw-welcome { margin: 3px 0 10px; font-size: 14px }
+  .vw-who { font-size: 17px }
+  .vw-console .vw-note { font-size: 12px; margin: 8px 0 0 }
+  .vw-request textarea { height: 24dvh }
+  .vw-request p { margin: 8px 0 12px; font-size: 13px }
+}
+@media (max-width: 740px) and (orientation: landscape) and (min-width: 541px) {
+  .voyage[open] { grid-template-columns: 290px minmax(0, 1fr) }
+  .vw-console { padding: 15px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voyage *, .voyage-link { transition: none }
+}
+@media (max-width: 540px) and (max-height: 620px) {
+  .vw-console { padding: 10px 14px; max-height: 65dvh }
+  .vw-country { display: none }
+  .vw-picker select, .vw-console h2 { font-size: 22px }
+  .vw-times { margin: 6px 0; padding-top: 5px }
+  .vw-times strong { font-size: 21px }
+  .vw-over { font-size: 9px; margin: 0 }
+  .vw-sentence { margin: 5px 0; font-size: 12px }
+  .voyage .vw-hot, .vw-plan, .vw-back { padding: 8px; margin-top: 6px }
+}

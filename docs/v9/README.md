@@ -25,8 +25,32 @@ npm --prefix hq ci --ignore-scripts
 * **Standalone showroom with the film.** Run `node scripts/showroom.mjs --film`
   and open **screens/Claw-World.html**. Choose **Film · 1:36** at the bottom
   left of the building to watch *A Night in the City*. Close the film to
-  explore London HQ. The atlas and shared street appear in the film. To visit
-  them interactively, see the [local World guide](../../OPERATIONS.md).
+  explore London HQ. The **Claw World** menu opens the interactive atlas.
+  For accounts and shared streets, see the [local World guide](../../OPERATIONS.md).
+
+### A morning in another city
+
+Use the **Claw World** menu at the top left of London HQ, or open the
+[local atlas](http://127.0.0.1:18818/atelier#world) while the demo is running.
+Pick one of 54 destinations. Drag to rotate the globe, or use the city selector
+and previous and next buttons. Choose **Next 9 am there** to see the same
+instant on both clocks. The globe shows approximate daylight. The clocks
+use your device's time and time zone database, including daylight saving.
+London is the starting point. The page never requests a location.
+
+* **Visit Tokyo** takes you down to a street. Select a tower or choose a
+  neighbour from the list. Each lobby is fictional. **Atlas** returns to the
+  globe. **London HQ** takes you back inside your building.
+* **Plan with OpenClaw** creates a plain text request for a simulated
+  handover. Read it, copy it if you want and paste it into your own agent.
+  The page never sends anything or creates a schedule. An agent needs access
+  to the project to run the brief. The page does not read the brief itself.
+* **Escape** returns one level. Motion can be paused and the atlas respects
+  the browser's reduced motion setting.
+
+To repeat the browser check, build with `--film` and run `python test/voyage.py`
+with Playwright and Chromium. This tests the local server and the standalone file.
+Run `node --test test/voyage.test.mjs` for the clock checks.
 
 Use a **fresh browser profile** to see the first visit. A saved layout
 opens in the editor as before: choose **Building** to see *that* layout.

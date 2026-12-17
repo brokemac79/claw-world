@@ -1,5 +1,5 @@
 // Build once on Node 24; the resulting file runs in a browser without a server.
-// No recursive file copying, server inputs, local layout, private API or World.
+// The film edition includes the public atlas and fictional neighbours. No server or owner inputs.
 import { build } from 'esbuild'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -17,7 +17,10 @@ for (const path of [
   art[path] = await uri('hq' + path, 'image/webp')
 art['/loft/mark.svg'] = await uri('hq/loft/mark.svg', 'image/svg+xml')
 const { outputFiles } = await build({
-  entryPoints: ['hq/atelier/app.js'],
+  stdin: {
+    contents: "import './hq/atelier/app.js';" + (withFilm ? "import './hq/voyage/launch.js';" : ''),
+    resolveDir: resolve('.'),
+  },
   bundle: true,
   write: false,
   platform: 'browser',
@@ -47,6 +50,10 @@ let css = (await read('hq/atelier/style.css')).replaceAll(
   art['/atelier/windows.webp'],
 )
 const credits = [await read('LICENSE'), await read('hq/node_modules/three/LICENSE')]
+if (withFilm) {
+  css += '\n' + await read('hq/voyage/voyage.css')
+  credits.push(await read('world/client/credits.txt'))
+}
 for (const name of ['space-grotesk', 'dm-sans']) {
   const dir = 'hq/node_modules/@fontsource-variable/' + name
   const font = await uri(dir + '/files/' + name + '-latin-wght-normal.woff2', 'font/woff2')
