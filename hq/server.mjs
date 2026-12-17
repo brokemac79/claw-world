@@ -72,14 +72,29 @@ if(process.env.HQ_ARCHIVE_DIR){
  setTimeout(weeklyArchive,18000).unref()
  setInterval(weeklyArchive,6*3600000).unref()
 }
+// Missing pagination fields are normal on older CLIs. A full first page
+// satisfies the bounded runs request, not the unbounded schedule inventory.
+const runLimit=100
+function partialPage(page,count,bound){
+ const {offset,total,hasMore,nextOffset}=page
+ if(page.partial===true||page.truncated===true||page.complete===false||
+    (offset!==undefined&&offset!==0)||
+    (total!==undefined&&(!Number.isSafeInteger(total)||total<count))||
+    (hasMore!==undefined&&typeof hasMore!=='boolean')||
+    (nextOffset!=null&&(nextOffset!==count||!count)))return true
+ const more=hasMore===true||total>count||nextOffset!=null
+ if(!more)return false
+ return count!==bound||hasMore===false||total===count
+}
 async function sample(){
 try{
-const [h,j,r]=await Promise.all([health(),cli('cron','list'),cli('cron','runs','--all','--limit','100')])
+const [h,j,r]=await Promise.all([health(),cli('cron','list'),cli('cron','runs','--all','--limit',String(runLimit))])
 if(typeof h?.ok!=='boolean'||!j.jobs.every(x=>typeof x.id==='string'&&x.id.trim())||
  !r.entries.every(x=>typeof x.jobId==='string'&&x.jobId.trim()))throw Error('Invalid reading')
 const jobs=j.jobs.map(({id,name,state:s={},agentId,effectiveAgentId})=>({id:hash(id),name,agent:effectiveAgentId||agentId,next:s.nextRunAtMs,active:s.runningAtMs}))
 const runs=r.entries.map(x=>normalise(x,jobs))
-state={...state,jobs,runs:runs.sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
+const jobsPartial=partialPage(j,jobs.length),runsPartial=partialPage(r,runs.length,runLimit)
+state={...state,jobsPartial,runsPartial,jobs,runs:runs.sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
 if(Date.now()-viewed<20000)setTimeout(sample,14000);else polling=false
 }
 const files={...assets,'/':'text/html','/state':'application/json'}

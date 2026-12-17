@@ -61,15 +61,17 @@ export function itinerary(rooms, ledger, at) {
   // End on the same priority as the agent's review link. More failures remain
   // visible in the overview count and the full Activity history.
   for (const fault of faults.filter(linked).slice(0, 2).reverse()) {
-    visit(fault, 'Latest run failed', jobName(fault) + ' failed. ' + receipt(fault.delivery), 'fault')
+    visit(fault, summary.partial ? 'Observed failure' : 'Latest run failed', jobName(fault) + ' failed. ' + receipt(fault.delivery), 'fault')
   }
   if (first?.id === 'health') {
     visit(first, 'Check the gateway', 'The gateway check failed. Check the connection before retrying work.', 'fault')
   }
+  const schedules = summary.schedules == null ? 'Schedule count unknown' : count(summary.schedules, 'schedule')
   const lines = [
     summary.gateway === 'check' ? 'Gateway check failed.' : '',
+    summary.partial ? 'Partial reading.' : '',
     summary.fresh
-      ? count(summary.schedules, 'schedule') + ' · ' + (summary.failedLastRuns24h == null
+      ? schedules + ' · ' + (summary.failedLastRuns24h == null
         ? 'Failure count unknown.'
         : count(summary.failedLastRuns24h, 'failure') + ' to review (24h).')
       : 'No fresh schedule reading. Check the connection to OpenClaw.',
@@ -82,7 +84,7 @@ export function itinerary(rooms, ledger, at) {
     stops.push({ title: 'No linked room', tone: 'waiting', text:
       'The top alert (' + summary.priority + ') has no visible room. Review it at the Front desk.' })
   }
-  if (summary.fresh && !first && !stops.length) lines.push('No recent linked highlights.')
+  if (summary.fresh && !summary.partial && !first && !stops.length) lines.push('No recent linked highlights.')
   return [{ title: 'Morning rounds', text: lines.filter(Boolean).join(' ') }, ...stops]
 }
 

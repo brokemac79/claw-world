@@ -79,7 +79,8 @@ export function folio({
     const plan = blueprint(ledger, prior, demo)
     if (!plan.fresh) {
       empty(
-        'No fresh schedule snapshot. Nothing inferred or connected. Check the local feed or try again.',
+        ledger.jobsPartial ? 'Partial schedule list. Try again before planning rooms.' :
+          'No fresh schedule snapshot. Nothing inferred or connected. Check the local feed or try again.',
       )
       button(foot, 'Try again', () => {
         foot.replaceChildren()

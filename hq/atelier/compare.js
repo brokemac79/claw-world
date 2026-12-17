@@ -49,7 +49,7 @@ export function followFailure(first, event) {
   const key = event?.keys.find(k => k.startsWith('job:'))
   if (!key || !event.keys.includes('faults')) return null
   const a = reading(first), old = a.latest.get(key)
-  if (!a.summary.fresh || !old?.current || old.conflict || old.id !== event.id ||
+  if (!a.summary.fresh || a.summary.partial || !old?.current || old.conflict || old.id !== event.id ||
       old.at !== event.at || old.at > first.state.time || !old.keys.includes('faults')) return null
   const row = uniqueRun(first.state.runs, key, old)
   if (!row) return null
@@ -63,7 +63,7 @@ function follow(anchor, key, since, known) {
   const unknown = { status: 'unknown' }
   return second => {
     const b = reading(second), next = b.latest.get(key)
-    if (!b.summary.fresh || !next?.current || next.conflict || b.state.time < since ||
+    if (!b.summary.fresh || b.summary.partial || !next?.current || next.conflict || b.state.time < since ||
         !retainedFailure(anchor, b, key, old)) return unknown
     if (next.id === old.id) return { status: 'waiting' }
     if (known.has(next.id) || next.at <= since || next.at > b.state.time ||
@@ -123,6 +123,9 @@ export function compareReadings(first, second) {
   const result = { current: b.summary, changes: null, newWaiting }
   if (!a.summary.fresh || !b.summary.fresh) return { comparison: 'unavailable', ...result }
   if (!ordered || b.state.time <= a.state.time) return { comparison: 'not advanced', ...result }
+  // Missing jobs may appear in neither list. Even zero unresolved keys
+  // would not prove that nothing changed. Keep the current alerts above.
+  if (a.summary.partial || b.summary.partial) return { comparison: 'partial', ...result }
   result.changes = changes(a, b)
   return { comparison: result.changes.unresolved || newWaiting == null ? 'partial' : 'compared', ...result }
 }

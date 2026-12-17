@@ -232,7 +232,7 @@ function desk() {
     const line = add(
       s,
       'div',
-      e ? e.label : ledger.ok ? 'None reported' : 'No current reading',
+      e ? e.label : ledger.partial ? 'Partial reading' : ledger.ok ? 'None reported' : 'No current reading',
       'summary',
     )
     if (e) add(line, 'small', when(e.at))
@@ -243,15 +243,15 @@ function desk() {
       })
     }
   }
-  $('unmapped').textContent = 'Unassigned sources · ' + vacant().length
+  $('unmapped').textContent = 'Unassigned sources · ' + (ledger.jobsPartial ? 'partial list' : vacant().length)
   $('badge').textContent = demo
     ? 'Showroom · simulated'
-    : ledger.ok
-      ? 'Private · local feed'
-      : 'Private · feed unavailable'
+    : ledger.partial ? 'Private · partial reading'
+    : ledger.ok ? 'Private · local feed' : 'Private · feed unavailable'
   $('privacy').textContent =
     (demo
       ? 'Fictional activity. No OpenClaw access. '
+      : ledger.partial ? 'Incomplete schedule or run data. Only observed results shown. '
       : 'All sources, counted once. Runs aren’t proof of external outcomes. ') +
     'Crew at rest and scenery are decorative. Layout saved in this browser only.' +
     (snapshot.feedError ? ' External feed file invalid.' : '')
@@ -262,7 +262,7 @@ function priority() {
   const room = attentionRoom(rooms, first)
   const label = summary.priority === 'gateway' ? 'Check gateway'
     : summary.priority === 'decision' ? summary.waitingSessions + ' waiting'
-    : summary.failedLastRuns24h + ' failed'
+    : summary.failedLastRuns24h + (summary.partial ? '+ failed' : ' failed')
   return { room, label, waiting: summary.priority === 'decision' }
 }
 function status() {
@@ -271,7 +271,7 @@ function status() {
   $('city').classList.toggle('daylight', day)
   panorama?.sync()
   const alert = priority()
-  $('mode').textContent = demo ? 'Simulated' : alert ? 'Private' : $('badge').textContent
+  $('mode').textContent = demo ? 'Simulated' : alert && !ledger.partial ? 'Private' : $('badge').textContent
   const action = $('priority')
   action.hidden = !alert
   if (alert) {
@@ -695,7 +695,7 @@ function paintActivity(r) {
     // A room can contain more than 100 records. Show the briefing's evidence
     // before the chronological history, even when many newer jobs are active.
     const signal = add(panel, 'section', '', 'room-signal')
-    add(signal, 'small', 'Latest run failed　·　' + when(d.top.at))
+    add(signal, 'small', first.status + '　·　' + when(d.top.at))
     add(signal, 'strong', first.name)
     const delivery = {
       delivered: 'Delivery was reported. The run still failed.',
@@ -725,6 +725,8 @@ function paintActivity(r) {
   const scheduled = r.sources.some(k => k.startsWith('job:') || ['planner', 'faults', 'receipts'].includes(k))
   if (scheduled && (!ledger.ok || !Array.isArray(snapshot.runs)))
     add(panel, 'p', 'No fresh run history. Current outcome and delivery unknown.', 'warn')
+  else if (scheduled && ledger.partial)
+    add(panel, 'p', 'Partial reading. Missing results cannot confirm recovery.', 'warn')
   else if (r.sources.some(k => k.startsWith('job:')) && !d.events.some(e => e.id.startsWith('run:')))
     add(panel, 'p', 'No scheduled results in this reading. Outcome and delivery unknown.')
   const top = items.find(item => item.latest === d.top)
@@ -1443,7 +1445,8 @@ function findHere() {
   if (!broken) actions.push(['Design my HQ', 'Preview a personal layout', '✧', design, 'plan'])
   find({
     rooms, definitions, ledger, data, stateName, priority: alert, actions, vacant: vacant(), add, button,
-    caption: (demo ? 'Simulated' : 'Private') + ' · ' + (ledger.ok ? when(snapshot.time) : 'No fresh reading'),
+    caption: (demo ? 'Simulated' : ledger.partial ? 'Private · partial' : 'Private') +
+      ' · ' + (ledger.ok ? when(snapshot.time) : 'No fresh reading'),
     enter: goToRoom,
     evidence: scheduleEvidence,
     unassigned(key) {
@@ -1479,7 +1482,7 @@ $('classic').hidden = demo
 // the job list, names, identifiers, recent results or the owner's layout.
 export function scheduleClock(includeNext = false) {
   const at = Date.now() + offset
-  const available = !demo && ledger.ok && snapshot.ok === true &&
+  const available = !demo && ledger.ok && !ledger.jobsPartial && snapshot.ok === true &&
     at - snapshot.time < 75000 && snapshot.time <= at + 5000
   return { at, next: includeNext && available ? snapshot.jobs.map(job => job.next) : null }
 }

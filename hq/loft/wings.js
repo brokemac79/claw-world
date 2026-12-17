@@ -28,7 +28,9 @@ export function reading(c,s){
   infrastructure:[s?.ok?'Online':'Check','Gateway health · '+(s?.activity?.queued??'—')+' queued'],
   power:[h?.watts!=null?h.watts+' W':'Load '+(s?.host?.load??'—'),h?.watts!=null?'Power sensor':'One-minute CPU load · no wattmeter'],
   storage:[h?h.free+' GiB free':'No sample',h?'Root disk · '+h.disk+'% used':'Waiting for storage'],
-  maintenance:[failed.length+' faults','Latest per scheduled job · past day, up to 100 runs'],
+  maintenance:s?.jobsPartial||s?.runsPartial
+   ? [failed.length?failed.length+' observed':'Unknown','Partial reading · past day']
+   : [failed.length+' faults','Latest per scheduled job · past day, up to 100 runs'],
   satellite:[s?.activity?s.activity.sessions+' active':'No sample','Active sessions · not a satellite measurement'],
   weather:[w?Math.round(w.temp)+'°C':'No weather',w?skyName(w.code)+' · Open-Meteo':'Weather station unavailable']
  })[c.id]

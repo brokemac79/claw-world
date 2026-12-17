@@ -8,16 +8,18 @@ const fictional = new Map(Object.entries(demoBindings).map(([type, i]) => ['samp
 // model or automatic preset feeds. An existing assignment (even hidden) wins.
 export function blueprint(ledger, prior = [], simulated = false) {
   const linked = new Set(prior.flatMap((r) => r.sources))
-  const jobs = ledger.ok ? ledger.jobs : []
+  // An incomplete inventory cannot establish that every schedule has a room.
+  const fresh = ledger.ok && !ledger.jobsPartial
+  const jobs = fresh ? ledger.jobs : []
   const plan = {
-    fresh: ledger.ok,
-    total: ledger.ok ? jobs.length : null,
+    fresh,
+    total: fresh ? jobs.length : null,
     kept: 0,
     uncertain: 0,
     deferred: 0,
     groups: [],
   }
-  if (!ledger.ok) return plan
+  if (!fresh) return plan
   const ids = new Map(),
     evidence = new Map(),
     groups = new Map()

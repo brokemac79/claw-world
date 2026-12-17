@@ -222,3 +222,21 @@ test('command refuses invalid bounds, wrong modes, redirects and malformed state
   page = html
   assert.equal((await watch()).code, 1)
 })
+
+test('command: a partial advancing reading keeps observed alerts but cannot prove changes', async context => {
+  let first
+  const { watch, url } = await fixture(context, (path, res) => {
+    if (path === '/atelier') return res.end(html)
+    const now = Date.now()
+    const runs = [{ ...fail, end: first ? now - 10 : now - 100 }]
+    res.end(JSON.stringify(read(now, runs, { runsPartial: !!first }).state))
+    first = now
+  })
+  const { code, result } = await watch()
+  assert.equal(code, 2)
+  assert.equal(result.comparison, 'partial')
+  assert.equal(result.changes, null)
+  assert.equal(result.current.partial, true)
+  assert.equal(result.current.failedLastRuns24h, 1)
+  assert.equal(result.review, url + '#attention')
+})

@@ -34,14 +34,14 @@ export function histories(room, ledger, snapshot, now) {
     const failed = visible.filter(e => e.state === 'error' && (!before || e.at > before.at))
     const recent = now - latest.at < 86400000
     const current = latest.current && latest.keys.includes('faults')
-    const status = current ? 'Latest run failed'
+    const status = current ? (ledger.partial ? 'Observed failure · partial reading' : 'Latest run failed')
       : conflict ? 'Conflicting records'
       : unknown ? 'Latest outcome unknown'
       : !recent ? 'Historical only'
       : latest.state === 'completed' ? 'Run recovered'
       : 'Earlier failure'
     items.push({
-      name, status, current, conflict, unknown, recent, latest, failure, before, failed,
+      name, status, current, partial: ledger.partial, conflict, unknown, recent, latest, failure, before, failed,
       pinned: room.top === failure && failure.keys.includes('faults'),
     })
   }
@@ -121,7 +121,7 @@ function timeline(parent, item, add, when, compare) {
 // Construct from the first visible episode only. Never interpolate a label,
 // name, status, DOM value or link. Even the delivery vocabulary is closed.
 export function incidentPrompt(item, demo) {
-  const { current, conflict, unknown, recent, latest } = item
+  const { current, partial, conflict, unknown, recent, latest } = item
   const lines = [
     (demo ? 'Simulated demo' : 'Private snapshot') + ' · One schedule. History may have gaps.',
   ]
@@ -129,13 +129,13 @@ export function incidentPrompt(item, demo) {
   if (conflict) {
     if (current) {
       lines.push('Earlier records conflict. No reliable comparison.')
-      row('Latest run failed', latest)
+      row(partial ? 'Observed failure · partial reading' : 'Latest run failed', latest)
     } else lines.push('Conflicting records. Current outcome and delivery unknown.')
   } else {
     episode(item, row)
     lines.push(unknown ? 'Latest outcome and delivery unknown.'
       : !recent ? 'Historical only. Current outcome and delivery unknown.'
-      : current ? 'Latest run failed.'
+      : current ? (partial ? 'Observed failure. Reading incomplete.' : 'Latest run failed.')
       : latest.state === 'completed' ? 'Run recovered. Cause unknown.'
       : 'Earlier failure. Current outcome unknown.')
   }

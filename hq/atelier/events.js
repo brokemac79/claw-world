@@ -97,13 +97,16 @@ export function collect(s = {}, now = Date.now()) {
     Array.isArray(s.activity.staff) && s.activity.staff.every(p => identifier(p?.id))
   const staff = active ? s.activity.staff : []
   const groups = ok ? evidence(jobs, runs, now) : new Map()
-  const uncertain = !hasRuns || [...groups.values()].some(g => g.unknown)
+  const jobsPartial = ok && s.jobsPartial === true
+  const partial = jobsPartial || (ok && s.runsPartial === true)
+  const uncertain = partial || !hasRuns || [...groups.values()].some(g => g.unknown)
   const agents = new Set(
     [...(Array.isArray(s.agents) ? s.agents : []), ...jobs.map((j) => j.agent), ...staff.map((p) => p.agent)].filter(Boolean),
   )
   for (const [k, v] of Object.entries(feeds)) {
     if (k === 'sessions' || k === 'decisions') add(k, v, active, s.activity?.time)
     else add(k, v, ok, s.time)
+    if (partial && ['planner', 'faults', 'receipts'].includes(k)) sources.get(k).uncertain = true
   }
   const h = s.signals?.hardware,
     at = s.signals?.hardwareAt
@@ -129,7 +132,7 @@ export function collect(s = {}, now = Date.now()) {
   for (const j of jobs) {
     const key = 'job:' + j.id
     add(key, j.name, ok, s.time)
-    sources.get(key).uncertain = !hasRuns || groups.get(j.id)?.unknown
+    sources.get(key).uncertain = partial || !hasRuns || groups.get(j.id)?.unknown
   }
   if (active)
     for (const p of staff) {
@@ -157,7 +160,10 @@ export function collect(s = {}, now = Date.now()) {
     for (const r of unique(runs).sort((a, b) => b.end - a.end)) {
       if (!timestamp(r.end, now)) continue
       const group = groups.get(r.job)
-      const confirmed = !!group && !group.unknown && group.end === r.end
+      // Keep a directly observed failure actionable. A success in a partial
+      // snapshot is historical evidence, not an all-clear or a recovery.
+      const confirmed = !!group && !group.unknown && group.end === r.end &&
+        (!partial || r.result === 'error')
       const current = confirmed && now - r.end < 86400000
       const keys = ['planner']
       if (group) keys.push('job:' + r.job)
@@ -190,7 +196,10 @@ export function collect(s = {}, now = Date.now()) {
     add(k, f.name, fresh(f.observed), f.observed)
     if (fresh(f.observed)) for (const e of f.events) events.push({ ...e, id: k + ':' + e.id, keys: [k] })
   }
-  return { sources, events: unique(events).sort((a, b) => b.at - a.at), jobs: ok ? jobs : [], staff, ok, uncertain }
+  return {
+    sources, events: unique(events).sort((a, b) => b.at - a.at),
+    jobs: ok ? jobs : [], staff, ok, uncertain, partial, jobsPartial,
+  }
 }
 export function view(sources, ledger) {
   const selected = sources.map((k) => ledger.sources.get(k))
@@ -241,7 +250,8 @@ export function handover(ledger) {
     summary: {
       fresh: ledger.ok,
       gateway: gateway ? 'check' : ledger.ok ? 'responding' : 'unknown',
-      schedules: ledger.ok ? ledger.jobs.length : null,
+      ...(ledger.partial ? { partial: true } : {}),
+      schedules: ledger.ok && !ledger.jobsPartial ? ledger.jobs.length : null,
       failedLastRuns24h: ledger.ok && (!ledger.uncertain || faults.length) ? faults.length : null,
       waitingSessions: ledger.sources.get('sessions')?.available ? waiting.length : null,
       priority: gateway ? 'gateway' : faults.length ? 'failed run' : waiting.length ? 'decision' : null,
