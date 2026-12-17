@@ -251,7 +251,8 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
       lastRoom = target
       if (!same) scene.replaceChildren()
       // Scrubbing back must not leave the previous outcome on a room's sign.
-      else same.classList.remove('lit')
+      // The illustrated view has no baked-in statuses and needs no repaint.
+      else if (!same.classList.contains('illustration')) same.classList.remove('lit')
       // Keep the correct design visible while the 3D scene is constructed.
       // On slow devices do not spend a whole cue compiling room geometry.
       if (target && !same) miniature(scene, target)

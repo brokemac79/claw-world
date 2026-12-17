@@ -577,8 +577,8 @@ function render() {
       focus = null
       render()
     })
-    button(tools, '−', async () => (await stage)?.zoom(-0.14))
-    button(tools, '＋', async () => (await stage)?.zoom(0.14))
+    button(tools, '−', async () => (await stage)?.zoom(-0.14), 'lens')
+    button(tools, '＋', async () => (await stage)?.zoom(0.14), 'lens')
     button(tools, 'Activity', () => activity(r), 'accent')
     button(tools, 'Edit room', () => edit(r), 'gold')
     $('hint').textContent = 'Drag to turn · Double-tap to reset'
@@ -623,6 +623,10 @@ function render() {
     if (rev !== here) return
     try {
       await engine.stage(list, definitions, data)
+      if (rev === here && focus && house.querySelector('.detail canvas.illustration')) {
+        $('hint').textContent = 'Illustrated room · Custom finishes appear in 3D'
+        for (const control of house.querySelectorAll('.detail .lens')) control.hidden = true
+      }
     } catch (e) {
       console.error(e)
       warn('3D view unavailable. Enable WebGL 2 or use Arrange rooms to manage your HQ.')

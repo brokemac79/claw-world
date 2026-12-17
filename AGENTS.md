@@ -12,6 +12,8 @@ When the owner asks for setup, finish with a verified, clickable HQ and a short 
 
 For a **demo**, or if OpenClaw isn't installed, use `npm run setup -- --demo` and `npm run --silent brief -- --demo`. Clearly label it simulated. It reads no OpenClaw data. This also works on a separate computer with a copy of the project. A successful demo does not establish that private data is connected.
 
+If WebGL 2 is unavailable, HQ automatically uses illustrated rooms with the same names, status and Activity. Leave browser settings alone. A working brief verifies the reading, not 3D rendering. Custom decor and crew need WebGL 2 to appear.
+
 ## When the owner asks for a personal design
 
 Run the same brief (same mode and port). Use `designEstimate` only as a starting estimate, before browser edits: “I’d group 11 schedules into a 12-room plan, putting a failed run first. Design my HQ → …”. Use the real counts and `firstReason`; never guess a failure, suggest a zero-room design or say anything is already linked. For null or empty estimates, explain that there is no fresh match and offer manual setup. Use the exact returned `design` URL. The owner’s browser rechecks work and excludes saved mappings, so the result may change.

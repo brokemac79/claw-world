@@ -1,5 +1,6 @@
 """Real first visit: no seeding, mock API, storage injection or live installation."""
 import os
+import sys
 from pathlib import Path
 import shutil
 import socket
@@ -22,7 +23,7 @@ try:
     with sync_playwright() as pw:
         b = pw.chromium.launch(
             executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-            args=["--enable-unsafe-swiftshader"],
+            args=["--disable-webgl" if "--no-webgl" in sys.argv else "--enable-unsafe-swiftshader"],
         )
         a = b.new_page(viewport=dict(width=1280, height=720), reduced_motion="reduce")
         a.set_default_timeout(45000)
@@ -41,6 +42,7 @@ try:
         a.route("**/*", guard)
         a.goto(origin)
         expect(a.locator("#panorama[data-ready=yes]")).to_be_visible(timeout=120000)
+        expect(a.locator(".vista.illustrated")).to_have_count(int("--no-webgl" in sys.argv))
         expect(a.locator(".window")).to_have_count(17)
         expect(a.locator("aside")).to_be_hidden()
         assert a.evaluate("localStorage.length === 0")

@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 
 from playwright.sync_api import expect, sync_playwright
 from isolated import node_env
@@ -25,7 +26,7 @@ try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
             executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-            args=["--enable-unsafe-swiftshader"],
+            args=["--disable-webgl" if "--no-webgl" in sys.argv else "--enable-unsafe-swiftshader"],
         )
         for demo in (True, False):
             page = browser.new_page(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
@@ -58,6 +59,7 @@ try:
             key = page.get_by_role("button", name="Morning rounds", exact=True)
             page.goto(showroom if demo else result["rounds"])
             ready.wait_for()
+            expect(page.locator(".vista.illustrated")).to_have_count(int("--no-webgl" in sys.argv))
             if demo:
                 capture("landing")
                 key.click()

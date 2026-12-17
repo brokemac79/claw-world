@@ -2014,6 +2014,27 @@ body:not(.quiet) .district.tall {
 .vista[data-view='room'] .room-sign {
   display: none;
 }
+.vista.illustrated,
+.vista.illustrated[data-view=room] .window,
+.detail canvas.illustration { cursor: default }
+.vista.illustrated[data-view=building] .room-sign { display: none }
+.vista.illustrated::after {
+  content: 'Illustrated view';
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  border-radius: 8px;
+  border: 1px solid #93b8d338;
+  background: #091528db;
+  color: #cad7e8;
+  padding: 5px 9px;
+  font: 600 12px DM;
+  pointer-events: none;
+}
+.vista.illustrated[data-view=floor]::after, .still .vista.illustrated::after { display: none }
+@container (aspect-ratio < 1/1) {
+  .vista.illustrated[data-view=building]::after { display: none }
+}
 #panorama.still {
   grid-template-rows: 1fr;
 }

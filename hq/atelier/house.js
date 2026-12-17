@@ -35,14 +35,14 @@ export function levelAt(x, y, count) {
   const i = Math.floor((y - top + Math.max(0, dx - 30) * 0.21) / rise)
   return i >= 0 && i < count ? i : -1
 }
-export function elevation(canvas, rows, profile, get, stateName, art, extras) {
+export function elevation(canvas, rows, profile, get, stateName, art, extras, span = width) {
   const height = streetHeight(rows.length)
-  const scale = Math.min(2, Math.sqrt(5_000_000 / (width * height)), 8192 / height)
-  canvas.width = Math.floor(width * scale)
+  const scale = Math.min(2, Math.sqrt(5_000_000 / (span * height)), 8192 / height)
+  canvas.width = Math.floor(span * scale)
   canvas.height = Math.floor(height * scale)
   const c = canvas.getContext('2d')
-  c.scale(canvas.width / width, canvas.height / height)
-  c.translate(inset, 0)
+  c.scale(canvas.width / span, canvas.height / height)
+  c.translate(inset + (span - width) / 2, 0)
   const copper = finishes[profile.finish] || finishes.Copper,
     light = daylight(profile.light)
   const night = '#08131e',
@@ -92,31 +92,32 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras) {
   }
   // The street turns around a raised, tiled island. Use the same slope for
   // both rails and for the tram's CSS translation.
+  const road = span / 2
   for (const side of [-1, 1]) {
     c.save()
     c.transform(side, -0.234, 0, 1, 550, base)
-    box(0, -42, 640, 310, '#091627')
-    path('#172a37', [0, 248], [640, 248], [640, 415], [295, 334], [0, 268])
-    path('#0c1a26', [33, 258], [640, 258], [640, 263], [33, 263])
-    box(0, 135, 640, 110, gradient(135, 110, '#080e19', '#172338', '#101723'))
-    for (const y of [154, 159, 242, 247]) box(0, y, 640, 2, y === 159 ? copper : '#566079')
+    box(0, -42, road, 310, '#091627')
+    path('#172a37', [0, 248], [road, 248], [road, 268 + road * .234], [0, 268])
+    path('#0c1a26', [33, 258], [road, 258], [road, 263], [33, 263])
+    box(0, 135, road, 110, gradient(135, 110, '#080e19', '#172338', '#101723'))
+    for (const y of [154, 159, 242, 247]) box(0, y, road, 2, y === 159 ? copper : '#566079')
     if (side < 0) {
       for (const y of [187, 218]) {
-        box(0, y, 640, 5, '#050f1a')
-        box(0, y, 640, 1.6, '#97a6b8')
+        box(0, y, road, 5, '#050f1a')
+        box(0, y, road, 1.6, '#97a6b8')
       }
     } else {
-      for (let x = 0; x < 640; x += 56) box(x, 200, 30, 3, '#747989')
+      for (let x = 0; x < road; x += 56) box(x, 200, 30, 3, '#747989')
     }
     for (let i = 0; i < 9; i++) box(35, 166 + i * 8, 48, 4, '#cac4ad')
-    box(0, 0, 640, 148, gradient(0, 148, '#0b1321', light ? '#838a95' : '#37455b'))
-    box(0, 148, 640, 6, slate)
-    for (let i = 0; i < 28; i++) {
+    box(0, 0, road, 148, gradient(0, 148, '#0b1321', light ? '#838a95' : '#37455b'))
+    box(0, 148, road, 6, slate)
+    for (let i = 0; i < road / 24; i++) {
       const x = i * 24
       box(x, 87, 1, 62, '#1f2c42')
       box(x, 145, 22, 3, '#88909c')
     }
-    for (let y = 102; y < 145; y += 16) box(0, y, 640, 1, '#1f2c42')
+    for (let y = 102; y < 145; y += 16) box(0, y, road, 1, '#1f2c42')
     box(0, 86, 470, 17, gradient(86, 17, '#010914', '#03091800'))
     // Wooden benches with feet, backs and a brass lip.
     for (const x of [200, 350]) {
@@ -372,11 +373,11 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras) {
     box(470 - i * 9, base + 88 + i * 8, 160 + i * 18, 7, i % 2 ? slate : '#537184')
   shine(550, base + 44, 94, gold)
   for (const side of [-1, 1]) {
-    for (let j = 0; j < 6; j++)
-      tree(550 + side * (478 + 29 * j), base + 22 - 10 * j, 72 + (j % 3) * 27, j === 2)
-    for (let j = 0; j < 8; j++)
+    for (let j = 0; 478 + 29 * j < road + 12; j++)
+      tree(550 + side * (478 + 29 * j), base + 22 - 7 * j, 72 + (j % 3) * 27, j % 7 === 2)
+    for (let j = 0; 326 + 43 * j < road + 12; j++)
       tree(550 + side * (326 + 43 * j), base + 260 - j * 10, 47 + (j % 4) * 12, j % 4 === 1)
-    for (const j of [0, 1, 2]) {
+    for (let j = 0; 168 + j * 132 < road; j++) {
       const x = 550 + side * (168 + j * 132),
         y = base + 103 - j * 31
       wash(x, y, 78, 21, '#ffad53')

@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 from playwright.sync_api import sync_playwright
 
 with socket.socket() as s:
@@ -30,9 +31,12 @@ with subprocess.Popen(
             page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
             page.route(origin + "/", lambda r: r.fulfill(content_type="text/html", body="<body></body>"))
             page.goto(origin + "/")
-            raw = page.evaluate("""async () => {
+            art = page.evaluate("""async prints => {
               const ctx = CanvasRenderingContext2D.prototype
               ctx.strokeText = ctx.fillText = () => {}
+              const rooms = {}
+              let seed = 7149
+              Math.random = () => (seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296
               const { catalogue, room } = await import('/atelier/catalogue.js')
               const { stage } = await import('/atelier/stage.js')
               const sheet = document.createElement('canvas')
@@ -41,18 +45,26 @@ with subprocess.Popen(
               const c = sheet.getContext('2d')
               for (const { id, i } of catalogue) {
                 const out = document.createElement('canvas')
-                out.width = 512
+                out.width = prints ? 580 : 512
                 document.body.replaceChildren(out)
                 await stage([{ r: room(id), out, side: 1 }], [], () => ({
                   state:'idle', mode:'idle', active:0, label:'', headline:'',
                   signals:{}, jobs:[], staff:[], incident:false
                 }))
-                if (!out.classList.contains('lit')) throw Error(id)
-                c.drawImage(out, i%6*320, Math.floor(i/6)*208, 320, 208)
+                if (!out.classList.contains('lit') || out.classList.contains('illustration')) throw Error(id)
+                if (prints) rooms[id] = out.toDataURL('image/webp', .88).split(',')[1]
+                else c.drawImage(out, i%6*320, Math.floor(i/6)*208, 320, 208)
               }
-              return sheet.toDataURL('image/webp', .90).split(',')[1]
-            }""")
-            Path("hq/atelier/windows.webp").write_bytes(base64.b64decode(raw))
+              return prints ? rooms : sheet.toDataURL('image/webp', .90).split(',')[1]
+            }""", "--prints" in sys.argv)
+            if "--prints" in sys.argv:
+                folder = Path("hq/atelier/thumbs")
+                assert set(art) == {p.stem for p in folder.glob("*.webp")}
+                for name, raw in art.items():
+                    (folder / (name + ".webp")).write_bytes(base64.b64decode(raw))
+                print("Rendered", len(art), "unlabelled room illustrations")
+            else:
+                Path("hq/atelier/windows.webp").write_bytes(base64.b64decode(art))
             browser.close()
     finally:
         server.terminate()

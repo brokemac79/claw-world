@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from playwright.sync_api import sync_playwright, expect
 
 out = Path("screens/postcards")
@@ -12,7 +13,7 @@ url = Path("screens/Claw-World.html").resolve().as_uri()
 errors = []
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-                                 args=["--enable-unsafe-swiftshader"])
+                                 args=["--disable-webgl" if "--no-webgl" in sys.argv else "--enable-unsafe-swiftshader"])
 
     def open_page(w, h):
         page = browser.new_page(viewport=dict(width=w, height=h), reduced_motion="reduce")

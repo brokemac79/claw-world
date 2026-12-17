@@ -2,6 +2,7 @@
 // display names, floor, sources, activity and room IDs never enter this module.
 import { copyRoom } from './visual.js'
 import { cardSize, stamp } from './postcard.js'
+import { makeRenderer, roomPrint } from './illustrated.js'
 
 let renderer
 async function miniature(room) {
@@ -9,7 +10,8 @@ async function miniature(room) {
     import('../loft/kit.js'), import('../loft/room.js'), import('./stage.js'),
     document.fonts.load('bold 28px Space'), document.fonts.load('bold 23px DM'),
   ])
-  renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
+  renderer ??= makeRenderer(T)
+  if (!renderer) return roomPrint(document.createElement('canvas'), rig(room, []).id)
   return withSeed(1225, () => capture(room, T, buildRoom, rig))
 }
 function capture(room, T, buildRoom, rig) {
@@ -221,5 +223,5 @@ export async function postcard(choices) {
   paint(canvas.getContext('2d'), image, room.name)
   const raw = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
   const bytes = stamp(new Uint8Array(await raw.arrayBuffer()), choices)
-  return { canvas, png: new Blob([bytes], { type: 'image/png' }) }
+  return { canvas, png: new Blob([bytes], { type: 'image/png' }), illustrated: !renderer }
 }

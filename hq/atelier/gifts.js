@@ -133,8 +133,9 @@ async function preview(choices, accept) {
   try {
     const { postcard } = await import('./snow.js')
     if (!dialog.open) return
-    const { canvas, png } = await postcard(choices)
+    const { canvas, png, illustrated } = await postcard(choices)
     if (!dialog.open) return
+    if (illustrated) status.textContent = 'Illustrated preview. The PNG keeps the design choices shown above. ' + status.textContent
     mount.replaceChildren(canvas)
     stop = snowfall(mount)
     mount.title = 'Shake the snow globe'

@@ -8,6 +8,7 @@ import { rig, noteProjectionCost } from './stage.js'
 import { wings } from './wings.js'
 import { give } from './gifts.js'
 import { guide } from './rounds.js'
+import { makeRenderer, illustrations, illustratedCity } from './illustrated.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -120,6 +121,7 @@ export function visit({
     observer.disconnect()
     release()
     frame.replaceChildren()
+    frame.classList.remove('illustrated')
   }
   function invalidate() {
     dirty = true
@@ -127,9 +129,9 @@ export function visit({
   }
   function draw(ms) {
     request = 0
-    if (stopped || !renderer || !view.city || document.hidden || !canvas.clientWidth) return
+    if (stopped || !view.city || document.hidden || !canvas.clientWidth) return
     if (document.querySelector('dialog[open]')) return
-    const moving = ready && !reduced.matches
+    const moving = ready && !!renderer && !reduced.matches
     if (moving) request = requestAnimationFrame(draw)
     if (!dirty && (!moving || ms - last < delay)) return
     const before = performance.now()
@@ -139,7 +141,8 @@ export function visit({
         const direction = glide.from < 0 ? 1 : -1
         view.az = glide.from + direction * 0.31 * (0.5 - 0.5 * Math.cos(Math.PI * t))
       }
-      paintCutaway(view, ms, dirty, tick++)
+      if (renderer) paintCutaway(view, ms, dirty, tick++)
+      else view.city.paint(view, canvas.clientWidth, canvas.clientHeight)
     } catch (err) {
       fail(err)
       return
@@ -160,12 +163,17 @@ export function visit({
     const area = canvas.getBoundingClientRect()
     if (!area.width || !area.height) return
     const scale = Math.min(1.65, devicePixelRatio, Math.sqrt(2120000 / (area.width * area.height)))
-    if (renderer.getPixelRatio() !== scale) renderer.setPixelRatio(scale)
+    if (renderer && renderer.getPixelRatio() !== scale) renderer.setPixelRatio(scale)
     if (
       canvas.width !== Math.floor(area.width * scale) ||
       canvas.height !== Math.floor(area.height * scale)
-    )
-      renderer.setSize(area.width, area.height, false)
+    ) {
+      if (renderer) renderer.setSize(area.width, area.height, false)
+      else {
+        canvas.width = Math.floor(area.width * scale)
+        canvas.height = Math.floor(area.height * scale)
+      }
+    }
     if (!view.deck) view.city.frame(area.width, area.height, entries)
     else if (!view.pick) {
       // Reflow an open floor on rotation, too. Landscape phones need fewer rows.
@@ -205,6 +213,7 @@ export function visit({
         tile.title = title
         tile.setAttribute('aria-label', title)
         label.textContent = state
+        if (!renderer && ready) invalidate()
         if (view.pick === r) rail.querySelector('.reading').textContent = title
       }
       const room = bank.get(key)
@@ -275,7 +284,9 @@ export function visit({
     const less = button(rail, '−', () => out(), 'lens')
     less.setAttribute('aria-label', 'Zoom out')
     less.disabled = !deck
-    button(rail, '+', () => into(), 'lens').setAttribute('aria-label', 'Zoom in')
+    const more = button(rail, '+', () => into(), 'lens')
+    more.setAttribute('aria-label', 'Zoom in')
+    more.disabled = !!pick && !renderer
     if (rounds && !deck) {
       const key = button(rail, '☀ ', tour, 'rounds-key')
       add(key, 'span', 'Morning ')
@@ -291,6 +302,7 @@ export function visit({
   }
   function into() {
     if (view.pick) {
+      if (!renderer) return
       view.zoom = Math.min(3, view.zoom + 0.3)
       invalidate()
     } else if (view.deck) go(view.deck, hover?.r || view.deck.rooms[0])
@@ -344,14 +356,14 @@ export function visit({
       }
     }
     sync()
-    renderer ??= new T.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    })
+    renderer ??= makeRenderer(T, canvas, { powerPreference: 'high-performance' })
+    const art = renderer ? null : await illustrations()
+    if (ticket !== version) return
+    frame.classList.toggle('illustrated', !renderer)
     view.renderer = renderer
-    view.city = district({ ...current, name: profile.name.toUpperCase() })
+    view.city = renderer
+      ? district({ ...current, name: profile.name.toUpperCase() })
+      : illustratedCity(art, entries, profile, extras, stateName, invalidate)
     const initial = entries.get(initialRoom?.key)
     initialRoom = null
     if (initial) go(initial.d, initial.r)
@@ -359,6 +371,11 @@ export function visit({
     if (startRounds) {
       startRounds = false
       tour()
+    }
+    if (!renderer) {
+      ready = true
+      invalidate()
+      return
     }
     // Put the actual skyline and architecture on screen first. Yield regularly
     // during furnishing so the rail, replay and editor remain available.
@@ -391,6 +408,7 @@ export function visit({
         e.button !== 0 ||
         !e.isPrimary ||
         e.target.closest('.landing-key') ||
+        !renderer ||
         !view.city ||
         (view.deck && !view.pick)
       )

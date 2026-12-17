@@ -14,13 +14,15 @@ Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CO
 
 ## Try London without an account
 
-Download and extract the repo ZIP. Open a terminal in its top folder. Use Node 24 with npm and a WebGL 2 browser. No OpenClaw installation or account needed for this demo.
+Download and extract the repo ZIP. Open a terminal in its top folder. Use Node 24 with npm and a modern browser. No OpenClaw installation or account needed for this demo.
 
 ```sh
 npm run setup -- --demo
 ```
 
-Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pick **G** → **Engineering**, drag to look around, then try **Replay last night**. **Edit HQ** opens the designer; **Building** returns to the street. Saved layouts open in the editor. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate. The showroom runs on fictional data only. Stop with **Ctrl+C**.
+Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Pick **G** → **Engineering**, then try **Replay last night**. **Edit HQ** opens the designer. **Building** returns to the street. Saved layouts open in the editor. Use **＋ Room** for the catalogue and **Arrange rooms** to move, hide or duplicate. The showroom runs on fictional data only. Stop with **Ctrl+C**.
+
+**On a laptop without WebGL 2**, HQ automatically opens an illustrated London. You still get room lights, Activity, Morning rounds and replay. The room artwork is static. Use a WebGL 2 browser to turn the camera and see your chosen finishes, furniture and crew.
 
 **39 designs, six starters.** Personal Assistant, Developer, Small Business, Content Creator, Power User or a blank floor. Choose **Layouts** in the editor; each editor wing shows up to four rooms. Change the floor, finishes, furniture and crew independently. [See different setups](docs/DESIGN.md) · [Create a room or feed](docs/ROOMS.md)
 

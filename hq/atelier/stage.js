@@ -4,6 +4,7 @@ import { ground } from '../loft/rooms.js'
 import { annex } from '../loft/wings.js'
 import { workshop, decorate } from './workshop.js'
 import { definition } from './catalogue.js'
+import { makeRenderer, roomPrint } from './illustrated.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let renderer,
@@ -127,7 +128,11 @@ export async function stage(list, extra, get) {
   items.forEach((i) => i.room.dispose())
   items = []
   if (!list.length) return
-  renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
+  renderer ??= makeRenderer(T)
+  if (!renderer) {
+    await Promise.all(list.map(({ r, out }) => roomPrint(out, rig(r, extra).id)))
+    return
+  }
   for (const item of list) {
     const config = rig(item.r, extra)
     const room = await createRoom(renderer.domElement, () => {}, config, renderer)

@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 from contextlib import contextmanager
 from playwright.sync_api import expect, sync_playwright
@@ -61,7 +62,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     key = run("rescue", "new")["case"]
     browser = pw.chromium.launch(
         executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-        args=["--enable-unsafe-swiftshader"],
+        args=["--disable-webgl" if "--no-webgl" in sys.argv else "--enable-unsafe-swiftshader"],
     )
     p = browser.new_page(viewport=dict(width=1280, height=720), reduced_motion="reduce")
     p.set_default_timeout(50000)
@@ -101,6 +102,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert info["failedLastRuns24h"] == 1 and info["priority"] == "failed run"
         p.goto(info["review"])
         expect(p.locator("#panorama[data-ready=yes]")).to_be_visible(timeout=100000)
+        expect(p.locator(".vista.illustrated")).to_have_count(int("--no-webgl" in sys.argv))
         expect(p.locator(".reading")).to_have_text("Engineering · Error")
         expect(p.locator("#flight")).to_be_hidden()
         expect(p.get_by_role("button", name="Edit room")).to_have_count(0)

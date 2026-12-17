@@ -4,6 +4,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -26,7 +27,7 @@ try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
             executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-            args=["--enable-unsafe-swiftshader"],
+            args=["--disable-webgl" if "--no-webgl" in sys.argv else "--enable-unsafe-swiftshader"],
         )
         p = browser.new_page(
             viewport={"width": 320, "height": 568}, reduced_motion="reduce"

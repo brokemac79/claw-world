@@ -4,6 +4,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 from playwright.sync_api import sync_playwright, expect
 from isolated import node_env
 
@@ -20,7 +21,9 @@ try:
     assert proc.stdout.readline()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-                                     args=["--enable-unsafe-swiftshader"])
+                                     args=["--disable-webgl" if "--no-webgl" in sys.argv else "--enable-unsafe-swiftshader"])
+        # On software renderers, returning to HQ can compile all room shaders.
+        expect.set_options(timeout=30000)
         for mode, url, width, height in [
             ("offline", portable, 1366, 768),
             ("local", origin, 390, 844),

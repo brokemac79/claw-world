@@ -123,18 +123,11 @@ with sync_playwright() as pw:
         if k:
             click("Floor " + str(k))
         cap("group" + str(k), 3 if k == 9 else 4)
-        if os.getenv("HQ_THUMBS") == "1":
-            import base64
-
-            directory = Path("hq/atelier/thumbs")
-            directory.mkdir(exist_ok=True)
-            images = a.evaluate("""async()=>{const {catalogue}=await import('/atelier/catalogue.js');return [...document.querySelectorAll('.bay canvas')].map(el=>{
-    const c=document.createElement('canvas');c.width=288;c.height=187;c.getContext('2d').drawImage(el,0,0,288,187)
-    const name=el.closest('button').querySelector('b').textContent
-    return [catalogue.find(d=>d.name===name).id,c.toDataURL('image/webp',.88).split(',')[1]]
-   })}""")
-            for id, raw in images:
-                (directory / (id + ".webp")).write_bytes(base64.b64decode(raw))
         print("Rendered", k, a.locator(".plate b").all_text_contents(), flush=True)
     assert not errors, errors
     b.close()
+
+if os.getenv("HQ_THUMBS") == "1":
+    # Never bake example signs or job results into illustrations used by private HQ.
+    import subprocess
+    subprocess.run([sys.executable, "scripts/window-art.py", "--prints"], check=True)
