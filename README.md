@@ -58,6 +58,10 @@ Ask your agent for a handover or run `npm run --silent brief` in a second termin
 
 The `rounds` link builds a short tour from a snapshot when you open it. It can show a recovery, a missing receipt, work in progress, a pending decision, up to two failed jobs and a gateway warning. The highest priority comes last. **Esc** ends the tour. With reduced motion, use **Next**. **Replay last night** opens the separate historical view.
 
+**Did the fix work?** In the private building, open a failed schedule’s **Activity → Follow this schedule**. You can leave the room. The strip follows that schedule even if another one fails. It compares a later finish with the original failure and shows delivery separately. It never retries work. Missing evidence leaves the result unknown. **Stop**, editing HQ or reloading ends the watch.
+
+For an agent handover, ask OpenClaw to run `npm run --silent watch` before you make a change. It compares two private readings 20 seconds apart, reports changes across schedules and waiting decisions, then exits. It cannot infer what caused a recovery or reconstruct a previous visit. See [agent instructions](AGENTS.md#when-the-owner-asks-what-needs-attention).
+
 1. Ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the existing snapshot, no model or extra inventory. Private connections start off. It adds to saved rooms, never replaces them. **Review setup** is the separate one-time inventory; you can also start manually.
 2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. A completed run isn't proof an invoice was paid.
 3. **Front desk** summarises work across the installation. **Activity** shows evidence for one room. Layouts stay in this browser, separate from the showroom. [Classic HQ](http://127.0.0.1:18774/overview#building) retains the original building and shift views.

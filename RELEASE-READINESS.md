@@ -13,11 +13,21 @@ npm test
 npm run test:package -- --browser
 python3 test/private-building.py
 python3 test/handover.py
+python3 test/follow.py
+python3 test/follow.py --no-webgl
+python3 test/coldstart.py
 ```
 
 Use Python Playwright and Chromium (set CHROMIUM and, if needed, PYTHON; for Snap
 set TMPDIR as in [Operations](OPERATIONS.md)). Omit `--browser` for the package/API
 and load checks alone. No credentials or running preview needed.
+
+The cold-start check takes a ZIP of the current Git commit and uses a temporary
+home directory, an isolated synthetic CLI and an offline npm cache. Run it after
+the locked HQ install above to populate npm’s local cache. Only the three package
+tarballs matching the HQ lockfile are copied. It checks setup, reuse, mode
+separation, agent links, a 20-second watch and shutdown. This tests the handover
+without requiring an owner's OpenClaw installation.
 
 ## Linux arm64 · Node 24.22.1
 

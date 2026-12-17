@@ -568,6 +568,73 @@ input[type='checkbox'] {
   max-height: 36dvh;
   overflow-y: auto;
 }
+.follow-offer, .follow-note {
+  margin: 12px 0;
+  padding: 12px;
+  background: #0d242e;
+  border: 1px solid #80e1d333;
+  border-radius: 12px;
+}
+.follow-offer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.follow-offer small { flex: 1 1 140px }
+.follow-offer small, .follow-note small { color: #b4d4de; line-height: 1.4 }
+.follow-key { color: #93f1d4; background: #133d43; border: 1px solid #84f7e140 }
+.follow-note strong { display: block; margin-top: 5px }
+.follow-note p { margin: 2px 0 12px }
+.follow-strip {
+  --tone: #ffcb83;
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  gap: clamp(10px, 2vw, 24px);
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(100deg, #101d2c, #14293b 48%, #0d1e32);
+  border-top: 1px solid #89c0dd38;
+  padding: 10px 14px;
+  color: #c9d9e9;
+  font: 500 13px DM;
+}
+.follow-strip[data-status=passed] { --tone: #7cf9cf }
+.follow-strip[data-status=failed] { --tone: #ffa07a }
+.follow-strip[data-status=unknown] { --tone: #c1d2e2 }
+.follow-strip strong { display: block; font: 700 16px Space; color: var(--tone) }
+.follow-origin { min-width: 0; max-width: 32%; text-align: right }
+.follow-origin strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff3dc }
+.follow-origin span { color: #ffab91 }
+.follow-line {
+  width: min(8vw, 96px);
+  height: 2px;
+  background: linear-gradient(90deg, #ff9069, var(--tone));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.follow-line::before, .follow-line::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff9069;
+}
+.follow-line::after { background: var(--tone); box-shadow: 0 0 12px var(--tone) }
+.follow-strip button { font-size: 13px; padding: 7px 12px }
+:is(.on-rounds,.still) .follow-strip { display: none }
+@media (max-width: 620px) {
+  .follow-strip { font-size: 11px; padding: 8px; gap: 8px }
+  .follow-strip strong { font-size: 13px }
+  .follow-strip button { padding: 7px 8px; font-size: 12px }
+  .follow-line { width: 20px; flex: none }
+  .follow-origin { width: 30% }
+  .follow-origin strong {
+    display: -webkit-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .follow-current { flex: 1 }
+}
 .run-history {
   margin: 16px 0;
   padding-bottom: 6px;

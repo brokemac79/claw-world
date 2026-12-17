@@ -10,6 +10,10 @@
 - **Rate limits and monitoring:** when enabled on a verified edge, the Worker processes the connecting IP for login and exchange limits. Only a keyed, operation-specific minute bucket, counter and expiry go into the limits table, not the address. Buckets expire after one minute; physical cleanup depends on traffic. Optional application logs contain route group, status, elapsed time and coarse outcomes, not request contents. These controls do not remove provider logs or make processing anonymous.
 - **Operations:** report categories are retained for up to 30 days with traffic-driven cleanup. Restrictions and provider-level logs, IP processing, storage location, backups and deletion schedules need review before external users. The host and identity provider have their own policies. No claim of GDPR exemption. Before opening, specify controller, lawful bases, contact, rights and complaints process, retention enforcement, misuse handling and service providers.
 
+## Following a schedule
+
+In the private building, **Follow this schedule** displays its name and run times locally. The comparison uses the tab’s existing readings. The tab keeps a temporary reference to the failed run and a set of previously seen run identifiers in memory. **Stop**, editing HQ or reloading clears the watch. Quiet view and Morning rounds hide it while the tab continues receiving ordinary readings. The separate agent command `npm run --silent watch` reads the private HQ twice and returns aggregate counts and local links. Neither feature writes a watch history, retries a job or sends results to the World.
+
 ## Atelier (V8)
 
 * **Showroom:** separate static-only Node program and port. No CLI, state, inventory, model or directory API. Fictional work. No access to your installed HQ. Assets come from the same origin. Sharing layout edits is not multiplayer.

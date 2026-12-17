@@ -20,6 +20,7 @@ import {
 } from './catalogue.js'
 import { collect, view, handover, attentionRoom } from './events.js'
 import { histories, showHistory, updateActivity } from './incidents.js'
+import { followSchedule } from './follow.js'
 import { sample, demoBindings, londonStarter } from './sample.js'
 
 // The standalone build embeds only allowlisted static artwork.
@@ -449,6 +450,10 @@ document.addEventListener('keydown', (e) => {
 let rev = 0,
   panorama
 const root = $('panorama')
+const following = !demo ? followSchedule({
+  root, add, button, close, activity, when,
+  observation: () => ({ state: snapshot, at: Date.now() + offset }),
+}) : null
 // The film lives in the fictional showroom only. Load it on the first click.
 const packedFilm = $('packedFilm')
 if (demo && (!document.documentElement.hasAttribute('data-offline') || packedFilm)) {
@@ -472,6 +477,7 @@ quietKey.onclick = () => {
   quietKey.textContent = root.classList.toggle('still') ? 'Leave quiet view' : 'Quiet view'
 }
 function editor(r = null) {
+  following?.clear()
   panorama?.stop()
   panorama = null
   root.hidden = true
@@ -507,7 +513,7 @@ async function building(initialRoom = null, startRounds = false) {
   if (root.classList.contains('still')) quietKey.click()
   document.body.classList.remove('quiet')
   document.body.classList.add('visiting')
-  $('address').textContent = demo ? 'London   /   Inside HQ' : profile.name
+  $('address').textContent = demo ? 'London   /   Inside HQ' : profile.name === 'Claw HQ' ? 'Inside HQ' : profile.name
   quietKey.before($('replay'))
   root.hidden = false
   root.dataset.ready = 'loading'
@@ -696,6 +702,7 @@ function paintActivity(r) {
     if (failed > 1 || d.active || waiting)
       add(signal, 'div', [failed + ' failed', d.active + ' running', waiting + ' waiting'].join('　·　'))
   }
+  following?.offer(panel, r, first?.pinned && first.current ? d.top : null)
   const review = first?.pinned && first.current && handover(ledger).first === d.top &&
     location.protocol === 'http:' && location.hostname === '127.0.0.1' && attentionRoom(rooms, d.top) === r
   showHistory(panel, items, { add, when, demo, review: review && location.origin + '/atelier#attention' })
@@ -1349,6 +1356,7 @@ $('classic').hidden = demo
 function refresh() {
   ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, Date.now() + offset)
   status()
+  following?.refresh()
   if (drawer.open && activeRoom) paintActivity(activeRoom)
   if (!$('night').open) stage.then((engine) => engine?.update(data))
 }

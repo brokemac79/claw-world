@@ -8,6 +8,12 @@ const delivery = (value) => {
   }
 }
 
+export function scheduleName(jobs, job) {
+  const siblings = jobs.filter(j => j.name === job.name)
+  const suffix = siblings.length > 1 ? ' · ' + (siblings.indexOf(job) + 1) + ' of ' + siblings.length : ''
+  return (job.name || 'Schedule') + suffix
+}
+
 export function histories(room, ledger, snapshot, now) {
   if (!ledger.ok || !Array.isArray(snapshot.runs)) return []
   const runs = room.events.filter(e => e.id.startsWith('run:'))
@@ -18,9 +24,7 @@ export function histories(room, ledger, snapshot, now) {
     const failure = visible.find(e => e.state === 'error')
     if (!failure) continue
     if (items.some(item => item.failure === failure)) continue
-    const siblings = ledger.jobs.filter(j => j.name === job.name)
-    const suffix = siblings.length > 1 ? ' · ' + (siblings.indexOf(job) + 1) + ' of ' + siblings.length : ''
-    const name = (job.name || 'Schedule') + suffix
+    const name = scheduleName(ledger.jobs, job)
     const latest = visible[0]
     const conflict = latest.conflict
     const unknown = !latest.confirmed
@@ -112,7 +116,8 @@ export function updateActivity(drawer, live, content) {
   const y = drawer.scrollTop
   const focused = document.activeElement
   const restore = live.contains(focused)
-  const selector = focused.tagName === 'SUMMARY' ? '.' + focused.parentElement.className + ' summary' : 'button'
+  const selector = focused.tagName === 'SUMMARY' ? '.' + focused.parentElement.className + ' summary'
+    : focused.classList.contains('follow-key') ? '.follow-key' : 'button:not(.follow-key)'
   live.replaceChildren(content)
   if (restore) (live.querySelector(selector) || drawer.querySelector('#close')).focus({ preventScroll: true })
   drawer.scrollTop = y
