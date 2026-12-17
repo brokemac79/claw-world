@@ -133,7 +133,15 @@ export function view(sources, ledger) {
   const now = events.filter((e) => e.state !== 'next'),
     next = events.filter((e) => e.state === 'next').at(-1)
   const missing = selected.some((s) => !s?.available)
-  const top = now.find((e) => e.state === 'pending') || now.find((e) => e.state === 'running') || now[0]
+  // A broad room may have dozens of jobs. Mirror the agent's handover priority.
+  // Only the latest failed result per schedule carries the faults key. Historical
+  // errors stay in chronological order and cannot mask a recovery.
+  const top =
+    now.find((e) => e.id === 'health') ||
+    now.find((e) => e.keys.includes('faults')) ||
+    now.find((e) => e.state === 'pending') ||
+    now.find((e) => e.state === 'running') ||
+    now[0]
   const state = top?.state || (!sources.length ? 'disconnected' : missing ? 'unavailable' : 'idle')
   const jobs = ledger.jobs.filter(
     (j) =>

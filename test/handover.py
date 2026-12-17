@@ -46,6 +46,10 @@ with sync_playwright() as pw:
             expect(page.locator("#panorama .landings")).to_have_count(1)
             page.get_by_role("button", name="Activity", exact=True).click()
             expect(page.locator("#panel")).to_contain_text("Release build" if demo else "GitHub nightly build")
+            alert = page.locator("#panel .room-signal")
+            expect(alert).to_contain_text("Latest run failed")
+            expect(alert).to_contain_text("not delivered" if demo else "Delivery was reported")
+            expect(alert).to_be_in_viewport()
             assert not page.evaluate("localStorage.getItem('atelier:local:v1')")
             assert not errors, errors
             print("Handover OK", result["mode"], target)

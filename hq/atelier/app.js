@@ -620,6 +620,25 @@ function render() {
 function activity(r) {
   open(r.name)
   const d = data(r)
+  if (d.top?.keys.includes('faults')) {
+    // A room can contain more than 100 records. Show the briefing's evidence
+    // before the chronological history, even when many newer jobs are active.
+    const signal = add(panel, 'section', '', 'room-signal')
+    const job = ledger.jobs.find((j) => d.top.keys.includes('job:' + j.id))
+    add(signal, 'small', 'Latest run failed　·　' + when(d.top.at))
+    add(signal, 'strong', job?.name || d.top.label)
+    const delivery = {
+      delivered: 'Delivery was reported. The run still failed.',
+      'not-delivered': 'The result was not delivered.',
+      'not-requested': 'Delivery was not requested.',
+    }
+    add(signal, 'p', Object.hasOwn(delivery, d.top.delivery)
+      ? delivery[d.top.delivery] : 'No delivery confirmation.')
+    const failed = d.events.filter(e => e.keys.includes('faults')).length
+    const waiting = d.events.filter(e => e.state === 'pending').length
+    if (failed > 1 || d.active || waiting)
+      add(signal, 'div', [failed + ' failed', d.active + ' running', waiting + ' waiting'].join('　·　'))
+  }
   add(panel, 'p', definition(r.type, definitions).about + ' · ' + stateName(d.state))
   if (d.caution) add(panel, 'p', d.caution + ' · time alone cannot confirm a stall.', 'warn')
   if (d.detail) add(panel, 'h3', d.detail)

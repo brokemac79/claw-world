@@ -59,9 +59,10 @@ try:
           const {room}=await import('/atelier/catalogue.js')
           const state=await (await fetch('/state')).json()
           const job=state.jobs.find(j=>j.name==='GitHub nightly build')
+          const running=state.jobs.find(j=>j.active)
           const rooms=[room('engineering'),room('engineering',1),room('post'),room('post',5)]
           rooms[0].name='Release lab'
-          rooms[0].sources=['job:'+job.id]
+          rooms[0].sources=['job:'+job.id, 'job:'+running.id, 'sessions']
           rooms[1].name='Spare bench'
           rooms[2].hidden=true
           rooms[3].name='Sorting hall'
@@ -79,6 +80,15 @@ try:
             timeout=30000
         )
         expect(a.get_by_role("button", name="Spare bench · Not linked")).to_be_visible()
+        # A running job and a waiting session must not hide a failed run.
+        for _ in range(2):
+            a.get_by_role("button", name="Release lab · Error").click()
+        a.get_by_role("button", name="Activity", exact=True).click()
+        evidence = a.locator("#panel .room-signal")
+        expect(evidence).to_contain_text("GitHub nightly build")
+        expect(evidence).to_contain_text("1 failed　·　1 running　·　1 waiting")
+        a.keyboard.press("Escape")
+        a.locator(".rail .route-building").click()
         a.get_by_role("button", name="Wing 1 / 2").click()
         expect(ready).to_be_visible(timeout=90000)
         expect(a.locator(".window")).to_have_count(1)

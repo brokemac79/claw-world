@@ -518,6 +518,33 @@ input[type='checkbox'] {
 .record small {
   display: block;
 }
+.room-signal {
+  padding: 16px 18px;
+  border: 1px solid #f78b644c;
+  border-left: 3px solid #ff8563;
+  background: linear-gradient(110deg, #412128, #241f2a);
+  border-radius: 4px 14px 14px 4px;
+  color: #ffdbca;
+}
+.room-signal small {
+  color: #ffc6a8;
+  font-weight: 700;
+}
+.room-signal strong {
+  display: block;
+  margin-top: 7px;
+  color: #fff6e6;
+  font: 700 23px/1.2 Space;
+}
+.room-signal p {
+  margin: 6px 0 0;
+  color: #fedbd3;
+}
+.room-signal div {
+  font-size: 13px;
+  margin-top: 10px;
+  color: #fff2d0;
+}
 .record .tools {
   margin-bottom: 0;
 }
