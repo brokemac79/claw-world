@@ -6,6 +6,7 @@ import { paintCutaway } from '../loft/campus.js'
 import { createRoom } from '../loft/room.js'
 import { rig, noteProjectionCost } from './stage.js'
 import { wings } from './wings.js'
+import { give } from './gifts.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -225,6 +226,7 @@ export function visit({
     if (pick) {
       button(rail, 'Activity', () => activity(pick), 'accent')
       button(rail, 'Edit room', () => edit(pick), 'gold')
+      button(rail, 'Postcard', () => give(pick, extras))
     }
     measure()
   }

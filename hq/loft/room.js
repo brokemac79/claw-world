@@ -10,6 +10,9 @@ const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 
 export async function createRoom(canvas,onHit,config=current,shared=null){
  await document.fonts.load('bold 28px Space')
+ return buildRoom(canvas,onHit,config,shared)
+}
+export function buildRoom(canvas,onHit,config,shared){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const delivery=config.id==='mailroom'
  const renderer=shared||new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})

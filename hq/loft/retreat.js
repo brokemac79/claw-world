@@ -96,7 +96,7 @@ export function library(g,stage){
  return ({t,p,data,busy,event,dt})=>{
   if(busy||p<5.6)atlas.rotation.y+=dt*.771
   leaf.rotation.z=busy||p<5.6?.18+2.79*(1+Math.sin(t*2))*.5:.18
-  label(data.offline?'NO FEED':event?'REPLAY':busy?'RUNNING':countJobs(data.jobs.length).toUpperCase())
+  label(data.postcard?'CHEERS':data.offline?'NO FEED':event?'REPLAY':busy?'RUNNING':countJobs(data.jobs.length).toUpperCase())
  }
 }
 function stove(g){
@@ -175,6 +175,6 @@ export function home(g,stage){
   const cleaning=data.signals?.vacuum?.cleaning
   const x=cleaning?t:Math.min(p,5.6)
   vacuum.position.x=.248+(cleaning||event&&p<5.6?1.42*Math.cos(x*2*pi/5.6)-1.42:0)
-  tv('HOME JOBS',data.offline?'NO FEED':event?'REPLAY':data.active+' ACTIVE')
+  tv(data.postcard?'WELCOME':'HOME JOBS',data.postcard?'HOME':data.offline?'NO FEED':event?'REPLAY':data.active+' ACTIVE')
  }
 }

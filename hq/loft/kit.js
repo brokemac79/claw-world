@@ -5,6 +5,13 @@ export const V=(...a)=>new T.Vector3(...a),pi=Math.PI
 export const ink=0x16212e, iron=0x344356, black=0x0b131c, brass=0xdb9348, gilt=0xffc573, oak=0x99562e, cream=0xffe0a2, teal=0x146968, red=0xcd3727
 export const small=document.documentElement.hasAttribute("data-offline")||['/','/atelier','/overview','/roof','/upper','/basement'].includes(location.pathname)
 let seed=78
+// Synchronous construction only. A gift must not sample or advance the
+// stream used to place props in the owner's live building.
+export function withSeed(initial, build) {
+ const previous=seed
+ seed=initial
+ try { return build() } finally { seed=previous }
+}
 export const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 export const choose=a=>a[Math.floor(rand()*a.length)]
 const paints=new Map(),shapes=new Map()

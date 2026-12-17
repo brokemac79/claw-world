@@ -67,7 +67,7 @@ export function gateway(g,stage){
   status.color.set(c);aura.material.color.set(c)
   sweep.visible=up
   if(up){sweep.rotation.z-=dt*.85;rot.rotation.y=.477*Math.sin(t*.553)+.227}
-  info(data.offline?'NO FEED':up?'ONLINE':'CHECK')
+  info(data.postcard?'CHEERS':data.offline?'NO FEED':up?'ONLINE':'CHECK')
  }
 }
 export function scheduler(g,stage){
@@ -133,13 +133,13 @@ export function scheduler(g,stage){
  for(let k=0;k<3;k++)cyl(signal,0,1.55+k*.407,.246,.145,.123,k===1?amber:iron,'z')
  plant(g,5.137,-1.298,1.86)
  return ({t,p,busy,data,dt,event})=>{
-  const now=new Date(event?.at??Date.now())
+  const now=data.postcard?new Date(2000,11,25,9,0):new Date(event?.at??Date.now())
   const seconds=now.getSeconds(),minutes=now.getMinutes()+seconds/60
   ;[now.getHours()/12+minutes/720,minutes/60,seconds/60].forEach((f,i)=>hands[i].rotation.z=-tau*f)
   gears.forEach((r,i)=>r.rotation.z+=dt*(i%2?-.259:.259))
   wagon.position.x=3.76-(busy?3.56*(.5-.5*Math.cos(t*2)):p<5.6?3.56*Math.sin(pi*p/5.6)**2:0)
   const first=data.jobs.filter(j=>j.next).sort((a,b)=>a.next-b.next).slice(0,3)
-  board(...(event?['REPLAY',clock(event.at)]:data.offline?['NO FEED']:first.length?first.map((j,i)=>'0'+(i+1)+'    '+clock(j.next)):['NO QUEUE']))
+  board(...(data.postcard?['25 DEC','09:00']:event?['REPLAY',clock(event.at)]:data.offline?['NO FEED']:first.length?first.map((j,i)=>'0'+(i+1)+'    '+clock(j.next)):['NO QUEUE']))
  }
 }
 export function agents(g,stage){
@@ -183,7 +183,7 @@ export function agents(g,stage){
  }
  return ({data,t,dt,busy,event,p})=>{
   const unknown=!data.activity&&!data.active
-  display(event?'REPLAY':data.offline?'NO FEED':unknown?'CHECKING':'RUNNING',event?String(event.result).toUpperCase():data.offline||unknown?'--':String(data.active).padStart(2,'0'))
+  display(data.postcard?'POSTCARD':event?'REPLAY':data.offline?'NO FEED':unknown?'CHECKING':'RUNNING',event?String(event.result).toUpperCase():data.offline||unknown?'--':String(data.active).padStart(2,'0'))
   cells.forEach((c,i)=>c.visible=!data.offline&&i<(event?1:data.active))
   if(busy||p<5.6)holo.rotation.y+=dt*1.067
   holo.position.y=1.966+(busy||p<5.6?.119*Math.sin(t*3.72):0)

@@ -159,6 +159,6 @@ export function construct(g,stage,c){
  return ({data,t,dt})=>{
   k+=dt*(c.id==='power'?Math.min(5,.25+Number(data.host?.load||0)):1)
   motions.forEach(m=>m(t,k));led(c.title.toUpperCase())
-  gauge(c.name.toUpperCase(),data.offline?'NO FEED':data.label.toUpperCase())
+  gauge(c.name.toUpperCase(),data.postcard?'CHEERS':data.offline?'NO FEED':data.label.toUpperCase())
  }
 }

@@ -51,7 +51,7 @@ export function servers(g,stage){
  return ({data,dt})=>{
   const h=data.offline?null:data.host
   gear.forEach((o,j)=>o.rotation.z+=dt*(j?1:-1)*(h?.load!=null?1+Math.min(4,+h.load):0))
-  percent(h?'RAM '+h.ram+'%':'NO FEED')
+  percent(data.postcard?'CHEERS':h?'RAM '+h.ram+'%':'NO FEED')
   status(h?'LOAD '+h.load+'  /  '+h.cores+' CORES':'—')
   bars.forEach((o,j)=>o.visible=!!h&&j<Math.round(h.ram/10))
  }
@@ -120,6 +120,6 @@ export function engineering(g,stage){
   hand.rotation.z=-arm.rotation.z-fore.rotation.z
   spark.material.opacity=cycle**4*(.781+.196*Math.sin(t*23))
   lightOn.intensity=cycle**4*1.558
-  board(event?'REPLAY':data.incident?'CHECK CI':data.signals?.pulls?data.signals.pulls.length+' OPEN PRs':data.offline?'NO FEED':busy?'RUNNING':countJobs(data.jobs.length).toUpperCase())
+  board(data.postcard?'CHEERS':event?'REPLAY':data.incident?'CHECK CI':data.signals?.pulls?data.signals.pulls.length+' OPEN PRs':data.offline?'NO FEED':busy?'RUNNING':countJobs(data.jobs.length).toUpperCase())
  }
 }

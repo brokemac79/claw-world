@@ -1,5 +1,6 @@
 import { folio } from './folio.js'
 import { copyRoom } from './visual.js'
+import { give, receive } from './gifts.js'
 import { daylight, finishes, elevation, storeys, levelAt, streetHeight, tram } from './house.js'
 import { install } from './replay.js'
 import { proposal, approve, describe } from './connect.js'
@@ -743,6 +744,7 @@ function edit(r) {
       r[key] = v
       change()
     })
+  button(panel, 'Make a room postcard', () => give(r, definitions), 'accent')
   add(panel, 'h3', 'Connections')
   add(
     panel,
@@ -787,7 +789,15 @@ function catalog(selected = null) {
   input.placeholder = 'Find a room or workflow'
   input.type = 'search'
   const tools = add(panel, 'div', '', 'tools')
-  if (!selected) button(tools, 'Import blueprint', importRoom)
+  if (!selected) {
+    button(tools, 'Import blueprint', importRoom)
+    receive(tools, copy => {
+      if (rooms.length >= 100) return alert('Room limit reached')
+      copy.floor = floor
+      rooms.push(copy)
+      commit(copy)
+    })
+  }
   else add(panel, 'p', 'Connecting · ' + selected.label + ' · ' + selected.key)
   button(tools, 'Custom room', () => create('garden', true))
   const grid = add(panel, 'div', '', 'shelf')

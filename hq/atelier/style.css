@@ -2168,3 +2168,62 @@ body:has(#folio[open]) { overflow:hidden }
   .single-level .model-room img { max-height:220px }
   .single-level .model-room span { font-size:17px }
 }
+
+.gift {
+  width: min(500px, 100%);
+  height: fit-content;
+  max-height: min(96dvh, 960px);
+  margin: auto;
+  border: 1px solid #d0a569a8;
+  border-radius: 18px;
+  background: #0a1729;
+  box-shadow: 0 30px 140px #0009;
+}
+.gift::backdrop { background: #020915bd }
+.gift > .row { padding: 10px 18px; background: #091424 }
+.gift h2 { font: 700 22px Space; margin: 0 }
+.gift-box { padding: 0 18px 18px; text-align: center; color: #c7d7e5 }
+.gift-globe {
+  width: min(100%, 49dvh);
+  aspect-ratio: 1;
+  display: block;
+  position: relative;
+  padding: 0;
+  margin: 8px auto 12px;
+  background: #061128;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: grab;
+}
+.gift-globe:disabled { opacity: 1; cursor: default }
+.gift-globe:active { cursor: grabbing }
+.gift-globe canvas { display: block; width: 100%; height: 100% }
+.gift-globe:enabled::after {
+  content: 'Tap to shake';
+  position: absolute;
+  bottom: 12%;
+  right: 3%;
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 16px;
+  background: #091325ed;
+  color: #ffe2ac;
+}
+.gift-snow { position: absolute; inset: 0 }
+.gift-box strong { font: 700 20px Space; color: #ffddb4 }
+.gift-box p { font-size: 14px; margin: 10px 0 13px }
+.gift-box small { display: block; font-size: 13px; margin-top: 12px; color: #aabfd3 }
+.gift-actions > :is(a, button) {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border-radius: 10px;
+  text-align: center;
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .gift { width: min(760px, 98vw) }
+  .gift-box { display: grid; grid-template-columns: minmax(185px, 48%) 1fr; column-gap: 15px; align-items: center }
+  .gift-globe { grid-row: 1 / 6; grid-column: 1 }
+  .gift-box > :not(.gift-globe) { grid-column: 2 }
+}
