@@ -8,7 +8,7 @@ const ease = x => x * x * (3 - 2 * x)
 export function routeMap(c) {
   const earth = atlas(c)
   return function drawRoute({ w, h, t, view, flight, source, target, time, zoom = 0,
-    replaying = false, chapter = 0, sent, envelope }) {
+    replaying = false, chapter = 0, sent, envelope, duration = 2850 }) {
     const [lon, lat] = view
     const sky = { sun: sun(time), data: dotData, layer: 0, tint: '#ffcc80', hideLabels: true }
     const short = w < 560
@@ -42,7 +42,7 @@ export function routeMap(c) {
       if (replaying) c.setLineDash([5, 7])
       c.stroke()
       c.setLineDash([])
-      const elapsed = replaying && chapter === 2 ? (performance.now() - sent) / 2850 : 0
+      const elapsed = replaying && chapter === 2 ? (performance.now() - sent) / duration : 0
       const position = ease(clamp(elapsed))
       if (replaying && position > 0) {
         c.beginPath()

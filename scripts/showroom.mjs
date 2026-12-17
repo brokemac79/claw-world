@@ -52,6 +52,7 @@ let css = (await read('hq/atelier/style.css')).replaceAll(
 const credits = [await read('LICENSE'), await read('hq/node_modules/three/LICENSE')]
 if (withFilm) {
   css += '\n' + await read('hq/voyage/voyage.css')
+  css += '\n' + await read('hq/voyage/desks.css')
   credits.push(await read('world/client/credits.txt'))
 }
 for (const name of ['space-grotesk', 'dm-sans']) {

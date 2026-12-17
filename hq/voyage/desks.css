@@ -1,0 +1,97 @@
+/* Optional two-desk exercise, reached from a checked fictional receipt. */
+.tk-review, .dr-link {
+  display: block;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 9px 2px;
+  border: 0;
+  color: var(--mint);
+  background: transparent;
+  font: 700 15px DM;
+}
+.tk-review { color: var(--gold); padding-top: 5px }
+.tk-review:hover, .dr-link:hover { background: #a8d6ee12 }
+.tk-desk h2:focus { outline: none }
+.tk-desk p { line-height: 1.4 }
+.tk-desk blockquote {
+  margin: 9px 0 16px;
+  padding: 4px 12px;
+  border-left: 3px solid var(--mint);
+  color: #acffea;
+  font-weight: 600;
+  line-height: 1.38;
+}
+.dr-note {
+  background: repeating-linear-gradient(135deg, #c45634 0 6px, #fff1c4 6px 12px, #24637e 12px 18px, #fff1c4 18px 24px) top / 100% 6px no-repeat,
+    linear-gradient(120deg, #fff1cf, #ffda9c);
+  box-shadow: 0 12px 28px #02091136;
+  padding: 21px 18px 17px;
+  border-radius: 12px;
+  color: #392516;
+}
+.dr-note q {
+  display: block;
+  border-top: 1px dashed #aa7a4e9e;
+  margin-top: 10px;
+  padding-top: 10px;
+  font: 600 17px/1.4 DM;
+}
+.dr-stamp {
+  display: block;
+  color: #874022;
+  transform: rotate(-4deg);
+  width: max-content;
+  margin: 11px 0 2px auto;
+  padding: 3px 7px;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font: 700 12px Space;
+}
+.dr-question { display: block; margin: 18px 0 10px; font-size: 16px }
+.dr-options, .dr-drafts { display: grid; gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.dr-options button, .dr-drafts button {
+  padding: 9px 5px;
+  font-size: 14px;
+  min-height: 42px;
+  line-height: 1.3;
+}
+.dr-options [data-choice=accept] { color: var(--mint); border-color: #438977; background: #142f31 }
+.dr-options [data-choice=accept]:hover { background: #234d49 }
+.dr-drafts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 9px }
+.dr-drafts [aria-pressed=true] { color: #251509; background: var(--gold) }
+.tk-desk textarea {
+  width: 100%;
+  height: clamp(130px, 35dvh, 380px);
+  resize: vertical;
+  font: 14px/1.44 DM;
+  color: #dce7f4;
+}
+.dr-exchange { margin-top: 5px; border-top: 1px solid #40526580; font-size: 13px }
+.dr-exchange summary { cursor: pointer; padding: 11px 0 4px; color: #c1d2dc; text-align: center }
+.dr-exchange button { padding: 9px; margin-top: 7px; font-size: 13px; width: 100% }
+.dr-exchange code { display: block; overflow-wrap: anywhere; padding: 7px 0; color: var(--gold) }
+.dr-exchange p { font: 13px/1.4 DM; margin: 7px 0 }
+.tk-desk > .vw-note { text-align: center; margin-top: 6px }
+@media (max-width: 740px), (max-height: 720px) {
+  .tk-desk p { font-size: 14px; margin: 7px 0 10px }
+  .dr-note { padding: 14px 13px 11px; background-size: 100% 4px, 100% }
+  .dr-note q { font-size: 15px; margin-top: 5px; padding-top: 5px }
+  .dr-question { margin: 10px 0 7px; font-size: 15px }
+  .tk-desk blockquote { margin: 7px 0 11px; font-size: 14px }
+  .dr-options, .dr-drafts { gap: 5px }
+  .dr-options button, .dr-drafts button { font-size: 13px; min-height: 37px; padding: 5px 3px }
+  .dr-link, .tk-review { font-size: 14px; padding: 7px 0 }
+  .dr-exchange { margin-top: 2px }
+  .dr-exchange summary { padding: 7px 0 3px }
+  .tk-desk .vw-note, .dr-exchange p { font-size: 12px; margin: 6px 0 0 }
+}
+@media (max-height: 610px) {
+  .tk-desk p, .tk-desk blockquote, .dr-note q { font-size: 13px; line-height: 1.28 }
+  .tk-desk h2 { font-size: 21px }
+  .tk-desk .tk-bill { font-size: 10px }
+  .dr-drafts button, .dr-options button { font-size: 12px; min-height: 35px }
+  .dr-question { font-size: 13px }
+  .dr-link { font-size: 13px }
+}

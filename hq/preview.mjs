@@ -40,6 +40,11 @@ if (process.argv.includes('--rescue')) {
   for (const name of ['view.js', 'snapshot.js', 'view.css'])
     files.set('/rescue/' + name, '/rescue/' + name)
 }
+if (!trial) {
+  files.set('/voyage/desks.css', '/voyage/desks.css')
+  for (const name of ['desks.js', 'exchange.js', 'notice.js'])
+    files.set('/relay/' + name, '/relay/' + name)
+}
 const house = process.argv.includes('--open-house') ? exhibition(origin) : null
 if (house) {
   if (host !== '127.0.0.1') throw Error('Open House requires IPv4 loopback')
@@ -110,6 +115,7 @@ createServer(async (req, res) => {
     const html = raw.toString().replace('<html', '<html data-demo')
     if (trial) return res.end(html.replace('data-rescue=""', 'data-rescue="' + project + '"'))
     const world = '<link rel="stylesheet" href="/voyage/voyage.css">' +
+      '<link rel="stylesheet" href="/voyage/desks.css">' +
       '<script type="module" src="/voyage/launch.js"></script>'
     res.end(path === '/atelier/index.html' ? html.replace('</head>', world + '</head>') : html)
   } catch {

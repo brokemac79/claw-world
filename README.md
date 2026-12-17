@@ -32,7 +32,9 @@ Open **http://127.0.0.1:18818/**. A fresh visit opens the 17-room London HQ. Cli
 
 **Visit another city.** Open **Claw World** at the top left of the showroom. Fly to a fictional neighbour or pick a city and preview a 9 am handover with OpenClaw. The atlas also works offline.
 
-**[Follow the 07:49 to Tokyo](http://127.0.0.1:18818/#tokyo).** Look for **Tokyo rescue** in London or the atlas. See the missing line, a passing build at the wrong desk and a matching receipt. Tap the hash to inspect the recorded checks. The film edition includes this replay offline. It never changes a project. **Try with OpenClaw** opens the request for a fresh rehearsal.
+**[Follow the 07:49 to Tokyo](http://127.0.0.1:18818/#tokyo).** Look for **Tokyo rescue** in London or the atlas. See the missing line, a passing build at the wrong desk and a matching receipt. Tap the hash to inspect the recorded checks. The film edition includes this replay offline. It never changes a project. **Try with OpenClaw** opens the request for a fresh rehearsal. [See how our OpenClaw checked its own repair.](docs/AGENT-REHEARSAL.md)
+
+**Would a clerk know what to do?** At 08:14 choose **Review the note for reception**. Answer a caller in Tokyo, send an objection back to London and compare revised notices. Ask your OpenClaw for [a second opinion](RELAY.md) or play both desks offline.
 
 **[Take the morning rounds](http://127.0.0.1:18818/atelier#rounds).** In the building, choose **Morning rounds** or ask your OpenClaw for a guided handover. Follow the camera from a finished job to a waiting decision and the room that needs you most. Use **Play**, step with the arrow keys, or drag to look around. **Stay here** returns to current readings in that room. Choose **Activity** to check the evidence.
 

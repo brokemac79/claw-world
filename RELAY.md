@@ -6,6 +6,16 @@ Optional companion to [the rescue](RESCUE.md). The same fictional **Claw Desk 1.
 
 **Tokyo prompt:** “Imagine answering a caller about a disputed appointment. Can you tell which record to trust and who restores the old version? Choose the most useful objection or accept. Judge the words, not the hash.”
 
+### In the London showroom
+
+Choose **Tokyo rescue** in the showroom or open [the replay](http://127.0.0.1:18818/#tokyo) with the [demo](README.md#try-london-without-an-account) running. At **08:14**, choose **Review the note for reception**. A browser with Web Crypto can open the desks after it has checked the recorded files. The offline film edition works too.
+
+You have a caller on the line. Which time would you give them? Try **Which record?**, read the objection in London and compare drafts. Pick one, send it back across the globe and answer as Tokyo. Your decision stands, even if the two desks never agree. **Ask OpenClaw for an opinion** prepares a question for you to copy. The question contains the fictional brief and wording, with no file references or identifiers. You make the decision. Nothing is sent by the page.
+
+**Desk files** lets two people, browsers or agents take turns. Save the first letter to a fresh folder. Pass the original JSON to the next desk, keeping the exact filename. **Open another set** starts from that first letter and any replies so far. **Add next letter** checks a reply against your current draft. A new playthrough of the very same story has a different starting reference. An invalid import leaves your current desk intact.
+
+Download anything you want to keep before leaving the desks. Returning to the receipt clears the exchange. The two desks belong only to the fictional showroom, separate from your HQ and fresh repair case.
+
 ### Two desks, one computer
 
 Use Node 24+ and the same trusted checkout. Work in two fresh empty directories outside the repo. Run each command **from that role’s directory**. Below, `relay` means `node "/absolute/path/to/scripts/relay.mjs"`. One person can play both roles. No automatic transfers: manually copy each new JSON file unchanged to the other desk. Keep earlier files.

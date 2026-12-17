@@ -48,9 +48,11 @@ const ticket = `
       <div class="tk-proof"><span>Build <b></b></span><span>Tokyo <b></b></span></div>
     </div>
     <button class="tk-hashes"></button>
+    <button class="tk-review" hidden>Review the note for reception →</button>
     <button class="vw-hot tk-ask">Try with OpenClaw</button>
     <button class="tk-next"></button>
   </div>
+  <div class="tk-desk" hidden></div>
   <div class="tk-detail" hidden>
     <h2>File evidence</h2>
     <p class="tk-result"></p>
@@ -71,7 +73,9 @@ export function makeTokyo(root, { frame, visit, explain }) {
   root.innerHTML = ticket
   const find = s => root.querySelector(s)
   const tabs = [...root.querySelectorAll('.tk-tabs button')]
-  const sections = ['main', 'detail', 'agent']
+  const sections = ['main', 'detail', 'agent', 'desk']
+  const reviewButton = find('.tk-review')
+  let second, opening = 0
   const next = find('.tk-next')
   const hashButton = find('.tk-hashes')
   const ask = find('.tk-ask')
@@ -97,6 +101,7 @@ export function makeTokyo(root, { frame, visit, explain }) {
       'SHA-256　' + trace[current].bundleSHA256.slice(0, 12) + '…　↗'
     hashButton.setAttribute('aria-label', 'Compare recorded SHA-256 hashes')
     next.disabled = review === 'mismatch'
+    reviewButton.hidden = current !== 2 || review !== 'match' || !globalThis.crypto?.randomUUID
   }
   verifyTrace(trace).then(result => {
     review = result
@@ -105,13 +110,16 @@ export function makeTokyo(root, { frame, visit, explain }) {
   })
 
   function section(name, focus) {
+    if (name !== 'desk') stop()
     pane = name
     root.dataset.pane = name
     const asking = name === 'agent'
-    explain(asking)
-    find('.tk-over').textContent = asking ? 'Start a fresh case' : 'Fictional case replay'
-    find('.tk-tabs').hidden = asking
-    find('.tk-note').hidden = asking
+    const desk = name === 'desk'
+    explain(asking, desk)
+    find('.tk-over').textContent = desk ? 'Second opinion' :
+      asking ? 'Start a fresh case' : 'Fictional case replay'
+    find('.tk-tabs').hidden = asking || desk
+    find('.tk-note').hidden = asking || desk
     find('.tk-note').textContent = current === 2
       ? 'Recorded locally · No external delivery · HQ stays at 08:12 UTC'
       : 'Recorded checks · 13 Dec 2026 UTC · No external delivery'
@@ -120,8 +128,35 @@ export function makeTokyo(root, { frame, visit, explain }) {
     message.textContent = asking ? needs : ''
     if (focus) focus.focus({ preventScroll: true })
     root.parentElement.scrollTop = 0
+    if (focus === reviewButton) reviewButton.scrollIntoView({ block: 'nearest' })
+  }
+  function stop() {
+    opening++
+    reviewButton.disabled = false
+    second?.stop()
+  }
+  reviewButton.onclick = async () => {
+    if (current !== 2 || review !== 'match') return
+    const token = ++opening
+    reviewButton.disabled = true
+    try {
+      const { desks } = await import('../relay/desks.js')
+      if (token !== opening || !root.closest('dialog')?.open) return
+      second ??= desks(find('.tk-desk'), step => frame(2, trace[2].at, times[2], step),
+        question => explain(false, true, question))
+      section('desk')
+      second.start()
+    } catch {
+      if (token !== opening) return
+      reviewButton.disabled = false
+      reviewButton.textContent = 'Desk unavailable · Retry'
+    }
   }
   function back() {
+    if (pane === 'desk') {
+      if (!second.back()) select(2, reviewButton)
+      return true
+    }
     if (pane === 'agent' && directRequest) return false
     if (pane === 'main') return false
     section('main', pane === 'detail' ? hashButton : ask)
@@ -201,7 +236,7 @@ export function makeTokyo(root, { frame, visit, explain }) {
       select(0)
       if (agent && review !== 'mismatch') section('agent', find('.tk-copy'))
     },
-    back,
+    back, stop,
   }
 }
 

@@ -100,7 +100,7 @@ export function createVoyage(trigger, receiptPanel = null) {
   let target = towns[6], mode = 'atlas', scene, neighbour, morning = false
   let time, flight, midpoint, view, motion, drag, hits = [], last = 0, loop = 0
   let manualPause = false, w, h, timer
-  let chapter = 0, sent = 0, fromHQ = false, opener
+  let chapter = 0, sent = 0, fromHQ = false, opener, deskFlight, deskActive = false, upLabel
   const still = () => reduced.matches || manualPause
   const minute = () => Math.floor(Date.now() / 60000) * 60000
   const resetView = () => {
@@ -129,15 +129,23 @@ export function createVoyage(trigger, receiptPanel = null) {
   // A live rehearsal supplies its own checks. Its map must never use the
   // showroom's recorded sequence, even if the owner made the same repair.
   const tokyo = (receiptPanel || makeTokyo)(find('.vw-tokyo'), {
-    explain(asking) {
-      if (mode === 'tokyo' && !receiptPanel)
-        find('.vw-badge').textContent = asking ? 'Fictional exercise' : 'Simulated replay'
+    explain(asking, desk, question) {
+      if (mode !== 'tokyo' || receiptPanel) return
+      deskActive = desk
+      find('.vw-badge').textContent = desk ? 'Fictional desks' :
+        asking ? 'Fictional exercise' : 'Simulated replay'
+      find('.vw-up').textContent = question ? '‹ Desk' : desk ? '‹ Receipt' : upLabel
+      canvas.setAttribute('aria-label', desk ? 'Local exchange between the London and Tokyo desks.' :
+        'Fictional release from London to Tokyo.')
     },
-    frame(index, at, utc) {
+    frame(index, at, utc, step) {
+      deskFlight = step?.role === 'Tokyo' ? geoInterpolate(target.loc, london.loc) : null
       chapter = index
       sent = still() ? -Infinity : performance.now()
       time = at
-      find('.vw-caption').textContent = utc + ' London　·　' + asClock(target.key, at).clock + ' Tokyo'
+      find('.vw-caption').textContent = step
+        ? (deskFlight ? 'Tokyo → London　·　Reply ' : 'London → Tokyo　·　Notice ') + step.revision
+        : utc + ' London　·　' + asClock(target.key, at).clock + ' Tokyo'
       resetView()
     },
     visit: () => receiptPanel ? close() : find('.vw-fly').click(),
@@ -186,6 +194,9 @@ export function createVoyage(trigger, receiptPanel = null) {
   }
 
   function show(next) {
+    if (deskActive) tokyo.stop?.()
+    deskActive = false
+    deskFlight = null
     mode = next
     ui.dataset.view = mode
     find('.vw-badge').textContent = receiptPanel ? 'Local rehearsal' :
@@ -193,7 +204,8 @@ export function createVoyage(trigger, receiptPanel = null) {
     for (const id of ['atlas', 'street', 'request', 'tokyo']) find('.vw-' + id).hidden = mode !== id
     const home = receiptPanel ? 'HQ' : opener?.closest('#drawer') ? 'Activity' :
       trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
-    find('.vw-up').textContent = mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? '‹ ' + home : '‹ Atlas'
+    upLabel = mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? '‹ ' + home : '‹ Atlas'
+    find('.vw-up').textContent = upLabel
     find('.vw-home').textContent = 'Return to ' + home + ' →'
     canvas.setAttribute('aria-label', mode === 'tokyo' ?
       'Fictional release from London to Tokyo. Use the replay controls for each check.' : mode === 'street' ?
@@ -261,6 +273,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     else find('.vw-up').focus({ preventScroll: true })
   }
   ui.onclose = () => {
+    tokyo.stop?.()
     clearInterval(timer)
     resize.disconnect()
     cancelAnimationFrame(loop)
@@ -272,6 +285,13 @@ export function createVoyage(trigger, receiptPanel = null) {
       try { history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
+  // After a file picker some browsers make dialog cancel non-cancelable.
+  // Keep keyboard Back inside the exercise until the receipt is visible.
+  ui.addEventListener('keydown', event => {
+    if (!deskActive || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+    event.preventDefault()
+    if (!event.repeat) back()
+  })
   ui.oncancel = e => {
     if (mode !== 'atlas' || motion?.fly) {
       e.preventDefault()
@@ -297,7 +317,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     if (mode === 'atlas' && !morning) updateTime()
     invalidate()
   })
-  find('.vw-up').onclick = () => mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? close() : back()
+  find('.vw-up').onclick = () => mode === 'atlas' || (mode === 'tokyo' && fromHQ && !deskActive) ? close() : back()
   find('.vw-home').onclick = close
   find('.vw-centre').onclick = resetView
   find('.vw-prev').onclick = () => choose(target.key - 1)
@@ -375,8 +395,10 @@ export function createVoyage(trigger, receiptPanel = null) {
       }
     }
     if (mode === 'street') block(t)
-    else hits = globe({ w, h, t, view, flight, source: london, target, time, zoom,
-      replaying: mode === 'tokyo', chapter, sent, envelope })
+    else hits = globe({ w, h, t, view, time, zoom,
+      flight: deskFlight || flight, source: deskFlight ? target : london,
+      target: deskFlight ? london : target, replaying: mode === 'tokyo', chapter, sent, envelope,
+      duration: deskActive ? 1450 : 2850 })
     if (!still() && !loop) loop = requestAnimationFrame(draw)
   }
 
