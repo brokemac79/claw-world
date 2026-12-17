@@ -1601,6 +1601,32 @@ const compare = install({
   button,
   rooms: () => rooms,
   extras: () => definitions,
+  canRewind: () => !broken && visible().length > 0,
+  async rewindHQ(reel, partial, back) {
+    // The film and the editor can both lead to Night Shift. Keep the same
+    // archive and film position when the owner returns to the summary.
+    const cinema = document.querySelector('.cinema[open]')
+    const editing = root.hidden
+    const prior = focus
+    cinema?.close()
+    if (!panorama) await building()
+    const restore = (room) => {
+      if (document.querySelector('dialog[open]')) return
+      if (room) {
+        back(room)
+        refresh()
+        goToRoom(room)
+        return
+      }
+      if (editing) editor(prior)
+      if (cinema) {
+        cinema.showModal()
+        cinema.querySelector('.ki-scene')?.focus({ preventScroll: true })
+      }
+      back()
+    }
+    if (!panorama?.rewindHQ(reel, partial, demo, restore)) restore()
+  },
   resume: (target) => {
     if (target) leaveFilm()
     if (!root.hidden) {

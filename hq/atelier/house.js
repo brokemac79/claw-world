@@ -293,7 +293,7 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
           }
           // Quiet view has no directory; keep the state in words here too.
           c.font = 'bold 13px Space, sans-serif'
-          const text = stateName(state).toUpperCase()
+          const text = (get(r).caption || stateName(state)).toUpperCase()
           const w = Math.min(174, Math.ceil(c.measureText(text).width) + 18)
           box(x + 5, y + 76, w, 20, '#06111df5')
           label(x + 5 + w / 2, y + 91, text, 13, w - 8, col)

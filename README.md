@@ -46,7 +46,7 @@ To switch from the demo to your own work, choose **Set up my own HQ** beneath th
 | Try | What to look for |
 | --- | --- |
 | [Morning rounds](http://127.0.0.1:18818/atelier#rounds) | Play or use the arrow keys. Visit finished work, a waiting decision and the room that needs you most. **Stay here → Activity** returns to current evidence. |
-| [Replay last night](http://127.0.0.1:18818/atelier#night) | Compare the [Night Shift report](NIGHT.md) with 11 finishes, one failure and nine reported deliveries. |
+| [Replay last night](http://127.0.0.1:18818/atelier#night) | Choose [Rewind HQ](NIGHT.md#rewind-hq). Move to 07:49 and click Engineering. Step back once to see the 02:06 success light up the same room. |
 | [World atlas](http://127.0.0.1:18818/atelier#world) | Choose **Claw World** at top left. Visit a fictional neighbour or preview a 9 am handover. |
 | [Design my HQ](http://127.0.0.1:18818/atelier#design) | Choose **Edit HQ → Design my HQ**. Select a miniature, then **Review rooms & links**. **Undo design** restores the previous plan until the next layout edit or reload. |
 | [Make a room](docs/ROOMS.md) | **Edit HQ → ＋ Room** opens 39 designs. **Layouts** offers [six starters](docs/DESIGN.md). Each wing shows up to four rooms. **Arrange rooms** lets you move, hide or duplicate. **Building** returns to the street. Saved layouts open in the editor. |

@@ -15,6 +15,21 @@ The prior success and the failure are the same 02:06 and 07:49 UTC runs
 you can watch in the replay. The 08:12 showroom includes seven more
 finishes after the night ended. None of them is a new release.
 
+## Rewind HQ
+
+Open the returned **Night Shift** link and choose **Rewind HQ**. The slider starts at the first recorded finish. Press **Play** or use the arrow keys to visit each instant. A lit outline shows the rooms linked to that finish. Run outcome and reported delivery have separate labels.
+
+**Try this in London.** Press **End** to see the 07:49 failure. Click Engineering on the building or select it under **Trace a room**. Tap **←** once. At 02:06 that same schedule completed and reported delivery. Tap **→** and watch the room change. **Visit room** leaves the replay and takes you into the 08:12 showroom. Choose **Activity** to compare those finishes or ask OpenClaw about them.
+
+![The 02:06 release selected in Engineering on the original London building](docs/v9/rewind.png)
+
+In private HQ, **Open live room** switches to the room’s current reading. **All rooms** restores the complete timeline at the selected instant. **Summary** or **Esc** returns to the same archive. If you arrived through the film, closing that summary returns to the paused film.
+
+- Rewind reuses the open archive. No extra history request, job action or saved playback position. Normal HQ sampling continues.
+- Each room shows its latest recorded finish up to the selected instant. The gaps on the slider count events, not elapsed minutes. Room assignments are the ones you have today.
+- Several jobs finishing together share one marker. If their results disagree in a shared room, it shows **Mixed finishes**. A partial archive stays labelled **Partial**.
+- A finish without a visible destination stays on the full timeline. Hidden rooms stay hidden. An empty night or an unreadable layout offers no building replay.
+
 ### Answer from the single JSON line
 
 - Give the dates, zone, coverage and recorded finishes. Say **so far** if `window.inProgress`. `night` is the fixed local Night Shift link for the UI, not a frozen report.

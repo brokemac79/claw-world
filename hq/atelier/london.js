@@ -7,6 +7,7 @@ import { createRoom } from '../loft/room.js'
 import { rig, noteProjectionCost } from './stage.js'
 import { wings } from './wings.js'
 import { give } from './gifts.js'
+import { rewindControls } from './rewind-player.js'
 import { guide } from './rounds.js'
 import { makeRenderer, illustrations, illustratedCity, miniature } from './illustrated.js'
 
@@ -62,12 +63,56 @@ export function visit({
   let drag,
     swallow = false,
     hover
-  let frozen, endGuide, glide
+  let frozen, endGuide, glide, cue, trace
   function endRounds() {
     endGuide?.()
     endGuide = frozen = null
-    root.classList.remove('on-rounds')
+    if (cue) {
+      cue = trace = null
+      root.querySelector('.arrival .brand').inert = false
+      delete root.dataset.fictional
+    }
+    root.classList.remove('on-rounds', 'on-rewind')
     layers.inert = false
+  }
+  function rewindHQ(reel, partial, demo, back) {
+    if (stopped || frozen || !reel.steps.length) return false
+    const home = { wing, deck: view.deck, pick: view.pick || initialRoom }
+    initialRoom = null
+    root.querySelector('.arrival .brand').inert = true
+    root.classList.add('on-rounds', 'on-rewind')
+    if (demo) root.dataset.fictional = ''
+    endGuide = rewindControls({
+      reel, root, partial, demo, add, button,
+      show(readings, step, selection) {
+        trace = selection
+        cue = step.rooms
+        frozen = readings
+        // Follow the first linked room across wings. Unassigned records
+        // stay in the timeline without lighting an unrelated room.
+        const n = cue.length ? pages.findIndex(page =>
+          page.decks.some(deck => deck.rooms.includes(cue[0]))) : home.wing
+        if (n >= 0 && n !== wing) loadSafe(n)
+        else if (view.city) {
+          if (view.deck) go()
+          sync()
+          measure()
+        }
+      },
+      leave(room) {
+        endRounds()
+        if (room) return back(room)
+        if (home.wing !== wing || !view.city) {
+          initialRoom = home.pick
+          loadSafe(home.wing)
+        } else {
+          sync()
+          go(home.deck || entries.get(home.pick?.key)?.d, home.pick)
+        }
+        back()
+      },
+    })
+    return true
   }
   function tour(onReturn) {
     if (frozen || !rounds) return
@@ -214,9 +259,12 @@ export function visit({
     for (const [key, item] of changed) {
       const { r, tile, label } = item
       tile.classList.toggle('priority', alert?.room === r)
-      const d = frozen?.get(r) || data(r)
-      const state = stateName(d.state) + (d.missing && d.top ? ' · partial' : '')
-      const title = r.name + ' · ' + state
+      tile.classList.toggle('cue', !!cue?.includes(r))
+      tile.classList.toggle('lead', cue?.[0] === r)
+      tile.inert = !!trace && !trace.available.has(r)
+      const d = frozen ? frozen.get(r) : data(r)
+      const state = cue ? d.label : stateName(d.state) + (d.missing && d.top ? ' · partial' : '')
+      const title = r.name + ' · ' + state + (trace && !tile.inert ? ' · Trace room' : '')
       if (tile.title !== title) {
         tile.dataset.state = d.state
         tile.title = title
@@ -398,7 +446,8 @@ export function visit({
           layers,
           '',
           () => {
-            if (!view.pick) go(d, view.deck ? r : null)
+            if (trace) trace.pick(r)
+            else if (!view.pick) go(d, view.deck ? r : null)
           },
           'window',
         )
@@ -547,5 +596,5 @@ export function visit({
     ? pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(initialRoom)))
     : 0
   loadSafe(Math.max(0, firstWing))
-  return { stop, sync, review, tour }
+  return { stop, sync, review, tour, rewindHQ }
 }

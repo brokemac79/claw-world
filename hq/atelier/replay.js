@@ -1,3 +1,4 @@
+import { rewind } from './rewind.js'
 import { definition } from './catalogue.js'
 import { miniature as illustrate } from './illustrated.js'
 import {
@@ -12,7 +13,7 @@ import {
   destinations,
 } from './shift.js'
 
-export function install({ demo, stage, add, button, rooms, extras, resume }) {
+export function install({ demo, stage, add, button, rooms, extras, resume, canRewind, rewindHQ }) {
   const dialog = document.getElementById('night')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const stamp = (t) =>
@@ -29,19 +30,26 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
   let generation = 0,
     timer,
     history,
+    toBuilding,
     visit,
     controller
   const exit = () => dialog.close()
+  const clearNightLink = () => {
+    if (location.hash === '#night') {
+      try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
+    }
+  }
   dialog.onclose = () => {
     // A close event can run after the user has reopened the projector.
+    const enter = toBuilding
+    toBuilding = null
     if (dialog.open) return
     ++generation
     clearTimeout(timer)
     controller?.abort()
     dialog.replaceChildren()
-    if (location.hash === '#night') {
-      try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
-    }
+    if (enter) return enter()
+    clearNightLink()
     resume(visit)
     // If a normal snapshot refresh removed the original comparison
     // button, leave the reader inside the still-open evidence drawer.
@@ -119,6 +127,21 @@ export function install({ demo, stage, add, button, rooms, extras, resume }) {
     }
     if (failed.length) button(tools, 'Failures only', () => play(failed, 'Failures only'), 'failures')
     button(tools, 'Full shift', () => play(rows, 'Full shift'))
+    if (canRewind?.()) {
+      const key = button(tools, 'Rewind HQ', () => {
+        const reel = rewind(rows, rooms())
+        const archive = history
+        toBuilding = () => rewindHQ(reel, partial, room => {
+          if (room) return clearNightLink()
+          history = archive
+          dialog.showModal()
+          summary()
+          dialog.querySelector('.rewind-key')?.focus({ preventScroll: true })
+        })
+        exit()
+      }, 'rewind-key')
+      key.title = 'Move through recorded finishes on the whole building'
+    }
     watch.focus({ preventScroll: true })
     if (failed.length) {
       const r = failed.at(-1)

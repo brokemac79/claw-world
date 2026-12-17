@@ -9,7 +9,7 @@ Open **Film** at the lower left of London or use **Find → Explore → Watch th
 | Chapter | What the gold button opens |
 | --- | --- |
 | London | Morning rounds through your current showroom layout |
-| Night Shift | Eleven fictional finishes, including the 07:49 failure |
+| Night Shift | Eleven fictional finishes and [Rewind HQ](../NIGHT.md#rewind-hq) to trace a room |
 | The replay | A chance to work out why a passing build missed Tokyo |
 | Local check | The three **recorded** file hashes, checked again in the browser |
 | My HQ | A design preview based on the fictional schedules |

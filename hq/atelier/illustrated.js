@@ -106,7 +106,10 @@ export function illustratedCity(art, entries, profile, extras, stateName, refres
   const rows = storeys(rooms)
   const height = streetHeight(rows.length)
   const house = document.createElement('canvas')
-  const get = room => ({ state: entries.get(room.key).tile.dataset.state })
+  const get = room => {
+    const { tile, label } = entries.get(room.key)
+    return { state: tile.dataset.state, caption: label.textContent }
+  }
   let bounds, sig, selected, print
 
   function frame(w, h) {
@@ -138,7 +141,7 @@ export function illustratedCity(art, entries, profile, extras, stateName, refres
       skyline(c, w, h, day)
       const { y, scale } = bounds
       const span = Math.min(4096, Math.max(1280, Math.ceil(w / scale)))
-      const stamp = [day, span, ...rooms.map(r => get(r).state)].join(':')
+      const stamp = [day, span, ...rooms.flatMap(r => [get(r).state, get(r).caption])].join(':')
       if (stamp !== sig) {
         elevation(house, rows, profile, get, stateName, art, extras, span)
         sig = stamp

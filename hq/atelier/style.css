@@ -2837,3 +2837,113 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
   .find-filters { padding-top: 5px }
   .find-info { padding-block: 5px }
 }
+
+.choices .rewind-key { background: #163c41; color: var(--mint); border-color: #3a7d78 }
+.choices .rewind-key::before { content: '↶'; margin-right: 7px }
+.choices .rewind-key:hover { background: #235354 }
+@media (max-width: 590px) {
+  .choices .rewind-key { order: -1; flex: 1 0 100% }
+}
+/* Replay on the full-size district. The camera rail returns on exit. */
+#panorama.on-rewind .arrival::after { content: '↶　Rewind HQ　·　Recorded finishes' }
+#panorama.on-rewind[data-fictional] .arrival::after { content: '↶　Rewind HQ　·　Simulated' }
+#panorama.on-rewind .arrival .brand { pointer-events: none }
+#panorama.on-rewind .arrival .brand::after { display: none }
+#panorama.on-rewind .window:not([inert]) { cursor: pointer }
+@media (max-width: 490px) {
+  #panorama.on-rewind .arrival::after { content: '↶　Rewind HQ' !important }
+}
+.on-rewind .window { transition: box-shadow 180ms, background 180ms }
+.on-rewind .window.cue {
+  z-index: 4;
+  box-shadow: 0 0 0 2px var(--signal), 0 0 26px 3px color-mix(in srgb, var(--signal) 75%, transparent);
+  background: color-mix(in srgb, var(--signal) 10%, transparent);
+  border-radius: 5px;
+}
+.on-rewind .window.cue .room-sign { color: #07121e; background: var(--signal) }
+.on-rewind .window.cue .room-sign em { color: inherit }
+.on-rewind .window.cue:not(.lead) {
+  box-shadow: inset 0 0 0 2px var(--signal), 0 0 12px var(--signal);
+  background: transparent;
+}
+.on-rewind .window.cue.lead::before {
+  content: '◆';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 3px 7px;
+  border: 1px solid var(--signal);
+  background: #071523;
+  color: var(--signal);
+  border-radius: 20px;
+  font: 800 12px DM;
+}
+.on-rewind .window.cue.lead[data-state=error]::before { content: '!' }
+.on-rewind .illustrated .window.cue.lead[data-state=error]::before { display: none }
+.rewind-trail { display: grid; gap: 2px; width: 155px; color: var(--dim); font: 650 12px DM }
+.rewind-trail > span { line-height: 30px }
+.rewind-enter { height: 30px; padding: 4px 6px; font-size: 12px; color: var(--mint); background: #143336 }
+.rewind-trail select {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  font: 700 15px DM;
+  color: var(--mint);
+  padding: 8px;
+  background: #0c2533;
+  border: 1px solid #335460;
+  border-radius: 8px;
+}
+.rewind {
+  grid-area: 3 / 1 / 4 / -1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: min(96%, 1240px);
+  margin: 10px auto 16px;
+  padding: 13px 20px;
+  background: linear-gradient(109deg, #162b41, #0b1929);
+  border: 1px solid #ffffff29;
+  border-radius: 15px;
+}
+.rewind-caption { flex: 1.2; min-width: 0; max-height: 24dvh; overflow-wrap: anywhere; overflow: auto }
+.rewind-caption small { font: 650 12px DM; color: var(--gold); font-variant-numeric: tabular-nums }
+.rewind-caption h2 { font: 700 23px/1.1 Space; margin: 3px 0; color: #faf6ed }
+.rewind-caption p { font-size: 14px; color: var(--dim); margin: 0 }
+.rewind-caption[data-tone=fail] p { color: #ff9c84 }
+.rewind-track { flex: 1; min-width: 0 }
+.rewind-track input:focus-visible { outline-width: 1px; outline-offset: 1px }
+.rewind-track input { display: block; width: 100%; height: 30px; margin: 0; padding: 0; accent-color: var(--gold); cursor: pointer }
+.rewind-marks { display: flex; justify-content: space-between; margin: 0 6px; align-items: end; height: 23px }
+.rewind-marks span { flex: 0 1 4px; height: 10px; background: #839aaa; border-radius: 4px; opacity: .8 }
+.rewind-marks .pass { background: var(--mint) }
+.rewind-marks .fail { background: #ff805a; height: 17px }
+.rewind-marks .now { height: 100%; opacity: 1; box-shadow: 0 0 0 2px var(--gold),0 0 12px #ffbd6a69 }
+.rewind-controls { display: flex; gap: 6px }
+.rewind-controls button { min-width: 42px; min-height: 42px }
+@media (max-width: 1000px) {
+  .rewind-trail { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap }
+  .rewind-trail select { flex: 1; max-width: 65%; font-size: 14px; padding: 6px 8px }
+  .rewind-marks { height: 18px }
+  .rewind { padding: 10px 13px; flex-direction: column; align-items: stretch; gap: 4px; margin: 6px auto }
+  .rewind-track, .rewind-caption { flex: initial }
+  .rewind-caption h2 { font-size: 20px }
+  .rewind-controls button { padding: 7px; font-size: 14px }
+  .rewind-controls .gold { flex: 1 }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .rewind { display: grid; grid-template-columns: 1fr 230px; gap: 2px 12px; padding: 6px 12px; margin: 0; width: 100% }
+  .rewind-caption { grid-area: 1 / 1 / 3 / 2 }
+  .rewind-trail { grid-area: 3 / 1 / 4 / 2; display: flex; width: 100%; align-items: center; white-space: nowrap; gap: 8px }
+  .rewind-trail select { width: auto; max-width: 60%; font-size: 13px; padding: 4px }
+  .rewind-track { grid-area: 1 / 2 / 2 / 3 }
+  .rewind-controls { grid-area: 2 / 2 / 4 / 3; align-self: center }
+  .rewind-caption h2 { font-size: 17px }
+  .rewind-marks { display: none }
+  .rewind-controls button { min-height: 32px; font-size: 13px; padding: 5px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .on-rewind .window { transition: none }
+}

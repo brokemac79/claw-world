@@ -1,0 +1,142 @@
+import { outcome, destinations } from './shift.js'
+
+// A time step is one recorded instant, even if several schedules finished
+// together. The slider moves from finish to finish, not through wall time.
+export function rewindControls({ root, add, button, reel, demo, partial, show, leave }) {
+  const bar = add(root, 'section', '', 'rewind')
+  bar.setAttribute('aria-label', 'Rewind HQ')
+  const text = add(bar, 'div', '', 'rewind-caption')
+  text.setAttribute('aria-live', 'polite')
+  text.setAttribute('aria-atomic', 'true')
+  const position = add(text, 'small')
+  const title = add(text, 'h2')
+  const note = add(text, 'p')
+  const trail = add(bar, 'div', '', 'rewind-trail')
+  const hint = add(trail, 'span', 'Trace a room')
+  const enter = button(trail, demo ? 'Visit room →' : 'Open live room →',
+    () => leave(linked[Number(choose.value)]), 'rewind-enter')
+  const choose = add(trail, 'select')
+  choose.setAttribute('aria-label', 'Trace a room')
+  const all = reel.steps.map((step, index) => ({ ...step, index }))
+  const linked = [...new Set(all.flatMap(step => step.rooms))]
+  choose.add(new Option('All rooms', ''))
+  for (const [n, room] of linked.entries()) {
+    const unique = linked.filter(r => r.name === room.name)
+    const suffix = unique.length === 1 ? '' : ' · ' + (unique.indexOf(room) + 1) + ' of ' + unique.length
+    choose.add(new Option(room.name + suffix, String(n)))
+  }
+  trail.hidden = !linked.length
+  const track = add(bar, 'div', '', 'rewind-track')
+  const marks = add(track, 'div', '', 'rewind-marks')
+  marks.setAttribute('aria-hidden', 'true')
+  const seek = add(track, 'input')
+  seek.type = 'range'
+  seek.min = 0
+  seek.step = 1
+  seek.setAttribute('aria-label', 'Recorded finishes')
+  const controls = add(bar, 'div', '', 'rewind-controls')
+  let i = 0, timer, last, pins, steps = all
+  const previous = button(controls, '←', () => jump(i - 1))
+  previous.setAttribute('aria-label', 'Earlier finish')
+  const play = button(controls, 'Play', () => {
+    if (timer) return pause()
+    if (i === last) paint(0)
+    schedule()
+  }, 'gold')
+  const next = button(controls, '→', () => jump(i + 1))
+  next.setAttribute('aria-label', 'Later finish')
+  const exit = button(controls, 'Summary', () => leave())
+  const life = new AbortController()
+  const opts = { signal: life.signal }
+  const stamp = t => new Date(t).toLocaleString('en-GB', {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+    ...(demo ? { timeZone: 'UTC' } : { timeZoneName: 'shortOffset' }),
+  }) + (demo ? ' UTC' : '')
+  function select(room) {
+    const time = steps[i].time
+    choose.value = room ? String(linked.indexOf(room)) : ''
+    hint.hidden = !!room
+    enter.hidden = !room
+    enter.title = room ? 'Leave replay and visit ' + room.name : ''
+    // Narrow the controls to this room. The rest of the building still
+    // shows the last known finishes at the same instant.
+    steps = !room ? all : all.filter(s => s.rooms.includes(room)).map(s => ({
+      ...s, rooms: [room], rows: s.rows.filter(r => destinations(r, [room]).length),
+    }))
+    last = steps.length - 1
+    seek.max = last
+    track.hidden = previous.hidden = next.hidden = play.hidden = !last
+    marks.replaceChildren()
+    pins = steps.map(({ rows }) => add(marks, 'span', '',
+      rows.some(r => r.result === 'error') ? 'fail' : rows.every(r => r.result === 'ok') ? 'pass' : ''))
+    jump(Math.max(0, steps.findLastIndex(s => s.time <= time)))
+  }
+  choose.onchange = () => select(choose.value ? linked[Number(choose.value)] : null)
+  function pick(room) {
+    select(room)
+    ;(last ? seek : choose).focus({ preventScroll: true })
+  }
+  const trace = { pick, available: new Set(linked) }
+  function pause() {
+    clearTimeout(timer)
+    timer = null
+    play.textContent = i === last ? 'Again' : 'Play'
+  }
+  function schedule() {
+    if (i === last || document.hidden) return pause()
+    play.textContent = 'Pause'
+    timer = setTimeout(() => {
+      if (root.dataset.ready === 'yes') paint(i + 1)
+      schedule()
+    }, 2400)
+  }
+  function jump(n) {
+    paint(Math.min(last, Math.max(0, n)))
+    pause()
+  }
+  function paint(n) {
+    i = n
+    const step = steps[i]
+    const { time, rows, rooms } = step
+    seek.value = String(i)
+    previous.disabled = i === 0
+    next.disabled = i === last
+    pins.forEach((pin, at) => pin.classList.toggle('now', i === at))
+    position.textContent = (demo ? 'Simulated · ' : 'Recorded · ') + stamp(time) + '　·　' + (i + 1) + ' / ' + steps.length +
+      (partial ? '　·　Partial' : '')
+    const one = rows[0]
+    title.textContent = rows.length === 1 ? one.name || 'Schedule' : rows.length + ' simultaneous finishes'
+    const receipt = one.delivery === 'delivered' ? 'Delivery reported' : outcome(one).receipt
+    const summary = rows.length === 1 ? outcome(one).result + ' · ' + receipt :
+      rows.filter(r => r.result === 'error').length + ' failed'
+    const dest = rooms.length ? rooms[0].name + (rooms.length > 1 ? ' + ' + (rooms.length - 1) : '') :
+      'No room linked'
+    note.textContent = summary + '　·　' + dest
+    text.scrollTop = 0
+    note.title = rooms.map(r => r.name).join(' · ')
+    seek.setAttribute('aria-valuetext', [position.textContent, title.textContent, note.textContent].join(' · '))
+    text.dataset.tone = pins[i].classList.contains('fail') ? 'fail' : ''
+    show(reel.at(step.index), step, trace)
+    if (document.activeElement === previous && !i || document.activeElement === next && i === last)
+      seek.focus({ preventScroll: true })
+  }
+  seek.oninput = () => jump(Number(seek.value))
+  document.addEventListener('visibilitychange', pause, opts)
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
+    if (e.key === 'Escape') leave()
+    else if (e.target === seek || e.target === choose) return
+    else if (e.key === 'ArrowLeft') jump(i - 1)
+    else if (e.key === 'ArrowRight') jump(i + 1)
+    else return
+    e.preventDefault()
+  }, opts)
+  select(null)
+  const initial = last ? seek : trail.hidden ? exit : choose
+  initial.focus({ preventScroll: true })
+  return () => {
+    pause()
+    life.abort()
+    bar.remove()
+  }
+}
