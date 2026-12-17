@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { selectedStatus } from '../hq/atelier/incidents.js'
 import { collect } from '../hq/atelier/events.js'
-import { rewind } from '../hq/atelier/rewind.js'
+import { rewind, scheduleTracks, traceJob } from '../hq/atelier/rewind.js'
 import { destinations, shift, training } from '../hq/atelier/shift.js'
 import { londonStarter } from '../hq/atelier/sample.js'
 
@@ -132,4 +132,31 @@ test('a sibling recovery cannot clear the selected finish when its schedule fall
   assert.equal(read([ok]).status, 'Run recovered')
   assert.equal(read([ok]).latest.delivery, 'not-delivered')
   assert.equal(read([error]).status, 'Later run failed')
+})
+
+test('schedule selection follows IDs across shared, hidden and missing rooms at the same instant', () => {
+  const jobs = ['a', 'b', 'c'].map(id => ({ id, name: 'Same' }))
+  const rows = [
+    run('b1', 'b', 3, 'ok'), run('a1', 'a', 3, 'error'), run('a2', 'a', 4, 'ok'),
+    run('lost', 'past', 8, 'skipped'),
+  ].map(r => ({ ...r, name: 'Same' }))
+  const summary = scheduleTracks(rows, jobs)
+  assert.deepEqual(summary.map(t => [t.job, t.label]),
+    [['a', 'Same · 1 of 3'], ['b', 'Same · 2 of 3'], ['past', 'Unlisted · Same']])
+  assert.equal(scheduleTracks([rows[0]], [{id: 'b', name: '<tag>'}])[0].label, 'Same')
+  const shared = room('planner'), direct = room('job:a'), faults = room('faults')
+  const hidden = { ...room('job:b'), hidden: true }
+  const order = [shared, hidden, direct, faults]
+  const reel = rewind(rows, order)
+  const steps = reel.steps.map((step, index) => ({ ...step, index }))
+  const a = traceJob(steps, 'a', order)
+  assert.deepEqual(a[0].rows, [rows[1]])
+  assert.deepEqual(a[0].rooms, [direct, shared, faults])
+  assert.deepEqual(a[1].rooms, [direct, shared])
+  assert.deepEqual(a.map(s => s.index), [0, 1])
+  assert.deepEqual(traceJob(steps, 'b', order)[0].rooms, [shared])
+  assert.deepEqual(traceJob(steps, 'past', [direct])[0].rooms, [])
+  assert.deepEqual(traceJob(steps, 'absent', order), [])
+  assert.equal(reel.at(0).get(shared).label, 'Mixed finishes')
+  assert.equal(steps[0].rows.length, 2)
 })

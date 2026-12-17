@@ -1,3 +1,4 @@
+import { traceJob } from './rewind.js'
 import { outcome, destinations } from './shift.js'
 
 // A time step is one recorded instant, even if several schedules finished
@@ -12,11 +13,14 @@ export function rewindControls({ root, add, button, reel, pages, demo, partial, 
   const title = add(text, 'h2')
   const note = add(text, 'p')
   const trail = add(bar, 'div', '', 'rewind-trail')
-  const hint = add(trail, 'span', 'Trace a room')
+  const tracks = reel.tracks || []
+  const traceLabel = tracks.length ? 'Room or schedule' : 'Trace a room'
+  const hint = add(trail, 'span', traceLabel)
+  let target
   const enter = button(trail, demo ? 'Visit room →' : 'Open live room →',
-    () => leave(linked[Number(choose.value)], steps[i].rows), 'rewind-enter')
+    () => { if (target) leave(target, steps[i].rows) }, 'rewind-enter')
   const choose = add(trail, 'select')
-  choose.setAttribute('aria-label', 'Trace a room')
+  choose.setAttribute('aria-label', tracks.length ? 'Trace a room or schedule' : traceLabel)
   const all = reel.steps.map((step, index) => ({ ...step, index }))
   // Assign numbers using the same floors and room slots as Find, even if
   // the other Studio has no finishes or the two jobs finish in reverse.
@@ -29,12 +33,19 @@ export function rewindControls({ root, add, button, reel, pages, demo, partial, 
   const linked = order.filter(room => available.has(room))
   const fold = name => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
   choose.add(new Option('All rooms', ''))
+  if (tracks.length) {
+    const jobs = add(choose, 'optgroup')
+    jobs.label = 'Schedules'
+    for (const [n, track] of tracks.entries()) jobs.append(new Option(track.label, 'j' + n))
+  }
+  const group = tracks.length && linked.length ? add(choose, 'optgroup') : choose
+  if (group !== choose) group.label = 'Rooms'
   for (const [n, room] of linked.entries()) {
     const unique = order.filter(r => fold(r.name) === fold(room.name))
     const suffix = unique.length === 1 ? '' : ' · ' + (unique.indexOf(room) + 1) + ' of ' + unique.length + ' · ' + locations.get(room)
-    choose.add(new Option(room.name + suffix, String(n)))
+    group.append(new Option(room.name + suffix, String(n)))
   }
-  trail.hidden = !linked.length
+  trail.hidden = !linked.length && !tracks.length
   const track = add(bar, 'div', '', 'rewind-track')
   const marks = add(track, 'div', '', 'rewind-marks')
   marks.setAttribute('aria-hidden', 'true')
@@ -61,15 +72,12 @@ export function rewindControls({ root, add, button, reel, pages, demo, partial, 
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
     ...(demo ? { timeZone: 'UTC' } : { timeZoneName: 'shortOffset' }),
   }) + (demo ? ' UTC' : '')
-  function select(room) {
+  function select(room, trackJob) {
     const time = steps[i].time
-    choose.value = room ? String(linked.indexOf(room)) : ''
-    hint.hidden = !!room
-    enter.hidden = !room
-    enter.title = room ? 'Leave replay and visit ' + room.name : ''
+    choose.value = trackJob ? 'j' + tracks.indexOf(trackJob) : room ? String(linked.indexOf(room)) : ''
     // Narrow the controls to this room. The rest of the building still
     // shows the last known finishes at the same instant.
-    steps = !room ? all : all.filter(s => s.rooms.includes(room)).map(s => ({
+    steps = trackJob ? traceJob(all, trackJob.job, order) : !room ? all : all.filter(s => s.rooms.includes(room)).map(s => ({
       ...s, rooms: [room], rows: s.rows.filter(r => destinations(r, [room]).length),
     }))
     last = steps.length - 1
@@ -80,7 +88,9 @@ export function rewindControls({ root, add, button, reel, pages, demo, partial, 
       rows.some(r => r.result === 'error') ? 'fail' : rows.every(r => r.result === 'ok') ? 'pass' : ''))
     jump(Math.max(0, steps.findLastIndex(s => s.time <= time)))
   }
-  choose.onchange = () => select(choose.value ? linked[Number(choose.value)] : null)
+  choose.onchange = () => choose.value.startsWith('j')
+    ? select(null, tracks[Number(choose.value.slice(1))])
+    : select(choose.value ? linked[Number(choose.value)] : null)
   function pick(room) {
     select(room)
     ;(last ? seek : choose).focus({ preventScroll: true })
@@ -107,12 +117,19 @@ export function rewindControls({ root, add, button, reel, pages, demo, partial, 
     i = n
     const step = steps[i]
     const { time, rows, rooms } = step
+    target = choose.value ? rooms[0] : null
+    hint.hidden = !!target
+    enter.hidden = !target
+    enter.title = target ? 'Leave replay and visit ' + target.name : ''
+    hint.textContent = choose.value ? 'No room linked' : traceLabel
     seek.value = String(i)
     previous.disabled = i === 0
     next.disabled = i === last
     pins.forEach((pin, at) => pin.classList.toggle('now', i === at))
-    position.textContent = (demo ? 'Simulated · ' : 'Recorded · ') + stamp(time) + '　·　' + (i + 1) + ' / ' + steps.length +
-      (partial ? '　·　Partial' : '')
+    const source = demo ? 'Simulated' : tracks.length ? 'Private' : 'Recorded'
+    const count = (i + 1) + '/' + steps.length
+    position.textContent = source + (tracks.length ? ' · Recent' : '') + ' · ' + stamp(time) +
+      ' · ' + count + (partial ? ' · Partial' : '')
     const one = rows[0]
     title.textContent = rows.length === 1 ? one.name || 'Schedule' : rows.length + ' simultaneous finishes'
     const receipt = one.delivery === 'delivered' ? 'Delivery reported' : outcome(one).receipt
@@ -140,7 +157,7 @@ export function rewindControls({ root, add, button, reel, pages, demo, partial, 
     else return
     e.preventDefault()
   }, opts)
-  select(null)
+  select(null, tracks.find(t => t.job === reel.job))
   const initial = last ? seek : trail.hidden ? exit : choose
   initial.focus({ preventScroll: true })
   return () => {

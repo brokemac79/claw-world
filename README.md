@@ -46,6 +46,7 @@ To switch from the demo to your own work, choose **Set up my own HQ** beneath th
 | Try | What to look for |
 | --- | --- |
 | [Morning rounds](http://127.0.0.1:18818/atelier#rounds) | Play or use the arrow keys. Visit finished work, a waiting decision and the room that needs you most. **Stay here → Activity** returns to current evidence. |
+| [Recent runs](http://127.0.0.1:18818/atelier#recent) | Choose **Release build** under **Schedules**. Follow all three of its finishes, then open **Activity** to see the selected result above everything else in the room. |
 | [Replay last night](http://127.0.0.1:18818/atelier#night) | Open [Rewind HQ at 07:49](http://127.0.0.1:18818/atelier#rewind), click Engineering and step back once to see the 02:06 success light up the same room. [Agent guide](NIGHT.md#rewind-hq). |
 | [World atlas](http://127.0.0.1:18818/atelier#world) | Choose **Claw World** at top left. Visit a fictional neighbour or preview a 9 am handover. |
 | [Design my HQ](http://127.0.0.1:18818/atelier#design) | Choose **Edit HQ → Design my HQ**. Select a miniature. Try **Walk inside** before **Review rooms & links**. Your first plan can keep all 17 London windows. **Undo design** restores the previous plan until the next layout edit or reload. |
@@ -67,6 +68,7 @@ Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http:
 ### Ask your agent in the morning
 
 - **What needs me now?** Run `npm run --silent brief` in another terminal. The review link checks the latest reading when opened. Mapped jobs lead to their own rooms. Unassigned failures go to Repairs or Scheduler if available. The rounds link plans a tour with the highest priority last. Press **Esc** to leave or **Next** for reduced motion.
+- **Show me today’s runs.** The same brief can return a [recent link](NIGHT.md#recent-runs). A single schedule can light several windows. Follow it from finish to finish, even if it shares a room or name with another schedule.
 - **What happened overnight?** Run `node scripts/night.mjs`. [Night Shift](NIGHT.md) separates historical finishes, reported delivery and current priority. Reading history can update daily counts if local archiving is already enabled.
 - **Did the fix work?** Select **Activity → Follow this schedule** on a failed schedule. Leave the room and see whether its next run passed and whether delivery was reported. Stop, edit HQ or reload to end it. For a snapshot comparison across schedules, have OpenClaw run `npm run --silent watch` before you make the change. It compares two private readings 20 seconds apart, then exits. Neither tool retries work or establishes what caused a recovery.
 

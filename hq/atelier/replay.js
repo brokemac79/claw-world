@@ -1,8 +1,9 @@
-import { rewind } from './rewind.js'
+import { rewind, scheduleTracks } from './rewind.js'
 import { definition } from './catalogue.js'
 import { miniature as illustrate } from './illustrated.js'
 import {
   shift,
+  recent,
   training,
   playbackMs,
   dwell,
@@ -13,7 +14,7 @@ import {
   destinations,
 } from './shift.js'
 
-export function install({ demo, stage, add, button, rooms, extras, resume, canRewind, rewindHQ }) {
+export function install({ demo, stage, add, button, rooms, extras, resume, canRewind, rewindHQ, reading }) {
   const dialog = document.getElementById('night')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const stamp = (t) =>
@@ -35,7 +36,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     controller
   const exit = () => dialog.close()
   const clearNightLink = () => {
-    if (location.hash === '#night' || location.hash === '#rewind') {
+    if (['#night', '#rewind', '#recent'].includes(location.hash)) {
       try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
@@ -85,7 +86,8 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
   function summary(direct = false) {
     ++generation
     clearTimeout(timer)
-    const body = header('Night Shift')
+    const daytime = !!history.tracks
+    const body = header(daytime ? 'Recent runs' : 'Night Shift')
     stage.then((engine) => engine?.stage([]))
     body.classList.add('morning')
     const { rows, failed, delivered, partial, from, to } = history
@@ -96,6 +98,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
         ...(demo ? { timeZone: 'UTC' } : {}),
       })
     add(body, 'p', day(from) + ' ' + stamp(from) + ' — ' + day(to) + ' ' + stamp(to), 'window-time')
+    if (daytime) add(body, 'p', 'Last 24 hours · up to 100 runs in this reading. There may be gaps.', 'disclaimer')
     if (partial) add(body, 'p', 'Partial history · totals may be incomplete.', 'warn')
     if (!rows.length) {
       add(
@@ -105,6 +108,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
           ? 'No finishes in the available records.'
           : 'No scheduled finishes recorded in this window.',
       )
+      if (!daytime && reading) button(body, 'See recent runs →', () => openRecent(), 'gold')
       return
     }
     const roll = add(body, 'div', '', 'tally')
@@ -126,11 +130,18 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       duration.title = 'Playback time to the final event, excluding pauses and loading'
     }
     if (failed.length) button(tools, 'Failures only', () => play(failed, 'Failures only'), 'failures')
-    button(tools, 'Full shift', () => play(rows, 'Full shift'))
+    const full = daytime ? 'All finishes' : 'Full shift'
+    button(tools, full, () => play(rows, full))
     if (canRewind?.()) {
       const key = button(tools, 'Rewind HQ', () => {
         const reel = rewind(rows, rooms())
-        if (direct === true) {
+        if (daytime) {
+          reel.tracks = history.tracks
+          if (direct === true) {
+            reel.initial = reel.steps.length - 1
+            reel.job = history.job
+          }
+        } else if (direct === true) {
           const latest = failed.at(-1)
           reel.initial = latest ? reel.steps.findIndex(step => step.time === latest.end) : 0
         }
@@ -147,6 +158,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       key.title = 'Move through recorded finishes on the whole building'
       if (direct === true) return key.click()
     }
+    if (!daytime && reading) button(tools, 'Recent runs', () => openRecent(), 'recent-key')
     watch.focus({ preventScroll: true })
     if (failed.length) {
       const r = failed.at(-1)
@@ -172,7 +184,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       const route = assigned.map((d) => d.name)
       const b = button(
         body,
-        stamp(r.end) + '  ·  ' + r.name,
+        (daytime ? day(r.end) + ' ' : '') + stamp(r.end) + '  ·  ' + r.name,
         () => play([r]),
         'option ' + (r.result === 'error' ? 'warn' : ''),
       )
@@ -320,7 +332,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
 
       if (!target) {
         const slip = add(scene, 'section', '', 'archive-slip')
-        add(slip, 'strong', comparing ? 'Schedule record' : 'Night archive', 'eyebrow')
+        add(slip, 'strong', comparing ? 'Schedule record' : history?.tracks ? 'Recent run' : 'Night archive', 'eyebrow')
         const log = add(slip, 'dl')
         function entry(label, value) {
           add(log, 'dt', label)
@@ -384,9 +396,28 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       wait.textContent = 'History unavailable. No conclusions can be drawn. Close and try again.'
     }
   }
+  // A second entry to the same projector. Use the already sampled state,
+  // never an archive request. A missing selection cannot open a sibling.
+  function openRecent(job) {
+    ++generation
+    const { state, now } = reading()
+    const sample = recent(state, now)
+    if (!dialog.open) dialog.showModal()
+    if (!sample || (job && !sample.rows.some(r => r.job === job))) {
+      const body = header('Recent runs')
+      add(body, 'p', sample ? 'No finish for that schedule in this reading.'
+        : 'No fresh reading. Check the connection and try again.', 'warn')
+      button(body, 'Check latest reading', () => openRecent(job), 'accent')
+      return
+    }
+    history = { ...sample, job, tracks: scheduleTracks(sample.rows, state.jobs) }
+    summary(true)
+  }
   // Reuse the room projector above the open drawer. No archive request.
-  return (rows) => {
+  const compare = (rows) => {
     dialog.showModal()
     play(rows, 'Compare finishes', false, true)
   }
+  compare.recent = openRecent
+  return compare
 }

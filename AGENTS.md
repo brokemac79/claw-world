@@ -16,13 +16,15 @@ If WebGL 2 is unavailable, HQ automatically uses illustrated rooms with the same
 
 ## When the owner asks for a personal design
 
-Run the same brief (same mode and port). Use `designEstimate` only as a starting estimate, before browser edits: “I’d group 11 schedules into a 12-room plan, putting a failed run first. Design my HQ → …”. Use the real counts and `firstReason`; never guess a failure, suggest a zero-room design or say anything is already linked. For null or empty estimates, explain that there is no fresh match and offer manual setup. Use the exact returned `design` URL. The owner’s browser rechecks work and excludes saved mappings, so the result may change.
+Run the same brief (same mode and port). Use `designEstimate` only as a starting estimate, before browser edits: “I’d group 11 schedules into a 12-room plan, putting a failed run first. Design my HQ → …”. Use the real counts and `firstReason`; never guess a failure, suggest a zero-room design or say anything is already linked. For null or empty estimates, explain that there is no fresh match and offer manual setup. Use the exact returned `design` URL. For a first plan, suggest **London · 17 rooms → Walk inside** to preview the building with spare windows disconnected. The owner’s browser rechecks work and excludes saved mappings, so the result may change.
 
 Do not read raw state into chat, send work to a model, run Inspect, change browser storage, select feeds or click Accept on the owner's behalf. If the link opens on a remote host, use the loopback instructions below.
 
 ## When the owner asks what needs attention
 
 For a particular schedule, suggest **Find** at the Front desk, the magnifying glass on the room count or **Ctrl K** / **⌘ K**. The owner can type its name locally. A failure opens the specific schedule’s evidence, even when several schedules share one room. **Unassigned** shows work with no direct link to a visible room. Opening a result does not connect it. Never add names, queries or IDs to a URL.
+
+For “show me today’s runs” use the same brief and give the returned `recent` link. It opens the building at the latest available finish in the previous 24 hours. The owner can choose a schedule or room. A missing link means there are no usable finishes to show in this reading. Do not infer inactivity. This uses the current snapshot only. For an overnight request, follow the next section.
 
 For a guided handover, return the brief’s `rounds` link. The owner’s browser plans Morning rounds when the link opens. It uses a snapshot, so the route may change between visits. End with **Stay here → Activity** to see current evidence in the last room. If there is no linked room, use **Edit HQ → Front desk**. A tour cannot grant permission, change a schedule or retry a job.
 
@@ -34,7 +36,7 @@ Lead with `current.priority` and share `review` if present. Report new and conti
 
 ## When the owner asks what happened overnight
 
-Run `node scripts/night.mjs` with the same PORT in private mode, or append `--demo` for a fictional showroom. Give the `night` link and report the dates, zone and available counts. Use “so far” during a shift. Keep run outcomes, reported deliveries and current priority separate. Missing or stale history means unknown. The link recalculates the window in the browser’s time zone. Reading history can update the optional daily aggregates when HQ_ARCHIVE_DIR is configured. See [Night Shift](NIGHT.md).
+Run `node scripts/night.mjs` with the same PORT in private mode, or append `--demo` for a fictional showroom. Give the `night` link and report the dates, zone and available counts. For “show me where it failed”, give the returned `rewind` link when available. It opens at the latest recorded failure or, if none failed, the first finish. Use “so far” during a shift. Keep run outcomes, reported deliveries and current priority separate. Missing or stale history means unknown. The link recalculates the window in the browser’s time zone. Reading history can update the optional daily aggregates when HQ_ARCHIVE_DIR is configured. See [Night Shift](NIGHT.md).
 
 ## When the owner asks to see the whole World
 

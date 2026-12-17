@@ -1,6 +1,6 @@
 ---
 name: claw-world
-description: "Read-only Claw World morning handover for an existing private HQ or fictional showroom. Use for what needs attention, what happened overnight or how to follow a failed schedule in private HQ. Not setup or repair."
+description: "Read-only Claw World morning handover for an existing private HQ or fictional showroom. Use for what needs attention, recent runs, what happened overnight or how to follow a failed schedule in private HQ. Not setup or repair."
 metadata: {"openclaw":{"requires":{"bins":["node"]}}}
 ---
 
@@ -15,7 +15,7 @@ metadata: {"openclaw":{"requires":{"bins":["node"]}}}
 
 | Owner request | Private | Fictional demo |
 | --- | --- | --- |
-| “What needs my attention?” | `node scripts/brief.mjs` | `node scripts/brief.mjs --demo` |
+| “What needs my attention?” or “Show me recent runs” | `node scripts/brief.mjs` | `node scripts/brief.mjs --demo` |
 | “What happened overnight?” | `node scripts/night.mjs` | `node scripts/night.mjs --demo` |
 
 For “morning handover” use brief first, then night if authorised. If consent is missing, give the requested current brief and ask before history. Stop on wrong mode, stale brief or verification failure. Require exit 0 and matching JSON (private: `private`, demo: `simulated`, never rehearsal). On failure report the affected reading as unknown; check mode and port with the owner, never follow setup hints.
@@ -28,4 +28,4 @@ Label private or fictional (use simulatedAt when supplied; the showroom is fixed
 
 1. **Now** (fresh brief only): gateway warning first, then schedules whose latest run failed in 24h and waiting sessions, not approvals. Null priority isn't an all-clear.
 2. **Night**: only the returned window. Give dates, times and zone; “so far” if in progress, “partial” if flagged. Don't substitute a different night. Count recorded finishes, not schedules. Report delivery separately: reported, not delivered, not requested, unknown. Never pair totals, claim receipt or assume old failures persist.
-3. **Next**: one returned loopback link (review for priority, night for history, otherwise rounds) only for a browser on the HQ host. The browser may recalculate in another zone.
+3. **Next** — Give one returned loopback link only for a browser on the HQ host. Use review for priority, recent for recent runs (up to 100 over 24 hours), night for the overnight summary or rewind for a recorded overnight failure, otherwise rounds. Absent recent or rewind links do not establish inactivity. The browser may recalculate in another zone.

@@ -44,6 +44,7 @@ test('morning skill uses only the existing brief and night in the requested mode
   const [brief, sample, night, training] = commands
   const showroom = await read(sample)
   assert.equal(showroom.mode, 'simulated')
+  assert.equal(showroom.recent, 'http://127.0.0.1:' + env.PORT + '/atelier#recent')
   assert.equal(showroom.simulatedAt, '2026-12-13T08:12:00.000Z')
   assert.equal((await read(training)).counts.failed, 1)
   await assert.rejects(read(brief), { code: 1 })
@@ -57,6 +58,7 @@ test('morning skill uses only the existing brief and night in the requested mode
   const now = await read(brief)
   assert.equal(now.mode, 'private')
   assert.equal(now.priority, 'failed run')
+  assert.equal(now.recent, 'http://127.0.0.1:' + env.PORT + '/atelier#recent')
   assert.equal(now.review, 'http://127.0.0.1:' + env.PORT + '/atelier#attention')
   assert.ok(!paths.includes('/ledger/history'))
   const report = await read(night)

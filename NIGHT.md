@@ -15,6 +15,14 @@ The prior success and the failure are the same 02:06 and 07:49 UTC runs
 you can watch in the replay. The 08:12 showroom includes seven more
 finishes after the night ended. None of them is a new release.
 
+## Recent runs
+
+Ask OpenClaw “Show me today’s runs” or choose **Find → Recent runs**. The brief’s `recent` link opens the most recent available finish. This uses up to 100 runs from the ordinary reading, within the 24 hours ending at that reading. There can be gaps. No extra history query, installation or archive is needed.
+
+In [fictional London](http://127.0.0.1:18818/atelier#recent), the day continues past 08:00. Open the **All rooms** menu and choose **Release build** under **Schedules**. Press **←** twice, then **Play**. The same schedule completed at 23:50 and 02:06 before failing at 07:49. Other windows continue to show what was known at each instant. Choose **Visit room → Activity** for the evidence.
+
+In private HQ the same view follows your current room assignments. You can also use **Find**, choose a failure and press **Rewind this schedule**. A schedule with no room can still be traced. Names and identifiers stay out of the link. **Summary** shows the frozen reading. Close it and reopen Recent runs for a new reading.
+
 ## Rewind HQ
 
 The night command returns two local links when it finds finishes. Give the owner `rewind` when they ask to see what went wrong. It opens at the latest recorded failure, or the first finish if none failed. The link carries no schedule name, identifier or time. The browser checks its own window and layout, so a later visit may show a different result.

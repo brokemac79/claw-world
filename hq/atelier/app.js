@@ -29,7 +29,7 @@ const artwork = (path) =>
   document.documentElement.hasAttribute('data-offline') ? window.showroomArt[path] : path
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
-const shiftLinks = ['#shift', '#attention', '#rounds', '#night', '#rewind']
+const shiftLinks = ['#shift', '#attention', '#rounds', '#night', '#rewind', '#recent']
 if (!demo) shiftLinks.push('#world')
 const shiftLink = shiftLinks.includes(location.hash)
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
@@ -1449,6 +1449,10 @@ function scheduleEvidence(key) {
     goToRoom(room)
   }, 'gold')
   else button(panel, 'Review unassigned sources', () => unassigned(key))
+  if (!broken && visible().length) button(panel, 'Rewind this schedule →', () => {
+    close()
+    compare.recent(key.slice(4))
+  })
   showHistory(panel, [item], { add, when, demo, compare })
 }
 function findHere() {
@@ -1463,6 +1467,8 @@ function findHere() {
   if (!broken && visible().length)
     actions.push(['Morning rounds', 'Walk through recent work', '☀', () => building(null, true), 'tour guide'])
   actions.push(['Replay last night', 'Review the Night Shift', '☾', () => $('replay').click(), 'overnight history'])
+  actions.push(['Recent runs', 'Rewind up to 24 hours on the building', '↶',
+    () => compare.recent(), 'today schedule rewind daytime history'])
   const world = root.querySelector('.voyage-link')
   if (world) actions.push(demo
     ? ['Explore Claw World', 'Visit a city or a neighbour', '◎', () => world.click(), 'map atlas globe']
@@ -1608,6 +1614,7 @@ const compare = install({
   rooms: () => rooms,
   extras: () => definitions,
   canRewind: () => !broken && visible().length > 0,
+  reading: () => ({ state: snapshot, now: readingTime() }),
   async rewindHQ(reel, partial, back) {
     // The film and the editor can both lead to Night Shift. Keep the same
     // archive and film position when the owner returns to the summary.
@@ -1659,6 +1666,23 @@ const compare = install({
 })
 new ResizeObserver(skyline).observe($('city'))
 async function openShift() {
+  if (location.hash === '#recent') {
+    const ticket = ++rev
+    await readSnapshot(true)
+    // A first read after idle can start the sampler and still return an
+    // expired snapshot. Give it a moment, but never borrow an old finish.
+    if (!demo) for (const ms of [600, 1200]) {
+      if (ticket !== rev || snapshot.offline || ledger.ok || location.hash !== '#recent') break
+      await new Promise(resolve => setTimeout(resolve, ms))
+      if (ticket !== rev || location.hash !== '#recent') return
+      await readSnapshot(true)
+    }
+    if (ticket !== rev || location.hash !== '#recent' || document.querySelector('dialog[open]')) return
+    if (broken || !visible().length) render()
+    else await building()
+    if (location.hash === '#recent' && !document.querySelector('dialog[open]')) compare.recent()
+    return
+  }
   if (location.hash === '#night' || location.hash === '#rewind') {
     if (broken || !visible().length) render()
     else building()

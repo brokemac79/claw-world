@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import { recent } from '../hq/atelier/shift.js'
 import { collect, handover } from '../hq/atelier/events.js'
 import { blueprint, designCounts } from '../hq/atelier/blueprint.js'
 import { showroomSnapshot, showroomAt } from '../hq/atelier/sample.js'
@@ -66,6 +67,8 @@ export async function check({ demo, origin, rescue }, wait = 0) {
         world: url + '#world',
         ...(demo ? { simulatedAt: new Date(showroomAt).toISOString(), rescue: url + '#rescue' } : {}),
         rounds: url + '#rounds',
+        ...(summary.fresh && recent(state, demo ? showroomAt : Date.now())?.rows.length
+          ? { recent: url + '#recent' } : {}),
         ...summary,
         design: url + '#design',
         designEstimate: designCounts(blueprint(ledger, [], demo)),

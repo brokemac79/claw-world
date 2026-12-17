@@ -1,5 +1,41 @@
 import { destinations } from './shift.js'
 
+// Only the local select uses these keys. Number same-name schedules as in
+// Find, even if one has no visible finishes. Never group by display name.
+export function scheduleTracks(rows, jobs) {
+  const names = new Map()
+  const last = new Map(rows.map(r => [r.job, r.name]))
+  for (const job of jobs) {
+    if (names.has(job.id)) continue
+    const label = job.name
+    const clean = typeof label === 'string' && label.trim() && label.length <= 160 &&
+      !/[\u0000-\u001f\u007f<>\u202a-\u202e\u2066-\u2069]/.test(label)
+    names.set(job.id, clean ? label : last.get(job.id) || 'Schedule')
+  }
+  for (const [id, name] of last) if (!names.has(id)) names.set(id, 'Unlisted · ' + (name || 'Schedule'))
+  const counts = new Map(), seen = new Map(), tracks = []
+  for (const label of names.values()) counts.set(label, (counts.get(label) || 0) + 1)
+  for (const [job, label] of names) {
+    const i = (seen.get(label) || 0) + 1
+    seen.set(label, i)
+    if (!last.has(job)) continue
+    const n = counts.get(label)
+    tracks.push({ job, label: label + (n > 1 ? ' · ' + i + ' of ' + n : '') })
+  }
+  return tracks.sort((a, b) => a.label.localeCompare(b.label))
+}
+
+// Only the selected job should light up or travel into Activity. The rest
+// of each frame still reflects all recorded results up to that instant.
+export function traceJob(steps, job, order) {
+  return steps.flatMap(step => {
+    const rows = step.rows.filter(r => r.job === job)
+    if (!rows.length) return []
+    const rooms = [...new Set(rows.flatMap(r => destinations(r, order)))]
+    return [{ ...step, rows, rooms }]
+  })
+}
+
 function reading(rows) {
   const first = rows[0]
   const mixed = rows.some(r => r.result !== first.result)
