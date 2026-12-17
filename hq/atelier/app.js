@@ -1,4 +1,5 @@
 import { folio } from './folio.js'
+import { find } from './finder.js'
 import { copyRoom } from './visual.js'
 import { give, receive, studio } from './gifts.js'
 import { daylight, finishes, elevation, storeys, levelAt, streetHeight, tram } from './house.js'
@@ -510,7 +511,7 @@ document.querySelector('header .brand').onclick = (e) => {
   e.preventDefault()
   if (visible().length) building()
 }
-async function building(initialRoom = null, startRounds = false) {
+async function building(initialRoom = null, startRounds = false, focusActivity = false) {
   const ticket = ++rev
   panorama?.stop()
   panorama = null
@@ -550,6 +551,8 @@ async function building(initialRoom = null, startRounds = false) {
         return { demo, at, stops: itinerary(rooms, ledger, at) }
       },
       edit,
+      find: findHere,
+      focusActivity,
       fail,
     })
   } catch (error) {
@@ -1362,15 +1365,17 @@ function inventory() {
   if (!demo) button(panel, 'Inspect once + use local AI', () => ask(true), 'accent')
   button(panel, 'Choose manually instead', plans)
 }
-$('unmapped').onclick = () => {
+function unassigned(target) {
   open('Unassigned sources')
   add(
     panel,
     'p',
     'No direct mapping to a visible room. Whole-schedule views may still include this work.',
   )
-  for (const s of vacant())
-    option(panel, s.label, describe(s, ledger), () => {
+  let match
+  for (const s of vacant()) {
+    const hidden = rooms.some(r => r.hidden && r.sources.includes(s.key))
+    const item = option(panel, s.label, (hidden ? 'Linked to a hidden room · ' : '') + describe(s, ledger), () => {
       open('Assign to a room')
       add(panel, 'p', s.label)
       for (const r of visible())
@@ -1380,7 +1385,83 @@ $('unmapped').onclick = () => {
         })
       button(panel, 'Create room', () => catalog(s))
     })
+    if (target === s.key) match = item
+  }
+  if (target && !match) add(panel, 'p', 'That source is no longer listed. Check the current reading.', 'warn')
+  match?.focus()
 }
+$('unmapped').onclick = () => unassigned()
+
+function goToRoom(room) {
+  if (!visible().includes(room)) return
+  if (panorama) panorama.review(room)
+  else building(room, false, true)
+}
+function scheduleEvidence(key) {
+  refresh()
+  const item = histories(view([key], ledger), ledger, snapshot, readingTime())[0]
+  open('Schedule review')
+  if (!item) {
+    add(panel, 'p', 'This failure is no longer in the current reading. Check the Front desk.')
+    return
+  }
+  const room = attentionRoom(rooms, item.failure)
+  add(panel, 'h3', item.name)
+  add(panel, 'p', item.status + ' · ' + when(item.latest.at))
+  if (room) button(panel, 'Visit ' + room.name, () => {
+    close()
+    goToRoom(room)
+  }, 'gold')
+  else button(panel, 'Review unassigned sources', () => unassigned(key))
+  showHistory(panel, [item], { add, when, demo })
+}
+function findHere() {
+  if (document.querySelector('dialog[open]') || root.matches('.on-rounds,.still') ||
+      document.body.classList.contains('quiet')) return
+  refresh()
+  const alert = priority()
+  const actions = []
+  if (alert && !alert.room && !handover(ledger).first.keys.includes('faults'))
+    actions.push([alert.label, 'Front desk · No visible room', '!', () => { editor(); $('unmapped').focus() },
+      'needs attention', alert.waiting ? 2 : 0])
+  if (!broken && visible().length)
+    actions.push(['Morning rounds', 'Walk through recent work', '☀', () => building(null, true), 'tour guide'])
+  actions.push(['Replay last night', 'Review the Night Shift', '☾', () => $('replay').click(), 'overnight history'])
+  const world = root.querySelector('.voyage-link')
+  if (world) actions.push(demo
+    ? ['Explore Claw World', 'Visit a city or a neighbour', '◎', () => world.click(), 'map atlas globe']
+    : ['Handover clock', 'Compare working hours across cities', '◎', () => world.click(), 'world map time zones'])
+  const film = root.querySelector('.film-key'), rescue = root.querySelector('.tokyo-key')
+  if (film) actions.push(['Watch the film', 'A Night in the City', '▶', () => film.click(), 'video walkthrough'])
+  if (rescue) actions.push(['Tokyo rescue', 'Follow a missing release', '↗', () => rescue.click(), 'exercise OpenClaw'])
+  actions.push(
+    ['Front desk', 'Review work and edit HQ', '▤', () => { editor(); $('find').focus() }, 'building'],
+    ['Postcard studio', 'Give a room to a friend', '✦', () => giftStudio(), 'snow globe gift'],
+    ['Room catalogue', 'Add a room or open a postcard', '＋', () => { editor(); catalog() }, 'new blueprint import'],
+    ['Arrange rooms', 'Edit or show a hidden room', '☷', () => { editor(); manage() }, 'hidden move floor'],
+  )
+  if (!broken) actions.push(['Design my HQ', 'Preview a personal layout', '✧', design, 'plan'])
+  find({
+    rooms, definitions, ledger, data, stateName, priority: alert, actions, vacant: vacant(), add, button,
+    caption: (demo ? 'Simulated' : 'Private') + ' · ' + (ledger.ok ? when(snapshot.time) : 'No fresh reading'),
+    enter: goToRoom,
+    evidence: scheduleEvidence,
+    unassigned(key) {
+      refresh()
+      editor()
+      unassigned(key)
+    },
+  })
+}
+$('find').onclick = findHere
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
+      document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable]')) return
+  if ((event.ctrlKey || event.metaKey) ? event.key.toLowerCase() === 'k' : event.key === '/') {
+    event.preventDefault()
+    if (!event.repeat) findHere()
+  }
+})
 $('plans').onclick = plans
 $('manage').onclick = manage
 $('plus').onclick = () => catalog()

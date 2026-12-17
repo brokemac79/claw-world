@@ -26,6 +26,8 @@ npm run setup -- --demo
 
 Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC on 13 December 2026. All 17 rooms use fictional data. Stop with **Ctrl+C**. Without WebGL 2, illustrated rooms keep their lights, evidence and replay. Use WebGL 2 for the rotating camera, custom furniture and crew.
 
+**Find your way around.** Tap the magnifying glass beside **17 rooms** or press **/**, **Ctrl K** or **⌘ K**. Try `release` to see the failed schedule, `roof` to find rooms upstairs or **Explore** for the film, atlas and postcard studio. This [local directory](docs/v9/README.md#find-a-room-or-action) also works in private HQ.
+
 ### A release went missing at 07:49
 
 | [Find the lit window](docs/v9/london-390.png) | [Read the evidence](docs/v9/release-390.png) | [Inspect the file](docs/v9/tokyo-390.png) |

@@ -137,6 +137,20 @@ all 17 were ready in about 17–19 seconds at 1897 × 912; that is not time to
 first paint or a Windows benchmark. Hidden tabs and open dialogs suspend drawing;
 reduced motion redraws on changes rather than looping the street.
 
+## Find a room or action
+
+![The local finder showing a failed release, a waiting room and shortcuts in the fictional HQ](finder.png)
+
+Tap the magnifying glass on the room count, floor or room status. In the editor use **Find** at the Front desk. From either view, press **/**, **Ctrl K** or **⌘ K**. Type a few letters, use **↑** and **↓** to move, **Enter** to open or **Escape** to cancel. In a dialog, text field, quiet view or guided round, use its own controls first.
+
+The list holds its position while HQ polls. It shows the reading time and checks the latest local snapshot when opening a failure. A single job can light four windows in London. **All** shows its failure once at the top. Open it for that schedule’s evidence, even if a different issue leads the room. The **Visit** button opens the room itself.
+
+- **Rooms** searches across wings by name, type, floor and directly linked work. Two rooms can share a name. Use their floor, wing and position to tell them apart.
+- **Explore** lets you jump to Morning rounds, Night Shift or Postcard studio. The showroom has a fictional journey and private HQ has a handover clock. Choose **Arrange rooms** to edit hidden rooms.
+- **Unassigned** finds sources without a direct connection to a visible room. It flags connections to hidden rooms. Choosing one highlights the entry at the Front desk. You decide whether to connect it.
+
+Queries stay in this dialog. The app doesn't put them in a URL, save them as history or send them to OpenClaw. With the portable film edition built, run `python test/finder.py` and repeat with `--no-webgl`. The tests exercise duplicate names, keyboard controls, snapshots, cross-wing travel, unassigned sources and layout preservation. `node --test test/finder.test.mjs` includes a 100-room layout.
+
 ## Morning review
 
 To test the illustrated experience in Chromium, build both standalone editions,

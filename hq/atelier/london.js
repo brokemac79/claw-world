@@ -27,6 +27,8 @@ export function visit({
   edit,
   activity,
   initialRoom,
+  find,
+  focusActivity,
   rounds,
   startRounds,
   fail,
@@ -271,8 +273,15 @@ export function visit({
     const home = button(rail, 'Building', () => go(), 'route-building')
     if (!deck) home.setAttribute('aria-current', 'page')
     if (deck) button(rail, deck.title, () => go(deck), 'route-floor')
+    const trigger = find && button(rail, '', find, 'find-key')
+    if (trigger) {
+      trigger.setAttribute('aria-label', 'Find a room or action')
+      trigger.setAttribute('aria-haspopup', 'dialog')
+      trigger.setAttribute('aria-keyshortcuts', 'Control+k Meta+k /')
+      trigger.title = 'Find a room or action (Ctrl K or ⌘ K)'
+    }
     const caption = add(
-      rail,
+      trigger || rail,
       'span',
       pick
         ? entries.get(pick.key).tile.title
@@ -280,6 +289,8 @@ export function visit({
       'reading',
     )
     caption.setAttribute('aria-live', 'polite')
+    caption.id = 'room-reading'
+    trigger?.setAttribute('aria-describedby', caption.id)
     if (!deck && pages.length > 1) {
       const pager = button(rail, 'Wing ' + (wing + 1) + ' / ' + pages.length, () =>
         loadSafe((wing + 1) % pages.length),
@@ -417,6 +428,8 @@ export function visit({
     initialRoom = null
     if (initial) go(initial.d, initial.r)
     else go()
+    if (initial && focusActivity) rail.querySelector('.accent')?.focus({ preventScroll: true })
+    focusActivity = false
     if (startRounds) {
       startRounds = false
       tour()
