@@ -1,5 +1,9 @@
 # Different doors, different data
 
+**Several HQs.** One login can manage up to eight HQs. Only one of those buildings may share GitHub totals at a time. Sharing, pairing and visibility belong to the selected HQ. Export and account deletion apply to all of them. Local installations keep separate layouts when configured with distinct profiles. [How to switch](docs/MULTI-WORLD.md)
+
+**Safe Delivery.** The offline tour includes two recorded receipts with sample data. Its separate command uses an isolated local OpenClaw turn and a disposable container. It downloads pinned tools and an image when needed. It never needs your GitHub login. [Scope and limitations](safe-delivery/README.md)
+
 **Street activity.** A crane identifies a building for its first day. World stores the first listing time and publishes a flag during this period. Parcel vans and rooftop fireworks use only successful finishes and merged PRs you choose to share. City festivals combine snapshots across all blocks. Individual jobs, failure alarms and private room activity stay out of the street.
 
 **Neighbour postcards.** Receiving cards is off by default. A listed owner can opt in separately and their listing then says reception is open. Viewing a lobby sends no card. Sending requires a listed visitor, an explicit click and one of four printed designs. World records the two owner references, a random card ID, the design, time and dismissal status. Only the recipient gets the tray and sees the visitor’s current public building details. A saved picture includes both names and the sender’s virtual city. It can outlive a listing.

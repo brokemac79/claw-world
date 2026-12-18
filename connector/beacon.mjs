@@ -8,9 +8,20 @@ import {join} from 'node:path'
 import {createInterface} from 'node:readline/promises'
 import {Writable} from 'node:stream'
 const self=fileURLToPath(import.meta.url)
-const cfg=process.env.XDG_CONFIG_HOME||join(homedir(),'.config'),dir=join(cfg,'claw-world-beacon')
+// Distributed on its own. Keep the original pairing for the default CLI.
+export function slot(env){
+ const profile=env.HQ_OPENCLAW_PROFILE||env.OPENCLAW_PROFILE||''
+ if(profile&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(profile)||
+    env.OPENCLAW_PROFILE&&env.OPENCLAW_PROFILE!==profile||
+    profile&&['OPENCLAW_CONFIG_PATH','OPENCLAW_STATE_DIR','OPENCLAW_GATEWAY_URL','OPENCLAW_GATEWAY_PORT','OPENCLAW_HOME'].some(k=>env[k]))
+   throw Error('Use a clean terminal for a named connector profile')
+ const folder='claw-world-beacon'+(profile?'-'+profile:'')
+ return {profile,folder,service:folder+'.service',prefix:profile?['--profile',profile]:[]}
+}
+const {profile,folder,service,prefix}=slot(process.env)
+const cfg=process.env.XDG_CONFIG_HOME||join(homedir(),'.config'),dir=join(cfg,folder)
 const file=join(dir,'pair.json'),bin=join(dir,'beacon.mjs')
-const service='claw-world-beacon.service',unit=join(cfg,'systemd/user',service)
+const unit=join(cfg,'systemd/user',service)
 const signature='# Claw World V7 · opt-in presence'
 const execute=promisify(execFile)
 const ctl=(...args)=>execute('systemctl',['--user',...args],{timeout:15000})
@@ -30,7 +41,7 @@ export function permission(list,account){
  return github?{allow,account}:{allow}
 }
 async function history(offset){
- const {stdout}=await execute('openclaw',['cron','runs','--all','--limit','200','--offset',String(offset),'--sort','desc','--json'],
+ const {stdout}=await execute('openclaw',[...prefix,'cron','runs','--all','--limit','200','--offset',String(offset),'--sort','desc','--json'],
   {timeout:25000,maxBuffer:8e6,windowsHide:true})
  return JSON.parse(stdout)
 }
@@ -124,7 +135,7 @@ export async function signal(pair,probe,request=fetch,options={}){
 async function running(){
  try{
   // A cold CLI startup can take longer than the six-second RPC budget.
-  await execute('openclaw',['gateway','status','--require-rpc','--json','--timeout','6000'],{timeout:25000,maxBuffer:1024*1024,windowsHide:true})
+  await execute('openclaw',[...prefix,'gateway','status','--require-rpc','--json','--timeout','6000'],{timeout:25000,maxBuffer:1024*1024,windowsHide:true})
   return true
  }catch{return false}
 }
@@ -173,7 +184,9 @@ async function main(){
   mkdirSync(join(cfg,'systemd/user'),{recursive:true,mode:0o700})
   if(self!==bin){copyFileSync(self,bin+'.new');renameSync(bin+'.new',bin)}
   writeFileSync(unit,[signature,'[Unit]','Description=Claw World opt-in presence','[Service]','Type=simple',
-   'Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin','ExecStart='+process.execPath+' %E/claw-world-beacon/beacon.mjs run',
+   'Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin',
+   ...(profile?['Environment=HQ_OPENCLAW_PROFILE='+profile]:[]),
+   'ExecStart='+process.execPath+' %E/'+folder+'/beacon.mjs run',
    'UMask=0077','NoNewPrivileges=true','Restart=on-failure','RestartSec=60','[Install]','WantedBy=default.target',''].join('\n'),{flag:'wx'})
   await ctl('daemon-reload');await ctl('enable','--now',service)
   console.log('Started. My HQ → Pause hides presence immediately.')
@@ -194,6 +207,7 @@ async function main(){
   if(existsSync(bin))unlinkSync(bin)
   console.log('Local connector removed. Stop any foreground copy.')
  }else if(cmd==='run'||cmd==='once'||arg==='--once'){
+  if(profile && arg==='--once')throw Error('Use once with the selected profile')
   const path=arg==='--once'?cmd:file
   const initial=load(path)
   let failures=0,previous,delay=interval

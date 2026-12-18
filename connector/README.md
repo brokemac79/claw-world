@@ -2,6 +2,8 @@
 
 **Not for the private ChatGPT rehearsal.** That Site requires owner authentication and deliberately rejects device pairing. Use **Simulate connection** there. Never give a connector a ChatGPT login, browser cookie or GitHub secret.
 
+One account can manage several [World HQs](../docs/MULTI-WORLD.md). On one Linux host with multiple existing named profiles, use a clean terminal per profile. Set `export HQ_OPENCLAW_PROFILE=work` before **every** connector command for Work, including pairing, counts, running and removal. Repeat with `home` for Home. Each profile uses its own `claw-world-beacon-PROFILE` directory and corresponding user unit. The default profile keeps the original location. A custom HQ_INSTANCE label alone does not select a connector. Only use a verified profile and its matching World pairing code. Previously configured default connectors do not migrate automatically.
+
 For a future device-accessible HTTPS world:
 
 1. On the machine that runs OpenClaw, check Node 22+ and the configured CLI are available. Read `beacon.mjs`. Verify the World address with the operator.

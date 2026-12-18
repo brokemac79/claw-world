@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {collect,exchange,interval,permission,signal} from '../connector/beacon.mjs'
+import {slot,collect,exchange,interval,permission,signal} from '../connector/beacon.mjs'
 import {host,day,setup,plot} from './world-fixture.mjs'
 import {metrics} from '../world/client/highlights.js'
 
@@ -137,4 +137,16 @@ test('trial settings give a simulated snapshot that vanishes on withdrawal',asyn
  assert.deepEqual(row.activity,{runs:23})
  await trial('sharing',{hours:24,sharing:[]})
  assert.equal((await api('directory'))[0].activity,undefined)
+})
+
+test('named connectors use separate pair files, services and CLI targets',()=>{
+ const home=slot({HQ_OPENCLAW_PROFILE:'home'}),work=slot({OPENCLAW_PROFILE:'work'})
+ assert.equal(slot({}).folder,'claw-world-beacon')
+ assert.deepEqual(slot({}).prefix,[])
+ assert.deepEqual(work.prefix,['--profile','work'])
+ assert.deepEqual(home.prefix,['--profile','home'])
+ assert.notEqual(home.service,work.service)
+ assert.notEqual(home.folder,work.folder)
+ for(const env of [{HQ_OPENCLAW_PROFILE:'../escape'},{HQ_OPENCLAW_PROFILE:'home',OPENCLAW_PROFILE:'work'},
+                    {HQ_OPENCLAW_PROFILE:'work',OPENCLAW_CONFIG_PATH:'other'}])assert.throws(()=>slot(env))
 })

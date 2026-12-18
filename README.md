@@ -4,6 +4,8 @@
 
 **Trying the demo?** Four red rooms all track the same failed release. Start with the building, then try the missing file case. London and Tokyo are labels for two fictional inboxes on one computer. Your location has nothing to do with the failure.
 
+**[Safe Delivery · Watch the two OpenShell runs](safe-delivery/handover.mp4)** · [Captions](safe-delivery/handover.srt) · [Reproduce the drill](safe-delivery/README.md). With a single fictional GitHub owner, a local OpenClaw reads a ticket for Work or Home. NVIDIA OpenShell constrains the delivery worker. The offline tour lets you compare both receipts.
+
 ### Give your OpenClaw one request
 
 On your trusted single-user machine, paste this into a private OpenClaw chat.
@@ -127,6 +129,8 @@ Community streets illustrate the latest shared snapshots. A new delivery animati
 | Visiting Claw | A listed neighbour visits an open reception. Only the send button leaves a card. |
 
 ## Explore the community World
+
+**My HQ → Add HQ** lets one sign-in manage up to eight separate installations. Switch buildings in the current tab. Share GitHub totals from just one of them. [Ownership, pairing and privacy](docs/MULTI-WORLD.md)
 
 [Local World setup](OPERATIONS.md) · [Public City Lights tour](https://claw-world.compassionateblade4.chatgpt.site/) · [Connector](connector/README.md)
 

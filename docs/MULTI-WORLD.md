@@ -15,7 +15,7 @@ Apply additive migration `world/drizzle/0004_installations.sql` after 0003 befor
 
 `GET /api/me` returns the selected `me`, private `hqs` list, `selected`, `maxHQs` and form `session`. Omit `X-World-HQ` for the original or send a returned ID on each selected owner request, including /me. Use that response's `X-World-Session` binding for GitHub writes and protected reads. Unknown/foreign selections never fall back during a write. Selection is kept in tab storage, not URLs. `POST /api/add-hq` with `{}` returns `{id}`; select it via /me. `POST /api/remove-hq` with `{}` removes only the selected additional HQ. Multi-HQ /delete requires `{"allHQs":true}`. Export preserves the selected HQ's existing format plus `otherHQs` when applicable.
 
-Device protocol unchanged: no selector. One code exchanges for one HQ-scoped credential. Use separate machines or isolated user/config environments; no new same-profile service manager, shared local dashboard, automatic discovery or remote access. The local link still opens the browser device's own configured loopback port.
+Device protocol unchanged: no selector. One code exchanges for one HQ-scoped credential. Use separate machines, isolated user environments or [named connector profiles](../connector/README.md). Private HQ also supports [separate local links and layouts](PRIVATE-PROFILES.md). The local link still opens the browser device's own configured loopback port.
 
 ## Local proof
 
