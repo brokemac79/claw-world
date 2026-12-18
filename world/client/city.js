@@ -189,6 +189,215 @@ export function car(c,x,y,d,q,bus,color){
  circle(c,w/2,-1.6,1.5,'#ffefb1');halo(c,w/2+2,-2,9,'#ffb945',.67)
  c.restore()
 }
+// Street illustrations only. World units, seconds from the caller, no retained animation state.
+function sparkle(c,x,y,r,col){
+ halo(c,x,y,r*2.3,col,.57)
+ poly(c,col,x-r,y,x-r*.22,y-r*.23,x,y-r*1.4,x+r*.22,y-r*.23,
+  x+r,y,x+r*.22,y+r*.23,x,y+r*1.4,x-r*.22,y+r*.23)
+}
+
+function parcelVan(c,x,y,day){
+ c.save();c.translate(x,y)
+ poly(c,'#06112190',-24,7,10,-10,23,-4,-12,14)
+ poly(c,day?'#ffedb821':'#ffdc783d',-20,4,-40,8,-29,18,-12,9)
+ // Shear the broad side along the lane. The short face recedes to the left.
+ c.transform(1,-55/112,0,1,0,0)
+ c.translate(4,3)
+ poly(c,'#132137',-17,-4,16,-4,16,-1,-17,-1,-26,-10,-26,-14)
+ for(const u of [-10,10]){
+  circle(c,u,-2,3.8,'#071426')
+  circle(c,u,-2,2,'#b9d6d6');circle(c,u,-2,.95,'#435166')
+ }
+ poly(c,'#ff5238',-16,-5,-16,-11,-12,-18,-5,-18,-5,-5)
+ poly(c,'#aa2e36',-16,-5,-25,-14,-25,-20,-16,-11)
+ poly(c,'#ffba6b',-12,-18,-21,-27,-14,-27,-5,-18)
+ poly(c,'#13344a',-15,-11,-24,-20,-21,-26,-12,-17)
+ poly(c,'#90e6ed',-14,-11,-11,-16,-7,-16,-7,-11)
+ line(c,'#fff5b9',2,-25,-16,-23,-14)
+ line(c,'#fff5b9',2,-18,-9,-16,-7)
+ halo(c,-18,-9,10,'#ffc563',day ? .25 : .75)
+ poly(c,'#c94031',-5,-5,-6,-6,-6,-21,-5,-20)
+ poly(c,'#fff2cc',-5,-20,-14,-29,7,-29,16,-20)
+ c.fillStyle='#f93f2d';c.fillRect(-5,-20,21,15)
+ line(c,'#ffcf76',1.6,-5,-6,16,-6)
+ line(c,'#ff9870',1,-5,-19,16,-19)
+ // A little cream pincer crest, readable without fonts.
+ ellipse(c,5.5,-12,3.4,3.3,'#fff7d8')
+ for(const d of [-1,1]){
+  const u=5.5+d*5
+  poly(c,'#fff7d8',u-2,-14,u-2,-17,u,-15,u+2,-17,u+2,-13,u,-11)
+  circle(c,5.5+d*1.4,-12,.8,'#262039')
+ }
+ c.restore()
+}
+function delivery(c,p,t,still,day,{side,stop}){
+ // Constant i + 1/2 (mirrored: j + 1/2). Fade at the intersection
+ // instead of crossing into the canal on the last row.
+ c.scale(side,1)
+ const u=still?5:(t+.8+(p.i+2*p.j+9)%3*.59)%10
+ const x=stop+(116-stop)*clamp(1-u/3)**2-(stop-12)*clamp((u-7.5)/2.5)**2
+ c.save()
+ c.globalAlpha*=clamp(Math.min(u,10-u)*1.5)
+ parcelVan(c,x,55-x*55/112,day)
+ c.restore()
+ if(u<3.2||u>7.5)return
+ const f=clamp((u-3.2)/1.35),atSide=stop>65
+ const a=(stop+4)*(1-f)+(atSide?74:9)*f
+ const b=(atSide?-7:14)+(p.home?7:2)*f-19*Math.sin(Math.PI*f)
+ c.save();c.globalAlpha*=clamp(Math.min(u-3.2,7.5-u)*3)
+ ellipse(c,a,(atSide?14:31)-9*f,9,3,'#13153080')
+ halo(c,a,b,15,'#ffb33d',.6)
+ slab(c,a,b-7,8,9,'#ee922a','#b65219','#ffcf62')
+ line(c,'#fffbcd',2,a-4,b-9,a+4,b-5,a+4,b+4)
+ line(c,'#fff1b0',2,a+4,b-9,a-4,b-5,a-4,b+4)
+ if(f===1)sparkle(c,a-6,b-14,4,'#fff7b5')
+ c.restore()
+}
+
+function crane(c,height,t){
+ c.save();c.translate(69,4)
+ const h=height+57,lit='#ffce55',shade='#c36d24',dark='#272b3e'
+ slab(c,0,-6,11,7,shade,dark,lit)
+ for(let i=-7;i<8;i+=5)line(c,dark,2,i,-6,i+2,-2)
+ // Two faces of a lattice mast and a cable-stayed truss jib.
+ for(let i=6;i<h-10;i+=10){
+  line(c,shade,2,3,-i,8,-i-5,3,-i-10)
+  line(c,lit,1.7,-6,-i,3,-i-10,-6,-i-10)
+ }
+ for(const x of [-6,3,8])line(c,x===8?shade:lit,2.4,x,-5,x,-h)
+ c.translate(0,-h)
+ c.save();c.transform(1,.19,0,1,0,0)
+ line(c,'#ffdfa0',1.3,-112,-6,0,-34,30,-6)
+ line(c,lit,3,-7,-5,0,-34,7,-5)
+ line(c,shade,9,-113,-3,31,-3)
+ for(let i=-112;i<31;i+=12)line(c,lit,1.7,i,0,i+6,-7,i+12,0)
+ for(const y of [0,-7])line(c,lit,2,-114,y,32,y)
+ c.fillStyle=dark;c.fillRect(14,1,17,11)
+ for(let i=16;i<=28;i+=6)line(c,lit,3,i,10,i+3,2)
+ c.restore()
+ c.fillStyle=lit;c.fillRect(-18,-1,17,14)
+ c.fillStyle='#174155';c.fillRect(-16,1,12,8)
+ poly(c,'#9df2ed',-16,1,-9,1,-15,9,-16,9)
+ circle(c,0,-35,2.3,'#ff6635');halo(c,0,-35,10,'#ff6736',.83)
+ const x=-99,y=11+8*Math.sin(t*.85)
+ for(const d of [-1,1]){
+  line(c,'#fff0c5',1.3,x+d*2,-18,x+d*2,y,x+d*11,y+10+d*3)
+ }
+ circle(c,x,y,3,dark);circle(c,x,y,1.6,lit)
+ line(c,'#ae4d24',6,x-14,y+7,x+14,y+13)
+ line(c,lit,2,x-14,y+4,x+14,y+10)
+ c.restore()
+}
+
+// Three launches, not the looping full-screen party. Leave the nameplate clear.
+function milestone(c,height,t,still){
+ if(!still&&t>=8)return
+ c.save();c.translate(-19,-height-24)
+ if(still){
+  sparkle(c,-28,-47,10,'#fff1a1')
+  sparkle(c,-9,-62,6,'#76ffe5')
+  sparkle(c,-45,-33,5,'#ffaf81')
+ }else{
+  for(let i=0;i<3;i++){
+   const age=t-i*2.45
+   if(age<0||age>3.1)continue
+   const x=i===1?35:-22,y=i===2?-90:-73,col=['#ffc15c','#69ffec','#ff8971'][i]
+   if(age<.8){
+    const u=age/.8,a=x*u,b=y*u*(2-u)
+    line(c,col,1.6,a,b,a-x*.16,b+18*(1-u))
+    halo(c,a,b,10,col);circle(c,a,b,2,'#fffbd1')
+    continue
+   }
+   const u=(age-.8)/2.3,r=(i===2?54:45)*(1-(1-u)**4)
+   c.save();c.globalAlpha*=1-u*u
+   c.globalCompositeOperation='lighter'
+   halo(c,x,y,48,col,.52*(1-u))
+   for(let k=0;k<24;k++){
+    const angle=k*tau/24+i,rad=k%2?r:r*.66
+    const a=Math.cos(angle)*rad,b=Math.sin(angle)*rad,fall=u*u*32
+    line(c,k%2?col:'#fff3ac',1.6,x+a*.51,y+b*.51+fall*.61,x+a,y+b+fall)
+    if(k%4===1)sparkle(c,x+a,y+b+fall,3.2,col)
+    circle(c,x+a,y+b+fall,1.7,'#fff5c6')
+   }
+   c.restore()
+  }
+ }
+ c.restore()
+}
+
+const festoon=['#ff684b','#ffcf56','#55f4cd','#ff9aca']
+function garland(c,x,y,a,b,day){
+ const at=u=>[x+(a-x)*u,y+(b-y)*u+29*u*(1-u)]
+ const cord=[]
+ for(let i=0;i<=10;i++)cord.push(...at(i/10))
+ line(c,'#151729',2,...cord)
+ for(let i=1;i<10;i++){
+  const [u,v]=at(i/10),col=festoon[i%4]
+  if(i%2===0)poly(c,col,u-3,v,u+3,v,u,v+9)
+  else{
+   halo(c,u,v+2,day?7:13,col,.83)
+   circle(c,u,v+2,2.8,col);circle(c,u,v+1,1.35,'#fffbd6')
+  }
+ }
+}
+// The four reserved fountain gardens around lot zero stay pedestrian-only.
+function festivalGarden(c,p,t,day){
+ const front=p.i+p.j===1,span=front?41:58
+ for(const d of [-1,1]){
+  line(c,'#4c2531',3,d*span,3,d*span,-42)
+  line(c,'#ffbc67',1,d*span-1,3,d*span-1,-42)
+  circle(c,d*span,-42,3,'#ffdb83')
+ }
+ if(!front){
+  garland(c,-span,-42,span,-42,day)
+  return
+ }
+ line(c,'#ffc376',2,0,-21,0,-65)
+ for(const d of [-1,1])garland(c,0,-65,d*span,-42,day)
+ const beat=Math.sin(t*3)
+ poly(c,'#ff593c',0,-66,19,-63+beat*2,13,-58,19,-53+beat*2,0,-55)
+ if(p.x<0){
+  // A copper-edged floating bandstand over the fountain.
+  slab(c,0,-5,38,6,'#cf5540','#88374b','#ffc866')
+  slab(c,0,-6,34,2,'#ffdd84','#ed8550','#513366')
+  for(const d of [-1,1]){
+   slab(c,d*28,-16,8,15,'#352042','#14162c','#91698f')
+   circle(c,d*28,-7,4,'#ffb860');circle(c,d*28,-7,2.5,'#341f48')
+  }
+  for(const d of [-1,1]){
+   const u=d*23,v=-25+3*Math.sin(t*2+d)
+   ellipse(c,u,v,3,2,'#ffe584')
+   line(c,'#ffe584',1.5,u+2,v,u+2,v-8,u+6,v-6)
+  }
+  claw(c,0,-5-Math.abs(beat)*3,t,1.56,'#ff673e',2)
+  slab(c,0,-8,15,8,'#7e395e','#4c2c56','#ffce7b')
+  for(const d of [-1,1]){
+   ellipse(c,d*6,-8,4.5,2.4,'#121634')
+   circle(c,d*6,-8,1,'#f48563')
+  }
+  for(let i=-1;i<=1;i++)line(c,'#71faec',2.2,i*4,4,i*4,-1-Math.sin(4*t+i)*3)
+ }else{
+  // A scalloped sherbet stand with a striped canopy.
+  slab(c,0,-10,29,14,'#ce503a','#933350','#ffde81')
+  for(const d of [-1,1])line(c,'#ffe8b1',2,24*d,-8,24*d,-31)
+  claw(c,0,-11,t,1,'#ffb248',0)
+  for(let i=-3;i<=3;i++){
+   const x=i*8,y=-32-Math.abs(i)*1.6,col=i%2?'#ff614c':'#fff2be'
+   poly(c,col,x-4,y,x-3,-45,x+3,-45,x+4,y)
+   ellipse(c,x,y,4,4,col)
+   circle(c,x,-5-Math.abs(i)*2.2,3,festoon[(i+3)%4])
+  }
+ }
+ for(let i=0;i<17;i++){
+  const x=(i*31%91)-45+3*Math.sin(i+t),y=(i*19+t*11)%51-52
+  line(c,festoon[i%4],1.8,x,y,x+2*Math.cos(t+i),y+3)
+ }
+ for(let i=-2;i<=2;i++){
+  const x=i*18+2*Math.sin(t*2+i)
+  claw(c,x,33-Math.abs(x)*.46-Math.abs(Math.sin(t*3+i))*4,t+i,.94,festoon[(i+2)%4],i+1)
+ }
+}
+
 // Real lots on the same grid as HQ, with a pedestrian span over the canal.
 export const stops=[
  ['Discord Plaza',-1,1,'#a5aaff','Chat','Neighbours compare notes in a fictional Discord thread.'],
@@ -327,6 +536,17 @@ export function neighbourhood(town,residents=null){
   tiles.push(site)
  }
  tiles.sort((a,b)=>a.y-b.y)
+ // Choose the open kerb once per lot. A spire one row downhill can
+ // screen the entire front door; stop at the side in that case.
+ const kerbs=new Map()
+ if(residents)for(const p of tiles){
+  if(!p.resident)continue
+  const next=(i,j)=>tiles.find(q=>q.i===p.i+i&&q.j===p.j+j)
+  const blocked=next(1,0)?.kind==='tower'
+  const side=blocked&&next(0,1)?.kind==='park'?-1:1
+  const stop=next(1,1)?.home?88:blocked&&side===1?34:46
+  kerbs.set(p,{side,stop})
+ }
  const home=tiles.find(p=>p.home)
  const featured=[home,...district,...[0,1,2,3,4,5,6,7].map(k=>tiles.find(p=>!p.home&&p.kind==='tower'&&p.trade===k&&Math.abs(p.x)<270&&Math.abs(p.y)<150))].filter(Boolean)
  const wheelTile=tiles.find(p=>p.fair)
@@ -335,6 +555,8 @@ export function neighbourhood(town,residents=null){
  arrivals.forEach((p,i)=>p.born=(i+1)/arrivals.length)
  function draw(c,w,h,t,view,hover,selected,small,opt={}){
   const growth=opt.growth??1,party=opt.celebrate?2:season(),day=lightAt(town.loc,opt.time??Date.now())
+  const life=opt.life,still=life?.still===true
+  const elapsed=still?0:Number.isFinite(life?.elapsed)?Math.max(0,life.elapsed):0
   const {x:cx,y:cy,k}=view
   const z=(small?clamp(w/580,.68,1):clamp(w/1180,.79,1.46))*k
   const X=w*(small?.5:.575)-cx*z,Y=h*(small?.51:.55)-cy*z
@@ -404,6 +626,12 @@ export function neighbourhood(town,residents=null){
    if(!residents&&kind==='tower'&&(party===4||party===5)){
     for(let k=-5;k<=5;k++)circle(c,k*9,-p.levels*17+10-Math.abs(k)*4.4+2*Math.sin(k+t*3),1.65,party===5?'#ff9c2e':k%2?'#ff6e49':'#c0ffab')
    }
+   if(life&&rise===1){
+    const fx=p.resident?.life
+    if(fx?.crane===true)crane(c,p.levels*17,elapsed)
+    if(fx?.fireworks===true)milestone(c,p.levels*17,elapsed,still)
+    if(life.festival===true&&kind==='park'&&Math.abs(p.i)+Math.abs(p.j)===1)festivalGarden(c,p,elapsed,day)
+   }
    c.restore()
    if(p.fair)wheel(c,x,y-60,48,t)
    if(kind==='tower'&&p.trade===1&&!p.home){
@@ -429,6 +657,9 @@ export function neighbourhood(town,residents=null){
     if(!profile.state){c.fillStyle='#fff1cc';c.fillRect(x+7,y+34,5,6);line(c,'#ffefbf',.85,x+9,y+32,x+9+Math.cos(t*3)*3,y+28)}
    }
    if(!residents&&p.kind==='park')claw(c,x-35*Math.sin(d),y+9+Math.cos(d)*8,t+phase+2,.89,'#ff7953')
+   if(life&&p.resident?.life?.van===true&&rise===1){
+    c.save();c.translate(x,y);delivery(c,p,elapsed,still,day,kerbs.get(p));c.restore()
+   }
    const mag=kind==='tower'?p.levels*17:p.fair?87:18
    if(p===hover||p===selected)line(c,'#ffdd91',2,x-85,y-3,x,y+38,x+85,y-3)
    hits.unshift({p,x:sx,y:sy-mag*z*.5,w:129*z,h:(mag+45)*z})
