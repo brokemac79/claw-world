@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T22:17:39.089Z",
+  "agent": {
+    "model": "qwen3.5:9b",
+    "provider": "ollama",
+    "tools": [
+      "read"
+    ],
+    "calls": 1
+  },
+  "plan": {
+    "hq": "home",
+    "pr": 617,
+    "task": "kitchen lights"
+  },
+  "control": "writable",
+  "other": "EACCES",
+  "ticket": "EACCES",
+  "sha256": "e58d81c69c429de03478ec53cc2a586d2fcfd0a8ae31ec4ea8dfdcd54f6e59c1",
+  "bytes": 50,
+  "text": "Review #617 · kitchen lights failed after merge.\n",
+  "sibling": "work",
+  "engine": "OpenShell v0.0.116",
+  "policy": "bedb325e3e48302691fef08ea1560a0cd656152d890fbd8920e21bdbe52d142b",
+  "evidence": [
+    "2026-12-18T22:17:38.928Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:3]",
+    "2026-12-18T22:17:38.929Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
+    "2026-12-18T22:17:38.934Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
+  ]
+}

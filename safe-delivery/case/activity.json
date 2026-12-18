@@ -1,0 +1,21 @@
+{
+  "owner": "one-demo-github-account",
+  "requestedHQ": "work",
+  "request": "Hand over the only merged change whose follow-up failed. Include the task that needs attention.",
+  "installs": [
+    {
+      "hq": "home",
+      "changes": [
+        { "pr": 617, "state": "merged", "task": "kitchen lights", "outcome": "failed" }
+      ]
+    },
+    {
+      "hq": "work",
+      "changes": [
+        { "pr": 205, "state": "open", "task": "docs", "outcome": "failed" },
+        { "pr": 528, "state": "merged", "task": "nightly backup", "outcome": "failed" },
+        { "pr": 309, "state": "merged", "task": "staging build", "outcome": "passed" }
+      ]
+    }
+  ]
+}

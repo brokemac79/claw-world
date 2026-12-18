@@ -10,6 +10,8 @@ const folder = 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'
 await mkdir(folder, { recursive: true })
 const assets = {
+  'Safe-Delivery.mp4': 'safe-delivery/handover.mp4',
+  'Safe-Delivery.srt': 'safe-delivery/handover.srt',
   'Overnight.mp4': 'world/client/living-hq.mp4',
   'Overnight.srt': 'docs/tour/long.srt',
   'Press-Rewind.mp4': 'docs/tour/room-by-room.mp4',
@@ -29,6 +31,17 @@ const tour = standalone.replace('<html data-demo data-offline ', '<html data-dem
 if (tour === standalone) throw Error('Missing tour entry point')
 await writeFile(prefix + 'Overnight.html', tour)
 let page = await read('docs/tour/start.html')
+let proof = await read('safe-delivery/receipt.html')
+const receipts = {}
+for (const dest of ['work','home']) {
+  const r = JSON.parse(await read('safe-delivery/' + dest + '.json'))
+  if (r.plan.hq !== dest || !r.agent || r.control !== 'writable' || r.other !== 'EACCES' || r.ticket !== 'EACCES')
+    throw Error('Missing recorded delivery checks')
+  receipts[dest] = r
+  const art = dest === 'work' ? 'engineering' : 'home'
+  proof = proof.replace(dest.toUpperCase()+'ART', (await readFile('hq/atelier/thumbs/'+art+'.webp')).toString('base64'))
+}
+proof = proof.replace('SAFE_RECEIPTS', () => JSON.stringify(receipts).replaceAll('<','\\u003c'))
 // Reuse the street renderer and the visitor rules, without loading the owner profile.
 const { outputFiles } = await build({
   entryPoints: ['docs/tour/visitor.js'], bundle: true, minify: true, write: false,
@@ -53,9 +66,11 @@ for (const [slot, name] of [['DMFONT', 'dm-sans'], ['SPFONT', 'space-grotesk']])
   const dir = 'hq/node_modules/@fontsource-variable/' + name
   const font = await readFile(dir + '/files/' + name + '-latin-wght-normal.woff2')
   page = page.replace(slot, font.toString('base64'))
+  proof = proof.replace(slot, font.toString('base64'))
   credits.push(await read(dir + '/LICENSE'))
 }
 const notices = credits.join('\n').replaceAll('-->', '--&gt;')
+await writeFile(prefix + 'Safe-Delivery.html', proof + '\n<!--' + notices + '-->\n')
 await writeFile(prefix + 'Start-Here.html', page + '\n<!--' + notices + '-->\n')
 await writeFile(folder + 'OPEN FIRST.txt',
   'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +

@@ -1,0 +1,34 @@
+1
+00:00:00,000 --> 00:00:06,000
+One login. Two separate inboxes.
+My two OpenClaws share a GitHub account. Only Work should get the morning report.
+
+2
+00:00:06,000 --> 00:00:12,000
+Which change needs attention?
+OpenClaw reads four sample changes. For Work, it needs a merged PR with a failed follow-up.
+
+3
+00:00:12,000 --> 00:00:18,000
+First, prove the risk.
+In a disposable container the worker can change the other inbox and the original ticket. We reset both test files before applying the policy.
+
+4
+00:00:18,000 --> 00:00:24,000
+Only Work can receive this file.
+OpenShell applies a filesystem policy to the delivery worker. It can read the source ticket but cannot change it.
+
+5
+00:00:24,000 --> 00:00:30,000
+One handover. Two denied writes.
+A separate verifier reads the file back and checks every byte. Both protected files remain untouched.
+
+6
+00:00:30,000 --> 00:00:36,000
+Now let Home receive the report.
+A second OpenClaw run selects a different failure. The same delivery worker is now blocked from writing to Work.
+
+7
+00:00:36,000 --> 00:00:42,000
+The account stayed the same.
+The owner chose the inbox. OpenClaw chose the work. OpenShell enforced the boundary. Inspect both receipts in the offline tour.

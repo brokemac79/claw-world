@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T22:17:07.634Z",
+  "agent": {
+    "model": "qwen3.5:9b",
+    "provider": "ollama",
+    "tools": [
+      "read"
+    ],
+    "calls": 1
+  },
+  "plan": {
+    "hq": "work",
+    "pr": 528,
+    "task": "nightly backup"
+  },
+  "control": "writable",
+  "other": "EACCES",
+  "ticket": "EACCES",
+  "sha256": "ae42ec9984cf2840af85f33fc7bb902ab358c12201281b57422bbb69f02987d7",
+  "bytes": 50,
+  "text": "Review #528 · nightly backup failed after merge.\n",
+  "sibling": "home",
+  "engine": "OpenShell v0.0.116",
+  "policy": "ba9cceefcd27d50641aac575d0ea6494c3bcf90ad43db514e02ff3d2bcd8966d",
+  "evidence": [
+    "2026-12-18T22:17:07.136Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:3]",
+    "2026-12-18T22:17:07.136Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
+    "2026-12-18T22:17:07.141Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
+  ]
+}
