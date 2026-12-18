@@ -61,7 +61,7 @@ a live installation, World services or a capability scan.
 
 ### Follow the release from Engineering to Tokyo
 
-Choose **1 failed** on the street and open **Activity** in Engineering.
+Choose **1 failed run · 4 rooms** on the street and open **Activity** in Engineering. All four windows point to the same release.
 The [original run](release-390.png) stopped at 07:49 UTC. Choose **Rescue
 with OpenClaw**. You can copy a [fresh rehearsal request](../../RESCUE.md)
 into your own agent chat or [watch three recorded checks](tokyo-390.png)
