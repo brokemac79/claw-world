@@ -283,7 +283,7 @@ function privacy(){
  p('The Wire refreshes from public sources. Watchlists and tour preferences stay in this browser. This is an independent project, not an official OpenClaw service.')
  if(!trial)p('We use necessary account data to provide the service and consent for optional publication. We retain saved settings until account deletion. Moderators review listing reports for up to 30 days. The network and host process connection information. Contact the operator for access, corrections or concerns. You may complain to your data protection authority.')
  p('The City Lights tour uses fictional activity, dated community snapshots and local browser settings. It never opens a real HQ.')
- link(content,'Explore the simulated City Lights tour ↗','/tour#tour')
+ link(content,'Original City Lights · London sample tour',tour('tour'))
 }
 $('privacy').onclick=privacy
 function account(t){
