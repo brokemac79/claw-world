@@ -23,6 +23,11 @@ with sync_playwright() as pw:
           const source = get('#mode'), alert = get('#priority'), address = get('#address')
           const old = [source.textContent, alert.textContent, address.textContent]
           const problems = []
+          // Exercise the real shared-run label before testing alternate states.
+          if (alert.querySelector('.affected') &&
+              (alert.getBoundingClientRect().right > innerWidth || get('.arrival').clientHeight > 110 ||
+               get('#editor').clientHeight > 50 || get('.still-key').clientHeight > 50))
+            problems.push(['shared failure', width])
           for (const [mode, label] of [['Simulated', '1 failed →'], ['Private', 'Check gateway →'],
               ['Private', '100 waiting →'], ['Private · feed unavailable', '']]) {
             source.textContent = mode

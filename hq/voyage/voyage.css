@@ -179,8 +179,8 @@
 .voyage[data-view=street] .vw-caption { text-align:center }
 .vw-request textarea { width: 100%; font: 14px/1.45 DM; resize: vertical; height: clamp(144px, 34vh, 326px); color: #e7f0fa; background: #071322; border-color: #324a60 }
 .voyage[data-view=request] canvas { cursor: default }
-@media (max-width: 945px) {
-  .arrival:has(.voyage-link) #address { display: none }
+@media (max-width: 1200px) {
+  .arrival:has(#priority .affected) #address { display: none }
 }
 @media (max-width: 690px) {
   #panorama .arrival .voyage-link { padding: 0; font-size: 17px; justify-self: start; min-height: 26px }
@@ -477,7 +477,7 @@
 @media (max-width: 870px) {
   #panorama .arrival:has(.voyage-link) #priority { font-size: 13px; padding: 7px 10px; min-height: 38px }
 }
-@media (max-width: 545px) {
+@media (max-width: 630px) {
   #panorama:not(.still,.on-rounds) .arrival:has(.voyage-link) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -499,6 +499,8 @@
   #panorama:not(.still) .arrival:has(.voyage-link) .still-key { color: #c1d1e1 }
   #panorama:not(.still) .arrival:has(.voyage-link) #editor { padding-right: 0 }
   #panorama:not(.still) .arrival:has(.voyage-link) :is(#editor,#replay,.still-key):hover { color: white }
+}
+@media (max-width: 545px) {
   #panorama:has(.voyage-link) .vista[data-view='building'] ~ .rail {
     gap: 6px;
     padding: 3px;
