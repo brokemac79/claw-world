@@ -1,12 +1,17 @@
 // Preload only in the isolated setup test process. Never start a real CLI or read host counters.
 import child from 'node:child_process'
 import fs from 'node:fs/promises'
+import { existsSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import { syncBuiltinESMExports } from 'node:module'
 import { promisify } from 'node:util'
 
 const marker = 'PRIVATE_FIXTURE'
 const mode = process.env.FIXTURE
+// The parent can advance the fixture clock without sleeping or setting a host clock.
+const clock = process.env.TRACE + '.clock'
+const start = Date.now()
+if (process.env.TEST_CLOCK) Date.now = () => start + (existsSync(clock) ? Number(readFileSync(clock, 'utf8')) : 0)
 function stub() { throw Error('Unexpected subprocess') }
 stub[promisify.custom] = async (file, args, options) => {
   const gh = file === 'gh'
@@ -19,6 +24,11 @@ stub[promisify.custom] = async (file, args, options) => {
         args[6] !== '--jq' || options.env.GH_PROMPT_DISABLED !== '1' || options.shell ||
         !options.timeout || !options.maxBuffer) throw Error('Unexpected GitHub access')
     const query = decodeURIComponent(args[5])
+    if (mode === 'refresh' && Date.now() - start >= 300000) {
+      if (Date.now() - start >= 600000) throw Error('timeout')
+      if (query.includes('review-requested')) throw Error('unavailable')
+      return { stdout: '[7,false]' }
+    }
     if (query.endsWith('is:open review-requested:@me')) return { stdout: '[2,false]' }
     if (query.includes('author:@me is:merged merged:>=')) return { stdout: '[4,false]' }
     throw Error('Unexpected query')

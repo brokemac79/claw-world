@@ -21,6 +21,7 @@ async function fixture(t, mode, flags = ['--personal']) {
   await new Promise(resolve => probe.close(resolve))
   const env = { PORT, HOME: dir, PATH: dir, FIXTURE: mode, TRACE: join(dir, 'trace'),
     HQ_OPENCLAW_ENTRY: join(dir, 'test cli.mjs') }
+  if (mode) env.TEST_CLOCK = '1'
   if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot
   await writeFile(env.HQ_OPENCLAW_ENTRY, 'process.exit(1)')
   const start = args => spawn(process.execPath, ['--import', new URL('./personal-fixture.mjs', import.meta.url).href,
@@ -47,7 +48,8 @@ async function fixture(t, mode, flags = ['--personal']) {
     const [code] = await done
     return { code, out }
   }
-  return { result, state, origin, get, again, calls: () => readFile(env.TRACE, 'utf8') }
+  const advance = age => writeFile(env.TRACE + '.clock', String(age))
+  return { result, state, origin, get, again, advance, calls: () => readFile(env.TRACE, 'utf8') }
 }
 
 test('personal setup, brief and rerun: private first-open rooms, reasons, attention and GitHub totals', async t => {
@@ -98,7 +100,11 @@ test('personal setup, brief and rerun: private first-open rooms, reasons, attent
 })
 
 test('unavailable optional inventory and GitHub never require sign-in or block known schedules', async t => {
-  const { result, state } = await fixture(t, 'missing')
+  const { result, state, get, advance, calls } = await fixture(t, 'missing')
+  const initial = await calls()
+  await advance(900000)
+  await (await get('/state')).json()
+  assert.equal((await calls()).split('gh\n').length, initial.split('gh\n').length)
   assert.deepEqual(result.personal.github, { status: 'unavailable' })
   assert.equal(result.personal.agents, null)
   assert.equal(result.personal.eligibleSkills, null)
@@ -107,7 +113,9 @@ test('unavailable optional inventory and GitHub never require sign-in or block k
 })
 
 test('local-only, partial and ordinary modes cannot silently contact GitHub or seed incomplete schedules', async t => {
-  const { result, calls, state } = await fixture(t, 'partial', ['--personal', '--no-github'])
+  const { result, calls, state, get, advance } = await fixture(t, 'partial', ['--personal', '--no-github'])
+  await advance(900000)
+  await (await get('/state')).json()
   assert.equal(result.schedules, null)
   assert.equal(result.personal.github.status, 'disabled')
   assert.equal(result.personal.mappedSchedules, null)
@@ -143,7 +151,7 @@ test('no false zero for incomplete, malformed or denied GitHub searches or inven
 
 test('local feed matches, stale data, duplicate IDs, empty plans and large inventories stay bounded', () => {
   const now = Date.now()
-  const github = { observed: now - 90000, merged7d: 5, reviewRequests: 0 }
+  const github = { observed: now - 600000, merged7d: 5, reviewRequests: 0 }
   const feed = { version: 1, source: 'example', name: 'Forecast weather', observed: now, events: [] }
   const s = { time: now, ok: true, personal: { mode: 'github', github }, jobs: [], runs: [],
     feeds: [...githubFeeds(github), feed] }
@@ -161,4 +169,38 @@ test('local feed matches, stale data, duplicate IDs, empty plans and large inven
   restore(big.layout)
   s.time -= 90000
   assert.equal(personalPlan(s).layout, undefined)
+})
+
+test('only active private state reads refresh GitHub; failed refreshes do not renew old totals', async t => {
+  const { get, advance, calls, state } = await fixture(t, 'refresh')
+  const reads = async () => (await calls()).split('\n').filter(cmd => cmd === 'gh').length
+  const snapshot = async () => (await get('/state')).json()
+  const report = next => personalPlan(next).summary.github
+  await advance(299999)
+  assert.equal(report(await snapshot()).status, 'available')
+  await advance(300000)
+  await (await get('/atelier')).text()
+  assert.equal((await get('/state', { 'Sec-Fetch-Site': 'cross-site' })).status, 403)
+  assert.equal(await reads(), 2)
+  await Promise.all(Array.from({ length: 12 }, snapshot))
+  const waitForCalls = async n => {
+    for (let i = 0; i < 50 && await reads() < n; i++) await new Promise(resolve => setImmediate(resolve))
+    assert.equal(await reads(), n)
+  }
+  await waitForCalls(4)
+  const partial = await snapshot()
+  assert.deepEqual(report(partial), { status: 'available', merged7d: 7, reviewRequests: 2 })
+  assert.equal(partial.personal.github.reviewsAt, state.personal.github.observed)
+  await advance(600000)
+  assert.deepEqual(report(await snapshot()),
+    { status: 'available', merged7d: 7, reviewRequests: null, stale: 'reviewRequests' })
+  await waitForCalls(6)
+  await advance(899999)
+  assert.equal(report(await snapshot()).merged7d, 7)
+  assert.equal(await reads(), 6)
+  await advance(900000)
+  assert.deepEqual(report(await snapshot()), { status: 'stale', merged7d: null, reviewRequests: null })
+  await waitForCalls(8)
+  const trace = (await calls()).split('\n')
+  for (const key of ['agents list', 'skills list']) assert.equal(trace.filter(cmd => cmd === key).length, 1)
 })

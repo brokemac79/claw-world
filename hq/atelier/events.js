@@ -191,9 +191,16 @@ export function collect(s = {}, now = Date.now()) {
   if (s.feeds) {
     try { external = adapters(s.feeds, now) } catch { /* independent of the schedule reading */ }
   }
+  const gh = s.personal?.mode === 'github' && s.personal.github
   for (const f of external) {
     const k = 'feed:' + f.source
-    add(k, f.name, fresh(f.observed), f.observed)
+    // A local producer with the same ID is not a verified GitHub reading.
+    // Keep ordinary adapters and all event lifetimes unchanged.
+    const github = gh && !f.events.length && (
+      (f.source === 'claw-world-github' && gh.merged7d != null && f.observed === (gh.mergedAt ?? gh.observed)) ||
+      (f.source === 'claw-world-reviews' && gh.reviewRequests != null && f.observed === (gh.reviewsAt ?? gh.observed))
+    )
+    add(k, f.name, github ? now - f.observed < 10 * 60000 : fresh(f.observed), f.observed)
     if (fresh(f.observed)) for (const e of f.events) events.push({ ...e, id: k + ':' + e.id, keys: [k] })
   }
   return {

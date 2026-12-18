@@ -1,9 +1,9 @@
 import {discover,feeds} from './designer.mjs'
 import {assets} from './atelier/assets.mjs'
-import {channelCount, inventory, personalMode} from './inventory.mjs'
+import {channelCount, githubReader, inventory, personalMode} from './inventory.mjs'
 import {githubFeeds} from './personal.js'
 const personal=personalMode()
-let discovered, channels=null
+let discovered, readGithub, channels=null
 let designing=false
 import {reader,archive} from './ledger.mjs'
 import {signals} from './signals.mjs'
@@ -109,7 +109,7 @@ if(personal){
 async function sources(){
  const local=await feeds(process.env.HQ_FEEDS)
  if(!discovered)return local
- const info={...discovered,channels}
+ const info={...discovered,channels,github:readGithub?.()??null}
  const github=githubFeeds(info.github)
  if(github.length){
   const list=local.feeds||[]
@@ -200,7 +200,10 @@ res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-refe
 res.end(payload)
 }).listen(port,host,()=>{
  console.log('Local HQ: http://127.0.0.1:'+port+'/atelier · Ctrl+C to stop')
- if(personal)void inventory(cli,personal).then(info=>{discovered=info})
+ if(personal)void inventory(cli,personal).then(info=>{
+  discovered=info
+  if(personal==='github'&&info.github)readGithub=githubReader(info.github)
+ })
  void sample()
 })
 }

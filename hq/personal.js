@@ -12,13 +12,15 @@ const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null
 const githubSource = 'claw-world-github'
 const reviewSource = 'claw-world-reviews'
 export function githubFeeds(data) {
-  if (!data || !Number.isSafeInteger(data.observed) || count(data.merged7d) === null) return []
-  const reading = (source, label) => ({
-    version: 1, source, name: 'GitHub · ' + label, observed: data.observed, events: [],
+  if (!data || !Number.isSafeInteger(data.observed)) return []
+  const reading = (source, label, observed = data.observed) => ({
+    version: 1, source, name: 'GitHub · ' + label, observed, events: [],
   })
-  const list = [reading(githubSource, 'PRs merged in 7 days: ' + data.merged7d)]
+  const list = []
+  if (count(data.merged7d) !== null)
+    list.push(reading(githubSource, 'PRs merged in 7 days: ' + data.merged7d, data.mergedAt))
   if (count(data.reviewRequests) !== null)
-    list.push(reading(reviewSource, 'Open review requests: ' + data.reviewRequests))
+    list.push(reading(reviewSource, 'Open review requests: ' + data.reviewRequests, data.reviewsAt))
   return list.every(f => f.name.length <= 42) ? list : []
 }
 
@@ -31,9 +33,12 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
   const github = { status: info.mode === 'local' ? 'disabled' : 'unavailable' }
   const keys = info.mode === 'github' ? githubFeeds(gh).map(f => 'feed:' + f.source) : []
   if (keys.length && keys.every(k => ledger.sources.has(k))) {
-    github.status = keys.every(k => ledger.sources.get(k).available) ? 'available' : 'stale'
-    github.merged7d = gh.merged7d
-    github.reviewRequests = count(gh.reviewRequests)
+    const fresh = source => ledger.sources.get('feed:' + source)?.available
+    github.status = keys.some(k => ledger.sources.get(k).available) ? 'available' : 'stale'
+    github.merged7d = fresh(githubSource) ? count(gh.merged7d) : null
+    github.reviewRequests = fresh(reviewSource) ? count(gh.reviewRequests) : null
+    if (github.status === 'available' && keys.length === 2 && (github.merged7d === null || github.reviewRequests === null))
+      github.stale = github.merged7d === null ? 'merged7d' : 'reviewRequests'
   }
   const summary = { agents, eligibleSkills, channels, github, rooms: [], mappedSchedules: null,
     unassignedSchedules: null, linkedFeeds: 0, layout: 'unavailable' }
@@ -77,7 +82,7 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
   summary.unassignedSchedules = plan.total - linked.size
   if (summary.unassignedSchedules) add('maintenance', 'unassigned work · latest faults')
   if (github.status === 'available' || github.status === 'stale')
-    add('engineering', github.status === 'stale' ? 'older GitHub snapshot' : 'GitHub setup snapshot', keys)
+    add('engineering', github.status === 'stale' ? 'older GitHub snapshot' : 'GitHub activity', keys)
   for (const source of ledger.sources.values()) {
     if (!source.available || !source.key.startsWith('feed:') || keys.includes(source.key)) continue
     const types = matches(source.label)
