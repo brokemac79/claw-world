@@ -1,3 +1,4 @@
+import {back as worldReturn,street} from './street-return.js'
 import {mountShift} from './loft/shift.js'
 import {settings} from './loft/sample.js'
 import {connectWire} from './wire.js'
@@ -180,9 +181,9 @@ function update(){
  }else if(level===0){
   set('01   /   Global atlas','Earth','<b>'+num(total)+'</b> simulated Claws across <b>'+places.length+'</b> countries.','Drag to rotate · Scroll into a country')
   for(const i of [0,1,2,3])row(list,places[i],()=>country(i))
-  action(acts,'← One World',()=>location.assign('/'),'secondary')
+  action(acts,'← One World',()=>location.assign(worldReturn),'secondary')
   action(acts,'All countries  ↗',browse,'secondary')
-  action(acts,'Fly to my desk  ↘',()=>deck.enter(1),'primary')
+  action(acts,'Fly to London  ↘',()=>deck.enter(1),'primary')
   action(acts,'Claw Wrapped  ↗',()=>shift.open('wrapped'),'secondary')
   if(route)followControls(acts);else action(acts,'Discord → GitHub',()=>watch(0),'secondary')
   action(acts,'✦ Release fireworks',()=>deck.enter(11,true),'secondary')
@@ -197,9 +198,9 @@ function update(){
   if(route)followControls(acts);else action(acts,'Watch a fix',chooseStory,'secondary')
   action(acts,'Explore',browse,'secondary')
   action(acts,'✦ Fireworks',release,'secondary')
-  if(town.key===0)action(acts,'Fly to my desk  ↘',()=>deck.enter(1),'primary')
+  if(town.key===0)action(acts,'Fly to London  ↘',()=>deck.enter(1),'primary')
  }else if(level===3){
-  set(pick.home?'04   /   Your building':'04   /   '+town.name,pick.name,pick.home?'Your own <b>17-room demo</b>. No gateway connected.':pick.detail+'. '+(pick.kind==='tower'?'The scene is invented. Interiors stay private.':'Watch the Claws passing by.'),'Scroll out to the city')
+  set(pick.home?'04   /   London sample':'04   /   '+town.name,pick.name,pick.home?'Original City Lights · <b>17 fictional rooms</b>. No gateway connected.':pick.detail+'. '+(pick.kind==='tower'?'The scene is invented. Interiors stay private.':'Watch the Claws passing by.'),'Scroll out to the city')
   if(pick.kind==='civic'){
    $('desc').textContent=pick.detail
    action(acts,['Read thread','Issue board','Try a fix','Review','Release notes','Browse skills','Meet contributors','History','Visit HQ'][pick.id],()=>deck.venue(pick.id),'primary')
@@ -423,11 +424,16 @@ requestAnimationFrame(frame)
 const player=$('player'),movie=player.querySelector('video')
 const filmDownload=$('filmDownload')
 if(new URLSearchParams(location.search).get('edition')==='original'){
- $('filmTitle').textContent='Claw World · City Lights / Simulation'
+ $('filmTitle').textContent='Original City Lights · London sample'
  filmDownload.href='/claw-world.mp4'
  filmDownload.textContent='Download film · 2:10 ↓'
  $('filmOther').href='/tour#film'
  $('filmOther').textContent='A Night in the City · 1:36 →'
+}
+if(street){
+ const other=new URL($('filmOther').href)
+ other.searchParams.set('city',street.key)
+ $('filmOther').href=other.href
 }
 // Sites serves MP4 as a full response. A local Blob gives native controls a seekable source.
 let filmReady
@@ -447,7 +453,7 @@ async function openFilm(play){
 }
 $('film').onclick=()=>openFilm(true)
 $('exitFilm').onclick=()=>player.close()
-player.onclose=()=>{movie.pause();if(location.hash==='#film')history.replaceState(null,'',location.pathname)}
+player.onclose=()=>{movie.pause();if(location.hash==='#film')history.replaceState(null,'',location.pathname+location.search)}
 function filmLink(){if(location.hash==='#film'&&!player.open)openFilm(false)}
 window.addEventListener('hashchange',filmLink);filmLink()
 
@@ -480,7 +486,7 @@ $('nextRun').onclick=()=>showRun(runIndex+1)
 $('endRuns').onclick=finish
 const shift=mountShift({play})
 const wire=connectWire({release(){earth();release()},stopAt,watch})
-if(location.hash==='#hq'){enterHQ();history.replaceState(null,'',location.pathname)}
+if(location.hash==='#hq'){enterHQ();history.replaceState(null,'',location.pathname+location.search)}
 
 // Show the real controls inside the guided tour, without writing any preferences.
 function showcase(key,elapsed=0){
@@ -514,7 +520,7 @@ function showcase(key,elapsed=0){
 // Enter a City Lights story in the town selected in the multiplayer atlas.
 const sceneLink=/^#(story|venue)-([0-8])$/.exec(location.hash)
 if(sceneLink){
- const targetTown=places.flatMap(p=>p.towns)[Number(new URLSearchParams(location.search).get('city'))]||places[0].towns[0]
+ const targetTown=street||places[0].towns[0]
  const n=+sceneLink[2]
  focus=targetTown.country;load(targetTown);settle(2)
  if(sceneLink[1]==='story'&&stories[n])watch(n)

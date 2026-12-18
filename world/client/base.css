@@ -71,7 +71,7 @@ dialog a{color:var(--ice);display:block;font-weight:650;padding:7px 0}
 @media(max-width:740px){
  body:not(.book){grid-template-rows:57px minmax(0,1fr) 60px}
  header,footer{padding:0 13px;gap:6px}#brand{font-size:19px;gap:5px}#brand img{width:28px}
- #home{padding:0 10px;font-size:12px;gap:6px}#home span{display:none}#home:after{content:'Home'}
+ #home{padding:0 10px;font-size:12px;gap:6px}#home span{display:none}#home:after{content:'Sample'}
  .right{gap:3px}#about{font-size:11px;padding:0 5px}
  nav,#tip{display:none}
  aside{top:4%;left:5%;transform:none;width:90%;pointer-events:none}
@@ -91,7 +91,7 @@ dialog a{color:var(--ice);display:block;font-weight:650;padding:7px 0}
 .tour #interior{pointer-events:none}
 .tour main:before{z-index:2;pointer-events:none}
 .tour #tourTitle{pointer-events:none}
-@media(max-width:740px){#home:after{content:'Home'}}
+@media(max-width:740px){#home:after{content:'Sample'}}
 @media(max-width:360px){#home:after{display:none}}
 .tour.inside main:before{display:block;background:linear-gradient(0deg,#030a16ee,#03091600 30%)}
 .tour.inside #tourTitle{max-width:min(590px,92vw)}

@@ -133,7 +133,7 @@ export function connectWire({release,stopAt,watch,festival}){
   btn(actions,'Clear',()=>{input.value='';results.replaceChildren()})
   words('Closing this panel clears the entries. Sharing codes elsewhere may identify who sent them.')
  }
- modal.addEventListener('close',()=>{if(tab===4&&!modal.open)page.replaceChildren();if(['#wire','#pulse','#follow'].includes(location.hash))history.replaceState(null,'',location.pathname)})
+ modal.addEventListener('close',()=>{if(tab===4&&!modal.open)page.replaceChildren();if(['#wire','#pulse','#follow'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)})
  function following(){
   add(page,'h2','Follow a fix')
   words('Look up an item from the current GitHub feed or a featured story. Watchlists stay in this browser. No background notifications.')

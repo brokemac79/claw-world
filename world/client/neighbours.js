@@ -52,7 +52,7 @@ async function api(name,data){
   const response=await fetch('/api/'+name+after,options)
   const res=await response.json()
   if(bound&&bound!==session)throw Error('Session changed. Refresh before continuing.')
-  if(!response.ok)throw Error(res.error||'Could not connect.')
+  if(!response.ok)throw Object.assign(Error(res.error||'Could not connect.'),{status:response.status})
   if(name==='directory'&&!Array.isArray(res))throw Error('Directory unavailable.')
   if(!i)result=res
   else if(name==='export')result.reports.push(...res.reports)
@@ -225,13 +225,13 @@ function hostVisit(r,door){
  if(sender&&r.accepts)arrive(door,sender.style,still,left!=null)
  const pane=msg(content,'div','','cw-desk')
  desk(pane,{sender,recipient:r,left,
+  postage:r.example?null:()=>api('postage',{plot:r.plot}),
   deliver:async design=>{
    if(r.example){samplesLeft.set(key,design);return}
    if(!me?.listed||sender.plot!==me.plot)throw Error('Your listing changed. Reopen the lobby.')
    await api('postcard',{plot:r.plot,design})
   },
   onArrival:()=>{
-   door.scrollIntoView({block:'nearest'})
    arrive(door,sender.style,still,true)
   }
  })
@@ -539,9 +539,11 @@ async function sync(){
  $('account').disabled=false;$('account').textContent=me?'My HQ':trial?'Try it':'Sign in'
  if(me?.cards?.length){
   $('account').dataset.mail=me.cards.length
+  $('account').setAttribute('aria-label','My HQ, '+count(me.cards.length,'postcard'))
   $('account').title=count(me.cards.length,'postcard')+' at reception'
  }else{
   delete $('account').dataset.mail
+  $('account').removeAttribute('aria-label')
   $('account').removeAttribute('title')
  }
  $('mode').textContent=trial?'Preview':restricted?'Members':'Community'
@@ -571,6 +573,7 @@ async function refresh(){
   activeCode=session=me=null
   ready=false;rows=[];indexRows();list();street();$('online').textContent='Offline · reconnecting';$('account').disabled=true
   $('total').textContent='Directory unavailable';$('account').textContent='Offline'
+  delete $('account').dataset.mail;$('account').removeAttribute('aria-label');$('account').removeAttribute('title')
   if(dlg.open)dlg.close()
  }
 }
@@ -615,10 +618,15 @@ function journey(){
 }
 $('journey').onclick=journey
 $('lights').onclick=()=>{
- modal('City Lights   /   After hours','Inside a sample HQ')
- p('Watch A Night in the City for a look at the whole project, or take the interactive tour of the original 17-room HQ. The demo uses fictional jobs and residents.')
+ modal('City Lights   /   London sample','Explore the demo HQ')
+ p('17 rooms at 08:12 UTC. Follow a failed release through Night Shift. This fictional London building is separate from your street listing and your private, local HQ.')
+ const main=actions()
+ link(main,'Explore demo HQ →','/demo?city='+view.key,'primary')
+ link(main,'Watch film · 1:36',tour('film'),'btn')
+ msg(content,'h3','Original City Lights')
+ p('The earlier London sample has its own fictional jobs and readings.')
  const a=actions()
- for(const [name,key] of [['Watch film · 1:36','film'],['Take the tour','tour'],['Explore HQ','hq'],['My shift','shift'],['Claw Wrapped','wrapped'],['Time lapse','rewind'],['Studio','studio']])link(a,name,'/tour#'+key,key==='film'?'primary':'btn')
+ for(const [name,key] of [['Take the tour','tour'],['Original HQ','hq'],['Sample shift','shift'],['Claw Wrapped','wrapped'],['Time lapse','rewind'],['Studio','studio']])link(a,name,tour(key),'btn')
  btn(content,'Community venues →',venues)
 }
 function venue(id){
@@ -652,6 +660,9 @@ function route(){
   const t=towns[me.alias?me.city:Number(sessionStorage.getItem('cw-city'))]||view
   choose(t);account(me.alias?undefined:t)
  }else if(fragment.startsWith('plot-'))showPlot(fragment.slice(5))
+ else if(/^street-\d{1,2}$/.test(fragment)&&towns[+fragment.slice(7)]){
+  choose(towns[+fragment.slice(7)]);walk(true);history.replaceState(null,'','/#'+fragment)
+ }
  else if(fragment.startsWith('city-')&&towns[+fragment.slice(5)])choose(towns[+fragment.slice(5)])
  else if(['denied','expired','cancelled','failed'].includes(fragment))toast('GitHub sign-in: '+fragment+'.')
  else if(me?.alias)choose(towns[me.city])

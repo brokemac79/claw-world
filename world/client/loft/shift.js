@@ -38,8 +38,8 @@ export function mountShift({play}){
  let tab,seq=0,s=sample,off=false,watch=watches(sample,threshold(),sample.serverTime),dispose=()=>{}
  for(const [k,v] of Object.entries(items))button(nav,v,()=>open(k)).dataset.tab=k
  button(nav,'×',()=>dlg.close(),'sClose').setAttribute('aria-label','Close shift')
- dlg.onclose=()=>{if(dlg.open)return;dispose();seq++;if(Object.hasOwn(items,location.hash.slice(1)))history.replaceState(null,'',location.pathname)}
- function heading(kicker,title){add(body,'small','HQ  /  SAMPLE   ·   '+kicker);add(body,'h2',title)}
+ dlg.onclose=()=>{if(dlg.open)return;dispose();seq++;if(Object.hasOwn(items,location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search)}
+ function heading(kicker,title){add(body,'small','LONDON  /  SAMPLE   ·   '+kicker);add(body,'h2',title)}
  function note(text){return add(body,'p',text)}
  function open(k){
   if(!Object.hasOwn(items,k))return
@@ -161,7 +161,7 @@ export function mountShift({play}){
   note('Fictional providers and estimated costs, not a bill. ≥ means some calls were unpriced. Bars compare token counts. Missing or stale records may understate totals.')
  }
  function tailor(){
-  heading('05    /    THIS BROWSER','Make it yours')
+  heading('05    /    THIS BROWSER','Customise the sample')
   note('Changes stay in this browser. Use fictional names and labels.');const label=add(body,'label','Building name'),name=add(label,'input');name.maxLength=17;name.value=prefs.name||'Claw HQ'
   const accent=pick(body,'Accent',options(Object.keys(accents)),prefs.accent||'Tide')
   const floor=pick(body,'Start floor',[['overview','Ground'],['upper','Upper'],['roof','Roof'],['basement','Basement']],prefs.floor||'overview')
@@ -206,7 +206,7 @@ export function mountShift({play}){
      localStorage.setItem('atlas.hq.v4',JSON.stringify({crew:crew.value,labels,rooms,accent:accent.value,limit:Number(limit.value),name:name.value.trim(),floor:floor.value}))
 
     }
-    history.replaceState(null,'',location.pathname+'#hq')
+    history.replaceState(null,'',location.pathname+location.search+'#hq')
     location.reload()
    }catch{note('Settings could not be stored in this browser.')}
   }

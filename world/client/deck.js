@@ -103,12 +103,12 @@ export function setup(nav){
   for(const [label,values,key] of [['Headwear',hats,'hat'],['HQ design',towers,'tower'],['Activity',['Coffee break','At work','Rush hour'],'state'],['Assignment',jobs,'job']])
    choose(content,label,values,profile[key],x=>{profile[key]=x;persist();if(key==='tower')London=null})
   choose(content,'Showcase',['Private','Open in demo'],+profile.open,x=>{profile.open=!!x;persist()})
-  para('Saved on this device only. Changing the sign does not publish your HQ.')
+  para('Saved on this device only. Changing the sample sign publishes nothing.')
   btn('See my desk',()=>modal.close(),'primary');btn('See my building',()=>{enter(3);seek(1)})
   if(profile.skills.length){para('My demo skills');profile.skills.forEach(s=>btn(s,()=>active.skill(shortcuts.indexOf(s))))}
  }
  function routes(){
-  if(profile.open)btn('My sample HQ',()=>{modal.close();close();nav.home()})
+  if(profile.open)btn('London sample',()=>{modal.close();close();nav.home()})
   btn('Visit another →',()=>visit([2,6,1][(guest+1)%3]))
  }
  function startVisit(){

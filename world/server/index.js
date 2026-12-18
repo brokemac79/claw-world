@@ -1,7 +1,7 @@
 import {boundedText,fail,json,page,pageSize,reportOffset,serve} from './operations.mjs'
 import {refresh} from './feed.mjs'
 import {metrics,sample} from '../client/highlights.js'
-import {inbox,postCard} from './postcards.mjs'
+import {inbox,postage,postCard} from './postcards.mjs'
 const day=86400000,minute=60000
 const encode=s=>new TextEncoder().encode(s)
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
@@ -295,6 +295,9 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   schema(data,['open'])
   if(typeof data.open!=='boolean')fail(400,'Choose whether to accept postcards.')
   await change('accepts=?',[+data.open],'listed=1 AND suspended=0')
+ }else if(path==='/api/postage'){
+  schema(data,['plot'])
+  return json(await postage({first,guard,params,active,domain,domainArgs,owner:r.owner,now},data.plot))
  }else if(path==='/api/postcard'){
   schema(data,['plot','design'])
   await postCard({first,guard,params,active,domain,domainArgs,owner:r.owner,key,now},data)

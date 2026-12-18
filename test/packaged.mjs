@@ -43,7 +43,7 @@ async function runtime(bindings,exercise){
  }finally{await mf.dispose()}
 }
 async function preview(mf,url,db){
- for(const path of ['/api/me','/api/ready','/api/wire','/','/tour','/overview.html','/beacon.mjs']){
+ for(const path of ['/api/me','/api/ready','/api/wire','/','/tour','/demo','/london-sample','/london-sample.js','/overview.html','/beacon.mjs']){
   const res=await fetch(url+path)
   assert.equal(res.status,200,path)
   if(path==='/api/wire')assert.deepEqual(await res.json(),{cached:false})

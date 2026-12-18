@@ -4,3 +4,8 @@
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
   Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+/dm.woff2
+  Access-Control-Allow-Origin: *
+/space.woff2
+  Access-Control-Allow-Origin: *

@@ -12,8 +12,24 @@ export async function inbox(all, owner, now, active, domain, domainArgs) {
     now-30*day, ...domainArgs, owner, now-7*day, now)
 }
 
+const validPlot = plot => typeof plot==='string' && /^[a-zA-Z0-9_-]{1,32}$/.test(plot)
+
+// Answer only for the visitor's current destination. The hidden postage record
+// must not link a withdrawn card to a new public plot after relisting.
+export async function postage({first,guard,params,active,domain,domainArgs,owner,now}, plot) {
+  if (!validPlot(plot)) fail(400,'Choose a building.')
+  const cutoff=now-30*day
+  const row=await first(`SELECT
+    EXISTS(SELECT 1 FROM postcards WHERE recipient=o.owner AND sender=? AND posted>?) AS sent,
+    (SELECT COUNT(*) FROM postage WHERE sender=? AND posted>?) AS used
+    FROM owners o WHERE o.plot=? AND o.owner<>? AND o.accepts=1 AND ${active} AND ${domain}
+    AND EXISTS (SELECT 1 FROM owners WHERE owner=? AND ${guard} AND ${active})`,
+    owner,now-day,owner,now-day,plot,owner,cutoff,...domainArgs,owner,...params,cutoff)
+  return {status:row?.sent?'sent':!row?'unavailable':row.used>=6?'limit':'ready'}
+}
+
 export async function postCard({first,guard,params,active,domain,domainArgs,owner,key,now}, {plot,design}) {
-  if (typeof plot!=='string' || !/^[a-zA-Z0-9_-]{1,32}$/.test(plot) ||
+  if (!validPlot(plot) ||
       !Number.isInteger(design) || design<0 || design>=designs.length) fail(400,'Choose a building and a printed design.')
   const cutoff = now-30*day
   // A single guarded write checks both listings and the current session at send

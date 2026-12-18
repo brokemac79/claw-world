@@ -22,3 +22,9 @@
 #account[data-mail]:after{content:attr(data-mail);position:absolute;right:-6px;top:-8px;min-width:20px;padding:2px 5px;border-radius:14px;background:#ffb86c;color:#122035;border:2px solid #06101d;font:700 12px DM,system-ui}
 .cw-arrival button{overflow-wrap:anywhere}
 @media(max-width:800px){.vw-street .vw-door .lobby{margin-inline:auto}}
+.cw-desk :is(button,select):focus-visible{outline:3px solid #ffcf7e;outline-offset:2px}
+.cw-desk .cw-buttons{padding:3px 0}
+@media(max-height:620px){
+ .cw-desk .cw-print{max-width:43dvh;margin:7px auto}
+ .cw-desk .cw-buttons button{padding-inline:10px}
+}

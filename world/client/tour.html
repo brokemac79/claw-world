@@ -1,20 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; frame-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob:; form-action 'none'; connect-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060e19"><title>Claw World · City Lights</title>
-<link rel="icon" href="/loft/mark.svg"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/deck.css"><link rel="stylesheet" href="/loft/shift.css"><link rel="stylesheet" href="/wire.css"></head>
-<body>
+<meta name="theme-color" content="#060e19"><title>Original City Lights · London sample</title>
+<link rel="icon" href="/loft/mark.svg"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/deck.css"><link rel="stylesheet" href="/loft/shift.css"><link rel="stylesheet" href="/wire.css"><link rel="stylesheet" href="/street-return.css"></head>
+<body class="original">
+<nav class="street-return" aria-label="Community">
+ <a href="/">← Back to World</a>
+ <strong>Original City Lights <span>London sample</span></strong>
+</nav>
 <header><button id="brand" aria-label="Claw World, return to Earth"><img src="/loft/mark.svg" alt="">Claw World</button>
 <nav id="trail" aria-label="Travel history"></nav>
 <div class="right"><button id="about" aria-label="About simulated data"><i></i><span>Simulated</span></button>
-<button id="shiftKey">Shift</button><button id="news">Wire</button><button id="home" aria-label="Take me home"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg><span>Take me home</span></button></div></header>
+<button id="shiftKey">Shift</button><button id="news">Wire</button><button id="home" aria-label="London sample"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg><span>London sample</span></button></div></header>
 <main>
  <canvas id="world" aria-label="Interactive Claw World. Select a location, drag to rotate or pan, or use the destination list."></canvas>
  <button id="bulletin" hidden></button><button id="liveRelease" aria-label="End simulated release" hidden>✦ Release</button>
  <div id="interior" hidden></div>
  <aside id="panel"><small id="eyebrow"></small><h1 id="title"></h1><p id="desc"></p>
  <section id="places"></section><div id="actions"></div></aside>
- <div id="runBar" hidden><button id="prevRun" aria-label="Previous run">‹</button><div><small id="runTime"></small><b id="runTitle"></b></div><button id="nextRun" aria-label="Next run">›</button><button id="endRuns">End</button></div><div id="roomNav" hidden><button id="return">‹ City</button><button id="visit">Visit the mailroom →</button></div>
+ <div id="runBar" hidden><button id="prevRun" aria-label="Previous run">‹</button><div><small id="runTime"></small><b id="runTitle"></b></div><button id="nextRun" aria-label="Next run">›</button><button id="endRuns">End</button></div><div id="roomNav" hidden><button id="return">‹ Sample city</button><button id="visit">Visit the mailroom →</button></div>
 
  <div id="loading">Lighting the atlas…</div>
 </main>
@@ -36,6 +40,7 @@
  <p id="filmStatus" role="status" hidden>Loading the film…</p>
  <video controls playsinline preload="metadata" aria-labelledby="filmTitle"></video>
  <div class="filmLinks">
+  <a class="street-link" href="/">← Back to World</a>
   <a id="filmDownload" download href="/living-hq.mp4">Download film · 1:36 ↓</a>
   <a id="filmOther" href="/tour?edition=original#film">Original City Lights · 2:10 →</a>
  </div>

@@ -152,7 +152,9 @@ export function savePrint(canvas) {
   link.click()
 }
 
-export function desk(root, {sender, recipient, deliver, left, onArrival}) {
+export async function desk(root, options, focus=false, checked) {
+  const {sender, recipient, deliver, onArrival, postage}=options
+  let {left}=options
   root.replaceChildren()
   if(!recipient.accepts){
     text(root,'p','Reception is closed to postcards.','cw-hint')
@@ -163,11 +165,33 @@ export function desk(root, {sender, recipient, deliver, left, onArrival}) {
     return
   }
   const demo=recipient.example
+  if(postage){
+    const hint=text(root,'p','Checking postage…','cw-hint')
+    hint.setAttribute('role','status')
+    let status=checked
+    if(!status){
+      try { status=(await postage()).status } catch { status='error' }
+    }
+    // A slow check must not replace another reception or a newer draft.
+    if(!hint.isConnected)return
+    if(status!=='ready'){
+      hint.textContent=status==='sent'?'Already sent today. One postcard per HQ every 24 hours.':
+        status==='limit'?'Six postcards sent in the last 24 hours. Try again later.':
+        status==='unavailable'?'Postage unavailable. Check the listings or try again later.':
+        'Could not check postage. Try again.'
+      const retry=text(root,'button','Check again')
+      retry.onclick=()=>desk(root,options,true)
+      if(focus)retry.focus()
+      return
+    }
+    hint.remove()
+  }
   const trigger=text(root,'button',left!=null?'See your postcard':'Leave a postcard →','cw-write')
+  if(focus)trigger.focus()
   trigger.onclick=()=>{
     root.replaceChildren()
     const note=text(root,'p',demo?'Practice visit · nothing leaves this page.':
-      'Your public HQ name, city and selected card go to this reception for up to 7 days. One card per HQ daily, six in total.','cw-hint')
+      'Your public HQ name, city and selected card go to this reception for up to 7 days. One per HQ, six total every 24 hours.','cw-hint')
     const pick=text(root,'select','')
     pick.setAttribute('aria-label','Postcard design')
     designs.forEach(([title],i)=>pick.add(new Option(title,i)))
@@ -181,7 +205,7 @@ export function desk(root, {sender, recipient, deliver, left, onArrival}) {
     const cancel=text(actions,'button','Cancel')
     const status=text(root,'p','','cw-hint')
     status.setAttribute('role','status')
-    const reset=()=>{desk(root,{sender,recipient,deliver,left,onArrival});root.querySelector('button')?.focus()}
+    const reset=()=>desk(root,{...options,left:demo?left:undefined},true)
     cancel.onclick=reset
     function receipt(){
       note.textContent=demo?'Demo card left at reception. Nothing was sent.':'Postcard left at reception.'
@@ -192,10 +216,17 @@ export function desk(root, {sender, recipient, deliver, left, onArrival}) {
       save.onclick=()=>savePrint(preview.querySelector('canvas'))
       cancel.textContent='Done'
       cancel.focus({preventScroll:true})
+      // Size after the form collapses and the host has painted the arrival.
+      // Centre the confirmation + controls together, not the lobby above it.
+      requestAnimationFrame(()=>{
+        if(cancel.isConnected)root.scrollIntoView({block:'center',behavior:'instant'})
+      })
     }
     if(left!=null)receipt()
-    else pick.focus({preventScroll:true})
-    root.scrollIntoView({block:'nearest'})
+    else {
+      pick.focus({preventScroll:true})
+      root.scrollIntoView({block:'nearest'})
+    }
     send.onclick=async()=>{
       const choice=+pick.value
       pick.disabled=cancel.disabled=send.disabled=true
@@ -206,6 +237,14 @@ export function desk(root, {sender, recipient, deliver, left, onArrival}) {
         receipt()
         onArrival()
       }catch(err){
+        if(!send.isConnected)return
+        // Another tab may have used the stamp since this form opened.
+        if(postage&&err.status===409){
+          let current
+          try { current=await postage() } catch {}
+          if(!send.isConnected)return
+          if(current?.status==='sent'||current?.status==='limit')return desk(root,options,true,current.status)
+        }
         status.textContent=err.message
         pick.disabled=cancel.disabled=send.disabled=false
       }

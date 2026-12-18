@@ -509,7 +509,7 @@ export function neighbourhood(town,residents=null){
   const tint=home?[0,1,4][profile.tower]:Math.floor((random()*4+(n%5)))%5
   const p={i,j,home,fair,kind,trade,levels,tint,x:(i-j)*112,y:(i+j)*55,
    name:home?'Claw HQ':fair?'The wheel':kind==='park'?'Pocket park':trades[trade][0],
-   detail:home?'Your demo building':kind==='park'?'A public space':trades[trade][1],phase:random()*20}
+   detail:home?'London sample':kind==='park'?'A public space':trades[trade][1],phase:random()*20}
   p.open=kind==='tower'&&(home?profile.open:[1,2,6].includes(trade))
   if(residents){
    const slot=lotAt(i,j)
@@ -682,7 +682,7 @@ export function neighbourhood(town,residents=null){
     if(x<12||x>w-12||y<28||y>h-32)continue
     if(p!==selected&&p!==hover&&k>1.4)continue
     if(opt.ticket&&p!==hover)continue
-    const text=p.home?'⌂  My HQ':p.name
+    const text=p.home?'⌂  Sample HQ':p.name
     const sz=small?11:13
     c.font='bold '+sz+'px DM'
     const width=c.measureText(text).width+24
