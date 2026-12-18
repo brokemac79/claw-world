@@ -14,6 +14,8 @@ Your agent needs access to the repo, Node 24+, npm and a working OpenClaw CLI. I
 
 ![The fictional 17-room London HQ at night](docs/v9/fresh.png)
 
+**[Watch Room by Room · 48 seconds](docs/tour/room-by-room.mp4)** · [English captions](docs/tour/short.srt) · A quick tour of the 3D rooms and a delivery that goes to the wrong office. To build the offline tour with both films, install the locked root and HQ dependencies, run `node scripts/tour.mjs --film`, then open `screens/Claw-World/Claw-World-Start-Here.html`. Keep the folder together.
+
 **[Watch A Night in the City · 1:36](world/client/living-hq.mp4)** · For the interactive version, choose **Film → Chapters** in the lower left of London. The gold button takes you inside each scene. Inspect the recorded hashes at **0:45** or make the snow globe at **1:21**, then return to the paused film. [Walkthrough and captions](docs/FILM.md). [City Lights](OPERATIONS.md) also offers the [original 2:10 film](world/client/claw-world.mp4). Both use simulated activity.
 
 ## Try London without an account
@@ -30,7 +32,9 @@ Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC o
 
 **Find your way around.** Tap the magnifying glass beside **17 rooms** or press **/**, **Ctrl K** or **⌘ K**. Try `release` to see the failed schedule, `roof` to find rooms upstairs or **Explore** for the film, atlas and postcard studio. This [local directory](docs/v9/README.md#find-a-room-or-action) also works in private HQ.
 
-### A release went missing at 07:49
+### Why did a successful job leave the inbox empty?
+
+[Rewind the three release runs](http://127.0.0.1:18818/atelier#example) and press **Play**. After two successes, Engineering stops the third run. Choose **Visit room → Activity → See why**. The recorded example shows how fixing a build and getting the right file to Tokyo are separate checks. One failed run can light up several rooms.
 
 | [Find the lit window](docs/v9/london-390.png) | [Read the evidence](docs/v9/release-390.png) | [Inspect the file](docs/v9/tokyo-390.png) |
 | --- | --- | --- |
@@ -38,7 +42,7 @@ Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC o
 
 1. Click **1 failed →** while the rooms load. Press **Enter** in Engineering to see **Activity**. Choose [**Compare finishes**](docs/v9/compare-390.png) to flip between the 02:06 success and the 07:49 failure. In a second terminal, `npm run --silent brief -- --demo` gives an agent the review link for that same failure.
 2. **[Give your OpenClaw the rescue](http://127.0.0.1:18818/atelier#rescue)** or choose **Rescue with OpenClaw** in Activity. Copy the request for a [fresh disposable project](RESCUE.md). Can your agent fix the build and prove the right file reached the local Tokyo inbox? Follow its own checks. [Our OpenClaw’s rehearsal](docs/AGENT-REHEARSAL.md) took a different route from the replay.
-3. **[Watch the recorded repair](http://127.0.0.1:18818/#tokyo)** without an agent. Compare a passing build sent to the wrong desk with the final Tokyo receipt. Tap the hash to check the files. The recording never changes your project.
+3. **[Watch the recorded repair](http://127.0.0.1:18818/#tokyo)** without an agent. Compare a passing build sent to the wrong desk with the final Tokyo receipt. Choose **Compare file fingerprints** to check the files. The recording never changes your project.
 4. At **08:14**, choose **Review the note for reception**. A caller wants to know which booking time to trust. Play both desks offline, send an objection back to London or ask OpenClaw for [a second opinion](RELAY.md).
 
 To switch from the demo to your own work, choose **Set up my own HQ** beneath the film or after a successful rehearsal receipt. [Preview the request](http://127.0.0.1:18818/atelier#my-hq) for current priorities, last night or a room plan. You decide whether to send it. The showroom never reads your OpenClaw data.

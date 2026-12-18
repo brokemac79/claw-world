@@ -1,0 +1,49 @@
+1
+00:00:00,000 --> 00:00:06,000
+[Instrumental music]
+Claw World. See your OpenClaw at work, room by room.
+
+2
+00:00:06,000 --> 00:00:10,000
+In the Scheduler, rewind a job
+to find out what ran overnight.
+
+3
+00:00:10,000 --> 00:00:14,000
+The first two runs passed.
+The 07:49 release failed.
+
+4
+00:00:14,000 --> 00:00:21,000
+Engineering blocked the release.
+The file left out how to undo the change.
+
+5
+00:00:21,000 --> 00:00:25,000
+The fixed job passed.
+But where did the file go?
+
+6
+00:00:25,000 --> 00:00:29,000
+London got the file.
+The Tokyo inbox is still empty.
+
+7
+00:00:29,000 --> 00:00:32,000
+This time the file went to Tokyo.
+Did the right copy arrive?
+
+8
+00:00:32,000 --> 00:00:36,000
+The copy in the Tokyo inbox matches
+all 53 bytes of the approved file.
+
+9
+00:00:36,000 --> 00:00:42,000
+Build your own HQ. Choose your rooms
+and connect your OpenClaw schedules.
+
+10
+00:00:42,000 --> 00:00:48,000
+Step inside Claw World.
+Open London HQ and try the rewind.
