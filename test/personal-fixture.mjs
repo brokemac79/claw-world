@@ -1,7 +1,7 @@
 // Preload only in the isolated setup test process. Never start a real CLI or read host counters.
 import child from 'node:child_process'
 import fs from 'node:fs/promises'
-import { existsSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import { syncBuiltinESMExports } from 'node:module'
 import { promisify } from 'node:util'
@@ -16,7 +16,10 @@ function stub() { throw Error('Unexpected subprocess') }
 stub[promisify.custom] = async (file, args, options) => {
   const gh = file === 'gh'
   const cmd = gh ? 'gh' : args.slice(1, 3).join(' ')
-  await fs.appendFile(process.env.TRACE, cmd + '\n')
+  // The parent advances the fake clock when it sees this call. Capture the
+  // request time before publishing it, never during a clock-file rewrite.
+  const elapsed = Date.now() - start
+  appendFileSync(process.env.TRACE, cmd + '\n')
   if (gh) {
     if (mode === 'missing') throw Error(marker)
     if (args.slice(0, 5).join(' ') !== 'api --hostname github.com --method GET' ||
@@ -24,8 +27,8 @@ stub[promisify.custom] = async (file, args, options) => {
         args[6] !== '--jq' || options.env.GH_PROMPT_DISABLED !== '1' || options.shell ||
         !options.timeout || !options.maxBuffer) throw Error('Unexpected GitHub access')
     const query = decodeURIComponent(args[5])
-    if (mode === 'refresh' && Date.now() - start >= 300000) {
-      if (Date.now() - start >= 600000) throw Error('timeout')
+    if (mode === 'refresh' && elapsed >= 300000) {
+      if (elapsed >= 600000) throw Error('timeout')
       if (query.includes('review-requested')) throw Error('unavailable')
       return { stdout: '[7,false]' }
     }
