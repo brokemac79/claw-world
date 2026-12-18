@@ -1,5 +1,7 @@
 import {connectWire} from './wire.js'
 import {metrics,sample} from './highlights.js'
+import {district,streetNote,festivalRule} from './street-life.js'
+import {arrive,desk,printCard,savePrint} from './visits.js'
 import {mapEvent} from './island.js'
 import {stories} from './stories.js'
 import {stops} from './city.js'
@@ -28,6 +30,7 @@ function link(parent,title,url,cls=''){
  const a=msg(parent,'a',title,cls);a.href=url;a.rel='noopener noreferrer';return a
 }
 function modal(eye,title){
+ delete content.dataset.tray
  $('eyebrow').textContent=eye;$('heading').textContent=title;content.replaceChildren()
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
@@ -91,7 +94,7 @@ for(const id of ['all','inhabited'])$(id).onclick=()=>{
 function art(r){
  const c=document.createElement('canvas');c.width=392;c.height=r.style===1?484:410;c.className='preview';c.setAttribute('aria-hidden','true')
  const ctx=c.getContext('2d')
- const pic=tile({levels:[4,7,3][r.style],tint:r.tint,home:r.style===1,trade:[4,0,5][r.style],sign:r.example?'SAMPLE':r.alias?.slice(0,9).toUpperCase()||'HQ',dim:r.state==='recent',dark:!r.online&&r.state!=='recent'},seed(1337+r.city))
+ const pic=tile({levels:[4,7,3][r.style],tint:r.tint,home:r.style===1,trade:[4,0,5][r.style],sign:r.example?'SAMPLE':r.alias?.toUpperCase()||'HQ',dim:r.state==='recent',dark:!r.online&&r.state!=='recent'},seed(1337+r.city))
  ctx.drawImage(pic,6, c.height-510)
  if(r.online){ctx.scale(2,2);claw(ctx,115,c.height/2-19,1,1.48);halo(ctx,114,c.height/2-27,23,'#73ffd3',.35)}
  return c
@@ -109,7 +112,10 @@ function residents(){
  const here=current(),pages=blocks()
  $('cities').replaceChildren()
  $('streetTitle').textContent=view.name
- $('streetHint').textContent=here[0].example?'Sample neighbours. Not connected to any users.':'Choose a building to visit its public lobby.'
+ const event=district(entries())
+ $('streetHint').textContent=(here[0].example?'Fictional street. ':'')+(event.festival?
+   'Festival · '+event.houses+' HQs · '+event.completed+' successful runs · '+event.merges+' merged PRs':
+   'Choose a building to visit its public lobby.')
  $('block').textContent='Block '+(block+1)
  $('prev').disabled=pages.indexOf(block)===0
  $('next').disabled=pages.indexOf(block)===pages.length-1
@@ -118,7 +124,8 @@ function residents(){
   b.dataset.state=r.state
   const no=msg(b,'span',String(r.slot+1).padStart(2,'0'),'number')
   const t=msg(b,'span','');msg(t,'strong',r.alias+(r.plot===me?.plot?' · You':''))
-  msg(t,'em',stateText(r));msg(b,'b','↗')
+  msg(t,'em',stateText(r)+(r.accepts?' · Postcards open':''))
+  msg(b,'b','↗')
  }
 }
 function walk(on){
@@ -142,8 +149,9 @@ function street(){
  $('occupancy').textContent=!ready?'Directory unavailable':restricted&&!me?'Members only':people.length?count(people.length,'building')+' · '+online+(trial?' signalling':' seen in 30m'):'No listed buildings'
  $('claim').textContent=me?.alias?me.city===view.key?'Manage HQ':'Move here':'Claim a plot'
  $('claim').disabled=!ready
- $('sceneLabel').textContent=!people.length?'Sample street':trial?'Trial street · '+(block+1):'Block '+(block+1)
- scene.show(view,current(),walking)
+ const all=entries()
+ $('sceneLabel').textContent=(!people.length?'Sample street':trial?'Trial street · '+(block+1):'Block '+(block+1))+(district(all).festival?' · Festival':'')
+ scene.show(view,current(),walking,all)
 }
 function choose(t,scroll=false){
  view=t;block=me?.listed&&me.city===t.key?blockOf(me):0;history.replaceState(null,'','/#city-'+t.key)
@@ -208,19 +216,44 @@ canvas.onpointerup=e=>{
 }
 $('rotate').onclick=()=>{target=[...view.loc]}
 let visiting=null
+const samplesLeft=new Map()
+function hostVisit(r,door){
+ const sender=r.example?{city:0,style:0,alias:'Claw HQ'}:me?.listed?me:null
+ const key=r.city+'/'+r.plot
+ const left=r.example?samplesLeft.get(key):undefined
+ const still=()=>reduced.matches
+ if(sender&&r.accepts)arrive(door,sender.style,still,left!=null)
+ const pane=msg(content,'div','','cw-desk')
+ desk(pane,{sender,recipient:r,left,
+  deliver:async design=>{
+   if(r.example){samplesLeft.set(key,design);return}
+   if(!me?.listed||sender.plot!==me.plot)throw Error('Your listing changed. Reopen the lobby.')
+   await api('postcard',{plot:r.plot,design})
+  },
+  onArrival:()=>{
+   door.scrollIntoView({block:'nearest'})
+   arrive(door,sender.style,still,true)
+  }
+ })
+}
 function visit(r,preview=false){
  if(!preview&&r.plot===me?.plot)return manage()
  visiting=r.example||preview?null:r.plot
  if(visiting)history.replaceState(null,'','/#plot-'+r.plot)
  modal((r.example?'Sample lobby':'Public lobby')+' · '+towns[r.city].name,r.alias)
- content.append(lobby(r))
+ const door=lobby(r)
+ content.append(door)
  msg(content,'blockquote',greetings[r.greeting])
+ const note=streetNote(r)
+ if(note)msg(content,'div',note,'cw-sign')
+ if(!preview)hostVisit(r,door)
+ else p(r.accepts?'Your reception accepts postcards.':'Postcards are off.')
  p(stateText(r)+' · Plot '+(r.slot+1)+' · '+styles[r.style])
  if(r.activity){
-  msg(content,'h3',r.simulated?'Sample activity':'Shared by this HQ')
+  msg(content,'h3',r.simulated||r.example?'Sample activity':'Shared by this HQ')
   p('24 hours before its last check-in. These figures are self-reported.')
   summary(msg(content,'div',''),r.activity)
-  if(Object.keys(r.activity).some(k=>!['jobs','runs'].includes(k)))p('Public work authored by the chosen GitHub account. OpenClaw is a subset of GitHub. People and agents may share an account.')
+  if(Object.keys(r.activity).some(k=>!['jobs','runs','completed'].includes(k)))p('Public work authored by the chosen GitHub account. OpenClaw is a subset of GitHub. People and agents may share an account.')
  }
  p('Reception only. Private rooms are not connected to this world.')
  const a=actions()
@@ -245,6 +278,8 @@ function privacy(){
  p('Your alias, virtual city and building choices stay private until you list them. Listing shares them, a lobby greeting and a random plot ID with '+(restricted?'approved members.':trial?'anyone with access to this trial.':'any visitor.')+' A city is not a location check.')
  p('Optional check-ins show device connectivity. Choose 1–72 hours. The last signal time and interval are private. Visitors see a status and any selected activity totals. Counts disappear after 24 hours or a missed check-in, whichever comes first. People can record or infer activity from updates.')
  p('Plots return to the city after 30 days without a signal (or a listing save for unpaired plots). Your design stays private. Hiding rotates your link and revokes the connection. My HQ lets you export or delete your account and change permissions.')
+ p('A new listing shows a crane for the first day. Successful runs bring a van and merged PRs trigger rooftop fireworks. Only shared counts drive these scenes.')
+ p('Postcards are off by default. A listed visitor can leave a printed design with their public building name and virtual city. Only the recipient sees their tray. Records last up to seven days. Closing reception erases incoming cards. Hiding an HQ removes its sent and received cards.')
  p('The Wire refreshes from public sources. Watchlists and tour preferences stay in this browser. This is an independent project, not an official OpenClaw service.')
  if(!trial)p('We use necessary account data to provide the service and consent for optional publication. We retain saved settings until account deletion. Moderators review listing reports for up to 30 days. The network and host process connection information. Contact the operator for access, corrections or concerns. You may complain to your data protection authority.')
  p('The City Lights tour uses fictional activity, dated community snapshots and local browser settings. It never opens a real HQ.')
@@ -287,6 +322,7 @@ function edit(t){
  const style=input(line,'Architecture',me.style,styles),tint=input(line,'Finish',me.tint,tints)
  const greeting=input(content,'Reception greeting',me.greeting??0,greetings)
  const listed=consent('List my name, exterior, greeting and virtual city for '+(restricted?'members':trial?'trial visitors':'everyone')+'.')
+ p('New HQs show a crane for one day. Postcards stay off until you open reception.')
  listed.checked=me.listed
  const data=()=>({alias:name.value.trim(),city:+city.value,style:+style.value,tint:+tint.value,greeting:+greeting.value,listed:listed.checked})
  const paint=()=>{frame.replaceChildren(art({...data(),online:me.online}));save.textContent=listed.checked?'Save and list HQ':'Save privately'}
@@ -314,6 +350,7 @@ function settings(){
  const hours=input(content,'Hours between check-ins (1–72)',me.hours)
  hours.type='number';hours.min=1;hours.max=72;hours.required=true
  p('Visitors see your status. Pick any extra totals to display for the 24 hours before each check-in. Leave all unticked for presence only.')
+ p('Successful runs bring a delivery van. Merged PRs trigger fireworks. '+festivalRule)
  p('GitHub counts public issues and PRs authored by one account. Others may close or merge them. The OpenClaw organisation is included in the GitHub totals.')
  const boxes=Object.entries(metrics).map(([k,[name]])=>{
   const check=consent(name);check.checked=me.sharing.includes(k)
@@ -331,7 +368,7 @@ function settings(){
   preview.setAttribute('aria-label','Illustrative totals')
   info.textContent=!keys.length?'':trial?'These are sample totals.':'Also allow the same counts on the paired device. Replace GITHUB_LOGIN with your public account name if shown. Counts can reveal routines, even without names.'
   command.hidden=trial||!keys.length
-  command.textContent=command.hidden?'':'node connector/beacon.mjs counts '+keys.join(',')+(keys.some(k=>!['jobs','runs'].includes(k))?' GITHUB_LOGIN':'')
+  command.textContent=command.hidden?'':'node connector/beacon.mjs counts '+keys.join(',')+(keys.some(k=>!['jobs','runs','completed'].includes(k))?' GITHUB_LOGIN':'')
  }
  for(const [,el] of boxes)el.onchange=paint
  paint()
@@ -344,6 +381,37 @@ function settings(){
  },'primary')
  btn(a,'Cancel',manage)
 }
+function reception(){
+ if(!me?.listed)return manage()
+ modal('My HQ   /   Private tray','Postcards')
+ content.dataset.tray='yes'
+ const cards=me.cards||[]
+ p(me.accepts?'Reception is open to listed neighbours. Only you see this tray.':'Reception is closed. If you open it, listed neighbours can leave a printed card here with their public HQ name and virtual city.')
+ p('Cards expire after 7 days. Closing reception clears all received cards. Nobody can send free text, links or files.')
+ const a=actions()
+ btn(a,me.accepts?'Close and clear reception':'Accept postcards',async()=>{
+  await api('reception',{open:!me.accepts})
+  await sync();reception()
+ },me.accepts?'':'primary')
+ btn(a,'Back to My HQ',manage)
+ if(me.accepts&&!cards.length)p('No postcards yet. Your street listing now says “Postcards open”.')
+ for(const card of cards){
+  const tile=msg(content,'section','','cw-arrival')
+  const picture=printCard(card,me,card.design)
+  tile.append(picture)
+  const controls=msg(tile,'div','','cw-buttons')
+  btn(controls,'Visit '+card.alias,async()=>{
+   await sync()
+   if(!rows.some(r=>r.plot===card.plot))throw Error('This building is no longer listed.')
+   showPlot(card.plot)
+  })
+  btn(controls,'Save picture',()=>savePrint(picture))
+  btn(controls,'Dismiss',async()=>{
+   await api('dismiss-card',{id:card.id})
+   await sync();reception()
+  })
+ }
+}
 function manage(){
  modal(me.listed?'Listed · '+towns[me.city].name:'Private · Only you',me.alias||'Your account')
  if(me.suspended)p('Listing suspended. Please contact '+contact+'.')
@@ -353,6 +421,7 @@ function manage(){
  btn(line,me.alias?'Edit building':'Design HQ',()=>edit(me.alias?null:view),'primary')
  if(me.listed){
   btn(line,'View lobby',()=>visit(me,true))
+  btn(line,'Postcards'+(me.cards?.length?' · '+me.cards.length:''),reception)
   btn(line,'Share link',share)
   btn(line,'Hide HQ',async()=>{await api('save',{alias:me.alias,city:me.city,style:me.style,tint:me.tint,greeting:me.greeting,listed:false});await sync();manage()})
  }
@@ -365,7 +434,10 @@ function manage(){
   if(!me.paired)btn(a,trial?'Try pairing':'Connect OpenClaw',pair,'primary')
   else{
    btn(a,'Heartbeat & sharing',settings)
-   if(trial&&!me.paused)btn(a,'Send test signal',()=>act('light'))
+   if(trial&&!me.paused)btn(a,'Send test signal',async()=>{
+    await act('light')
+    toast('Test signal received. Check your lobby.')
+   })
    btn(a,me.paused?'Resume':'Pause',()=>act(me.paused?'resume':'pause'))
    if(!trial)btn(a,'Replace',pair)
    btn(a,'Disconnect',()=>act('disconnect'))
@@ -457,6 +529,7 @@ async function sync(){
  const changed=JSON.stringify([info,entries])!==last
  if(!changed&&ready)return
  const lost=me&&(!info.me||session!==info.session),prior=me
+ const previousLobby=visiting&&rows.find(r=>r.plot===visiting)
  if(lost)activeCode=null
  session=info.session
  if(info.mode!=='trial'&&ticket){ticket='';sessionStorage.removeItem('cw-trial')}
@@ -464,6 +537,13 @@ async function sync(){
  me=info.me;trial=info.mode==='trial';rows=entries??[];indexRows();restricted=info.restricted;contact=info.contact
  if(lost&&dlg.open){dlg.close();toast('Session ended.')}
  $('account').disabled=false;$('account').textContent=me?'My HQ':trial?'Try it':'Sign in'
+ if(me?.cards?.length){
+  $('account').dataset.mail=me.cards.length
+  $('account').title=count(me.cards.length,'postcard')+' at reception'
+ }else{
+  delete $('account').dataset.mail
+  $('account').removeAttribute('title')
+ }
  $('mode').textContent=trial?'Preview':restricted?'Members':'Community'
  $('online').textContent=!ready?'Directory unavailable':restricted&&!me?'Sign in to view members':count(rows.filter(r=>r.online).length,trial?'test signal':'HQ')+(trial?'':' seen in 30m')
  $('intro').textContent=trial?'Explore 54 cities or try a building for two hours. Sample streets are fictional.':'Choose a virtual city. Interiors stay on your device.'
@@ -471,10 +551,16 @@ async function sync(){
  list();street()
  if(visiting&&dlg.open){
   const next=rows.find(r=>r.plot===visiting)
-  if(!next)dlg.close();else visit(next)
+  // A refresh elsewhere in the city must not discard an unfinished postcard.
+  const identity=r=>r?.listed?[r.plot,r.alias,r.city,r.style]:null
+  if(!next)dlg.close()
+  else if(JSON.stringify([previousLobby,identity(prior)])!==JSON.stringify([next,identity(me)]))visit(next)
  }
  if(activeCode&&me?.paired&&(!prior?.paired||prior.signalConsent!==me.signalConsent)){activeCode=null;manage()}
- if(!lost&&prior&&me&&(prior.online!==me.online||prior.listed!==me.listed)&&dlg.open&&$('content').querySelector('h3'))manage()
+ if(!lost&&prior&&me&&dlg.open&&!visiting){
+  if(content.dataset.tray&&(JSON.stringify(prior.cards)!==JSON.stringify(me.cards)||prior.accepts!==me.accepts||!me.listed))reception()
+  else if(content.querySelector('h3')&&(prior.online!==me.online||prior.listed!==me.listed||prior.cards?.length!==me.cards?.length))manage()
+ }
 }
 dlg.addEventListener('close',()=>{
  visiting=null
@@ -545,6 +631,11 @@ function venue(id){
 }
 function venues(){
  modal(view.name+'   /   City guide','Community venues')
+ const all=entries(),event=district(all)
+ msg(content,'h3',event.festival?'Neighbourhood festival':'Around the neighbourhood')
+ p((all[0]?.example?'Fictional examples. ':'')+event.houses+' contributing HQs · '+event.completed+' successful runs · '+event.merges+' merged PRs.')
+ p(festivalRule)
+ p('Cranes mark new HQs. Vans illustrate successful runs. Merged PRs light up the roofs. A listing marked “Postcards open” welcomes visits.')
  for(const s of stops)btn(content,s.name+' →',()=>venue(s.id),'venue')
  btn(content,'✦ Light up the world',()=>{dlg.close();release()},'primary')
 }

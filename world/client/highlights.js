@@ -10,6 +10,7 @@ export const metrics = {
   ocClosed: ['OpenClaw · Issues closed', 2],
   ocPrs: ['OpenClaw · PRs opened', 2],
   ocMerges: ['OpenClaw · PRs merged', 1],
+  completed: ['Successful automation runs', 19],
 }
 export function sample(keys) {
   return Object.fromEntries(keys.filter(k => Object.hasOwn(metrics, k)).map(k => [k, metrics[k][1]]))

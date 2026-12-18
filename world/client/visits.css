@@ -1,0 +1,24 @@
+.cw-print{display:block;width:100%;height:auto;margin:12px 0;border-radius:6px;box-shadow:0 7px 19px #030b1863}
+.cw-desk button,.cw-buttons button{font:650 14px DM,system-ui;line-height:1.3;min-height:40px;padding:9px 14px;border-radius:10px;margin:0;width:auto;cursor:pointer}
+.cw-desk>.cw-write{margin:10px 0 0;width:100%}
+.cw-desk .cw-write,.cw-buttons .cw-write{color:#08271e;background:#83edcc;border:1px solid #abffe1}
+.cw-desk .cw-write:hover,.cw-buttons .cw-write:hover{background:#c0ffe9;color:#05211a}
+.cw-desk select{display:block;width:100%;max-width:100%;padding:9px;font:600 15px DM,system-ui}
+.cw-desk .cw-hint,.vw-console .cw-hint{font:500 14px/1.45 DM,system-ui;color:#b5d3e5;margin:10px 0}
+.cw-hint:empty{display:none}
+.cw-buttons{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cw-buttons button[hidden],.cw-desk select[hidden]{display:none!important}
+.cw-desk button:disabled{opacity:.65;cursor:default}
+.cw-sign{font:650 14px/1.45 DM,system-ui;color:#ffce8a;padding:6px 0}
+.cw-sign:empty{display:none}
+.cw-arrival{display:block;background:#0a1b29;border:1px solid #36526b;margin:12px 0;border-radius:14px;padding:14px}
+.cw-arrival .cw-print{margin-top:4px}
+.cw-desk{scroll-margin-block:14px}
+.cw-flag{font:700 13px/1.4 DM,system-ui;color:#ffcf7e;letter-spacing:.04em}
+.cw-tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cw-tools button{width:auto;min-height:34px;margin:0;padding:7px 10px;font:650 13px DM,system-ui}
+.cw-tools button[aria-pressed=true]{background:#fff0cf;color:#142740}
+#account[data-mail]{position:relative}
+#account[data-mail]:after{content:attr(data-mail);position:absolute;right:-6px;top:-8px;min-width:20px;padding:2px 5px;border-radius:14px;background:#ffb86c;color:#122035;border:2px solid #06101d;font:700 12px DM,system-ui}
+.cw-arrival button{overflow-wrap:anywhere}
+@media(max-width:800px){.vw-street .vw-door .lobby{margin-inline:auto}}

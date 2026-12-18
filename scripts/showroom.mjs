@@ -54,6 +54,7 @@ if (withFilm) {
   css += '\n' + await read('hq/voyage/invite.css')
   css += '\n' + await read('hq/voyage/voyage.css')
   css += '\n' + await read('hq/voyage/desks.css')
+  css += '\n' + await read('world/client/visits.css')
   credits.push(await read('world/client/credits.txt'))
 }
 for (const name of ['space-grotesk', 'dm-sans']) {

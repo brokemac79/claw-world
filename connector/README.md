@@ -24,11 +24,14 @@ Presence alone is the default. Each total also needs explicit permission on this
 | Field | What it counts in the previous 24 hours |
 | --- | --- |
 | `runs`, `jobs` | Recorded automation starts and distinct jobs. Uses run start time when available, otherwise the record timestamp. In-progress work without a record is excluded. |
+| `completed` | Runs whose recorded finish is in the window with status `ok`. Positive counts bring a van. Errors and skips do not count. Unknown outcomes suppress this total. |
 | `issues`, `closed` | Public issues authored by that account and opened or closed in the window. Closed issues must still be closed. |
 | `prs`, `merges` | Public PRs authored by that account and opened or merged in the window. |
 | `ocIssues`, `ocClosed`, `ocPrs`, `ocMerges` | The same four counts limited to the OpenClaw GitHub organisation. These are subsets of the corresponding GitHub totals. |
 
 These are self-reported snapshots. Other people may close or merge the account’s work. A user and their agent may share an account. GitHub receives the public search query, including the login. The World service receives only selected integers in a separate authenticated request. Missing or incomplete results are omitted. GitHub indexing delays and local history retention can affect totals. A new check-in replaces the snapshot. Counts expire after 24 hours or when overdue, even on a 72-hour interval.
+
+To see street activity, choose **Successful automation runs** and **GitHub · PRs merged**, then run `node connector/beacon.mjs counts completed,merges GITHUB_LOGIN` with your own public account name. The van and fireworks illustrate these snapshots. Postcards never need a device connection.
 
 To withdraw, choose **Presence only → Save sharing** for immediate removal and run `node connector/beacon.mjs counts off` to clear local permissions. Stopping the connector alone leaves the last snapshot visible until it expires.
 

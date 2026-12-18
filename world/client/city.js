@@ -160,10 +160,10 @@ export function tile(p,random){
   const y=top+w*.45-13
   c.font='bold '+(home?12:9)+'px Space';c.textAlign='center'
   const label=p.sign|| (home?'CLAW HQ':trades[trade][2].toUpperCase())
-  const width=c.measureText(label).width+12
+  const width=Math.min(c.measureText(label).width,86)+12
   c.fillStyle='#0a1c2b';c.fillRect(-width/2,y-10,width,16)
   c.strokeStyle=home?'#ff7155':edge;c.lineWidth=1.1;c.strokeRect(-width/2,y-10,width,16)
-  c.fillStyle=home?'#ffd887':lit;c.fillText(label,0,y+1.7)
+  c.fillStyle=home?'#ffd887':lit;c.fillText(label,0,y+1.7,width-12)
   const entry=base+w*.49
   c.fillStyle='#112335';c.fillRect(-7,entry-14,14,14)
   c.fillStyle=lit;c.fillRect(-5,entry-11,4,10);c.fillRect(1,entry-11,4,10)
@@ -234,7 +234,8 @@ function delivery(c,p,t,still,day,{side,stop}){
  // Constant i + 1/2 (mirrored: j + 1/2). Fade at the intersection
  // instead of crossing into the canal on the last row.
  c.scale(side,1)
- const u=still?5:(t+.8+(p.i+2*p.j+9)%3*.59)%10
+ // Stagger nearby drops even when several owners checked in together.
+ const u=still?5:(t+.8+(p.resident.slot%9)*3.13)%10
  const x=stop+(116-stop)*clamp(1-u/3)**2-(stop-12)*clamp((u-7.5)/2.5)**2
  c.save()
  c.globalAlpha*=clamp(Math.min(u,10-u)*1.5)
@@ -516,7 +517,7 @@ export function neighbourhood(town,residents=null){
    p.open=false
    if(r){
     Object.assign(p,{kind:'tower',resident:r,home:r.style===1,tint:r.tint,levels:[4,7,3][r.style],trade:[4,0,5][r.style],name:r.alias,
-     sign:r.alias.slice(0,9).toUpperCase(),dim:r.state==='recent',dark:!['online','recent'].includes(r.state)})
+     sign:r.alias.toUpperCase(),dim:r.state==='recent',dark:!['online','recent'].includes(r.state)})
    }else if(slot>=0||Math.abs(i)+Math.abs(j)<2){
     Object.assign(p,{kind:'park',levels:0,vacant:slot>=0})
    }else{

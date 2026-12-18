@@ -164,6 +164,17 @@
 .vw-who { font: 700 22px Space; color: #ffcd91 }
 .vw-console .vw-welcome { margin: 4px 0 16px }
 .vw-neighbours select { width: 100%; min-width: 0 }
+.vw-street .vw-rules { font: 500 14px/1.5 DM,system-ui; color: #b5cce1; margin: 11px 0 0 }
+.vw-street summary { cursor:pointer; color: var(--mint); font-weight:650 }
+.vw-street .cw-tools button { font-size:13px; padding:6px 10px; margin:0; width:auto }
+.vw-street .vw-door .lobby { margin: 8px 0; max-height: 21vh; object-fit:contain; background:#0b1829 }
+.vw-street .vw-welcome { font-size:14px; margin-bottom:9px }
+.vw-street h2 { margin: 6px 0 }
+.vw-street .cw-desk select { background:#0b1727; color:#fff0dd }
+.vw-street .cw-desk .cw-hint { font-size:14px; margin:9px 0 }
+.vw-street .cw-buttons button { font-size:14px; padding:8px 10px; width:auto; margin:0 }
+.vw-street .cw-print { width:100%; height:auto; position:static }
+.voyage[data-view=street] .vw-caption { text-align:center }
 .vw-request textarea { width: 100%; font: 14px/1.45 DM; resize: vertical; height: clamp(144px, 34vh, 326px); color: #e7f0fa; background: #071322; border-color: #324a60 }
 .voyage[data-view=request] canvas { cursor: default }
 @media (max-width: 945px) {

@@ -24,7 +24,7 @@ const queries={
 const validAccount=s=>typeof s==='string'&&/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(s)
 export function permission(list,account){
  const allow=list==='off'?[]:list.split(',')
- if(new Set(allow).size!==allow.length||allow.some(k=>!['jobs','runs'].includes(k)&&!Object.hasOwn(queries,k)))throw Error('Unknown count')
+ if(new Set(allow).size!==allow.length||allow.some(k=>!['jobs','runs','completed'].includes(k)&&!Object.hasOwn(queries,k)))throw Error('Unknown count')
  const github=allow.some(k=>Object.hasOwn(queries,k))
  if(github?!validAccount(account):account!==undefined)throw Error('Check GitHub account')
  return github?{allow,account}:{allow}
@@ -36,7 +36,7 @@ async function history(offset){
 }
 async function automations(read,at){
  const since=at-interval,jobs=new Set()
- let runs=0,offset=0,total,previous=Infinity
+ let runs=0,completed=0,known=true,offset=0,total,previous=Infinity
  for(let i=0;i<4;i++){
   const data=await read(offset)
   if(!Array.isArray(data.entries)||!Number.isSafeInteger(data.total)||(i&&data.total!==total))return
@@ -47,19 +47,23 @@ async function automations(read,at){
    const started=row.runAtMs??row.ts
    if(!Number.isSafeInteger(started)||started>row.ts)return
    if(started>since&&started<=at){runs++;jobs.add(row.jobId)}
+   if(row.ts>since&&row.ts<=at){
+    if(row.status==='ok')completed++
+    else if(!['error','skipped'].includes(row.status))known=false
+   }
   }
   offset+=data.entries.length
-  if(previous<=since||(data.hasMore===false&&offset===total))return {jobs:jobs.size,runs}
+  if(previous<=since||(data.hasMore===false&&offset===total))return {jobs:jobs.size,runs,...(known?{completed}:{})}
   if(!data.hasMore||!data.entries.length||data.nextOffset!==offset)return
  }
 }
 // No user data goes to World except locally authorised totals. Missing means unknown.
 export async function collect(pair,selected,{read=history,search=fetch,at=Date.now()}={}){
  const keys=(pair.allow||[]).filter(k=>selected.includes(k)),counts={}
- if(keys.includes('jobs')||keys.includes('runs')){
+ if(keys.some(k=>['jobs','runs','completed'].includes(k))){
   try{
    const found=await automations(read,at)
-   if(found)for(const k of ['jobs','runs'])if(keys.includes(k))counts[k]=found[k]
+   if(found)for(const k of Object.keys(found))if(keys.includes(k))counts[k]=found[k]
   }catch{}
  }
  if(validAccount(pair.account))for(const k of keys){

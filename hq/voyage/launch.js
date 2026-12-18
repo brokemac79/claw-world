@@ -24,10 +24,10 @@ async function explore(replay = false, source = replay ? ticket : button, agent 
       journey ??= createVoyage(button)
     }
     if (fragment && fragment !== location.hash) return
-    if (scene && !source.closest('.cinema[open]')) return
+    if (scene && scene !== 'festival' && !source.closest('.cinema[open]')) return
     journey.open(replay, source, agent, scene)
   } catch (error) {
-    if (scene) {
+    if (scene && scene !== 'festival') {
       source.textContent = 'Retry scene ↗'
       return
     }
@@ -115,7 +115,8 @@ document.getElementById('drawer').addEventListener('rehearse', event => {
 })
 function route() {
   const hash = location.hash
-  if (['#world', '#tokyo', '#rescue'].includes(hash))
+  if (hash === '#neighbours') explore(false,button,false,'festival',hash)
+  else if (['#world', '#tokyo', '#rescue'].includes(hash))
     explore(hash !== '#world', hash === '#world' ? button : ticket, hash === '#rescue', null, hash)
   else if (location.hash === '#my-hq' && !document.querySelector('dialog[open]')) invite(button)
   else journey?.close()

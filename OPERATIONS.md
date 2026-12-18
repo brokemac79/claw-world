@@ -25,6 +25,16 @@ python3 test/hq.py
 
 The last check requires the HQ dependencies and substitutes a fake CLI. The Node tests use a SQLite adapter for D1 and a simulated GitHub provider. No live devices or GitHub users are enrolled.
 
+To check the street effects, offline festival and three-owner postcard rehearsal, install the locked HQ dependencies too. Set `CHROMIUM` to your browser executable and `PYTHON` to your Playwright Python if needed. The packaged test starts its own local Worker and temporary database.
+
+```sh
+npm ci --prefix hq --ignore-scripts
+node scripts/tour.mjs --film
+python3 test/city-life.py
+python3 test/festival.py
+node test/packaged.mjs --browser
+```
+
 ## Publishing boundary
 
 This repository is the private source of truth. The ChatGPT Site has its own deployment-only Git history. Never push this monorepo to Sites, and do not overwrite City Lights. To build a private review package in a **new, empty** directory:
@@ -53,7 +63,7 @@ The server checks public GitHub data on demand with a shared ten-minute refresh 
 
 ### Registration, health and limits
 
-- Apply migrations through `0002_heartbeat.sql`. Deploy compatible client and Worker together: in GitHub mode the browser echoes the **session-specific** value from `/api/me` in `X-World-Session` on account changes, export and review. A tab from a different login gets 409; refresh it. Preserve this header through the proxy. Do not log it. Sign-out ends this session and cancels pending pairing; disconnect separately to stop an enrolled device.
+- Apply migrations through `0003_visits.sql`. Deploy compatible client and Worker together: in GitHub mode the browser echoes the **session-specific** value from `/api/me` in `X-World-Session` on account changes, export and review. A tab from a different login gets 409; refresh it. Preserve this header through the proxy. Do not log it. Sign-out ends this session and cancels pending pairing; disconnect separately to stop an enrolled device.
 - On a **new, empty** GitHub database, check the key independently, then initialise via a normal `GET /api/me` on the intended origin. Never clear the identity row to fix a mismatch. Existing persistent owners without their fingerprint block registration. `GET /api/ready` is passive: expect 200 and `{"ok":true}` after setup. It checks configured mode, GitHub settings and fingerprint when applicable, and D1 reads including a migration sentinel. A preview can also be ready: independently verify `/api/me` mode. This does **not** prove writes, TLS, OAuth or delivery. Check a signed-out visit, real canary login and erasure separately.
 - Optional `WORLD_DIAGNOSTICS=1`: JSON lines with event, fixed route group, HTTP status, elapsed ms and bounded callback/Wire outcome. Alert on repeated non-200 probes, 5xx or failed callbacks (even though they redirect with 303), rising 429s and persistent stale/fallback Wire. No alarms are installed. Restrict provider logs separately: disable raw URLs/query strings, request headers, cookies, SQL parameters and bodies. Confirm retention with the host.
 - In GitHub mode set `WORLD_TRUST_CF_IP=1` **only after verifying** the edge overwrites CF-Connecting-IP on every path and direct access cannot supply it. Missing or malformed values then stop login initiation and exchange. Each operation allows 10 attempts/minute per address plus 60 globally. Without opt-in only the global ceiling applies. Shared networks share a budget. Add upstream request/body, anonymous-read and abuse limits before a public pilot; Worker quotas still incur D1 work. Trial: 20 starts/minute globally, 100 active seats. Per owner/minute: 40 changes, 5 reports, 6 pairing codes and 6 signals. 429 includes Retry-After. JSON requests: 1 KiB. OAuth responses and cached edition: 64 KiB each.

@@ -98,6 +98,20 @@ For repeat conversations, the [optional morning handover skill](skills/claw-worl
 
 Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CONTRIBUTING.md) · [Operations](OPERATIONS.md)
 
+## Visit the neighbourhood festival
+
+Open [the festival in the showroom](http://127.0.0.1:18818/#neighbours) or choose **Visit the festival & leave a postcard** on the offline start page. **Delivery van**, **Crane** and **Fireworks** centre the relevant building. Pick an open lobby, select **Leave a postcard**, then choose a design. Practice visits stay on this page. **Save picture** saves an illustration, separate from the room designs you can import.
+
+Community streets illustrate the latest shared snapshots. A new delivery animation does not imply a new run has just finished.
+
+| Street detail | What triggers it |
+| --- | --- |
+| Parcel van | A successful automation finish in the latest shared 24-hour window |
+| Construction crane | First day after listing a new HQ |
+| Rooftop fireworks | At least one shared merged PR. The OpenClaw subset counts only once. |
+| Neighbourhood festival | At least three contributing HQs in the city with 25 successful runs or five merged PRs between them |
+| Visiting Claw | A listed neighbour visits an open reception. Only the send button leaves a card. |
+
 ## Explore the community World
 
 [Local World setup](OPERATIONS.md) · [Public City Lights tour](https://claw-world.compassionateblade4.chatgpt.site/) · [Connector](connector/README.md)
@@ -106,6 +120,7 @@ Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CO
 2. Pick a city → **Claim a plot** → **Start trial**. Give it a made-up name. Leave listing unticked for a private draft or tick it to see your building on the street.
 3. **My HQ → Try pairing** → allow status → **Generate pairing code → Simulate connection**. Try **Pause**, **Resume**, **Send test signal** and **Disconnect**. **End trial** deletes it.
 4. Before disconnecting, open **Heartbeat & sharing**. Pick 1–72 hours and any optional counts, save, then choose **Send test signal → View lobby**. Try **Presence only** to clear them. The offline start page has a visitor preview with a time slider. See [connector settings](connector/README.md) for the separate community service.
+5. In **My HQ → Postcards**, choose **Accept postcards**. In a second browser profile, list another fictional HQ in the same city, open the first building from **Go to my street**, and leave a card. The recipient can visit back, save a picture, dismiss a card or close reception. Reload to check immediately, or wait for the next refresh.
 
 This is a two-hour rehearsal, **not registration**. Trial codes cannot pair an installation. Real GitHub sign-in and presence are off. The public [City Lights demo](https://claw-world.compassionateblade4.chatgpt.site/) is separate and unchanged.
 

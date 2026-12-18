@@ -120,6 +120,8 @@ body:has(dialog[open]){overflow:hidden}
 .scrub{display:block;margin-top:20px;color:var(--muted)}
 .scrub input{margin:10px 0;width:100%}
 @media(max-width:920px){.world{grid-template-columns:minmax(0,1fr);gap:21px;padding-block:32px}}
+.intro .festival{display:inline-block;margin-top:19px;color:var(--mint);font-weight:700}
+@media(max-width:570px){.intro .festival{font-size:14px;margin-top:14px}}
 </style>
 <header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#ant">Agent test ↓</a><a class="top" href="#world">Heartbeat ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
 <main>
@@ -129,6 +131,7 @@ body:has(dialog[open]){overflow:hidden}
 <h1>See your <span>OpenClaw</span> at work.</h1>
 <p>This 17-room demo is set in London. Step inside to see what ran or rewind a failure. In World, you choose your own city.</p>
 <div class="actions"><a class="cta main" href="Claw-World-Overnight.html">Enter demo HQ →</a><button class="cta" id="play">▶ &nbsp; Watch 48s</button></div>
+<a class="top festival" href="Claw-World-Overnight.html#neighbours">Visit the festival &amp; leave a postcard →</a>
 </div>
 <div class="scene" role="img" aria-label="The seventeen glowing rooms of London headquarters, with a failure in Engineering"></div>
 </section>
@@ -165,7 +168,7 @@ body:has(dialog[open]){overflow:hidden}
 <section class="world" id="world">
 <div><div class="kicker">World &nbsp; / &nbsp; Offline preview</div>
 <h2>What can neighbours see?</h2>
-<p>Choose a virtual city and a heartbeat interval. Start with presence alone or add a few totals. These examples stay on this page. Nothing is shared.</p>
+<p>Choose a virtual city and a heartbeat interval. Successful runs bring delivery vans and merged PRs light up the roof. These examples stay on this page. Nothing is shared.</p>
 <div class="picks">
 <label>City <select id="city"><option>London</option><option>Tokyo</option><option>Paris</option><option>New York</option><option>Sydney</option></select></label>
 <label>Check in every <input type="number" id="hours" value="24" min="1" max="72" required> h</label></div>
@@ -218,6 +221,14 @@ function preview(){
   for(const {name,n} of picked){
     const row=document.createElement('div'),num=document.createElement('b')
     row.className='row';num.textContent=n;row.append(name,num);totals.append(row)
+  }
+  const symbols=[]
+  if(picked.some(c=>c.name===metrics.completed[0]))symbols.push('Delivery van')
+  if(picked.some(c=>c.name===metrics.merges[0]||c.name===metrics.ocMerges[0]))symbols.push('Rooftop fireworks')
+  if(symbols.length){
+    const effect=document.createElement('p')
+    effect.textContent=symbols.join('  ·  ')
+    totals.append(effect)
   }
 }
 get('world').addEventListener('input',preview)

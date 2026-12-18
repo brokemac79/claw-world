@@ -1,4 +1,5 @@
 import {seed,halo,circle,clamp} from './atlas.js'
+import {signals,district,featured} from './street-life.js'
 import {neighbourhood,slab,line,poly,ellipse,claw,tree} from './city.js'
 export const greetings=['Welcome to my corner of the world.','Come in. The kettle’s on.','Building things, one claw at a time.','Good to see another night owl.','Greetings from the roof garden!']
 const labels={online:'Checked in · under 30 min',recent:'Within check-in window',offline:'Check-in overdue',dormant:'Dormant · over 7 days',private:'Presence private',waiting:'Awaiting signal'}
@@ -7,12 +8,13 @@ const colour={online:'#7cffd3',recent:'#ffca78',offline:'#9db3d2',dormant:'#b5a0
 export function samples(city){
  return ['Luna Lab','Red Kite','Echo Works','Moss House','Beacon Hill','Old Mill'].map((alias,slot)=>{
   const state=['online','recent','online','offline','dormant','private'][slot]
-  return {alias,city,slot,plot:'sample-'+slot,state,online:state==='online',example:true,style:[1,2,0,0,2,1][slot],tint:[0,3,1,2,4,1][slot],greeting:slot%5}
+  return {alias,city,slot,plot:'sample-'+slot,state,online:state==='online',example:true,style:[1,2,0,0,2,1][slot],tint:[0,3,1,2,4,1][slot],greeting:slot%5,...featured[slot]}
  })
 }
 export function streetScene(canvas,visit,enter,party,venue){
  const c=canvas.getContext('2d',{alpha:false}),reduce=matchMedia('(prefers-reduced-motion: reduce)')
  let current,stamp,full=false,hits=[],pan=null,x=0,y=0,zoom=1,tick=0,frame=0,w=0,h=0
+ let festival=false,started=null,previousMilestones=''
  const size=()=>{
   const ratio=Math.min(1.6,devicePixelRatio)
   w=canvas.clientWidth;h=canvas.clientHeight
@@ -25,23 +27,26 @@ export function streetScene(canvas,visit,enter,party,venue){
  function draw(ms){
   requestAnimationFrame(draw)
   if(!current||!active||document.hidden||document.querySelector('dialog[open]')||!w||!h)return
-  if(!pan&&frame&&ms-frame<(reduce.matches&&!party()?1000:full?51:93))return
-  frame=ms;tick=reduce.matches&&!party()?0:ms/1000
+  if(!pan&&frame&&ms-frame<(reduce.matches?1000:full?42:80))return
+  frame=ms;tick=reduce.matches?0:ms/1000
   const s=clamp(w/580,.68,1),z=full?clamp(w/730,.58,1.38)*zoom:clamp(h/310,.55,.83)
   const camera={x:full?x:-w*.19/z,y:full?y-42:-42,k:z/s}
-  const raw=current.draw(c,w,h,tick,camera,null,null,true,{quiet:!party(),celebrate:party(),clean:true})
+  started??=ms
+  const life={festival,still:reduce.matches,elapsed:(ms-started)/1000}
+  const raw=current.draw(c,w,h,tick,camera,null,null,true,{quiet:reduce.matches||!party(),celebrate:party(),clean:true,life})
   hits=[]
   if(!full)return
   for(const v of raw){
    const r=v.p.resident||{alias:v.p.name,state:"recent"}
-   const cx=v.x,cy=v.y-v.h*.48-14
+   const cx=v.x,cy=v.y-v.h*.48-14-(r.life?.crane?65*z:0)
    const text=r.alias.length>15?r.alias.slice(0,14)+'…':r.alias
    c.font='700 '+(w<550?11:13)+'px DM'
    const width=c.measureText(text).width+30
-   const left=clamp(cx-width/2,3,w-width-3)
+   const offset=r.life?.fireworks&&!r.life.crane?Math.max(52,56*z):0
+   const left=clamp(cx-width/2+offset,3,w-width-3)
    hits.push(v)
    if(cx<0||cx>w||cy<48||cy>h-45||hits.some(b=>b.tag&&Math.abs(b.x-left-width/2)<(b.w+width)/2&&Math.abs(cy-b.y)<30))continue
-   line(c,'#ffffff8c',1,cx,cy+12,cx,cy+25)
+   line(c,'#ffffff8c',1,left+width/2,cy+12,cx,v.y-v.h*.48+11)
    c.beginPath();c.roundRect(left,cy-13,width,26,8);c.fillStyle='#051425f5';c.fill()
    c.strokeStyle=colour[r.state];c.lineWidth=1;c.stroke()
    circle(c,left+11,cy,3,colour[r.state]);c.fillStyle='#fff8ed';c.textAlign='left';c.textBaseline='middle';c.fillText(text,left+20,cy)
@@ -71,10 +76,13 @@ export function streetScene(canvas,visit,enter,party,venue){
  canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(pan?.id===e.pointerId)pan=null}
  function centre(){x=y=0;zoom=1;frame=0}
  return {
-  show(town,rows,expanded){
-   if(full!==expanded){full=expanded;centre()}
+  show(town,rows,expanded,all=rows){
+   if(full!==expanded){full=expanded;centre();started=null}
+   festival=district(all).festival
+   const milestones=JSON.stringify([town.key,rows.map(r=>[r.plot,signals(r).merged])])
+   if(previousMilestones!==milestones){previousMilestones=milestones;started=null}
    const mark=JSON.stringify([town.key,rows])
-   if(stamp!==mark){stamp=mark;current=neighbourhood(town,rows);centre()}
+   if(stamp!==mark){stamp=mark;current=neighbourhood(town,rows.map(r=>({...r,life:signals(r)})));centre()}
    size()
   },
   zoom(n){zoom=clamp(zoom*n,.6,2.4);frame=0},centre

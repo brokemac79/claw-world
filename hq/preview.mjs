@@ -7,7 +7,8 @@ import { createReadStream } from 'node:fs'
 import { assets } from './atelier/assets.mjs'
 const files = new Map(Object.keys(assets).map((k) => [k, k === '/atelier' ? '/atelier/index.html' : k]))
 // A finite list of public art and simulation modules. No Worker, API or account code.
-for (const name of ['atlas', 'geo', 'sim', 'city', 'sky', 'lanterns'])
+files.set('/world/client/visits.css', '/../world/client/visits.css')
+for (const name of ['atlas', 'geo', 'sim', 'city', 'sky', 'lanterns', 'visits', 'street-life'])
   files.set('/world/client/' + name + '.js', '/../world/client/' + name + '.js')
 for (const name of ['launch.js', 'voyage.js', 'globe.js', 'time.js', 'tokyo.js', 'trace.js',
   'voyage.css', 'invite.js', 'invite.css'])
@@ -129,6 +130,7 @@ createServer(async (req, res) => {
     const html = raw.toString().replace('<html', '<html data-demo' + direct)
     if (trial) return res.end(html.replace('data-rescue=""', 'data-rescue="' + project + '"'))
     const world = '<link rel="stylesheet" href="/voyage/voyage.css">' +
+      '<link rel="stylesheet" href="/world/client/visits.css">' +
       '<link rel="stylesheet" href="/voyage/invite.css">' +
       '<link rel="stylesheet" href="/voyage/desks.css">' +
       '<script type="module" src="/voyage/launch.js"></script>' +

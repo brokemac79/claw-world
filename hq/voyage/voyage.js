@@ -2,6 +2,8 @@ import { places, clamp, halo, circle, pill } from '../../world/client/atlas.js'
 import { geoInterpolate } from '../../world/client/geo.js'
 import { routeMap } from './globe.js'
 import { neighbourhood } from '../../world/client/city.js'
+import { signals, district, streetNote, festivalRule } from '../../world/client/street-life.js'
+import { arrive, desk } from '../../world/client/visits.js'
 import { samples, lobby, greetings } from '../../world/client/lanterns.js'
 import { zones, reading, nextMorning, handoverText } from './time.js'
 import { makeTokyo, envelope } from './tokyo.js'
@@ -53,8 +55,14 @@ const frame = `
     </div>
     <div class="vw-tokyo" hidden></div>
     <div class="vw-street" hidden>
-      <div class="vw-over">Neighbourhood　/　Public lobby</div>
+      <div class="vw-over">Neighbourhood festival</div>
       <h2></h2>
+      <div class="cw-flag"></div>
+      <div class="cw-tools" aria-label="Explore the street">
+        <button data-feature="van">Delivery van</button>
+        <button data-feature="crane">Crane</button>
+        <button data-feature="fireworks">Fireworks</button>
+      </div>
       <div class="vw-door"></div>
       <div class="vw-who"></div>
       <p class="vw-welcome"></p>
@@ -63,6 +71,9 @@ const frame = `
         <select aria-label="Visit a fictional neighbour"></select>
         <button aria-label="Next neighbour">›</button>
       </div>
+      <div class="cw-sign"></div>
+      <div class="cw-desk"></div>
+      <details class="vw-rules"><summary>Why is there a festival?</summary></details>
       <button class="vw-home vw-hot">Return to demo HQ →</button>
       <p class="vw-note">Fictional neighbours. Visitors see a lobby. Your rooms and job history stay local.</p>
     </div>
@@ -95,6 +106,10 @@ export function createVoyage(trigger, receiptPanel = null) {
     select.append(group)
   }
   const people = find('.vw-neighbours select')
+  const souvenir = new Map()
+  const visitor = {alias:'Claw HQ',city:london.key,style:0}
+  let streetLife, streetStart
+  find('.vw-rules').append(festivalRule)
   const timeButtons = [...ui.querySelectorAll('.vw-when button')]
   const pause = find('.vw-pause')
   let link, target = towns[6], mode = 'atlas', scene, neighbour, morning = false
@@ -217,23 +232,45 @@ export function createVoyage(trigger, receiptPanel = null) {
     invalidate()
   }
 
-  function visit(slot) {
+  function visit(slot, feature) {
     const count = people.options.length
     people.selectedIndex = (slot + count) % count
     neighbour = scene.tiles.find(t => t.resident?.slot === people.selectedIndex).resident
-    find('.vw-door').replaceChildren(lobby(neighbour))
+    const door = lobby(neighbour)
+    find('.vw-door').replaceChildren(door)
+    find('.cw-sign').textContent = streetNote(neighbour)
+    const key = neighbour.city + '/' + neighbour.plot
+    const left = souvenir.get(key)
+    if (neighbour.accepts) arrive(door,visitor.style,still,left!=null)
+    desk(find('.cw-desk'),{
+      sender:visitor,recipient:neighbour,left,
+      deliver:choice=>souvenir.set(key,choice),
+      onArrival:()=>{
+        door.scrollIntoView({block:'nearest'})
+        arrive(door,visitor.style,still,true)
+      }
+    })
+    for(const btn of ui.querySelectorAll('[data-feature]'))
+      btn.setAttribute('aria-pressed',String(btn.dataset.feature===feature))
+    find('.vw-caption').textContent = feature === 'van' ? 'Successful runs bring a parcel van' :
+      feature === 'crane' ? 'New HQs have a crane for their first day' :
+      feature === 'fireworks' ? 'A merged pull request lights up the roof' :
+      'Select a building or drag to explore'
+    if (feature === 'fireworks' || feature === 'van') streetStart = performance.now()
     find('.vw-who').textContent = neighbour.alias
     find('.vw-welcome').textContent = '“' + greetings[neighbour.greeting] + '”'
     resetView()
   }
 
   function street() {
-    const residents = samples(target.key)
+    const residents = samples(target.key).map(r=>({...r,life:signals(r)}))
+    streetLife = district(residents)
+    streetStart = performance.now()
     scene = neighbourhood(target, residents)
     show('street')
     people.replaceChildren(...residents.map(r => new Option(r.alias, r.slot)))
     find('.vw-street h2').textContent = target.name
-    find('.vw-caption').textContent = 'Select a building or drag to explore'
+    find('.cw-flag').textContent = streetLife.houses+' HQs · '+streetLife.completed+' successful runs · '+streetLife.merges+' merged PRs'
     visit(target.key % residents.length)
     find('.vw-up').focus({ preventScroll: true })
   }
@@ -272,7 +309,10 @@ export function createVoyage(trigger, receiptPanel = null) {
       if (mode === 'atlas' && !morning && !document.hidden && time !== minute()) updateTime()
     }, 10000)
     updateMotion()
-    if (filmScene === 'street') {
+    if (filmScene === 'festival') {
+      choose(london.key,true)
+      street()
+    } else if (filmScene === 'street') {
       choose(towns.find(t => t.name === 'Tokyo').key, true)
       street()
     } else if (caseOnly || receiptPanel) replay(true, agent, filmScene === 'hashes')
@@ -288,7 +328,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     scene = neighbour = motion = drag = undefined
     if (opener?.getClientRects().length) opener.focus({ preventScroll: true })
     else if (trigger.isConnected) trigger.focus({ preventScroll: true })
-    if (link === location.hash && ['#world', '#tokyo', '#rescue'].includes(link)) {
+    if (link === location.hash && ['#world', '#tokyo', '#rescue', '#neighbours'].includes(link)) {
       try { history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
@@ -331,6 +371,10 @@ export function createVoyage(trigger, receiptPanel = null) {
   find('.vw-next').onclick = () => choose(target.key + 1)
   select.onchange = () => choose(Number(select.value))
   people.onchange = () => visit(people.selectedIndex)
+  for(const btn of ui.querySelectorAll('[data-feature]'))btn.onclick=()=>{
+    const feature=btn.dataset.feature
+    visit(feature==='fireworks'?2:feature==='crane'?1:0,feature)
+  }
   find('.vw-neighbours button:first-child').onclick = () => visit(people.selectedIndex - 1)
   find('.vw-neighbours button:last-child').onclick = () => visit(people.selectedIndex + 1)
   timeButtons.forEach((b, i) => b.onclick = () => { morning = Boolean(i); updateTime() })
@@ -370,7 +414,8 @@ export function createVoyage(trigger, receiptPanel = null) {
     const z = clamp(Math.min(w / 660, h / 460), .52, 1.65)
     const camera = { x: view[0], y: view[1], k: z / clamp(w / 580, .68, 1) }
     const selected = scene.tiles.find(p => p.resident === neighbour)
-    hits = scene.draw(c, w, h, t, camera, null, selected, true, { time, quiet: true, clean: true })
+    const life = {festival: streetLife.festival, still: still(), elapsed: Math.max(0,(performance.now()-streetStart)/1000)}
+    hits = scene.draw(c, w, h, t, camera, null, selected, true, { time, quiet: true, clean: true, life })
       .filter(v => v.p.resident)
     const hit = hits.find(v => v.p === selected)
     if (!hit) return
@@ -378,7 +423,12 @@ export function createVoyage(trigger, receiptPanel = null) {
     halo(c, x, y, 36, '#ffa45c', .75)
     circle(c, x, y, 5, '#ffe4a1')
     if (x < 0 || x > w || y < 14 || y > h) return
-    const xx = clamp(x, 68, w - 68), yy = Math.max(y - 24, 18)
+    const labelX = neighbour.life.fireworks && !neighbour.life.crane ? x + Math.max(52, 56*z) : x
+    const xx = clamp(labelX, 68, w - 68), yy = Math.max(y - 24 - (neighbour.life.crane ? 65*z : 0), 18)
+    if (xx !== x || neighbour.life.crane) {
+      c.strokeStyle='#ffdc9d'; c.lineWidth=1.25
+      c.beginPath(); c.moveTo(x,y); c.lineTo(xx,yy); c.stroke()
+    }
     pill(c, xx, yy, neighbour.alias, 'hot', w < 520 ? 11 : 14)
   }
 

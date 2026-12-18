@@ -1784,6 +1784,7 @@ function destination(hash) {
   if (Object.hasOwn(names, hash)) return names[hash]
   if (demo && /^#gift(?:$|\/)/.test(hash)) return 'Postcard studio'
   if (demo && worldRoute) {
+    if (hash === '#neighbours') return 'the neighbourhood festival'
     if (hash === '#tokyo' || hash === '#rescue') return 'Tokyo rescue'
     if (hash === '#my-hq') return 'Set up my own HQ'
   }

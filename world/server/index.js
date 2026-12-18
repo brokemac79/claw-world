@@ -1,6 +1,7 @@
 import {boundedText,fail,json,page,pageSize,reportOffset,serve} from './operations.mjs'
 import {refresh} from './feed.mjs'
 import {metrics,sample} from '../client/highlights.js'
+import {inbox,postCard} from './postcards.mjs'
 const day=86400000,minute=60000
 const encode=s=>new TextEncoder().encode(s)
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
@@ -29,7 +30,7 @@ function schema(data,fields=[]){
 }
 const resetSharing="hours=24,schedule=24,sharing='[]',highlights=NULL"
 const revoked='code=NULL,deadline=NULL,beacon=NULL,paused=0,simulated=0,lastBeat=NULL,signalConsent=NULL,'+resetSharing
-const hidden=revoked+',listed=0,listingConsent=NULL,slot=NULL,plot=lower(hex(randomblob(12)))'
+const hidden=revoked+',listed=0,accepts=0,listingConsent=NULL,slot=NULL,plot=lower(hex(randomblob(12)))'
 const stale='(listingConsent IS NULL OR coalesce(lastBeat,listingConsent)<=?)'
 const active='listed=1 AND suspended=0 AND NOT '+stale
 const ids=s=>String(s||'').split(/[, ]+/).filter(Boolean)
@@ -74,7 +75,8 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const isAdmin=async id=>!trial&&(await Promise.all(admins.map(v=>identity(pepper,v)))).includes(id)
  if(probe){
   // No registration, fingerprint pinning, housekeeping or upstream calls on a probe.
-  await first(`SELECT (SELECT coalesce(highlights,sharing,hours,schedule) FROM owners WHERE listed=1 AND suspended=0 LIMIT 1),
+  await first(`SELECT (SELECT coalesce(opened,accepts,highlights,sharing,hours,schedule) FROM owners WHERE listed=1 AND suspended=0 LIMIT 1),
+   (SELECT id FROM postcards LIMIT 1),(SELECT posted FROM postage LIMIT 1),
    (SELECT sid FROM sessions LIMIT 1),(SELECT state FROM flows LIMIT 1),
    (SELECT filed FROM reports INDEXED BY reports_filed LIMIT 1),
    (SELECT n FROM limits LIMIT 1),(SELECT swept FROM wire LIMIT 1),
@@ -89,6 +91,8 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   await db.batch([
    ...['owners','flows','sessions','limits'].map(table=>stmt('DELETE FROM '+table+' WHERE expires<=?',now)),
    stmt('DELETE FROM reports WHERE filed<=?',cutoff),
+   stmt('DELETE FROM postcards WHERE posted<=?',now-7*day),
+   stmt('DELETE FROM postage WHERE posted<=?',now-day),
    stmt('UPDATE owners SET code=NULL,deadline=NULL WHERE deadline<=?',now),
    stmt('UPDATE owners SET highlights=NULL WHERE highlights IS NOT NULL AND lastBeat<=?',now-day),
    stmt('UPDATE owners SET '+hidden+' WHERE listed=1 AND '+stale,cutoff)
@@ -114,6 +118,8 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const visible=r=>{
   const state=presence(r,now)
   const row={plot:r.plot,alias:r.alias,city:r.city,style:r.style,tint:r.tint,greeting:r.greeting,slot:r.slot,state,online:state==='private'?null:state==='online',simulated:!!r.simulated}
+  if(r.accepts)row.accepts=true
+  if(r.opened && r.opened<=now && now-r.opened<day)row.newHere=true
   if(r.highlights&&now-r.lastBeat<day&&['online','recent'].includes(state)){
    const counts=JSON.parse(r.highlights),allowed=JSON.parse(r.sharing)
    const entries=Object.entries(counts).filter(([k,n])=>Object.hasOwn(metrics,k)&&allowed.includes(k)&&Number.isInteger(n)&&n>=0&&n<=1000000)
@@ -121,11 +127,12 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   }
   return row
  }
- const mine=async r=>({...visible(r),admin:await isAdmin(r.owner),listed:!!r.listed,paused:!!r.paused,suspended:!!r.suspended,paired:!!r.beacon||!!r.simulated,listingConsent:r.listingConsent,signalConsent:r.signalConsent,hours:r.hours,sharing:JSON.parse(r.sharing),policy:'one-world-2'})
+ const mine=async r=>({...visible(r),admin:await isAdmin(r.owner),listed:!!r.listed,paused:!!r.paused,suspended:!!r.suspended,paired:!!r.beacon||!!r.simulated,listingConsent:r.listingConsent,signalConsent:r.signalConsent,hours:r.hours,sharing:JSON.parse(r.sharing),policy:'one-world-3',
+  cards:r.listed&&r.accepts&&!r.suspended?await inbox(all,r.owner,now,active,domain,domainArgs):[]})
  if(get&&path==='/api/directory'){
   const after=url.searchParams.get('after')??''
   if(!/^[A-Za-z0-9_-]{0,32}$/.test(after))fail(400,'Invalid page')
-  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,schedule,sharing,highlights,simulated,beacon IS NOT NULL AS beacon FROM owners WHERE '+active+' AND '+domain+' AND plot>? ORDER BY plot LIMIT ?',cutoff,...domainArgs,after,pageSize+1)
+  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,opened,accepts,paused,signalConsent,lastBeat,schedule,sharing,highlights,simulated,beacon IS NOT NULL AS beacon FROM owners WHERE '+active+' AND '+domain+' AND plot>? ORDER BY plot LIMIT ?',cutoff,...domainArgs,after,pageSize+1)
   return page(rows,visible)
  }
  let allowed
@@ -282,8 +289,18 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    if(r.suspended)fail(403,'Listing suspended')
    // Allocation and listing are a single write, even under simultaneous claims.
    const slot='CASE WHEN city=? AND slot IS NOT NULL THEN slot ELSE (SELECT min(n) FROM (SELECT 0 n UNION ALL SELECT slot+1 FROM owners WHERE city=? AND slot IS NOT NULL) WHERE n NOT IN (SELECT slot FROM owners WHERE city=? AND slot IS NOT NULL)) END'
-   await change(fields+'plot=CASE WHEN listed=0 THEN lower(hex(randomblob(12))) ELSE plot END,listed=1,listingConsent=?,slot='+slot,[...vals,now,city,city,city],'suspended=0')
+   await change(fields+'plot=CASE WHEN listed=0 THEN lower(hex(randomblob(12))) ELSE plot END,opened=CASE WHEN listed=0 AND opened IS NULL THEN ? ELSE opened END,listed=1,listingConsent=?,slot='+slot,[...vals,now,now,city,city,city],'suspended=0')
   }else await change(fields+hidden,vals)
+ }else if(path==='/api/reception'){
+  schema(data,['open'])
+  if(typeof data.open!=='boolean')fail(400,'Choose whether to accept postcards.')
+  await change('accepts=?',[+data.open],'listed=1 AND suspended=0')
+ }else if(path==='/api/postcard'){
+  schema(data,['plot','design'])
+  await postCard({first,guard,params,active,domain,domainArgs,owner:r.owner,key,now},data)
+ }else if(path==='/api/dismiss-card'){
+  schema(data,['id'])
+  if(typeof data.id!=='string'||!await first('UPDATE postcards SET dismissed=1 WHERE id=? AND dismissed=0 AND recipient IN (SELECT owner FROM owners WHERE '+guard+' AND accepts=1) RETURNING id',data.id,...params))fail(409,'Card unavailable.')
  }else if(path==='/api/sharing'){
   schema(data,['hours','sharing'])
   const {hours,sharing}=data

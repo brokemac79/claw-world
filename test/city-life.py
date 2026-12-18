@@ -19,7 +19,7 @@ def local(route):
             <canvas aria-label="Fictional neighbourhood"></canvas>""")
     if url == "http://127.0.0.1/space.woff2":
         return route.fulfill(path=client / "space.woff2", content_type="font/woff2")
-    for asset in ("city.js", "sim.js", "sky.js", "geo.js", "atlas.js", "lanterns.js"):
+    for asset in ("city.js", "sim.js", "sky.js", "geo.js", "atlas.js", "lanterns.js", "street-life.js"):
         if url == "http://127.0.0.1/" + asset:
             return route.fulfill(path=client / asset, content_type="text/javascript")
     errors.append(url)

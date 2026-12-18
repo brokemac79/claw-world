@@ -52,7 +52,7 @@ async function preview(mf,url,db){
  for(const path of ['/state','/inventory','/hq/server.mjs','/atelier','/feeds.json','/pair.json','/world.sqlite','/dist/server/index.js','/drizzle/0000_one_world.sql'])
   assert.equal((await fetch(url+path)).status,404,path)
  if(process.argv.includes('--browser')){
-  for(const suite of ['browser','community','drag']){
+  for(const suite of ['browser','community','drag','visits']){
    const args=['-u','test/'+suite+'.py',url]
    if(suite==='browser')args.push('--package')
    const child=spawn(process.env.PYTHON||'python3',args,{stdio:'inherit'})
