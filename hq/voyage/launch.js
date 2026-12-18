@@ -70,7 +70,10 @@ function destination(title, go) {
 }
 destination('Explore the atlas', () => explore())
 destination('Festival & postcards', () => explore(false, button, false, 'festival'))
-destination('Check a delivery', () => explore(true, button))
+if (document.documentElement.hasAttribute('data-tour')) {
+  destination('Safe Delivery · Work & Home', () => { location.href = 'Claw-World-Safe-Delivery.html' })
+  destination('London → Tokyo replay', () => explore(true, button))
+} else destination('Check a delivery', () => explore(true, button))
 destination('Set up my HQ', () => invite(button))
 links.addEventListener('beforetoggle', event => {
   button.setAttribute('aria-expanded', String(event.newState === 'open'))

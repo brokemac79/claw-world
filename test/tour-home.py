@@ -1,5 +1,6 @@
 """Portable tour only. Check actual file links, the offline visitor view and the copyable prompt."""
 from pathlib import Path
+import json
 import os
 import sys
 from playwright.sync_api import expect, sync_playwright
@@ -28,14 +29,24 @@ with sync_playwright() as pw:
             expect(find('.case-grid button[aria-pressed=true]')).to_have_count(1)
             assert find('#step a').get_attribute('href').endswith(href)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        find('#safe a.main').click()
-        find('summary').click()
+        find('.intro .main').click()
+        expect(page).to_have_url((folder / 'Claw-World-Safe-Delivery.html').as_uri())
         for key, num in [('home', '617'), ('work', '528')]:
+            record = json.loads(Path('safe-delivery', key + '.json').read_text(encoding='utf-8'))
             find('#'+key).click()
-            expect(find('#audit')).to_contain_text('50 bytes match')
+            expect(find('#fault')).to_contain_text('failed')
             expect(find('#'+key+'-room .tag')).to_have_text('Delivered')
-            expect(find('.room:not(.good) .tag')).to_have_text('Write blocked')
-            expect(find('#receipt')).to_contain_text('Review #'+num)
+            blocked = 'Access denied' if record.get('otherRead') == 'EACCES' and record.get('controlRead') == 'readable' else 'Write blocked'
+            expect(find('.room:not(.active) .tag')).to_have_text(blocked)
+            expect(find('.react')).to_be_visible()
+            find('#lock').press('Enter')
+            expect(find('#audit')).to_contain_text(str(record['bytes']) + ' bytes match')
+            expect(find('#receipt')).to_contain_text('#'+num)
+            find('summary').click()
+            assert json.loads(find('#raw').text_content()) == record
+            assert find('dialog').evaluate('e=>e.scrollWidth<=e.clientWidth')
+            page.keyboard.press('Escape')
+            expect(find('#lock')).to_be_focused()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         find('header a').click()
         expect(page).to_have_url(start)
@@ -84,7 +95,7 @@ with sync_playwright() as pw:
         expect(find('#city')).to_have_value('London')
         expect(find('#hours')).to_have_value('24')
         expect(find('#totals')).to_contain_text('Presence only')
-        find('.intro .main').click()
+        find('.intro a[href="Claw-World-Overnight.html"]').click()
         find('#panorama[data-ready=yes]').wait_for()
         brand = page.get_by_role('button', name='Claw World menu')
         expect(brand).to_have_attribute('aria-expanded', 'false')
@@ -103,7 +114,7 @@ with sync_playwright() as pw:
         brand.click()
         links.locator('a').click()
         expect(page).to_have_url(start)
-        find('.intro .main').click()
+        find('.intro a[href="Claw-World-Overnight.html"]').click()
         find('#editor').click()
         find('header .brand').click()
         expect(page).to_have_url(start)

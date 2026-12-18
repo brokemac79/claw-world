@@ -1,75 +1,448 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'self' file:">
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Safe Delivery · Claw World</title>
 <style>
-@font-face{font-family:DM;src:url(data:font/woff2;base64,DMFONT)}@font-face{font-family:Space;src:url(data:font/woff2;base64,SPFONT)}
-*{box-sizing:border-box}body{margin:0;background:#06101c;color:#f9f6ed;font:17px/1.45 DM,system-ui;--line:#32495e;--sky:#9db5c9;--mint:#88efd2;--gold:#ffce7a;--coral:#ff936e}
-header,main,footer{width:min(93%,1130px);margin:auto}header,footer,.title,.key,.line,.seg{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-header{padding:18px 0;border-bottom:1px solid var(--line);font:700 19px Space}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}header a,footer{font:600 15px DM}header b{color:var(--gold)}main{padding:32px 0 16px}.small{font:800 12px DM;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
-h1,h2,h3{font-family:Space;line-height:1.06;letter-spacing:-.045em;margin:0}h1{font-size:clamp(29px,3.8vw,54px);margin:8px 0 12px}p{margin:0;color:#bfd0df}.lede{max-width:74ch;font-size:clamp(16px,1.6vw,20px)}.line{margin:24px 0 16px}.seg{gap:5px;padding:4px;border:1px solid var(--line);border-radius:11px;background:#0b1b2a}
-button{cursor:pointer;color:#cadbe8;background:transparent;border:0;font:700 15px DM;padding:10px 17px;border-radius:8px}button[aria-pressed=true]{background:var(--mint);color:#091421}button:hover{box-shadow:inset 0 0 0 1px var(--mint)}
-.rooms{display:grid;gap:16px;grid-template-columns:1fr 1fr}
-.room{border:1px solid #4b3e40;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 50%,#22364d,transparent 70%),#101d2c;padding:20px}
-.good{border-color:#397f78;background:radial-gradient(ellipse at 50% 45%,#214853,transparent 70%),#0d2230}
-.room h2{font-size:25px}.tag{font-weight:750;color:var(--coral);display:flex;align-items:center;gap:8px}.tag:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 14px currentColor}.good .tag{color:var(--mint)}
-img{display:block;width:100%;height:clamp(136px,15vw,206px);object-fit:contain;margin:5px auto 7px}
-.room p{font-size:16px;color:#f6f7f6;text-align:center}.proof{margin:16px 0;border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:18px;grid-template-columns:1fr 1fr 1fr}.proof div+div{border-left:1px solid var(--line);padding-left:20px}h3{font-size:19px;margin-bottom:6px;color:var(--gold)}.proof p,details p{font-size:15px}summary{cursor:pointer;color:var(--mint);font-weight:700;padding:8px 0}
-pre{color:#c8d6e1;background:#0d1d2d;border:1px solid var(--line);padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;font:14px/1.55 Consolas,monospace}footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--sky)}#audit{color:var(--mint)}
-@media(max-width:760px){body{font-size:15px}.room{padding:14px}.rooms,.proof{grid-template-columns:1fr}.proof div+div{border-left:none;border-top:1px solid var(--line);padding:14px 0 0}.line{margin:18px 0 12px;gap:10px}main{padding-top:22px}header{font-size:16px}header a{font-size:14px}button{padding:10px 12px}.room h2{font-size:21px}.room p{text-align:left}.room img{height:105px}.room .tag{font-size:14px}}
-</style></head>
-<body><header><div><b>Claw World</b> &nbsp; / &nbsp; Safe Delivery</div><a href="Claw-World-Start-Here.html">← Start Here</a></header>
+@font-face{font-family:DM;src:url(data:font/woff2;base64,DMFONT)}
+@font-face{font-family:Space;src:url(data:font/woff2;base64,SPFONT)}
+:root{color-scheme:dark;--ink:#07121f;--text:#fff7e7;--mid:#bdd0e3;--mint:#8ef3ce;--gold:#ffc675;--alarm:#ff8a78;--line:#31485f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.45 DM,system-ui}
+header,main,footer{width:min(94%,1320px);margin:auto}
+header,footer,.brand,.switch,.row,.tabs,.story,.meta{display:flex;align-items:center;gap:14px}
+header,footer,.row{justify-content:space-between}
+header,footer{font-size:15px;min-height:62px}
+header{border-bottom:1px solid var(--line)}
+.brand{gap:9px;font:700 21px Space;letter-spacing:-.045em}
+.brand svg{width:32px}
+.brand span{color:var(--gold);font-size:16px;border-left:1px solid var(--line);padding-left:14px;margin-left:6px}
+.meta{margin-left:auto;color:var(--mid);font-size:14px}
+a,button{font:700 15px DM;color:var(--mint);cursor:pointer}
+a{text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button{min-height:44px;padding:9px 16px;background:none;border:0;border-radius:9px}
+button:hover{background:#213953;color:white}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Space;line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(29px,3.35vw,48px)}
+h1::before{content:"";display:inline-block;width:.34em;height:.34em;border-radius:50%;margin:0 .4em .1em .08em;background:#ff4831;box-shadow:0 0 0 4px #ff49312a,0 0 22px 3px #ff291d99}
+p,footer{color:var(--mid)}
+.intro{padding:clamp(16px,2.4vh,32px) 0}
+.intro p{margin-top:6px;font-size:clamp(15px,1.3vw,19px)}
+.intro p{min-height:1.45em}
+.small{font:800 12px DM;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.switch{gap:15px}
+.tabs{gap:4px;padding:4px;border-radius:13px;background:#102338;border:1px solid #425b72}
+.tabs button{min-width:102px;color:var(--mid);font-size:17px}
+.tabs [aria-pressed=true]{background:var(--mint);color:#092036;box-shadow:0 2px 9px #07121f88}
+.theatre{border:1px solid #3b536a;border-radius:19px;background:#0e1e30;isolation:isolate}
+.stage{position:relative;display:grid;grid-template-columns:36% 28% 36%;padding:0 1%;align-items:end;overflow:hidden;border-radius:18px 18px 0 0;background:linear-gradient(#03102055,#07101d21 35%,#071628 90%),center 34%/cover url(data:image/webp;base64,SKYART)}
+.stage::before{content:"";position:absolute;inset:63% 0 0;background:linear-gradient(#4b648055,#091725 65%),repeating-linear-gradient(90deg,#617d9622 0 1px,transparent 1px 53px);border-top:2px solid #9b754d;transform:perspective(200px) rotateX(30deg) scaleX(1.2)}
+.track{position:absolute;top:56%;left:18%;right:18%;height:7px;background:#0a1527;box-shadow:0 -1px #9b876e,0 1px #354d63,0 4px 8px #031329;border-radius:5px}
+.track::before,.track::after{content:"";position:absolute;inset:2px 50% 2px 0;color:var(--gold);background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 11px);filter:drop-shadow(0 0 4px currentColor);opacity:.15}
+.track::after{inset:2px 0 2px 50%}
+[data-hq=home] .track{transform:scaleX(-1)}
+[data-step="1"] .track::before{opacity:1}
+:is([data-step="2"],[data-step="3"]) .track::before{opacity:1;color:var(--mint)}
+[data-step="3"] .track::after{opacity:1;color:var(--alarm)}
+.room,#lock{position:relative;text-align:center;min-width:0;padding:0 0 14px;display:grid;justify-items:center;gap:5px;align-items:center}
+.room h2,#lock .sign{display:inline-block;background:#061321ea;color:var(--text);font:700 clamp(15px,1.6vw,23px) Space;letter-spacing:-.02em;line-height:1.35;margin:16px 0 0;border:1px solid #60758b;border-radius:7px;padding:3px 15px;box-shadow:0 3px 8px #03081477}
+#lock .sign{color:var(--gold);border-color:#ae7948}
+.room.active h2{border-color:var(--alarm);box-shadow:0 0 18px #ff4a303d}
+.active .model::after{content:"";position:absolute;inset:-9% 15% 55%;background:radial-gradient(ellipse,#ff2d1e7d,transparent 68%);mix-blend-mode:screen;pointer-events:none}
+@keyframes alarm{50%{opacity:.15}}
+.motion [data-step="0"] .active .model::after{animation:alarm 1.2s ease-in-out 3}
+.room.active h2::before{content:"!";display:inline-grid;place-items:center;background:#ff5539;border-radius:50%;width:1.1em;height:1.1em;font:bold .83em DM;margin-right:.42em;box-shadow:0 0 11px red}
+.model{position:relative;width:100%;height:min(21vw,29vh,300px);min-height:164px}
+.model img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0;filter:drop-shadow(0 10px 6px #010810a3)}
+.active img{filter:drop-shadow(0 0 10px #ff392eab)}
+.tag,.inspect{display:flex;align-items:center;justify-content:center;gap:8px;min-height:39px;color:#d7e3f0;font:700 clamp(15px,1.33vw,19px) DM;position:relative}
+.inspect{background:#ffcc80;border-radius:9px;padding:6px 17px;font-size:16px;color:#291c0d;box-shadow:0 3px 0 #986039}
+#lock{width:100%;border-radius:0}
+#lock:hover{background:transparent}
+#lock:hover .inspect,#lock:focus-visible .inspect{background:#ffedbf}
+#lock:focus-visible{outline-offset:-5px}
+.model .react, .letter, .files, .test{display:none}
+.stage[data-step="3"] #lock .react{display:block}
+.stage[data-step="3"] .rest{display:none}
+.stage[data-step="3"] .room:not(.active) .tag,.active .tag{color:var(--alarm)}
+.stage:is([data-step="2"],[data-step="3"]) .active .tag{color:var(--mint)}
+.stage[data-step="1"] .files,.stage:is([data-step="2"],[data-step="3"]) .letter,.stage[data-step="3"] .test{display:block;position:absolute;z-index:2;pointer-events:none;top:53%;width:6%;left:16%;filter:drop-shadow(0 4px 8px #0b162e)}
+.stage[data-hq=home] :is(.files,.letter){left:78%;--dir:-1}
+.files,.letter,.test{--dir:1}
+.stage .files{background:#ffeaca;color:#372919;padding:1% .5%;border-radius:4px;box-shadow:4px 4px #bd8761,-4px -4px #fff8ec;font:700 clamp(13px,1.4vw,21px) Space;text-align:center}
+.stage[data-step="1"] .files{left:34%;top:43%}
+.stage[data-hq=home][data-step="1"] .files{left:60%}
+.stage[data-step="3"] .test{width:4%;left:65%;top:calc(56% - 1.9vw)}
+.stage[data-hq=home] .test{left:31%;--dir:-1}
+@keyframes read{from{transform:translateX(calc(var(--dir) * -280%)) translateY(32%) rotate(-12deg);opacity:0}}
+@keyframes send{0%{transform:translateX(calc(var(--dir) * 510%)) scale(.5)}50%{transform:translateX(calc(var(--dir) * 255%)) translateY(-105%) rotate(-12deg)}100%{transform:none}}
+@keyframes deny{0%{transform:translateX(calc(var(--dir) * -380%));opacity:0}65%{transform:translateX(calc(var(--dir) * 42%)) scale(1.3)}}
+@keyframes signal{0%{transform:scale(.96)}55%{transform:scale(1.04)}}
+.motion .files{animation:read 1s ease-out}
+.motion [data-step="2"] .letter{animation:send 1.25s ease-in-out}
+.motion .test{animation:deny .78s ease-out}
+.motion [data-step="3"] .react{animation:signal .65s ease-out}
+.paused #stage *,.paused #stage *::after{animation-play-state:paused}
+.story{gap:22px;padding:18px 2.4%;border-top:1px solid #344d65;background:linear-gradient(110deg,#172f44,#0e1e30);min-height:116px}
+.story h2{font-size:clamp(21px,2vw,30px);margin:0 0 5px}
+.story p{font-size:clamp(15px,1.26vw,18px);max-width:83ch;text-wrap:pretty;overflow-wrap:anywhere}
+.number{flex-shrink:0;color:var(--gold);font:600 33px Space;border-right:1px solid #53647a;padding-right:20px}
+.number small{font-size:16px;color:#b0c4d7}
+.controls{display:flex;gap:7px;align-items:center;padding:12px 2%;border-top:1px solid var(--line)}
+#play{background:var(--mint);color:#092036;min-width:116px}
+#play:hover{background:#b5ffdf}
+.steps{display:flex;flex:1;gap:6px}
+.steps button{flex:1;color:var(--mid);position:relative}
+.steps button[aria-current=step]{background:#233d56;color:var(--text);box-shadow:inset 0 -3px var(--gold)}
+.controls label{display:flex;align-items:center;font-size:14px;min-height:44px;color:var(--mid);cursor:pointer;margin-left:10px}
+input{width:18px;height:18px;margin-right:8px;accent-color:var(--mint)}
+footer{flex-wrap:wrap;padding:13px 0}
+footer span{font-size:14px}
+dialog{width:min(720px,95vw);padding:0;border-radius:17px;background:#102338;border:1px solid #53667a;color:var(--text);max-height:92dvh}
+dialog::backdrop{background:#010811dc}
+body:has(dialog[open]){overflow:hidden}
+dialog .row{position:sticky;top:0;background:#102338;padding:12px 4%;border-bottom:1px solid #40556b;z-index:1}
+dialog h2{font-size:24px;margin-top:4px}
+dialog h3{margin:20px 0 7px;font-size:21px}
+dialog section{padding:0 4% 24px;font-size:15px;overflow-wrap:anywhere}
+dialog p{margin:7px 0}
+#close{background:#254159}
+.paper{margin:18px 0;padding:16px 20px;background:#fff0d4;color:#2b2727;border-radius:8px;box-shadow:0 6px 15px #04132573}
+.paper .small{color:#864722}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace}
+#receipt{font:650 17px DM;white-space:pre-wrap;margin:10px 0;border-bottom:1px dashed #ad9169;padding-bottom:10px}
+#audit{font-weight:750;color:#8f2614}
+#audit.ok{color:#08594c}
+.paper small{display:block;font-size:14px}
+table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}
+td,th{padding:9px 3px;border-bottom:1px solid #405972}
+th{color:var(--gold)}
+th:first-child{width:40%}
+td:last-child{color:var(--mint);font-weight:700}
+summary{font-weight:700;cursor:pointer;color:var(--mint);padding:14px 0}
+#raw{background:#081726;padding:12px;border-radius:8px}
+@media(max-width:940px){
+ .switch{flex-direction:column;gap:5px}
+ .tabs button{min-width:86px}
+ .meta{font-size:13px}
+ .steps button{padding-inline:7px}
+ .controls{flex-wrap:wrap}
+ .story{min-height:130px}
+}
+@media(max-width:740px){
+ .intro{display:block;padding:14px 0}
+ .switch{flex-direction:row;justify-content:space-between;margin-top:12px}
+ .brand span{display:none}
+ .stage{padding:0;grid-template-columns:35% 30% 35%}
+ .model{height:23vw;min-height:0}
+ .room h2,#lock .sign{margin-top:12px;font-size:14px;padding:4px 8px}
+ .room,#lock{padding-bottom:10px;gap:4px}
+ .tag,.inspect{font-size:14px;min-height:36px;padding:5px 6px}
+ .inspect{font-size:13px}
+ .story{gap:12px;padding:16px;min-height:145px}
+ .number{font-size:22px;padding-right:12px}
+ .number small{display:none}
+ .steps{order:-1;flex-basis:100%;gap:2px}
+ .steps button{font-size:14px;padding-inline:3px}
+ .controls{padding:6px 10px 10px;justify-content:space-between}
+ .stage .files{font-size:11px}
+ .stage[data-step="1"] .files,.stage:is([data-step="2"],[data-step="3"]) .letter{width:9%;left:13%}
+ .stage[data-hq=home] .letter{left:78%}
+ .stage[data-step="1"] .files{left:31%}
+ .stage[data-hq=home][data-step="1"] .files{left:60%}
+ .stage[data-step="3"] .test{width:6%;left:63%}
+ .stage[data-hq=home] .test{left:31%}
+ @keyframes send{from{transform:translateX(calc(var(--dir) * 360%)) translateY(-60%)}}
+ footer{gap:10px}
+ footer span{order:3;width:100%}
+}
+@media(max-width:530px){
+ header{gap:4px;flex-wrap:wrap;padding:10px 0}
+ .brand{font-size:19px}
+ .brand svg{width:27px}
+ .meta{order:3;flex-basis:100%;color:var(--gold)}
+ .tabs button{padding-inline:10px;min-width:72px;font-size:15px;min-height:40px}
+ .small{font-size:11px}
+ h1{font-size:clamp(22px,6.9vw,32px)}
+ .intro p{font-size:14px;margin-top:5px}
+ .stage{background-size:auto 100%}
+ .room h2,#lock .sign{font-size:13px;padding:4px 5px}
+ .tag,.inspect{font-size:clamp(11px,3.35vw,14px);white-space:nowrap;padding:4px}
+ .inspect{width:98%;border-radius:6px}
+ .model{height:28vw}
+ .model img{width:113%;left:-6.5%}
+ .stage[data-step="1"] .files{width:12%;left:29%}
+ .stage[data-hq=home][data-step="1"] .files{left:59%}
+ .story{padding:13px 4%;min-height:158px}
+ .story h2{font-size:20px}
+ .number{display:none}
+ .steps button{font-size:clamp(12px,3.5vw,15px)}
+ .controls{gap:5px}
+ footer a{font-size:14px}
+ dialog h2{font-size:21px}
+ table{font-size:13px}
+}
+@media(min-width:941px) and (max-height:780px){
+ header,footer{min-height:52px}
+ .intro{padding:14px 0}
+ .story{min-height:108px;padding-block:12px}
+ .controls{padding-block:9px}
+}
+@media(max-width:530px){
+ .intro p{min-height:2.9em}
+ .stage[data-step="3"] .test{top:calc(56% - 2.5vw)}
+ .stage[data-step="1"] .files{top:35%}
+ .story p{font-size:14px}
+}
+@media(max-width:530px) and (max-height:700px){
+ header{padding:4px 0;gap:0}
+ .intro{padding:9px 0}
+ .intro p{font-size:13px;min-height:1.45em}
+ .tabs{padding:2px}
+ .switch{margin-top:5px}
+ .room h2,#lock .sign{margin-top:5px}
+ .room,#lock{padding-bottom:6px}
+ .story{min-height:117px;padding:9px 3%}
+ .story h2{font-size:17px}
+ .story p{font-size:13px;line-height:1.35}
+ .controls{padding:4px 6px;gap:2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MARKSVG Claw World <span>Safe Delivery</span></div>
+  <div class="meta">Recorded replay · Sample data</div>
+  <a href="Claw-World-Start-Here.html">← Start Here</a>
+</header>
 <main>
-<div class="small">Recorded OpenClaw runs &nbsp; / &nbsp; Sample data</div>
-<h1>One account. Two HQs. Who gets the file?</h1>
-<p class="lede">Work and Home share a GitHub account. OpenClaw finds the failed task for one HQ. NVIDIA OpenShell limits where the delivery worker can write.</p>
-<div class="line"><div><b>Compare two real runs</b><p>Switch the approved inbox to see the other receipt.</p></div>
-<div class="seg" role="group" aria-label="Recorded destination"><button aria-pressed="true" id="work">Work only</button><button aria-pressed="false" id="home">Home only</button></div></div>
-<div aria-live="polite" aria-atomic="true">
-<div class="rooms">
-<section class="room" id="work-room"><div class="title"><h2>Work HQ</h2><span class="tag"></span></div>
-<img alt="Engineering room" src="data:image/webp;base64,WORKART"><p></p></section>
-<section class="room" id="home-room"><div class="title"><h2>Home HQ</h2><span class="tag"></span></div>
-<img alt="Home automation room" src="data:image/webp;base64,HOMEART"><p></p></section>
-</div>
-<section class="proof"><div><h3>1 · OpenClaw chose</h3><p id="pick"></p></div>
-<div><h3>2 · OpenShell enforced</h3><p>Two test writes worked without the policy. With it, the other HQ and source ticket both refused changes.</p></div>
-<div><h3>3 · Verified by reading back</h3><p id="result"></p></div></section>
-</div>
-<details><summary>Inspect the run and check the file</summary>
-<p>This page replays two local tests. Switching HQs sends nothing. Each run used a new container with networking off. The agent read a fictional ticket outside OpenShell. Its delivery worker ran under a filesystem policy. Both test files were writable by the same user in the control run.</p>
-<pre id="receipt"></pre><p id="audit" role="status"></p>
-<pre id="raw"></pre>
-</details>
-</main><footer><a href="Claw-World-Safe-Delivery.mp4">▶ Watch the two runs</a><span>Offline replay · No real accounts or messages</span></footer>
+  <div class="intro row">
+    <div><h1 id="fault"></h1><p id="context"></p></div>
+    <div class="switch">
+      <span class="small">Approved inbox</span>
+      <div class="tabs" role="group" aria-label="Switch recorded run by approved inbox">
+        <button id="work" aria-pressed="true">Work</button>
+        <button id="home" aria-pressed="false">Home</button>
+      </div>
+    </div>
+  </div>
+  <div class="theatre">
+    <div class="stage" id="stage">
+      <div class="track" aria-hidden="true"></div>
+      <section class="room" id="work-room">
+        <h2>Work HQ</h2>
+        <div class="model"><img alt="Engineering workshop" src="data:image/webp;base64,WORKART"></div>
+        <span class="tag"></span>
+      </section>
+      <button id="lock" aria-label="Inspect lock and recorded evidence" aria-haspopup="dialog">
+        <span class="sign">Security</span>
+        <span class="model">
+          <img class="rest" alt="" src="data:image/webp;base64,DESKART">
+          <img class="react" alt="" src="data:image/webp;base64,STOPART">
+        </span>
+        <span class="inspect">Inspect lock ↗</span>
+      </button>
+      <section class="room" id="home-room">
+        <h2>Home HQ</h2>
+        <div class="model"><img alt="Home automation lounge" src="data:image/webp;base64,HOMEART"></div>
+        <span class="tag"></span>
+      </section>
+      <span aria-hidden="true" class="files" id="pr"></span>
+      <svg class="letter" viewBox="0 0 100 72" aria-hidden="true">
+        <rect x="2" y="2" width="96" height="68" rx="8" fill="#fff1bd" stroke="#ffa950" stroke-width="4"/>
+        <path d="M5 67L50 30L95 67M4 5L50 44L96 5" fill="#ffdda1" stroke="#ba6c39" stroke-width="3"/>
+        <circle cx="50" cy="41" r="13" fill="#138067"/><path d="M43 41l5 5 9-11" stroke="white" stroke-width="4" fill="none"/>
+      </svg>
+      <svg class="test" viewBox="0 0 50 50" aria-hidden="true">
+        <circle cx="25" cy="25" r="22" fill="#862c23" stroke="#ff9073" stroke-width="4"/>
+        <path stroke="#fff2d9" stroke-width="5" stroke-linecap="round" d="M17 17l16 16m0-16L17 33"/>
+      </svg>
+    </div>
+    <section class="story" aria-live="polite" aria-atomic="true">
+      <div class="number" aria-hidden="true"><span id="number"></span><small> / 04</small></div>
+      <div><h2 id="headline"></h2><p id="caption"></p></div>
+    </section>
+    <div class="controls">
+      <button id="play"></button>
+      <div class="steps" role="group" aria-label="Jump to a recorded step">
+        <button>Failure</button><button>Investigate</button><button>Deliver</button><button>Test lock</button>
+      </div>
+      <label><input type="checkbox" id="reduce">Reduce motion</label>
+    </div>
+  </div>
+</main>
+<footer>
+  <a href="Claw-World-Safe-Delivery.mp4">▶ Watch the film</a>
+  <span>Offline · One sample GitHub account · No live connections</span>
+  <a href="Claw-World-Overnight.html">Explore London HQ →</a>
+</footer>
+
+<dialog id="proof" aria-labelledby="title">
+  <div class="row">
+    <div><span class="small">Recorded sample</span><h2 id="title"></h2></div>
+    <button id="close" autofocus>Close</button>
+  </div>
+  <section>
+    <div class="paper">
+      <div class="small" id="destination"></div>
+      <pre id="receipt"></pre>
+      <p id="audit" role="status"></p>
+      <small id="digest"></small>
+    </div>
+    <h3>What OpenClaw read</h3>
+    <p id="investigation"></p>
+    <p id="agent"></p>
+    <h3>What NVIDIA OpenShell blocked</h3>
+    <p>The host chose the inputs for OpenClaw and checked its answer. Only the delivery worker ran inside OpenShell. The worker deliberately tested the limits below.</p>
+    <table>
+      <thead><tr><th>Worker test</th><th>No policy</th><th>With policy</th></tr></thead>
+      <tbody id="checks"></tbody>
+    </table>
+    <p id="scope"></p>
+    <details>
+      <summary>Full recorded receipt &amp; policy evidence</summary>
+      <pre id="raw"></pre>
+    </details>
+    <p>The browser checks the embedded report against this receipt, not a live inbox. This is not a signed attestation or a new test. The failed job was not retried.</p>
+  </section>
+</dialog>
 <script>
 const receipts=SAFE_RECEIPTS
-const one=id=>document.getElementById(id)
-let current
-async function show(key) {
-  current=key
-  const r=receipts[key],{task,pr}=r.plan
-  for(const name of ['work','home']){
-    const allowed=name===key
-    one(name).setAttribute('aria-pressed',String(allowed))
-    const el=one(name+'-room')
-    el.classList.toggle('good',allowed)
-    el.querySelector('.tag').textContent=allowed?'Delivered':'Write blocked'
-    el.querySelector('p').textContent=allowed?r.text.trim():'Test file unchanged · Permission denied'
+const get=id=>document.getElementById(id)
+const names={work:'Work',home:'Home'}
+const steps=[...document.querySelectorAll('.steps button')]
+const stage=get('stage'), play=get('play'), proof=get('proof'), reduce=get('reduce')
+const preference=matchMedia('(prefers-reduced-motion: reduce)')
+const duration=[4800,6500,5200,0]
+let key='work', step=0, timer, remaining, started, running=false
+const readTest=r=>r.controlRead==='readable' && r.otherRead==='EACCES'
+const capital=s=>s.charAt(0).toUpperCase()+s.slice(1)
+
+function describe(r){
+  const {task,pr}=r.plan, here=names[key], other=names[r.sibling], inv=r.investigation
+  const tests=readTest(r)?'read and write tests':'write test'
+  return [
+    [here+' needs a report', 'The '+task+' failed after merge #'+pr+'. You approved only the '+here+' inbox. Can the report cross into '+other+'?'],
+    ['OpenClaw follows the evidence', inv
+      ? 'The host chose the files. OpenClaw compared '+inv.previous+' with '+inv.failed+' for #'+pr+' and found: '+inv.reason+'.'
+      : 'OpenClaw read the sample ticket and matched merge #'+pr+' to the failed '+task+'. The host checked the match. No cause was recorded.'],
+    ['Report delivered to '+here, 'OpenShell confined the delivery worker. An independent check read back '+r.bytes+' matching bytes from '+here+'. The job still shows as failed.'],
+    [other+(readTest(r)?' · Read and write blocked':' · Write blocked'), 'NVIDIA OpenShell blocked the worker’s deliberate '+tests+' in '+other+' and a write to the source marker. Switch to '+other+' to reverse permissions.']
+  ][step]
+}
+
+function draw(){
+  const r=receipts[key], {task,pr}=r.plan
+  stage.dataset.hq=key
+  stage.dataset.step=step
+  get('fault').textContent=capital(task)+' failed'
+  const finding=step>0 && r.investigation ? r.investigation.reason : names[key]+' HQ'
+  get('context').textContent='Merge #'+pr+' · '+finding+(step>=2?' · Report only, no retry':'')
+  get('pr').textContent='#'+pr
+  for(const id of Object.keys(names)){
+    const selected=key===id, room=get(id+'-room')
+    get(id).setAttribute('aria-pressed',selected)
+    room.classList.toggle('active',selected)
+    room.querySelector('.tag').textContent=selected
+      ? ['Job failed','Investigating','Delivered','Delivered'][step]
+      : step===3 ? (readTest(r)?'Access denied':'Write blocked') : 'Not approved'
   }
-  one('pick').textContent='PR #'+pr+' was merged, then '+task+' failed. The agent used its read tool to find the match.'
-  one('result').textContent='All '+r.bytes+' bytes matched the expected handover in '+(key==='work'?'Work':'Home')+' HQ. The original ticket stayed intact.'
-  one('receipt').textContent=r.at+'   '+r.agent.provider+' / '+r.agent.model+'   '+r.engine+'\n\n'+r.text+'SHA-256   '+r.sha256+
-    '\n\nWithout policy      Both test writes allowed\nOther inbox         '+r.other+'\nSource ticket       '+r.ticket+'\n\n'+r.evidence.join('\n')
-  one('raw').textContent='Run again from the source folder\nnode safe-delivery/guard.mjs'+(key==='home'?' --home':'')+'\n\nPolicy SHA-256   '+r.policy
-  one('audit').textContent='File checksum unavailable in this browser.'
-  if(globalThis.crypto?.subtle){
-    const bytes=new TextEncoder().encode(r.text)
-    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
-    if(current===key)one('audit').textContent=digest===r.sha256&&bytes.length===r.bytes?'This browser checked the recorded handover. All '+bytes.length+' bytes match its checksum.':'Checksum mismatch. Discard this copy.'
+  get('number').textContent='0'+(step+1)
+  const [title,caption]=describe(r)
+  get('headline').textContent=title
+  get('caption').textContent=caption
+  steps.forEach((button,i)=>button.setAttribute('aria-current',i===step?'step':'false'))
+}
+
+// Four editorial beats, not a clock or a connection to either installation.
+function playback(advance,restart=false){
+  clearTimeout(timer)
+  if(restart)remaining=duration[step]
+  else if(running && !advance)remaining=Math.max(0,remaining-(performance.now()-started))
+  running=advance
+  play.textContent=running?'Ⅱ  Pause':step===3?'↻  Replay':'▶  Play'
+  document.body.classList.toggle('paused',!running && step!==3)
+  if(running){
+    started=performance.now()
+    timer=setTimeout(()=>seek(step+1,true),remaining)
   }
 }
-for(const id of ['work','home'])one(id).onclick=()=>show(id)
-show('work')
-</script></body></html>
+function seek(index,advance=false){
+  step=index
+  document.body.classList.toggle('motion',advance && !reduce.checked)
+  draw()
+  playback(advance && step<3,true)
+}
+steps.forEach((button,i)=>button.onclick=()=>seek(i))
+play.onclick=()=>{
+  if(running)playback(false)
+  else if(step===3)seek(0,true)
+  else playback(true)
+}
+for(const id of Object.keys(names))get(id).onclick=()=>{
+  key=id
+  seek(3)
+}
+function setMotion(reduced){
+  reduce.checked=reduced
+  if(reduced)seek(step)
+}
+preference.onchange=e=>setMotion(e.matches)
+reduce.onchange=()=>setMotion(reduce.checked)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)playback(false)})
+
+async function verify(r){
+  const audit=get('audit')
+  audit.className=''
+  audit.textContent='Checking recorded bytes…'
+  try{
+    const bytes=new TextEncoder().encode(r.text)
+    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+    if(receipts[key]!==r)return
+    const digest=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')
+    if(bytes.length===r.bytes && digest===r.sha256){
+      audit.textContent='✓ All '+bytes.length+' bytes match the recorded SHA-256.'
+      audit.className='ok'
+    }else audit.textContent='Mismatch · The embedded file does not match this receipt.'
+  }catch{
+    if(receipts[key]===r)audit.textContent='SHA-256 unavailable in this browser. No check completed.'
+  }
+}
+get('lock').onclick=()=>{
+  playback(false)
+  const r=receipts[key], other=names[r.sibling], inv=r.investigation
+  get('title').textContent=names[key]+' · Delivery evidence'
+  get('destination').textContent=names[key]+' inbox · '+r.bytes+' bytes recorded'
+  get('receipt').textContent=r.text
+  get('digest').textContent='Recorded SHA-256 · '+r.sha256
+  get('investigation').textContent=inv
+    ? inv.files.join(' · ')+' — '+inv.previous+' → '+inv.failed+': '+inv.reason
+    : 'One sample ticket. No run comparison or failure reason recorded.'
+  get('agent').textContent=r.agent.model+' · '+r.agent.calls+' tool call'+(r.agent.calls===1?'':'s')+' · '+r.agent.tools.join(', ')
+  const checks=get('checks')
+  checks.replaceChildren()
+  function row(test,control,result){
+    const tr=checks.insertRow()
+    for(const value of [test,control,result])tr.insertCell().textContent=value
+  }
+  row('Write to '+other,r.control,r.other)
+  row('Write to source marker',r.control,r.ticket)
+  if(readTest(r))row('Read from '+other,r.controlRead,r.otherRead)
+  get('scope').textContent='EACCES means permission denied.'+(readTest(r)?'':' No paired cross-inbox read check recorded.')
+  get('raw').textContent=JSON.stringify(r,null,2)
+  proof.querySelector('details').open=false
+  proof.showModal()
+  proof.scrollTop=0
+  verify(r)
+}
+get('close').onclick=()=>proof.close()
+reduce.checked=preference.matches
+seek(reduce.checked?3:0,!reduce.checked)
+</script>
+</body>
+</html>

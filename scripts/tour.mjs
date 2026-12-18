@@ -2,6 +2,7 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { filmCues } from '../hq/captions.mjs'
 import { build } from 'esbuild'
+import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 
 if (!process.argv.includes('--film')) throw Error('Build the full tour with node scripts/tour.mjs --film')
@@ -35,11 +36,21 @@ let proof = await read('safe-delivery/receipt.html')
 const receipts = {}
 for (const dest of ['work','home']) {
   const r = JSON.parse(await read('safe-delivery/' + dest + '.json'))
-  if (r.plan.hq !== dest || !r.agent || r.control !== 'writable' || r.other !== 'EACCES' || r.ticket !== 'EACCES')
+  if (r.plan.hq !== dest || r.sibling !== (dest === 'work' ? 'home' : 'work') ||
+      !r.agent || r.control !== 'writable' || r.other !== 'EACCES' || r.ticket !== 'EACCES')
     throw Error('Missing recorded delivery checks')
+  if (typeof r.text !== 'string' || Buffer.byteLength(r.text) !== r.bytes ||
+      createHash('sha256').update(r.text).digest('hex') !== r.sha256)
+    throw Error('Recorded handover does not match its receipt: ' + dest)
   receipts[dest] = r
   const art = dest === 'work' ? 'engineering' : 'home'
   proof = proof.replace(dest.toUpperCase()+'ART', (await readFile('hq/atelier/thumbs/'+art+'.webp')).toString('base64'))
+}
+// Baked miniatures from loft/crew.js (postmaster at rest and signalling) and
+// loft/night.js (London horizon). The offline replay needs no GPU or renderer.
+for (const name of ['desk', 'stop', 'sky']) {
+  const art = await readFile('safe-delivery/' + name + '.webp')
+  proof = proof.replace(name.toUpperCase() + 'ART', art.toString('base64'))
 }
 proof = proof.replace('SAFE_RECEIPTS', () => JSON.stringify(receipts).replaceAll('<','\\u003c'))
 // Reuse the street renderer and the visitor rules, without loading the owner profile.
@@ -60,6 +71,7 @@ page = page.replace('TOUR_VISITOR', () => visitor)
 const short = await filmCues('short'), long = await filmCues('long')
 page = page.replace('TOUR_CAPTIONS', () => short).replace('LONG_CAPTIONS', () => long)
 const mark = await read('hq/loft/mark.svg')
+proof = proof.replace('MARKSVG', () => mark.trim())
 page = page.replace('MARKSVG', () => mark.trim())
 const credits = [await read('world/client/credits.txt')]
 for (const [slot, name] of [['DMFONT', 'dm-sans'], ['SPFONT', 'space-grotesk']]) {
@@ -75,5 +87,5 @@ await writeFile(prefix + 'Start-Here.html', page + '\n<!--' + notices + '-->\n')
 await writeFile(folder + 'OPEN FIRST.txt',
   'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
   'Keep these files together. The tour is fictional and runs offline.\n' +
-  'The short film is 48 seconds. Each MP4 has matching English SRT captions.\n')
+  'Safe Delivery is a recorded replay with sample data. Each MP4 has matching English SRT captions.\n')
 console.log('Open ' + prefix + 'Start-Here.html')

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' file: data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
-<title>Claw World · What happened overnight?</title>
+<title>Claw World · Start Here</title>
 <style>
 @font-face{font-family:DM;src:url(data:font/woff2;base64,DMFONT)}
 @font-face{font-family:Space;src:url(data:font/woff2;base64,SPFONT)}
@@ -156,7 +156,7 @@ body:has(dialog[open]){overflow:hidden}
 .owner details p{margin:0 0 10px;font-size:14px}
 @media(max-width:920px){#jump{display:inline-block;margin-top:12px}.postcard{padding:20px}.world .picks label{font-size:15px}}
 @media(max-width:570px){.nav a:last-child{padding:9px}.presets{gap:6px 12px;font-size:14px}.lobby .kicker{font-size:10px}.lobby h3{font-size:23px}#signal{font-size:14px}.postcard{padding:14px}#status{display:block;margin:10px 0 0}.lobby{grid-template-columns:minmax(0,1fr) 42%}}
-.intro .festival{display:inline-block;margin-top:19px;color:var(--mint);font-weight:700}
+.intro .offline{display:block;font-size:14px;color:var(--muted);font-weight:500;margin-top:13px}
 @media(max-width:570px){
  .hero{display:flex;flex-direction:column;align-items:stretch}
  .scene{order:-1;aspect-ratio:1.72;background-size:auto 124%}
@@ -165,12 +165,11 @@ body:has(dialog[open]){overflow:hidden}
  h1{font-size:clamp(31px,9.25vw,50px);letter-spacing:-.05em;margin:9px 0}
  h1 span{display:inline}
  .intro p{font-size:16px;line-height:1.38}
- .intro .festival{font-size:14px;margin-top:14px}
  .actions{margin-top:15px}
 }
 @media(max-width:360px){
  .intro .cta{padding-inline:9px;font-size:13px}
- .intro .festival{font-size:13px}
+ .intro .offline{font-size:13px}
 }
 .case-file{background:#0c1a29;padding:clamp(22px,3vw,40px) var(--gutter);border-bottom:1px solid var(--line)}
 .case-file .row{margin-bottom:18px}.case-file h2{font-size:clamp(24px,2.2vw,36px)}
@@ -183,21 +182,25 @@ body:has(dialog[open]){overflow:hidden}
 .case-grid button:hover{background:#162b40}.case-grid p{margin:8px 0 14px;max-width:54ch;color:#cedeed}
 .case-grid h3{font-size:clamp(19px,1.6vw,27px)}
 @media(max-width:720px){.case-grid{grid-template-columns:1fr}.case-grid button{min-height:44px}.case-file .row{gap:8px}.case-grid section{min-height:190px}}
+.movie{display:inline-block;padding:12px 0 0;color:var(--mint);font-weight:700}
+.movie:hover{text-decoration:underline}
+@media(min-width:921px){.intro{padding-block:32px}.intro p{max-width:22em}.actions{margin-top:22px}h1{font-size:clamp(46px,5.25vw,94px)}}
 </style>
-<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#case">First case ↓</a><a class="top" href="#safe">OpenShell ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
+<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#case">London case ↓</a><a class="top" href="#world">Visitors ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
 <main>
-<section class="hero">
+<section class="hero" id="safe">
 <div class="intro">
-<div class="kicker">Interactive demo &nbsp; / &nbsp; Fictional jobs</div>
-<h1>What did <span>OpenClaw</span> do overnight?</h1>
-<p>Claw World turns your automations into rooms. Four windows are red this morning. One failed job explains them all.</p>
-<div class="actions"><a class="cta main" href="Claw-World-Overnight.html">Explore demo HQ →</a><button class="cta" id="play">▶ &nbsp; Watch 48s</button></div>
-<a class="top festival" href="#case">New here? Follow the missing file ↓</a>
+<div class="kicker">Safe Delivery &nbsp; / &nbsp; Recorded sample</div>
+<h1>One account. <span>Two HQs.</span></h1>
+<p>A backup failed at Work. Can OpenClaw report it without writing to Home? Follow the envelope, then switch sides.</p>
+<div class="actions"><a class="cta main" href="Claw-World-Safe-Delivery.html">Play Safe Delivery →</a><a class="cta" href="Claw-World-Overnight.html">Enter demo HQ</a></div>
+<div class="offline">Interactive replay · Offline · No login</div>
+<a class="movie" href="Claw-World-Safe-Delivery.mp4">▶ &nbsp; Watch Safe Delivery</a>
 </div>
 <div class="scene" role="img" aria-label="Four red windows in the 17-room London demo mark a single failed release"></div>
 </section>
 <section id="case" class="case-file" aria-labelledby="case-title">
-<div class="row"><h2 id="case-title">Why didn’t my team get the file?</h2><span class="kicker">Try the case &nbsp; / &nbsp; Offline</span></div>
+<div class="row"><h2 id="case-title">London · Why didn’t my team get the file?</h2><button class="cta" id="play">▶ &nbsp; Watch Room by room</button></div>
 <div class="case-grid">
 <ol aria-label="Follow the missing file">
 <li><button aria-pressed="true" aria-controls="step"><span>01</span> Find the failure</button></li>
@@ -210,18 +213,12 @@ body:has(dialog[open]){overflow:hidden}
 <a class="top" href="Claw-World-Overnight.html#example">Rewind the building →</a>
 </section>
 </div></section>
-<section class="strip" id="safe" style="border-block:1px solid var(--line);background:#102336;padding-block:30px">
-<div class="kicker">NVIDIA OpenShell &nbsp; / &nbsp; Recorded runs with sample data</div>
-<div class="row" style="margin:10px 0 0"><div style="max-width:60ch"><h2 style="margin-bottom:10px">Two HQs share one account.</h2>
-<p>Can OpenClaw deliver a work update without touching your home inbox? Try both directions and inspect the files that OpenShell protected.</p></div>
-<div><a class="cta main" href="Claw-World-Safe-Delivery.html">Compare both runs →</a><p style="margin-top:12px"><a class="top" href="Claw-World-Safe-Delivery.mp4">▶ Watch Safe Delivery · 42s</a></p></div></div>
-</section>
 <section class="strip">
 <div class="row"><h2>Explore the rest of Claw World</h2><a class="top" href="Claw-World-Overnight.html#world">Open the 54-city atlas →</a></div>
 <div class="routes">
 <a class="stop" href="Claw-World-Overnight.html#rounds"><div class="kicker ticket">01 &nbsp; Morning rounds</div><div class="pic"><img src="Claw-World-Recent.png" alt="Rewind on the building"></div>
 <h3>Walk the building ↗</h3><p>Visit the rooms with work to review. See what succeeded and what still needs you.</p></a>
-<a class="stop" href="Claw-World-Overnight.html#neighbours"><div class="kicker ticket">02 &nbsp; Neighbours</div><div class="pic"><img src="Claw-World-London.png" alt="The street outside the sample HQ"></div>
+<a class="stop festival" href="Claw-World-Overnight.html#neighbours"><div class="kicker ticket">02 &nbsp; Neighbours</div><div class="pic"><img src="Claw-World-London.png" alt="The street outside the sample HQ"></div>
 <h3>Visit the festival ↗</h3><p>Meet fictional neighbours on the street and leave a postcard. Try the heartbeat simulator below to see what you could share.</p></a>
 <a class="stop" href="Claw-World-Overnight.html#design"><div class="kicker ticket">03 &nbsp; The architect</div><div class="pic"><img src="Claw-World-London-Plan.png" alt="A proposed building before any links have been accepted"></div>
 <h3>Walk inside a draft ↗</h3><p>Try <b>London · 17 rooms</b> and choose <b>Walk inside</b>. Look around before you decide which schedules belong where.</p></a>
