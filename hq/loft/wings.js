@@ -89,7 +89,7 @@ export function construct(g,stage,c){
    const x=-.91+(j%3)*.295
    cord(rot,[[x,y,.614],[x,y-.16,1.09],[.63,y-.1,1.12],[.86,y,.63]],.044,[teal,red,brass][j%3])
   }
-  for(let j=0;j<3;j++)cabinet(g,.26+j*1.66,-2.12,1.39,2.92,j%2?cyan:violet)
+  for(let j=0;j<3;j++)cabinet(g,1.13+j*1.49,-2.12,1.33,2.62,j%2?cyan:violet)
  }else if(c.id==='comms'){
   for(let j=0;j<3;j++)cabinet(g,1+j*1.46,-2.12,1.29,2.77,j%2?amber:cyan)
   cyl(rot,0,1.22,0,.32,2.43,steel)

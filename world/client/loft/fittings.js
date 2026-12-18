@@ -30,7 +30,7 @@ export function studio(g,config){
  if(i!==4)plant(g,-5.12,1.516,i===7?2.37:1.9)
  if(![4,6].includes(i))plant(g,-4.57,1.932,1.185)
  if(![1,5,7].includes(i))plant(g,5.263,-1.96,1.758)
- if(![1,2,5].includes(i))pendant(g,-1.97,3.72,-1.063)
+ if(![1,2,5].includes(i))pendant(g,config.floor?-3.61:-1.97,3.72,-1.063)
  // A numbered enamel badge is part of the plinth, not a floating UI tag.
  box(g,0,-.327,3.907,2.021,.479,.09,ink,.035)
  sign(g,0,-.323,3.956,1.736,.334,config.number+'   /   '+config.name.toUpperCase(),'#ffdfa4','',true)

@@ -79,16 +79,26 @@ export function atmosphere(scene,c){
    book.traverse(o=>o.userData.book=j);shelves.push(book)
   }
  }
- if(c.id==='home'||c.id==='servers')badge=readout(scene,0,.39,3.2,3.24,.47)
+ // Omit the optional device plate when no reading is available.
+ let plate
+ if(c.id==='home'||c.id==='servers'){
+  plate=group(scene,0,.39,3.2)
+  badge=readout(plate,0,0,0,3.24,.47)
+ }
  return (d,t)=>{
   alarm.visible=!!d.incident
   if(alarm.visible)flash.material.opacity=.62+.14*Math.sin(2*t)
   shelves.forEach((b,j)=>{b.visible=!!d.signals?.books?.latest[j];b.position.y=.43+(j===0?.05+.05*Math.cos(t*2):0)})
   if(c.id==='servers'){
    const h=d.signals?.hardware
-   badge(h?'DISK '+h.disk+'%   '+(h.temp==null?'TEMP —':h.temp+'°C'):'STORAGE —')
+   plate.visible=h?.disk!=null
+   if(plate.visible)badge('DISK '+h.disk+'%'+(h.temp==null?'':'   '+h.temp+'°C'))
   }
-  if(c.id==='home')badge(d.ring?'DING DONG':d.signals?.vacuum?.label.toUpperCase()||'VACUUM —')
+  if(c.id==='home'){
+   const message=d.ring?'DING DONG':d.signals?.vacuum?.label
+   plate.visible=!!message
+   if(message)badge(message.toUpperCase())
+  }
  }
 }
 export function stations(crew,clerk){

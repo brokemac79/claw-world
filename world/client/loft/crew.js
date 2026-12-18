@@ -240,10 +240,19 @@ function leg([x,z,yaw,action,hold],[endX,endZ,endYaw],pace,bow){
 export function rounds(config,variation){
  const route=marks[config.id]||marks.reception
  const pace=1.01+(config.i*7%11)*.029+(variation%5)*.019
- const legs=route.map((mark,i)=>leg(mark,route[(i+1)%route.length],pace,
-  config.id==='home'?.11:(config.i%2?1:-1)*(.42+.07*((i+config.i)%4))))
+ // Vary the pauses between rounds, never the collision-tested waypoints.
+ // Seed once per scene so paused frames and recorded replays stay stable.
+ let seed=Math.imul(config.i+1,2654435761)^variation
+ const legs=[]
+ for(let lap=0;lap<6;lap++)route.forEach((mark,i)=>{
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  const beat=mark.slice()
+  beat[4]*=.78+.44*seed/4294967296
+  const bow=config.id==='home'?.11:(config.i%2?1:-1)*(.42+.07*((i+config.i)%4))
+  legs.push(leg(beat,route[(i+1)%route.length],pace,bow))
+ })
  const period=legs.reduce((sum,l)=>sum+l.duration,0)
- const phase=((config.i*.618034+variation*.29)%1)*period
+ const phase=((config.i*.618034+variation*.29)%1)*period/6
  return (runner,t,wave,still)=>{
   runner.root.position.y=config.i===5||config.i===7?.055:config.wall?.025:.008
   let at=still?0:(t+phase)%period

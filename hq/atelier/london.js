@@ -240,7 +240,8 @@ export function visit({
       // Reflow an open floor on rotation, too. Landscape phones need fewer rows.
       const count = view.deck.rooms.length
       const narrow = area.width <= 640 && area.height > area.width
-      const cols = narrow ? (count > 3 ? 2 : 1) : Math.min(4, count)
+      const square = count === 4 && area.width / area.height < 2.2
+      const cols = narrow ? (count > 3 ? 2 : 1) : square ? 2 : Math.min(4, count)
       layers.style.setProperty('--columns', cols)
       layers.style.setProperty('--rows', Math.ceil(count / cols))
     }
