@@ -1,3 +1,4 @@
+import { filmTemplate } from './captions.mjs'
 import { exhibition } from './exhibit.mjs'
 // Fictional showroom. Only an explicit local launch can enable one fixed agent turn.
 import { fileURLToPath } from 'node:url'
@@ -5,6 +6,7 @@ import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { assets } from './atelier/assets.mjs'
+const captions = await filmTemplate()
 const files = new Map(Object.keys(assets).map((k) => [k, k === '/atelier' ? '/atelier/index.html' : k]))
 // A finite list of public art and simulation modules. No Worker, API or account code.
 files.set('/world/client/visits.css', '/../world/client/visits.css')
@@ -135,7 +137,7 @@ createServer(async (req, res) => {
       '<link rel="stylesheet" href="/voyage/desks.css">' +
       '<script type="module" src="/voyage/launch.js"></script>' +
       (bridge ? '<script type="module" src="/rescue/direct.js"></script>' : '')
-    res.end(path === '/atelier/index.html' ? html.replace('</head>', world + '</head>') : html)
+    res.end(path === '/atelier/index.html' ? html.replace('</head>', world + '</head>').replace('</body>', () => captions + '</body>') : html)
   } catch {
     res.writeHead(404).end()
   }

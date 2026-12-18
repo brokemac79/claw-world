@@ -4,6 +4,7 @@ import { build } from 'esbuild'
 import { readFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
+import { filmTemplate } from '../hq/captions.mjs'
 import { catalogue } from '../hq/atelier/catalogue.js'
 
 const read = (path) => readFile(path, 'utf8')
@@ -63,6 +64,7 @@ for (const name of ['space-grotesk', 'dm-sans']) {
   css = css.replace('/' + name.split('-')[0] + '.woff2', font)
   credits.push(await read(dir + '/LICENSE'))
 }
+const captions = withFilm ? await filmTemplate() : ''
 const movie = withFilm ? await uri('world/client/living-hq.mp4', 'video/mp4') : ''
 const html = (await read('hq/atelier/index.html'))
   .replace('<html ', '<html data-demo data-offline ')
@@ -75,7 +77,7 @@ const html = (await read('hq/atelier/index.html'))
   .replace(
     '</body>',
     () =>
-      (movie ? '<template id="packedFilm">' + movie + '</template>' : '') +
+      captions + (movie ? '<template id="packedFilm">' + movie + '</template>' : '') +
       '<template id="licences">' +
       credits.join('\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
       '</template><script>' +

@@ -185,9 +185,13 @@ export function createVoyage(trigger, receiptPanel = null) {
       side.querySelector('strong').textContent = value.clock
       side.querySelector('small').textContent = value.date
     }
+    const local = target.key === london.key
+    find('.vw-times').classList.toggle('single', local)
+    timeButtons[1].textContent = local ? 'Next 9 am' : 'Next 9 am there'
     const next = asClock(0, nextMorning(zone, now))
-    find('.vw-sentence').textContent = '9 am in ' + target.name + ' falls at ' + next.clock +
-      ' in London on ' + next.date + '.'
+    find('.vw-sentence').textContent = local
+      ? 'Choose another city to compare its local time with London.'
+      : '9 am in ' + target.name + ' falls at ' + next.clock + ' in London on ' + next.date + '.'
     find('.vw-caption').textContent = mode === 'street' ? 'Select a building or drag to explore' :
       (morning ? 'Next 9 am' : 'Now') + '　·　' + new Date(time).toISOString().slice(11, 16) + ' UTC'
     timeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === Number(morning))))
@@ -246,7 +250,6 @@ export function createVoyage(trigger, receiptPanel = null) {
       sender:visitor,recipient:neighbour,left,
       deliver:choice=>souvenir.set(key,choice),
       onArrival:()=>{
-        door.scrollIntoView({block:'nearest'})
         arrive(door,visitor.style,still,true)
       }
     })

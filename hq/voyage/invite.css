@@ -17,7 +17,12 @@
   border-top: 1px solid var(--edge);
 }
 .ki-film button { width: auto; font: 700 15px DM }
-.cinema:has(.ki-film) { height: fit-content }
+.cinema:has(.ki-film) { height: fit-content; container-type: inline-size }
+.ki-caption { display: none }
+@media (max-width: 650px) and (orientation: portrait) {
+  .ki-caption { display: block; margin: 0; padding: 10px 14px; min-height: 5.6em; font: 550 16px/1.38 DM; color: #fff5dc }
+  .cinema:has(.ki-film) video { height: calc(56.25cqw + 54px); object-fit: contain; object-position: top }
+}
 .cinema .ki-scene {
   margin-left: auto;
   color: #102433;

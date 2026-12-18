@@ -530,6 +530,7 @@ input[type='checkbox'] {
   color: #ffc6a8;
   font-weight: 700;
 }
+.room-signal .scope { display: block; margin-top: 3px; color: #fff3de }
 .room-signal strong {
   display: block;
   margin-top: 7px;
@@ -567,6 +568,13 @@ input[type='checkbox'] {
   box-shadow: 0 7px 16px #07121caa;
   max-height: 36dvh;
   overflow-y: auto;
+}
+/* Let a tall rehearsal scroll with Activity instead of trapping its controls
+   in a second scroll area. Keep the shorter private summary pinned. */
+#panel > .room-signal:has(.replay-file) {
+  position: static;
+  max-height: none;
+  overflow: visible;
 }
 .follow-offer, .follow-note {
   margin: 12px 0;
@@ -1862,6 +1870,12 @@ body:not(.quiet) .district.tall {
   padding: 6px 10px;
   margin-left: 10px;
 }
+#priority .affected::before { content: ' · ' }
+@media (max-width: 1023px) {
+  #priority .affected { display: block; font-size: .92em }
+  #priority .affected::before { content: none }
+  #panorama .arrival #priority:has(.affected) { padding-block: 3px; line-height: 1.16 }
+}
 #panorama .arrival #priority.waiting { color: #ffdc91; background: #302618; border-color: #ffce7b66 }
 #panorama .arrival #priority:is(:focus-visible,:hover) {
   color: #1f1310;
@@ -2833,6 +2847,8 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
   .find-foot { display: none }
 }
 @media (max-width: 370px) {
+  #panorama .vista[data-view='floor'] ~ .rail :is(.route-building,.route-floor) { padding-inline: 3px }
+  #panorama .vista[data-view='floor'] ~ .rail .lens { width: 32px }
   #panorama .rail .find-key { padding-inline: 5px; gap: 6px }
   #panorama .rail .find-key .reading { font-size: 11px }
   .find-filters button { font-size: 12px; padding: 4px }

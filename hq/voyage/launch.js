@@ -37,11 +37,26 @@ async function explore(replay = false, source = replay ? ticket : button, agent 
   }
 }
 button.onclick = () => explore()
+button.addEventListener('festival', () => explore(false, button, false, 'festival'))
 ticket.onclick = () => explore(true)
 // Keep the street clear. Give the viewer a choice at the film instead.
 const cinema = document.querySelector('.cinema')
 if (cinema) {
   const film = cinema.querySelector('video')
+  const subtitles = document.getElementById('filmCues')
+  if (subtitles) {
+    const cues = JSON.parse(subtitles.content.textContent)
+    const line = document.createElement('p')
+    line.className = 'ki-caption'
+    film.after(line)
+    const update = () => {
+      const cue = cues.find(item => film.currentTime < item.end) || cues.at(-1)
+      if (line.textContent !== cue.text) line.textContent = cue.text
+    }
+    film.addEventListener('timeupdate', update)
+    film.addEventListener('seeking', update)
+    update()
+  }
   const chapters = document.createElement('select')
   chapters.className = 'ki-chapters'
   chapters.setAttribute('aria-label', 'Jump to a film chapter')

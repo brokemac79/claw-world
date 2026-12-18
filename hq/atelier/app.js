@@ -277,6 +277,10 @@ function desk() {
     (temporary ? temporaryNote : 'Layout saved in this browser only.') +
     (snapshot.feedError ? ' External feed file invalid.' : '')
 }
+// Count visible windows showing this run, not sources or records in its history.
+function affectedRooms(run) {
+  return visible().filter(room => view(room.sources, ledger).top?.id === run.id).length
+}
 function priority() {
   const { summary, first } = handover(ledger)
   if (!first) return
@@ -284,7 +288,9 @@ function priority() {
   const label = summary.priority === 'gateway' ? 'Check gateway'
     : summary.priority === 'decision' ? summary.waitingSessions + ' waiting'
     : summary.failedLastRuns24h + (summary.partial ? '+ failed' : ' failed')
-  return { room, label, waiting: summary.priority === 'decision' }
+  const count = summary.priority === 'failed run' && !summary.partial && summary.failedLastRuns24h === 1
+    ? affectedRooms(first) : 0
+  return { room, label, count, waiting: summary.priority === 'decision' }
 }
 function status() {
   desk()
@@ -297,8 +303,11 @@ function status() {
   const action = $('priority')
   action.hidden = !alert
   if (alert) {
-    const prompt = alert.label + ' · Review ' + (alert.room?.name || 'at the Front desk')
-    action.textContent = alert.label + ' →'
+    const shared = alert.count > 1
+    const label = shared ? alert.label + ' run · ' + alert.count + ' rooms' : alert.label
+    const prompt = label + ' · Review ' + (alert.room?.name || 'at the Front desk')
+    action.textContent = shared ? alert.label + ' run' : label + ' →'
+    if (shared) add(action, 'span', alert.count + ' rooms →', 'affected')
     action.setAttribute('aria-label', prompt)
     action.title = prompt
     action.classList.toggle('waiting', alert.waiting)
@@ -748,6 +757,8 @@ function paintActivity(r) {
     // before the chronological history, even when many newer jobs are active.
     const signal = add(panel, 'section', '', 'room-signal')
     add(signal, 'small', first.status + '　·　' + when(d.top.at))
+    const affected = affectedRooms(d.top)
+    if (affected > 1) add(signal, 'small', 'One failed run appears in ' + affected + ' rooms.', 'scope')
     add(signal, 'strong', first.name)
     const delivery = {
       delivered: 'Delivery was reported. The run still failed.',
@@ -766,10 +777,7 @@ function paintActivity(r) {
       const action = button(signal, 'Rescue with OpenClaw →', () => {
         action.dispatchEvent(new Event('rehearse', { bubbles: true }))
       }, 'rehearse')
-      const affected = visible().filter(room => view(room.sources, ledger).top?.id === d.top.id)
-      add(signal, 'small', 'Demo at 08:12 UTC. ' + (affected.length > 1
-        ? 'One failed run appears in ' + affected.length + ' rooms.'
-        : 'Try the repair on a practice copy.'))
+      add(signal, 'small', 'Demo at 08:12 UTC. Try the repair on a practice copy.')
     }
     const failed = items.filter(item => item.current).length
     const waiting = d.events.filter(e => e.state === 'pending').length
@@ -1011,7 +1019,7 @@ function catalog(selected = null) {
     const found = [...definitions, ...catalogue].filter((x) =>
       (x.name + ' ' + x.about).toLowerCase().includes(input.value.toLowerCase()),
     )
-    add(grid, 'span', found.length + ' designs', 'code')
+    add(grid, 'span', found.length + (found.length === 1 ? ' design' : ' designs'), 'code')
     for (const d of found) {
       const tile = option(grid, d.name, d.about + (d.source ? ' · preset source' : ''), () =>
         create(d.id),
@@ -1504,13 +1512,15 @@ function findHere() {
   if (world) actions.push(demo
     ? ['Explore Claw World', 'Visit a city or a neighbour', '◎', () => world.click(), 'map atlas globe']
     : ['Handover clock', 'Compare working hours across cities', '◎', () => world.click(), 'world map time zones'])
+  if (demo && world) actions.push(['Festival postcard', 'Visit the street and leave a greeting', '✉',
+    () => world.dispatchEvent(new Event('festival')), 'neighbour neighbor visit send greetings fireworks crane'])
   const film = root.querySelector('.film-key'), rescue = root.querySelector('.tokyo-key')
   if (film) actions.push(['Watch the film', 'A Night in the City', '▶', () => film.click(), 'video walkthrough'])
   if (rescue) actions.push(['Tokyo rescue', 'Follow a missing release', '↗', () => rescue.click(), 'exercise OpenClaw'])
   actions.push(
     ['Front desk', 'Review work and edit HQ', '▤', () => { editor(); $('find').focus() }, 'building'],
-    ['Postcard studio', 'Give a room to a friend', '✦', () => giftStudio(), 'snow globe gift'],
-    ['Room catalogue', 'Add a room or open a postcard', '＋', () => { editor(); catalog() }, 'new blueprint import'],
+    ['Postcard studio', 'Give a room as a PNG', '✦', () => giftStudio(), 'snow globe gift'],
+    ['Room catalogue', 'Add a room or import a postcard PNG', '＋', () => { editor(); catalog() }, 'new blueprint import'],
     ['Arrange rooms', 'Edit or show a hidden room', '☷', () => { editor(); manage() }, 'hidden move floor'],
   )
   if (!broken) actions.push(['Design my HQ', 'Preview a personal layout', '✧', design, 'plan'])

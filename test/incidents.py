@@ -110,7 +110,7 @@ try:
         expect(pin).to_contain_text("1 of 2")
         alert = p.locator("#priority")
         light = p.locator(".window.priority")
-        expect(alert).to_have_accessible_name("1 failed · Review Engineering")
+        expect(alert).to_have_accessible_name("1 failed run · 2 rooms · Review Engineering")
         expect(light).to_have_count(1)
         expect(light).to_have_attribute("data-room", "engineering")
         expect(pin).to_contain_text("not delivered")

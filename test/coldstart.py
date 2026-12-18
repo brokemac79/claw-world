@@ -195,7 +195,8 @@ def verify_links(browser, report, origin, demo):
         for part in ["invite.js", "invite.css"]:
             assert page.request.get(origin + "/voyage/" + part).status == 403
     label = "Engineering" if demo else "Repairs"
-    expect(page.locator("#priority")).to_have_accessible_name("1 failed · Review " + label)
+    scope = "1 failed run · 4 rooms" if demo else "1 failed"
+    expect(page.locator("#priority")).to_have_accessible_name(scope + " · Review " + label)
     page.goto(report["world"])
     atlas = page.locator(".voyage")
     expect(atlas).to_be_visible()

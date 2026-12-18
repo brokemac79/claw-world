@@ -138,6 +138,8 @@
   gap: 10px;
 }
 .vw-times div { min-width: 0 }
+.vw-times.single { display: block; text-align: center }
+.vw-times.single > :not(:first-child) { display: none }
 .vw-times div:last-of-type { text-align: right }
 .vw-times div:last-of-type strong { color: #ffcb8b }
 .vw-times span { font-weight: 700; display: block }

@@ -49,7 +49,7 @@ def exercise(page, base):
     expect(root.locator(".vista.illustrated")).to_have_count(int(flat))
     faults = root.locator(".window.fault")
     alert = root.locator("#priority")
-    expect(alert).to_have_accessible_name("1 failed · Review Engineering")
+    expect(alert).to_have_accessible_name("1 failed run · 2 rooms · Review Engineering")
     expect(faults).to_have_count(2)
     expect(root.locator(".window.priority")).to_have_count(1)
     expect(root.locator("[data-room=agents]")).to_have_attribute("data-state", "pending")

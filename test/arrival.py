@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     page.get_by_label("Zoom to Headquarters").click()
     expect(pictures).to_have_count(8)
     page.keyboard.press("Escape")
-    page.get_by_role("button", name="1 failed · Review Engineering").click()
+    page.get_by_role("button", name="1 failed run · 4 rooms · Review Engineering").click()
     expect(pictures).to_have_count(1)
     activity = page.get_by_role("button", name="Activity", exact=True)
     expect(activity).to_be_focused()

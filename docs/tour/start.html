@@ -55,10 +55,16 @@ h3{font-size:clamp(21px,1.7vw,30px);margin:17px 0 11px;letter-spacing:-.04em}
 #prompt{color:var(--txt);overflow-wrap:anywhere;font-size:18px;margin:0 0 16px}
 #status{font-size:14px;color:var(--mint);margin-left:12px}
 footer{font-size:14px;flex-wrap:wrap;padding-block:28px}
-dialog{padding:12px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--ink);width:min(1120px,96vw,max(360px,calc(177.778dvh - 242px)));max-width:96vw;max-height:97dvh;color:inherit}
+dialog{padding:12px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--ink);width:min(1120px,96vw,max(360px,calc(177.778dvh - 350px)));max-width:96vw;max-height:97dvh;color:inherit}
 dialog::backdrop{background:#01060df2}
 dialog .row{margin-bottom:12px}
-video{display:block;width:100%;background:#000;aspect-ratio:16/9}
+video{display:block;width:100%;background:#000;aspect-ratio:16/9;cursor:pointer}
+.player{display:flex;align-items:center;gap:12px;background:#101f31;border-radius:0 0 10px 10px;padding:4px 12px;font-size:14px}
+.player button{font-weight:700;min-width:54px;color:var(--mint)}
+.player button:first-child{font-size:18px;min-width:38px}
+.player input{flex:1;min-width:0;accent-color:var(--mint);height:32px;cursor:pointer}
+.player #film-time{font-variant-numeric:tabular-nums}
+@media(max-width:520px){.player{gap:5px;padding:3px 5px;font-size:13px}.player button{min-width:48px}.player #film-time{display:none}}
 dialog button{min-height:40px}
 dialog p{margin:14px 0 0;color:var(--muted)}
 body:has(dialog[open]){overflow:hidden}
@@ -69,7 +75,7 @@ body:has(dialog[open]){overflow:hidden}
  dialog p:last-child{margin:10px 0 2px}
 }
 @media(max-height:540px) and (orientation:landscape){
- dialog{padding:6px 7px;width:min(96vw,calc(177.778dvh - 158px));font-size:14px}
+ dialog{padding:6px 7px;width:min(96vw,calc(177.778dvh - 254px));font-size:14px}
  dialog .row{margin-bottom:4px}
  dialog p{margin:5px 0 0}
 }
@@ -189,12 +195,21 @@ body:has(dialog[open]){overflow:hidden}
 <div><p id="prompt">Set up https://github.com/brokemac79/claw-world from main. Follow AGENTS.md, verify my private HQ, then send me the building link and tell me what needs attention. Keep it local. No publishing, job changes or retries.</p>
 <button id="copy" class="cta">Copy setup request</button><span id="status" role="status"></span></div></section>
 </main>
-<footer><span>Claw World &nbsp;·&nbsp; Offline edition &nbsp;·&nbsp; Fictional activity</span><a href="Claw-World-Overnight.mp4">▶ &nbsp; A Night in the City &nbsp;·&nbsp; 1:36</a></footer>
+<footer><span>Claw World &nbsp;·&nbsp; Offline edition &nbsp;·&nbsp; Fictional activity</span><a id="long-film" href="Claw-World-Overnight.mp4">▶ &nbsp; A Night in the City &nbsp;·&nbsp; 1:36</a></footer>
 <dialog aria-labelledby="short-title"><div class="row"><b id="short-title">Room by room &nbsp;·&nbsp; 0:48</b><button id="close" autofocus>Close &nbsp;×</button></div>
-<video controls playsinline preload="none" src="Claw-World-Press-Rewind.mp4"></video><p id="caption"></p><p>Try it yourself. <a class="top" href="Claw-World-Overnight.html#example">Rewind the three runs →</a></p></dialog>
+<video controls playsinline preload="none" src="Claw-World-Press-Rewind.mp4"></video>
+<div class="player" role="group" aria-label="Film controls">
+<button id="toggle" aria-label="Play">▶</button>
+<input id="seek" aria-label="Film position" type="range" min="0" max="48" step="0.1" value="0">
+<span id="film-time">0:00</span>
+<button id="sound">Mute</button>
+<button id="full">Full screen</button>
+</div>
+<p id="caption"></p><p>Try it yourself. <a class="top" href="Claw-World-Overnight.html#example">Rewind the three runs →</a> · <a class="top" href="Claw-World-Overnight.html#neighbours">Visit the festival →</a></p></dialog>
 <script>
 const get=id=>document.getElementById(id),dialog=document.querySelector('dialog'),video=document.querySelector('video')
-const captions=TOUR_CAPTIONS
+const shortCues=TOUR_CAPTIONS,longCues=LONG_CAPTIONS
+let captions=shortCues
 const metrics=TOUR_METRICS
 const choices=Object.values(metrics).map(([name,n])=>{
   const label=document.createElement('label'),box=document.createElement('input')
@@ -238,11 +253,51 @@ function caption(){
   const cue=captions.find(item=>video.currentTime<item.end)
   get('caption').textContent=cue?.text||captions.at(-1).text
 }
-video.ontimeupdate=caption
-get('play').onclick=()=>{
+// Keep the timeline below the picture so the built-in gradient never covers the titles.
+const seek=get('seek'),toggle=get('toggle')
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s)%60).padStart(2,'0')
+function updatePlayer(){
+  const duration=captions.at(-1).end
+  seek.max=duration
+  seek.value=video.currentTime
+  const position=clock(video.currentTime)+' / '+clock(duration)
+  seek.setAttribute('aria-valuetext',position)
+  get('film-time').textContent=position
+  toggle.textContent=video.paused?'▶':'Ⅱ'
+  toggle.setAttribute('aria-label',video.paused?'Play':'Pause')
+  get('sound').textContent=video.muted?'Unmute':'Mute'
+  caption()
+}
+for(const event of ['loadedmetadata','timeupdate','seeking','play','pause','volumechange','ended'])
+  video.addEventListener(event,updatePlayer)
+toggle.onclick=()=>video.paused?video.play().catch(()=>{}):video.pause()
+video.onclick=()=>{if(!video.controls)toggle.click()}
+seek.oninput=()=>{video.currentTime=Number(seek.value)}
+get('sound').onclick=()=>{video.muted=!video.muted}
+get('full').hidden=!document.fullscreenEnabled&&!video.webkitEnterFullscreen
+get('full').onclick=async()=>{
+  if(!document.fullscreenEnabled)return video.webkitEnterFullscreen()
+  video.controls=true
+  try{await video.requestFullscreen()}catch{video.controls=false}
+}
+document.addEventListener('fullscreenchange',()=>{video.controls=document.fullscreenElement===video})
+video.controls=false
+get('play').onclick=()=>watch(false)
+get('long-film').onclick=event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+  event.preventDefault()
+  watch(true)
+}
+function watch(long){
+  const cues=long?longCues:shortCues
+  if(captions!==cues){
+    captions=cues
+    get('short-title').textContent=long?'A Night in the City · 1:36':'Room by room · 0:48'
+    video.src=long?'Claw-World-Overnight.mp4':'Claw-World-Press-Rewind.mp4'
+  }
   dialog.showModal()
   if(video.ended)video.currentTime=0
-  caption()
+  updatePlayer()
   video.play().catch(()=>{})
 }
 get('close').onclick=()=>dialog.close()
