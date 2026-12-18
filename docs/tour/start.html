@@ -127,7 +127,21 @@ body:has(dialog[open]){overflow:hidden}
 .scrub input{margin:10px 0;width:100%}
 @media(max-width:920px){.world{grid-template-columns:minmax(0,1fr);gap:21px;padding-block:32px}}
 .intro .festival{display:inline-block;margin-top:19px;color:var(--mint);font-weight:700}
-@media(max-width:570px){.intro .festival{font-size:14px;margin-top:14px}}
+@media(max-width:570px){
+ .hero{display:flex;flex-direction:column;align-items:stretch}
+ .scene{order:-1;aspect-ratio:1.72;background-size:auto 124%}
+ .scene:before{background:linear-gradient(90deg,#071220cc,transparent 9%),linear-gradient(transparent 86%,var(--ink))}
+ .intro{padding-block:8px 24px}
+ h1{font-size:clamp(31px,9.25vw,50px);letter-spacing:-.05em;margin:9px 0}
+ h1 span{display:inline}
+ .intro p{font-size:16px;line-height:1.38}
+ .intro .festival{font-size:14px;margin-top:14px}
+ .actions{margin-top:15px}
+}
+@media(max-width:360px){
+ .intro .cta{padding-inline:9px;font-size:13px}
+ .intro .festival{font-size:13px}
+}
 </style>
 <header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#ant">Agent test ↓</a><a class="top" href="#world">Heartbeat ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
 <main>
