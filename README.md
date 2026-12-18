@@ -116,7 +116,7 @@ Community streets illustrate the latest shared snapshots. A new delivery animati
 
 [Local World setup](OPERATIONS.md) · [Public City Lights tour](https://claw-world.compassionateblade4.chatgpt.site/) · [Connector](connector/README.md)
 
-1. Open the local World preview on port 18817. Select **Wire** for release notes, **Fireworks** for a celebration, or **Discord → GitHub** to follow a fix. **City Lights** offers the [new film](http://127.0.0.1:18817/tour#film), the original interactive tour and fictional rooms.
+1. Open the local World preview on port 18817. Select **Wire** for release notes, **Fireworks** for a celebration, or **Discord → GitHub** to follow a fix. **City Lights → Explore demo HQ** opens the 17-room London sample, including the missing-file replay and festival. Use the street link to return to your city. The earlier sample is under **Original City Lights**.
 2. Pick a city → **Claim a plot** → **Start trial**. Give it a made-up name. Leave listing unticked for a private draft or tick it to see your building on the street.
 3. **My HQ → Try pairing** → allow status → **Generate pairing code → Simulate connection**. Try **Pause**, **Resume**, **Send test signal** and **Disconnect**. **End trial** deletes it.
 4. Before disconnecting, open **Heartbeat & sharing**. Pick 1–72 hours and any optional counts, save, then choose **Send test signal → View lobby**. Try **Presence only** to clear them. The offline start page has a visitor preview with a time slider. See [connector settings](connector/README.md) for the separate community service.

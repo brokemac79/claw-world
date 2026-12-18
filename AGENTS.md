@@ -52,7 +52,7 @@ For a preview without an agent, give the fictional showroom URL with `#tokyo`. T
 
 Use the fictional showroom and give the owner the demo brief’s `world` link for interactive streets and simulated lobbies. **Claw World** in the showroom opens the same atlas. The portable film edition includes this experience. The [96-second film](world/client/living-hq.mp4) plays locally.
 
-For a shared street with trial accounts, use `npm ci --ignore-scripts` at the repository root in a clean checkout, then run `npm run preview` in a separate managed terminal. Verify `http://127.0.0.1:18817/api/me` reports `mode=trial` before trying fictional data. The preview uses local D1 and may request public GitHub updates. **City Lights → Watch film** plays the new film. **Take the tour** launches the original interactive journey. Leave accounts, publication and the connector off unless requested.
+For a shared street with trial accounts, use `npm ci --ignore-scripts` at the repository root in a clean checkout, then run `npm run preview` in a separate managed terminal. Verify `http://127.0.0.1:18817/api/me` reports `mode=trial` before trying fictional data. The preview uses local D1 and may request public GitHub updates. **City Lights → Explore demo HQ** opens the current London sample. Its four red rooms show one failed run. **Original City Lights → Take the tour** opens the earlier sample. The street link at the top returns to the selected city. Leave accounts, publication and the connector off unless requested.
 
 ## When the owner asks you to make a room as a gift
 

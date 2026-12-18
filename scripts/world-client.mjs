@@ -4,6 +4,7 @@
 import {build} from 'esbuild'
 import {cpSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {filmTemplate} from '../hq/captions.mjs'
 import {catalogue} from '../hq/atelier/catalogue.js'
 
 export async function worldClient(out){
@@ -18,10 +19,16 @@ export async function worldClient(out){
  for(const path of ['/atelier/windows.webp',...catalogue.map(c=>'/atelier/thumbs/'+c.id+'.webp')]){
   art[path]='data:image/webp;base64,'+readFileSync('hq'+path,'base64')
  }
- const css=readFileSync('hq/atelier/style.css','utf8').replaceAll('/atelier/windows.webp',art['/atelier/windows.webp'])
+ const css=['hq/atelier/style.css','hq/voyage/invite.css','hq/voyage/voyage.css',
+  'hq/voyage/desks.css','world/client/visits.css'].map(path=>readFileSync(path,'utf8')).join('\n')
+  .replaceAll('/atelier/windows.webp',art['/atelier/windows.webp'])
+ // Use the same trip, recorded evidence and captions as the offline edition.
+ // Keep the movie lazy and outside the bundle. No owner or agent bridge.
+ const movie='<template id="packedFilm">/living-hq.mp4</template>'+await filmTemplate()
  const html=readFileSync('hq/atelier/index.html','utf8')
   .replace('<html ','<html data-demo data-offline ')
   .replace('<head>',`<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">`)
+  .replace('</body>',()=>movie+'</body>')
   .replace('Claw HQ · Atelier','London sample · Current demo HQ')
   .replace('href="/atelier"','href="#panorama"')
   .replace('href="/overview#building"','')
@@ -31,7 +38,7 @@ export async function worldClient(out){
   throw Error('Check the demo template')
  writeFileSync(out+'/london-sample.html',html)
  await build({
-  stdin:{contents:"if(window===top)location.replace('/demo');else import('./hq/atelier/app.js')",resolveDir:resolve('.')},
+  stdin:{contents:"if(window===top)location.replace('/demo');else import('./hq/voyage/launch.js')",resolveDir:resolve('.')},
   bundle:true,platform:'browser',format:'iife',minify:true,outfile:out+'/london-sample.js',
   banner:{js:'window.showroomArt='+JSON.stringify(art)+';'},
   plugins:[{name:'world-three',setup(b){
