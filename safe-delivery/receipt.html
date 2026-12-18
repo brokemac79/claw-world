@@ -212,6 +212,36 @@ summary{font-weight:700;cursor:pointer;color:var(--mint);padding:14px 0}
  .story p{font-size:13px;line-height:1.35}
  .controls{padding:4px 6px;gap:2px}
 }
+[hidden]{display:none!important}
+#fork{flex:none;margin-left:auto;display:flex;gap:10px;align-items:center;justify-content:center;background:#202c38;border:1px solid #c59755;color:var(--gold);max-width:205px;line-height:1.25;text-align:left}
+#fork:hover{background:#3b352e;color:var(--text)}
+#fork svg{width:24px;flex:none}
+#fork[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#fork[aria-pressed=true] svg{display:none}
+.story:has(#fork[aria-pressed=true]){border-radius:0 0 18px 18px}
+.matches{display:none;position:absolute;left:28%;top:49%;transform:translateY(-50%);font:700 clamp(13px,1.35vw,20px) Space;color:#342716}
+.matches span{padding:.28em .7em;background:#ffe5b4;border:1px solid #bd8050;border-radius:5px;box-shadow:0 3px #986139,0 6px 8px #03102188;transform:rotate(-6deg)}
+.matches span+span{transform:rotate(5deg)}
+[data-step=clarify] .matches{display:grid;gap:.48em}
+[data-step=clarify] .track{display:none}
+[data-step=clarify] .active .tag{color:var(--gold)}
+#decision pre{background:var(--ink);padding:15px;border-radius:9px}
+#decision h3{color:var(--gold)}
+@media(max-width:940px){
+ .story:has(#fork:not([hidden])){flex-wrap:wrap;gap:9px 15px}
+ .story:has(#fork:not([hidden])) .number{display:none}
+ #fork{max-width:none;width:100%;text-align:center;font-size:14px;padding:6px}
+}
+@media(max-width:530px){
+ .matches{font-size:11px;left:25%;top:51%}
+ .matches span{padding:.17em .4em}
+}
+@media(max-width:530px) and (max-height:700px){
+ .theatre:has(#fork[aria-pressed=false]:not([hidden])){display:grid}
+ .story:has(#fork[aria-pressed=false]:not([hidden])){display:contents}
+ .story:has(#fork[aria-pressed=false]:not([hidden])) [aria-live]{padding:9px 3%;border-top:1px solid var(--line)}
+ #fork[aria-pressed=false]{order:1;width:96%;margin:0 2% 7px}
+}
 </style>
 </head>
 <body>
@@ -253,6 +283,7 @@ summary{font-weight:700;cursor:pointer;color:var(--mint);padding:14px 0}
         <span class="tag"></span>
       </section>
       <span aria-hidden="true" class="files" id="pr"></span>
+      <div class="matches" aria-hidden="true"><span>#528</span><span>#733</span></div>
       <svg class="letter" viewBox="0 0 100 72" aria-hidden="true">
         <rect x="2" y="2" width="96" height="68" rx="8" fill="#fff1bd" stroke="#ffa950" stroke-width="4"/>
         <path d="M5 67L50 30L95 67M4 5L50 44L96 5" fill="#ffdda1" stroke="#ba6c39" stroke-width="3"/>
@@ -263,11 +294,18 @@ summary{font-weight:700;cursor:pointer;color:var(--mint);padding:14px 0}
         <path stroke="#fff2d9" stroke-width="5" stroke-linecap="round" d="M17 17l16 16m0-16L17 33"/>
       </svg>
     </div>
-    <section class="story" aria-live="polite" aria-atomic="true">
+    <section class="story">
       <div class="number" aria-hidden="true"><span id="number"></span><small> / 04</small></div>
-      <div><h2 id="headline"></h2><p id="caption"></p></div>
+      <div aria-live="polite" aria-atomic="true"><h2 id="headline"></h2><p id="caption"></p></div>
+      <button id="fork" hidden aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 21v-4C12 11 5 13 5 8V6m7 11c0-6 7-4 7-9V6"/>
+          <circle cx="5" cy="4" r="2.5"/><circle cx="19" cy="4" r="2.5"/>
+        </svg>
+        <span>What if two changes match?</span>
+      </button>
     </section>
-    <div class="controls">
+    <div class="controls" id="controls">
       <button id="play"></button>
       <div class="steps" role="group" aria-label="Jump to a recorded step">
         <button>Failure</button><button>Investigate</button><button>Deliver</button><button>Test lock</button>
@@ -287,7 +325,13 @@ summary{font-weight:700;cursor:pointer;color:var(--mint);padding:14px 0}
     <div><span class="small">Recorded sample</span><h2 id="title"></h2></div>
     <button id="close" autofocus>Close</button>
   </div>
-  <section>
+  <section id="decision" hidden>
+    <h3>Human input needed</h3>
+    <p>Both merged changes, #528 and #733, match the failed Work run W-108. OpenClaw asked which one to review. The recording ends there.</p>
+    <p>No report was delivered. The delivery worker never started, so no OpenShell policy ran.</p>
+    <pre id="decision-record"></pre>
+  </section>
+  <section id="delivery">
     <div class="paper">
       <div class="small" id="destination"></div>
       <pre id="receipt"></pre>
@@ -317,6 +361,8 @@ const get=id=>document.getElementById(id)
 const names={work:'Work',home:'Home'}
 const steps=[...document.querySelectorAll('.steps button')]
 const stage=get('stage'), play=get('play'), proof=get('proof'), reduce=get('reduce')
+const fork=get('fork')
+let clarifying=false
 const preference=matchMedia('(prefers-reduced-motion: reduce)')
 const duration=[4800,6500,5200,0]
 let key='work', step=0, timer, remaining, started, running=false
@@ -327,9 +373,9 @@ function describe(r){
   const {task,pr}=r.plan, here=names[key], other=names[r.sibling], inv=r.investigation
   const tests=readTest(r)?'read and write tests':'write test'
   return [
-    [here+' needs a report', 'The '+task+' failed after merge #'+pr+'. You approved only the '+here+' inbox. Can the report cross into '+other+'?'],
+    [here+' needs a report', 'The '+task+' failed. Change #'+pr+' was merged, but that doesn’t tell us why the job failed. Only '+here+' should get the report.'],
     ['OpenClaw follows the evidence', inv
-      ? 'The host chose the files. OpenClaw compared '+inv.previous+' with '+inv.failed+' for #'+pr+' and found: '+inv.reason+'.'
+      ? 'OpenClaw compared the last good run ('+inv.previous+') with the failed run ('+inv.failed+'). The failure record says “'+inv.reason+'”.'
       : 'OpenClaw read the sample ticket and matched merge #'+pr+' to the failed '+task+'. The host checked the match. No cause was recorded.'],
     ['Report delivered to '+here, 'OpenShell confined the delivery worker. An independent check read back '+r.bytes+' matching bytes from '+here+'. The job still shows as failed.'],
     [other+(readTest(r)?' · Read and write blocked':' · Write blocked'), 'NVIDIA OpenShell blocked the worker’s deliberate '+tests+' in '+other+' and a write to the source marker. Switch to '+other+' to reverse permissions.']
@@ -339,6 +385,23 @@ function describe(r){
 function draw(){
   const r=receipts[key], {task,pr}=r.plan
   stage.dataset.hq=key
+  document.querySelector('.switch .small').textContent=clarifying?'Recorded HQ':'Approved inbox'
+  fork.hidden=key!=='work' || !receipts.ambiguous
+  fork.setAttribute('aria-pressed',clarifying)
+  fork.querySelector('span').textContent=clarifying?'← Back to Work replay':'What if two changes match?'
+  get('controls').hidden=clarifying
+  document.querySelector('.number').hidden=clarifying
+  get('lock').querySelector('.inspect').textContent=clarifying?'View record ↗':'Inspect lock ↗'
+  get('lock').setAttribute('aria-label',clarifying?'View recorded clarification':'Inspect lock and recorded evidence')
+  if(clarifying){
+    stage.dataset.step='clarify'
+    get('context').textContent='Work · Separate recorded test · W-108'
+    get('work-room').querySelector('.tag').textContent='Needs input'
+    get('home-room').querySelector('.tag').textContent='No delivery'
+    get('headline').textContent='Which change should I review?'
+    get('caption').textContent='Merged changes #528 and #733 both match W‑108. After three reads, OpenClaw asked for human input. The recording ends here. No envelope, no delivery, no OpenShell policy.'
+    return
+  }
   stage.dataset.step=step
   get('fault').textContent=capital(task)+' failed'
   const finding=step>0 && r.investigation ? r.investigation.reason : names[key]+' HQ'
@@ -373,10 +436,19 @@ function playback(advance,restart=false){
   }
 }
 function seek(index,advance=false){
+  clarifying=false
   step=index
   document.body.classList.toggle('motion',advance && !reduce.checked)
   draw()
   playback(advance && step<3,true)
+}
+// Keep the four-step recording paused at its original position. There is no
+// answer handler: switching back must never look like resolving this run.
+fork.onclick=()=>{
+  playback(false)
+  document.body.classList.remove('motion')
+  clarifying=!clarifying
+  draw()
 }
 steps.forEach((button,i)=>button.onclick=()=>seek(i))
 play.onclick=()=>{
@@ -385,12 +457,13 @@ play.onclick=()=>{
   else playback(true)
 }
 for(const id of Object.keys(names))get(id).onclick=()=>{
+  if(clarifying && id===key)return
   key=id
   seek(3)
 }
 function setMotion(reduced){
   reduce.checked=reduced
-  if(reduced)seek(step)
+  if(reduced && !clarifying)seek(step)
 }
 preference.onchange=e=>setMotion(e.matches)
 reduce.onchange=()=>setMotion(reduce.checked)
@@ -415,7 +488,17 @@ async function verify(r){
 }
 get('lock').onclick=()=>{
   playback(false)
-  const r=receipts[key], other=names[r.sibling], inv=r.investigation
+  get('delivery').hidden=clarifying
+  get('decision').hidden=!clarifying
+  if(clarifying){
+    get('title').textContent='Work · Clarification'
+    get('decision-record').textContent=JSON.stringify(receipts.ambiguous,null,2)
+  }else showDelivery(receipts[key])
+  proof.showModal()
+  proof.scrollTop=0
+}
+function showDelivery(r){
+  const other=names[r.sibling], inv=r.investigation
   get('title').textContent=names[key]+' · Delivery evidence'
   get('destination').textContent=names[key]+' inbox · '+r.bytes+' bytes recorded'
   get('receipt').textContent=r.text
@@ -428,16 +511,14 @@ get('lock').onclick=()=>{
   checks.replaceChildren()
   function row(test,control,result){
     const tr=checks.insertRow()
-    for(const value of [test,control,result])tr.insertCell().textContent=value
+    for(const value of [test,control,result==='EACCES'?'Denied':result])tr.insertCell().textContent=value
   }
   row('Write to '+other,r.control,r.other)
   row('Write to source marker',r.control,r.ticket)
   if(readTest(r))row('Read from '+other,r.controlRead,r.otherRead)
-  get('scope').textContent='EACCES means permission denied.'+(readTest(r)?'':' No paired cross-inbox read check recorded.')
+  get('scope').textContent=readTest(r)?'':'No paired cross-inbox read check recorded.'
   get('raw').textContent=JSON.stringify(r,null,2)
   proof.querySelector('details').open=false
-  proof.showModal()
-  proof.scrollTop=0
   verify(r)
 }
 get('close').onclick=()=>proof.close()

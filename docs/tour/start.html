@@ -182,25 +182,36 @@ body:has(dialog[open]){overflow:hidden}
 .case-grid button:hover{background:#162b40}.case-grid p{margin:8px 0 14px;max-width:54ch;color:#cedeed}
 .case-grid h3{font-size:clamp(19px,1.6vw,27px)}
 @media(max-width:720px){.case-grid{grid-template-columns:1fr}.case-grid button{min-height:44px}.case-file .row{gap:8px}.case-grid section{min-height:190px}}
-.movie{display:inline-block;padding:12px 0 0;color:var(--mint);font-weight:700}
-.movie:hover{text-decoration:underline}
+.intro p+p{margin-top:9px}
+.case-file>.kicker{margin-bottom:10px}
+.london-link{display:inline-block;padding:12px 0 0;color:var(--mint);font-weight:700}
+.london-link:hover{text-decoration:underline}
+@media(max-width:440px),(min-width:921px) and (max-width:1240px){
+ .intro .actions{gap:7px}
+ .intro .cta{font-size:14px;padding-inline:10px}
+}
+@media(max-width:365px),(min-width:921px) and (max-width:1000px){
+ .intro .cta{font-size:13px;padding-inline:7px}
+}
 @media(min-width:921px){.intro{padding-block:32px}.intro p{max-width:22em}.actions{margin-top:22px}h1{font-size:clamp(46px,5.25vw,94px)}}
 </style>
-<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#case">London case ↓</a><a class="top" href="#world">Visitors ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
+<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#case">London story ↓</a><a class="top" href="#world">Visitors ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
 <main>
 <section class="hero" id="safe">
 <div class="intro">
 <div class="kicker">Safe Delivery &nbsp; / &nbsp; Recorded sample</div>
 <h1>One account. <span>Two HQs.</span></h1>
-<p>A backup failed at Work. Can OpenClaw report it without writing to Home? Follow the envelope, then switch sides.</p>
-<div class="actions"><a class="cta main" href="Claw-World-Safe-Delivery.html">Play Safe Delivery →</a><a class="cta" href="Claw-World-Overnight.html">Enter demo HQ</a></div>
-<div class="offline">Interactive replay · Offline · No login</div>
-<a class="movie" href="Claw-World-Safe-Delivery.mp4">▶ &nbsp; Watch Safe Delivery</a>
+<p>Claw World shows your OpenClaw jobs as rooms.</p>
+<p>Work and Home share a fictional GitHub account. A backup fails at Work. Who gets the report?</p>
+<div class="actions"><a class="cta main" href="Claw-World-Safe-Delivery.html">Interactive case →</a><a class="cta" href="Claw-World-Safe-Delivery.mp4">▶ 65-second film</a></div>
+<div class="offline">Offline · No login · Sample jobs</div>
+<a class="london-link" href="Claw-World-Overnight.html">Enter demo HQ · London →</a>
 </div>
 <div class="scene" role="img" aria-label="Four red windows in the 17-room London demo mark a single failed release"></div>
 </section>
 <section id="case" class="case-file" aria-labelledby="case-title">
-<div class="row"><h2 id="case-title">London · Why didn’t my team get the file?</h2><button class="cta" id="play">▶ &nbsp; Watch Room by room</button></div>
+<div class="kicker">Optional story · The London release</div>
+<div class="row"><h2 id="case-title">Why didn’t my team get the file?</h2><button class="cta" id="play">▶ &nbsp; Watch Room by room</button></div>
 <div class="case-grid">
 <ol aria-label="Follow the missing file">
 <li><button aria-pressed="true" aria-controls="step"><span>01</span> Find the failure</button></li>

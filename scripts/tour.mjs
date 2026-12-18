@@ -33,6 +33,10 @@ if (tour === standalone) throw Error('Missing tour entry point')
 await writeFile(prefix + 'Overnight.html', tour)
 let page = await read('docs/tour/start.html')
 let proof = await read('safe-delivery/receipt.html')
+// The previous cut shipped with a 42-second caption track.
+const subtitles = await read('safe-delivery/handover.srt')
+if (subtitles.includes('--> 00:00:42,000') && !subtitles.includes('00:01:'))
+  page = page.replace('65-second film', 'Watch the film')
 const receipts = {}
 for (const dest of ['work','home']) {
   const r = JSON.parse(await read('safe-delivery/' + dest + '.json'))
@@ -45,6 +49,19 @@ for (const dest of ['work','home']) {
   receipts[dest] = r
   const art = dest === 'work' ? 'engineering' : 'home'
   proof = proof.replace(dest.toUpperCase()+'ART', (await readFile('hq/atelier/thumbs/'+art+'.webp')).toString('base64'))
+}
+// The separate Work clarification is optional on older checkouts. Never
+// substitute a delivered run or a policy test for a missing agent decision.
+const fork = await read('safe-delivery/ambiguous.json').catch(error => {
+  if (error.code !== 'ENOENT') throw error
+})
+if (fork !== undefined) {
+  const r = JSON.parse(fork)
+  if (r?.hq !== 'work' || r.action !== 'clarify' || r.delivered !== false ||
+      !r.at || r.agent?.calls !== 3 || !Array.isArray(r.agent.tools) ||
+      !r.agent.tools.length || !r.agent.tools.every(tool => tool === 'read'))
+    throw Error('Unexpected Work clarification receipt')
+  receipts.ambiguous = r
 }
 // Baked miniatures from loft/crew.js (postmaster at rest and signalling) and
 // loft/night.js (London horizon). The offline replay needs no GPU or renderer.
