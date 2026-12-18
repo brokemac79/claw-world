@@ -15,3 +15,7 @@ export const metrics = {
 export function sample(keys) {
   return Object.fromEntries(keys.filter(k => Object.hasOwn(metrics, k)).map(k => [k, metrics[k][1]]))
 }
+
+// All other keys are account-wide, including the OpenClaw organisation subset.
+export const installationMetrics = ['runs','jobs','completed']
+export const githubMetric = key => !installationMetrics.includes(key)

@@ -52,7 +52,7 @@ async function preview(mf,url,db){
  for(const path of ['/state','/inventory','/hq/server.mjs','/atelier','/feeds.json','/pair.json','/world.sqlite','/dist/server/index.js','/drizzle/0000_one_world.sql'])
   assert.equal((await fetch(url+path)).status,404,path)
  if(process.argv.includes('--browser')){
-  for(const suite of ['browser','community','drag','visits']){
+  for(const suite of ['multi-world','browser','community','drag','visits']){
    const args=['-u','test/'+suite+'.py',url]
    if(suite==='browser')args.push('--package')
    const child=spawn(process.env.PYTHON||'python3',args,{stdio:'inherit'})
@@ -84,10 +84,25 @@ async function github(mf,url,db){
  const plot={alias:'Synthetic',style:0,tint:1,city:0,greeting:0,listed:true}
  assert.equal((await write('save',plot)).status,200)
  assert.equal((await (await request('/api/directory')).json()).length,1)
- assert.equal((await write('delete',{})).status,200)
+ const added=await write('add-hq',{})
+ assert.equal(added.status,200)
+ const {id}=await added.json()
+ const selected={cookie:owner,'X-World-HQ':id}
+ const second=await (await request('/api/me',{headers:selected})).json()
+ assert.equal(second.me.listed,false)
+ assert.equal(second.hqs.length,2)
+ assert.notEqual(second.session,info.session)
+ const save=session=>request('/api/save',{method:'POST',headers:{...selected,Origin:host,
+  'X-World-Session':session,'Content-Type':'application/json'},body:JSON.stringify({...plot,alias:'Second'})})
+ assert.equal((await save(info.session)).status,409)
+ assert.equal((await save(second.session)).status,200)
+ assert.equal((await (await request('/api/directory')).json()).length,2)
+ assert.equal((await write('delete',{})).status,409)
+ assert.equal((await write('delete',{allHQs:true})).status,200)
+ assert.equal(await db.prepare('SELECT count(*) n FROM owners').first('n'),0)
  assert.equal((await (await request('/api/me',{headers:{cookie:owner}})).json()).me,null)
  assert.equal(await db.prepare('SELECT count(*) n FROM sessions').first('n'),0)
- console.log('Packaged OAuth double, session, consent, public listing and erasure OK')
+ console.log('Packaged OAuth double, session, consent, two HQs, stale form rejection and erasure OK')
 }
 async function measure(mf,url,db){
  const post=async(path,data,token)=>{

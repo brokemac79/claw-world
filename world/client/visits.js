@@ -191,7 +191,7 @@ export async function desk(root, options, focus=false, checked) {
   trigger.onclick=()=>{
     root.replaceChildren()
     const note=text(root,'p',demo?'Practice visit · nothing leaves this page.':
-      'Your public HQ name, city and selected card go to this reception for up to 7 days. One per HQ, six total every 24 hours.','cw-hint')
+      'Your public HQ name, city and selected card go to this reception for up to 7 days. One per destination HQ, six total per sending account every 24 hours.','cw-hint')
     const pick=text(root,'select','')
     pick.setAttribute('aria-label','Postcard design')
     designs.forEach(([title],i)=>pick.add(new Option(title,i)))

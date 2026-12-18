@@ -25,7 +25,10 @@ export function district(rows) {
     completed += delivered
     merges += merged
   }
-  const festival = houses >= 3 && (completed >= 25 || merges >= 5)
+  // Real streets require the Worker’s distinct-account check. Fictional
+  // streets have no account information and keep their authored behaviour.
+  const quorum = rows.every(row => row.quorum !== false)
+  const festival = quorum && houses >= 3 && (completed >= 25 || merges >= 5)
   return {festival, completed, merges, houses}
 }
 
@@ -38,7 +41,7 @@ export function streetNote(row) {
   return bits.join('   /   ')
 }
 
-export const festivalRule = 'A festival lights up the city when at least 3 HQs share a combined 25 successful runs or 5 merged PRs. Each HQ contributes its latest 24-hour snapshot.'
+export const festivalRule = 'A festival lights up the city when HQs from at least 3 different accounts share a combined 25 successful runs or 5 merged PRs. Automation runs are per HQ. GitHub totals count once per account.'
 export const featured = [
   { activity: { completed: 14, merges: 2 }, accepts: true },
   { newHere: true, activity: { completed: 8 }, accepts: true },

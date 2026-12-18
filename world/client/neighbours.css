@@ -185,3 +185,5 @@ header nav button{white-space:nowrap;font-size:14px;padding:8px 11px}
  .wNav{margin:0}
 }
 @media(max-width:360px){header{padding:6px}#mode{display:none}#wire .wNav button{font-size:11px;padding:5px}}
+
+dialog .row strong{overflow-wrap:anywhere}
