@@ -27,7 +27,10 @@ def local(route):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
+    # Use the same rasterizer for both reads. Chromium can change canvas
+    # backends on readback, producing pixel differences across an idle scene.
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),
+                                args=["--disable-accelerated-2d-canvas"])
     page = browser.new_page(viewport={"width": 1280, "height": 720})
     page.on("pageerror", lambda e: errors.append(e.stack))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
