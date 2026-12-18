@@ -1,7 +1,8 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { filmCues } from '../hq/captions.mjs'
-import { metrics } from '../world/client/highlights.js'
+import { build } from 'esbuild'
+import { resolve } from 'node:path'
 
 if (!process.argv.includes('--film')) throw Error('Build the full tour with node scripts/tour.mjs --film')
 await import('./showroom.mjs')
@@ -9,7 +10,6 @@ const folder = 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'
 await mkdir(folder, { recursive: true })
 const assets = {
-  'Overnight.html': 'screens/Claw-World.html',
   'Overnight.mp4': 'world/client/living-hq.mp4',
   'Overnight.srt': 'docs/tour/long.srt',
   'Press-Rewind.mp4': 'docs/tour/room-by-room.mp4',
@@ -23,8 +23,27 @@ const assets = {
 for (const [file, source] of Object.entries(assets)) await copyFile(source, prefix + file)
 
 const read = path => readFile(path, 'utf8')
+// Only the complete tour ships with a sibling home page.
+const standalone = await read('screens/Claw-World.html')
+const tour = standalone.replace('<html data-demo data-offline ', '<html data-demo data-offline data-tour ')
+if (tour === standalone) throw Error('Missing tour entry point')
+await writeFile(prefix + 'Overnight.html', tour)
 let page = await read('docs/tour/start.html')
-page = page.replace('TOUR_METRICS', () => JSON.stringify(metrics))
+// Reuse the street renderer and the visitor rules, without loading the owner profile.
+const { outputFiles } = await build({
+  entryPoints: ['docs/tour/visitor.js'], bundle: true, minify: true, write: false,
+  plugins: [{
+    name: 'drawing-only',
+    setup(b) {
+      b.onResolve({ filter: /^\.\/(sim|sky|geo)\.js$/ }, args => ({
+        path: resolve(args.resolveDir, args.path), sideEffects: false,
+      }))
+    },
+  }],
+})
+const visitor = outputFiles[0].text
+if (/<\/script|localStorage|sessionStorage|fetch\(/i.test(visitor)) throw Error('Unexpected visitor dependency')
+page = page.replace('TOUR_VISITOR', () => visitor)
 const short = await filmCues('short'), long = await filmCues('long')
 page = page.replace('TOUR_CAPTIONS', () => short).replace('LONG_CAPTIONS', () => long)
 const mark = await read('hq/loft/mark.svg')

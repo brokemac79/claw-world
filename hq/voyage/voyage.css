@@ -7,7 +7,7 @@
   color: #fff4df;
   white-space: nowrap;
 }
-.arrival .voyage-link::after {
+.arrival .voyage-link[aria-expanded]::after {
   content: '';
   width: 7px;
   height: 7px;
@@ -16,6 +16,41 @@
   transform: rotate(45deg) translateY(-2px);
 }
 .arrival .voyage-link:hover { color: var(--mint) }
+.arrival .voyage-link[aria-expanded=true]::after { transform: rotate(225deg) translate(-2px,-1px) }
+.tour-start { color: #8feacf; font: 700 14px DM; padding: 10px 4px; white-space: nowrap; text-decoration: none }
+.tour-start:hover { text-decoration: underline; text-underline-offset: 4px }
+#world-links:not(:popover-open) { display: none }
+#world-links {
+  display: block;
+  position: fixed;
+  inset: 61px auto auto clamp(10px, 3vw, 60px);
+  padding: 7px;
+  margin: 0;
+  width: min(248px, 92vw);
+  max-height: calc(100dvh - 75px);
+  background: #0c1b2bf9;
+  border: 1px solid #43576c;
+  color: #fff5e7;
+  border-radius: 15px;
+  box-shadow: 0 18px 48px #000a;
+}
+#world-links > * {
+  display: block; text-align: left; width: 100%; border: 0;
+  padding: 12px 14px; border-radius: 9px; background: transparent;
+  font: 650 15px DM; color: inherit;
+}
+#world-links .tour-start { color: #8feacf }
+#world-links > :is(:hover,:focus-visible) { background: #20384a; outline-offset: -2px }
+@media(max-width: 1240px) { .arrival > .tour-start ~ #address { display: none } }
+@media(max-width: 950px) { .arrival > .tour-start { display: none } }
+@media(max-width: 860px) {
+  #world-links { top: 50px }
+  .vw-bar .tour-start { font-size: 12px }
+}
+@media(max-width: 460px) {
+  .vw-bar:has(.tour-start) .vw-badge { display: none }
+  .vw-bar .tour-start { margin-right: auto }
+}
 .voyage {
   --ink: #040910;
   --warm: #ff8765;
@@ -353,7 +388,7 @@
 .tk-missing { color: #a03719 }
 .tk-added, .tk-proof .tk-ok { color: #07624a }
 .tk-missing small { font: 700 11px DM; color: #9d3617; margin-left: 9px; text-transform: uppercase }
-.tk-proof span { color: #69492c }
+.tk-proof span { color: #69492c; white-space: nowrap }
 .tk-proof b { margin-left: 4px; color: #9b311a; font-size: 13px }
 .tk-hashes {
   display: block;

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' file: data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
-<title>Claw World · Your OpenClaw at work</title>
+<title>Claw World · Start Here</title>
 <style>
 @font-face{font-family:DM;src:url(data:font/woff2;base64,DMFONT)}
 @font-face{font-family:Space;src:url(data:font/woff2;base64,SPFONT)}
@@ -103,7 +103,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:920px){.report{grid-template-columns:1fr;gap:20px;margin-bottom:32px}}
 @media(max-width:570px){.nav{gap:14px}.nav .top{font-size:13px}.docket{padding:18px}.docket .row{font-size:14px}.docket code{font-size:13px}}
 @media(max-width:570px){.nav a:first-child{display:none}}
-@media(max-width:370px){.nav a:last-child{display:none}}
+@media(max-width:400px){.nav a:nth-child(2){display:none}}
 .world{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;padding:46px var(--gutter);align-items:start;border-top:1px solid var(--line)}
 .world h2{margin:12px 0}
 .world p{color:var(--muted);font-size:16px;max-width:40em}
@@ -119,13 +119,43 @@ body:has(dialog[open]){overflow:hidden}
 .postcard h3{font-size:clamp(27px,2.7vw,44px)}
 .postcard .row{border-bottom:1px solid #486073;margin:0;padding:10px 0;gap:4px}
 .postcard b{color:var(--mint)}
-#signal[data-state=late]{color:var(--gold)}
 #signal:before{content:'';display:inline-block;background:currentColor;box-shadow:0 0 14px currentColor;width:9px;height:9px;border-radius:50%;margin-right:10px}
 #totals{margin-top:20px}
 #totals p{font-size:15px}
 .scrub{display:block;margin-top:20px;color:var(--muted)}
 .scrub input{margin:10px 0;width:100%}
 @media(max-width:920px){.world{grid-template-columns:minmax(0,1fr);gap:21px;padding-block:32px}}
+.nav a:last-child{color:var(--ink);background:var(--mint);border-radius:9px;padding:10px 13px;white-space:nowrap}
+.nav a:last-child:hover{background:#bcffe9;text-decoration:none}
+.world .picks{margin-bottom:6px}
+.world b,.owner b{color:var(--txt)}
+.world .fine,#timing{font-size:14px}
+.world select{max-width:158px}
+.presets{display:flex;gap:6px 20px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.presets .cta{font-size:14px;min-height:40px;color:var(--mint);padding:7px 13px}
+.presets .cta:hover{color:var(--ink)}
+.presets button:disabled{color:var(--muted);cursor:default}
+#sharing label{font-size:14px;min-height:31px}
+#sharing label b{display:none}
+#sharing label:has(:checked){color:var(--mint)}
+#sharing label:has(:checked) b{display:inline;font-size:13px;background:#284756;border-radius:6px;padding:3px 6px}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) 39%;align-items:center}
+.lobby h3{margin:12px 0}
+#house{width:100%;max-width:210px;justify-self:end;margin-top:-8%}
+#signal{display:block;color:var(--mint);margin-top:5px}
+#signal[data-state=offline]{color:var(--gold)}
+#effects{font-weight:700;color:var(--gold)}
+#totals{margin-top:14px;padding-top:14px;border-top:1px solid #486073}
+#totals .row{padding:7px 0;font-size:15px;flex-wrap:nowrap}
+#totals .row b{color:var(--mint)}
+#visitor{scroll-margin-top:16px}
+#jump{display:none}
+.message{padding:clamp(16px,2vw,28px);background:var(--ink);border:1px solid #345064;border-radius:14px}
+#prompt{margin:14px 0 20px}
+.owner summary{cursor:pointer;color:var(--mint);font-weight:700;padding:14px 0}
+.owner details p{margin:0 0 10px;font-size:14px}
+@media(max-width:920px){#jump{display:inline-block;margin-top:12px}.postcard{padding:20px}.world .picks label{font-size:15px}}
+@media(max-width:570px){.nav a:last-child{padding:9px}.presets{gap:6px 12px;font-size:14px}.lobby .kicker{font-size:10px}.lobby h3{font-size:23px}#signal{font-size:14px}.postcard{padding:14px}#status{display:block;margin:10px 0 0}.lobby{grid-template-columns:minmax(0,1fr) 42%}}
 .intro .festival{display:inline-block;margin-top:19px;color:var(--mint);font-weight:700}
 @media(max-width:570px){
  .hero{display:flex;flex-direction:column;align-items:stretch}
@@ -143,13 +173,13 @@ body:has(dialog[open]){overflow:hidden}
  .intro .festival{font-size:13px}
 }
 </style>
-<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#ant">Agent test ↓</a><a class="top" href="#world">Heartbeat ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
+<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#ant">Delivery demo ↓</a><a class="top" href="#world">Heartbeat ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
 <main>
 <section class="hero">
 <div class="intro">
-<div class="kicker">Fictional demo &nbsp; / &nbsp; London</div>
+<div class="kicker">Start Here &nbsp; / &nbsp; Offline tour</div>
 <h1>See your <span>OpenClaw</span> at work.</h1>
-<p>Four rooms light up when one release fails. Step inside this 17-room London demo to find out why. In World, you choose your own city.</p>
+<p>One failed job lights up four rooms. Find the cause, then check whether the right team got the file. Try the demo or build your own private HQ.</p>
 <div class="actions"><a class="cta main" href="Claw-World-Overnight.html">Enter demo HQ →</a><button class="cta" id="play">▶ &nbsp; Watch 48s</button></div>
 <a class="top festival" href="Claw-World-Overnight.html#neighbours">Visit the festival &amp; leave a postcard →</a>
 </div>
@@ -161,7 +191,7 @@ body:has(dialog[open]){overflow:hidden}
 <a class="stop" href="Claw-World-Overnight.html#example"><div class="kicker ticket">01 &nbsp; Rewind</div><div class="pic"><img src="Claw-World-Recent.png" alt="Rewind on the building"></div>
 <h3>Find the failed run ↗</h3><p>Press <b>Play</b> to see two successful runs and a failure. Choose <b>Visit room</b>, then <b>Activity</b> and <b>See why</b>.</p></a>
 <a class="stop" href="Claw-World-Overnight.html#tokyo"><div class="kicker ticket">02 &nbsp; Delivery</div><div class="pic"><img src="Claw-World-Tokyo.png" alt="Recorded delivery evidence in Tokyo"></div>
-<h3>Why was Tokyo empty? ↗</h3><p>The job passed, but the file went to London. Follow three recorded checks to see how Claw World spots a missed delivery.</p></a>
+<h3>Did the file arrive? ↗</h3><p>The London team sends an update to the Tokyo team. See why a successful job can still leave the right inbox empty.</p></a>
 <a class="stop" href="Claw-World-Overnight.html#design"><div class="kicker ticket">03 &nbsp; The architect</div><div class="pic"><img src="Claw-World-London-Plan.png" alt="A proposed building before any links have been accepted"></div>
 <h3>Walk inside a draft ↗</h3><p>Try <b>London · 17 rooms</b> and choose <b>Walk inside</b>. Look around before you decide which schedules belong where.</p></a>
 <a class="stop" href="Claw-World-Overnight.html#gift/home/Honey/Reading%20bench/Ant"><div class="kicker ticket">04 &nbsp; The gift shop</div><div class="pic"><img class="globe" src="Claw-World-Winter-Cabin.png" alt="A fireside reading room in a snow globe"></div>
@@ -169,45 +199,59 @@ body:has(dialog[open]){overflow:hidden}
 </div>
 </section>
 <section class="report" id="ant">
-<div><div class="kicker">OpenClaw in action &nbsp; / &nbsp; Local rehearsal</div>
-<h2>Can an agent fix it?</h2>
-<p>The demo deliberately sends a fixed file to the wrong office. We wanted to know if a real agent would catch that mistake.</p>
-<p>We gave our OpenClaw, Ant, a fresh copy of the broken project. It restored the missing rollback line and chose Tokyo on the first try. It read back the file from the inbox. All 53 bytes matched.</p>
-<p>The times are fictional. Ant worked on real files in a disposable project. Tokyo was a folder on the same machine.</p>
+<div><div class="kicker">Fictional delivery &nbsp; / &nbsp; Local files</div>
+<h2>A job can pass and still miss its target</h2>
+<p>Imagine sending release notes to a colleague. Your automation says “success” but saves the file to your own folder. How would you know?</p>
+<p>In this example, <b>London sends the file</b> and <b>Tokyo should receive it</b>. They’re fictional teams with two folders on one computer. You can pick your own HQ city separately in World.</p>
+<p>In a separate test, our OpenClaw agent Ant restored the missing instructions, chose the right folder on its first try and checked all 53 bytes in the inbox.</p>
 <a class="top" href="Claw-World-Overnight.html#rescue">Try the case with your OpenClaw →</a></div>
 <div class="docket">
-<div class="kicker">Tokyo inbox &nbsp; / &nbsp; 08:13 UTC</div>
-<div class="row"><b>Replay · London desk</b><b class="miss">No receipt</b></div>
-<div class="row"><b>Ant · Tokyo desk</b><b class="hit">Received</b></div>
-<div class="row"><b>Both files</b><b>Same contents</b></div>
+<div class="kicker">Recorded example &nbsp; / &nbsp; Fictional times</div>
+<div class="row"><b>07:49 · Job blocked</b><b class="miss">Missing undo instructions</b></div>
+<div class="row"><b>08:13 · Job passed</b><b class="miss">Wrong folder</b></div>
+<div class="row"><b>08:14 · Job passed</b><b class="hit">Right file in Tokyo’s inbox</b></div>
+<a class="cta" href="Claw-World-Overnight.html#tokyo">Replay delivery →</a>
 <button class="cta" id="verify" aria-expanded="false" aria-controls="sample">Check the file in this browser</button>
 <div id="verified" role="status"></div>
 <div hidden id="sample"><pre id="file"></pre><p id="explain"></p></div>
 </div>
 </section>
 <section class="world" id="world">
-<div><div class="kicker">World &nbsp; / &nbsp; Offline preview</div>
+<div><div class="kicker">Heartbeat simulator &nbsp; / &nbsp; Offline only</div>
 <h2>What can neighbours see?</h2>
-<p>Choose a virtual city and a heartbeat interval. Successful runs bring delivery vans and merged PRs light up the roof. These examples stay on this page. Nothing is shared.</p>
+<p>A heartbeat tells your neighbours your HQ is still active. Change the sample below to see what a visitor would see. <b>Nothing is saved or sent.</b> All counts are fictional.</p>
 <div class="picks">
-<label>City <select id="city"><option>London</option><option>Tokyo</option><option>Paris</option><option>New York</option><option>Sydney</option></select></label>
-<label>Check in every <input type="number" id="hours" value="24" min="1" max="72" required> h</label></div>
+<label>City <select id="city" autocomplete="off"></select></label>
+<label>Check in every <input type="number" id="hours" autocomplete="off" value="24" min="1" max="72" required aria-describedby="timing"> h</label></div>
+<p id="timing" role="status"></p>
+<div class="presets"><button class="cta" id="active">Try a busy day</button><button class="top" id="minimal">Reset to presence only</button></div>
+<p>Pick the totals visitors can see. Successful runs bring a van. Merged pull requests light up the roof.</p>
 <div id="sharing"></div>
-<p>GitHub counts work authored by the selected public account. OpenClaw is a subset. Other people can close issues or merge PRs.</p>
-<button class="top" id="minimal">Reset to presence only</button></div>
-<div><div class="postcard" aria-live="polite">
-<div class="kicker">Visitor view &nbsp; / &nbsp; Sample lobby</div>
+<p class="fine">OpenClaw counts are part of GitHub totals. Both count work by the selected public author, even when someone else closes or merges it.</p>
+<a class="top" id="jump" href="#visitor"></a>
+</div>
+<div id="visitor">
+<div class="postcard" aria-live="polite">
+<div class="lobby"><div><div class="kicker">Visitor view &nbsp; / &nbsp; Sample</div>
 <h3>Lantern House</h3>
-<div class="row"><span id="town">London</span><b id="signal"></b></div>
-<div id="totals"></div></div>
-<label class="scrub">Time since last check-in &nbsp; <b id="elapsed"></b><input type="range" min="0" max="96" step="1" value="0" id="age"></label>
-<p id="next"></p></div>
+<div id="town"></div><b id="signal"></b></div>
+<canvas width="528" height="580" id="house" aria-hidden="true"></canvas></div>
+<div id="effects"></div><div id="totals"></div></div>
+<label class="scrub">Time since last check-in &nbsp; <b id="elapsed"></b><input type="range" min="0" max="96" step="0.25" value="0" id="age" autocomplete="off"></label>
+<p id="next"></p>
+<div class="presets"><button class="top" id="late">Miss a check-in</button><button class="top" id="now">Check in now</button></div>
+<p class="fine">To share for real, pair a listing in World and open <b>My HQ → Heartbeat &amp; sharing</b>. Private HQ setup leaves sharing off.</p>
+</div>
 </section>
-<section class="owner" id="owner"><div><div class="kicker">Private HQ &nbsp; / &nbsp; Optional</div><h2>Move your OpenClaw in</h2>
-<p>Use a trusted single-user computer with repo access, Node 24+, npm and a working OpenClaw CLI. The local server reads health, schedules, recent runs, session metadata and host readings. Other processes on this computer can reach it.</p>
-<p style="margin-top:14px">Prefer to explore first? <a href="Claw-World-Overnight.html#rounds">Take the fictional morning tour</a>.</p></div>
-<div><p id="prompt">Set up https://github.com/brokemac79/claw-world from main. Follow AGENTS.md, verify my private HQ, then send me the building link and tell me what needs attention. Keep it local. No publishing, job changes or retries.</p>
-<button id="copy" class="cta">Copy setup request</button><span id="status" role="status"></span></div></section>
+<section class="owner" id="owner"><div><div class="kicker">Private HQ &nbsp; / &nbsp; On your computer</div><h2>One message builds your HQ</h2>
+<p>Paste this into a private chat with your OpenClaw. It chooses rooms for your agents and schedules, builds the layout and checks the result. You get a link, the reasons for its choices and anything that needs attention.</p>
+<details><summary>What does my agent need?</summary>
+<p>Use a trusted single-user computer with Node 24+, npm, OpenClaw and access to this repository or the source ZIP. An existing GitHub sign-in works if the account can read this private repo. Never paste a token into chat.</p>
+<p>HQ reads health, schedules, recent runs, session metadata, host readings and available GitHub activity. Other processes on the same computer can reach HQ. Nothing is published and no jobs are changed.</p></details>
+</div>
+<div class="message"><div class="kicker">Send to OpenClaw</div>
+<p id="prompt">Build my private HQ from https://github.com/brokemac79/claw-world using my OpenClaw setup and existing GitHub access. Choose and apply the rooms, verify it and send me the link. Keep it local.</p>
+<button id="copy" class="cta main">Copy prompt</button><span id="status" role="status"></span></div></section>
 </main>
 <footer><span>Claw World &nbsp;·&nbsp; Offline edition &nbsp;·&nbsp; Fictional activity</span><a id="long-film" href="Claw-World-Overnight.mp4">▶ &nbsp; A Night in the City &nbsp;·&nbsp; 1:36</a></footer>
 <dialog aria-labelledby="short-title"><div class="row"><b id="short-title">Room by room &nbsp;·&nbsp; 0:48</b><button id="close" autofocus>Close &nbsp;×</button></div>
@@ -224,45 +268,6 @@ body:has(dialog[open]){overflow:hidden}
 const get=id=>document.getElementById(id),dialog=document.querySelector('dialog'),video=document.querySelector('video')
 const shortCues=TOUR_CAPTIONS,longCues=LONG_CAPTIONS
 let captions=shortCues
-const metrics=TOUR_METRICS
-const choices=Object.values(metrics).map(([name,n])=>{
-  const label=document.createElement('label'),box=document.createElement('input')
-  box.type='checkbox'
-  label.append(box,name)
-  get('sharing').append(label)
-  return {box,name,n}
-})
-function preview(){
-  const age=Number(get('age').value),hours=get('hours'),valid=hours.validity.valid
-  const due=valid&&age>=hours.valueAsNumber+.25
-  get('elapsed').textContent=age?age+'h':'Now'
-  get('town').textContent=get('city').value
-  get('signal').dataset.state=due?'late':''
-  get('signal').textContent=!valid?'Choose 1–72 hours':!age?'Checked in':due?'Check-in overdue':'Within check-in window'
-  const totals=get('totals')
-  totals.replaceChildren()
-  const line=document.createElement('p')
-  totals.append(line)
-  const picked=choices.filter(c=>c.box.checked)
-  line.textContent=!valid?'':!picked.length?'Presence only · no activity counts':due||age>=24?'Counts hidden until the next check-in.':'24 hours before check-in · sample totals'
-  get('next').textContent=valid?'A check-in is overdue after '+hours.valueAsNumber+'h plus 15 minutes. Totals disappear after 24 hours or a missed check-in, whichever comes first.':'Choose a whole number of hours from 1 to 72.'
-  if(!valid||due||age>=24)return
-  for(const {name,n} of picked){
-    const row=document.createElement('div'),num=document.createElement('b')
-    row.className='row';num.textContent=n;row.append(name,num);totals.append(row)
-  }
-  const symbols=[]
-  if(picked.some(c=>c.name===metrics.completed[0]))symbols.push('Delivery van')
-  if(picked.some(c=>c.name===metrics.merges[0]||c.name===metrics.ocMerges[0]))symbols.push('Rooftop fireworks')
-  if(symbols.length){
-    const effect=document.createElement('p')
-    effect.textContent=symbols.join('  ·  ')
-    totals.append(effect)
-  }
-}
-get('world').addEventListener('input',preview)
-get('minimal').onclick=()=>{for(const c of choices)c.box.checked=false;preview()}
-preview()
 function caption(){
   const cue=captions.find(item=>video.currentTime<item.end)
   get('caption').textContent=cue?.text||captions.at(-1).text
@@ -341,4 +346,5 @@ get('verify').onclick=async()=>{
   key.disabled=false
 }
 </script>
+<script>TOUR_VISITOR</script>
 </html>

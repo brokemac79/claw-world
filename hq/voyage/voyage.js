@@ -51,7 +51,7 @@ const frame = `
       <div class="vw-sentence" aria-live="polite"></div>
       <button class="vw-fly vw-hot"></button>
       <button class="vw-plan">Plan with OpenClaw</button>
-      <button class="vw-trace">Why did Tokyo miss the file? →</button>
+      <button class="vw-trace">Did the file arrive? →</button>
     </div>
     <div class="vw-tokyo" hidden></div>
     <div class="vw-street" hidden>
@@ -95,6 +95,8 @@ export function createVoyage(trigger, receiptPanel = null) {
   ui.innerHTML = frame
   document.body.append(ui)
   const find = s => ui.querySelector(s)
+  const homeLink = document.querySelector('.arrival > .tour-start')
+  if (homeLink) find('.vw-up').after(homeLink.cloneNode(true))
   const canvas = find('canvas')
   const c = canvas.getContext('2d', { alpha: false })
   const globe = routeMap(c)

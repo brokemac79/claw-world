@@ -230,7 +230,7 @@ function parcelVan(c,x,y,day){
  }
  c.restore()
 }
-function delivery(c,p,t,still,day,{side,stop}){
+export function delivery(c,p,t,still,day,{side,stop}){
  // Constant i + 1/2 (mirrored: j + 1/2). Fade at the intersection
  // instead of crossing into the canal on the last row.
  c.scale(side,1)
@@ -291,7 +291,7 @@ function crane(c,height,t){
 }
 
 // Three launches, not the looping full-screen party. Leave the nameplate clear.
-function milestone(c,height,t,still){
+export function milestone(c,height,t,still){
  if(!still&&t>=8)return
  c.save();c.translate(-19,-height-24)
  if(still){

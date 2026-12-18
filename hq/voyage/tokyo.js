@@ -28,9 +28,9 @@ export async function verifyTrace(rows, digest = globalThis.crypto?.subtle) {
 export const request = 'From https://github.com/brokemac79/claw-world on main, follow RESCUE.md for the fictional Tokyo release. Show me Engineering before the repair. Why didn’t the 07:49 release get there? Fix only the disposable project. Check the build and local receipt separately, show me what changed and keep the original failure in history. No real jobs, private data, deployment or external delivery.'
 const times = trace.map(r => new Date(r.at).toISOString().slice(11, 16))
 const chapters = [
-  ['Why is the file missing?', 'London owes Tokyo an update. Engineering blocked the release because the file left out how to undo the change.', 'See the first fix →'],
-  ['It passed. Did it arrive?', 'The fixed file went to London. Claw World checks the Tokyo inbox separately. It’s still empty.', 'See the corrected delivery →'],
-  ['Tokyo got the file', 'The copy in Tokyo matches the file London approved. Now we know the job finished and the right team got the update.', 'Explore Tokyo →'],
+  ['Did the file arrive?', 'In this demo, London sends a file to the Tokyo team. Engineering blocks it. The file doesn’t say how to undo the update.', 'See the first fix →'],
+  ['Passed, but sent to the wrong team', 'The job succeeded. It put the file in London’s own folder. Checking the Tokyo inbox reveals the mistake.', 'See the second fix →'],
+  ['Delivery confirmed', 'This time the Tokyo team got the exact file London approved. Both jobs passed. Only this one delivered.', 'Explore Tokyo →'],
 ]
 
 const ticket = `
@@ -43,9 +43,9 @@ const ticket = `
       <h2></h2><p class="tk-story"></p>
     </div>
     <div class="tk-paper">
-      <div class="tk-bill"><span>Release file</span><strong></strong></div>
+      <div class="tk-bill"><span>Destination</span><strong></strong></div>
       <div class="tk-lines"></div>
-      <div class="tk-proof"><span>Build <b></b></span><span>Tokyo <b></b></span></div>
+      <div class="tk-proof"><span>Job <b></b></span><span>Tokyo inbox <b></b></span></div>
     </div>
     <button class="tk-hashes"></button>
     <button class="tk-review" hidden>Review the note for reception →</button>
@@ -60,8 +60,8 @@ const ticket = `
     <button class="tk-back">‹ Back to replay</button>
   </div>
   <div class="tk-agent" hidden>
-    <h2>Can your agent get it to Tokyo?</h2>
-    <p>The 07:49 release failed in London. Use this request to start a fresh case in your own OpenClaw.</p>
+    <h2>Can your agent fix delivery?</h2>
+    <p>The London team needs to get a file to the Tokyo team. Both inboxes are local folders. Give OpenClaw a fresh practice copy.</p>
     <div class="tk-request" tabindex="0"></div>
     <button class="vw-hot tk-copy">Copy request for OpenClaw</button>
     <p class="vw-note" role="status"></p>
@@ -121,12 +121,12 @@ export function makeTokyo(root, { frame, visit, explain }) {
     const desk = name === 'desk'
     explain(asking, desk)
     find('.tk-over').textContent = desk ? 'Second opinion' :
-      asking ? 'Start a fresh case' : 'Delivery demo　·　' + (current + 1) + ' of 3'
+      asking ? 'Start a fresh case' : 'Fictional replay · ' + (current + 1) + ' of 3'
     find('.tk-tabs').hidden = asking || desk
     find('.tk-note').hidden = asking || desk
     find('.tk-note').textContent = current === 2
-      ? 'Recorded locally · No external delivery · HQ stays at 08:12 UTC'
-      : 'Recorded checks · 13 Dec 2026 UTC · No external delivery'
+      ? 'Local folders · Demo HQ stays at 08:12 UTC'
+      : 'Fictional teams · Two local folders · Times in UTC'
     find('.tk-agent .tk-back').textContent = directRequest ? 'Watch the recorded repair →' : '‹ Back to replay'
     for (const id of sections) find('.tk-' + id).hidden = name !== id
     message.textContent = asking ? needs : ''
@@ -177,7 +177,7 @@ export function makeTokyo(root, { frame, visit, explain }) {
     })
     find('.tk-main h2').textContent = title
     find('.tk-story').textContent = body
-    find('.tk-bill strong').textContent = (row.desk === 'TYO' ? 'Tokyo' : 'London') + ' · ' + row.desk
+    find('.tk-bill strong').textContent = row.desk === 'TYO' ? 'Tokyo team' : 'London team'
     const expected = trace[2].file.trimEnd().split('\n')
     const actual = row.file.trimEnd().split('\n')
     find('.tk-lines').replaceChildren(...expected.map((line, i) => {

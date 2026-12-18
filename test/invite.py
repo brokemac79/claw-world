@@ -49,7 +49,7 @@ def check(browser, url):
             copies.push(value)
         }}})""")
     page.goto(url + '#my-hq')
-    modal = page.get_by_role('dialog', name='Your first morning in HQ')
+    modal = page.get_by_role('dialog', name='Build my private HQ')
     close = modal.get_by_role('button', name='Close setup preview')
     copy = modal.locator('.ki-copy')
     current = modal.locator('.ki-request')

@@ -777,7 +777,7 @@ function paintActivity(r) {
       const action = button(signal, 'Rescue with OpenClaw →', () => {
         action.dispatchEvent(new Event('rehearse', { bubbles: true }))
       }, 'rehearse')
-      add(signal, 'small', 'Demo at 08:12 UTC. Try the repair on a practice copy.')
+      add(signal, 'small', 'Demo · Did London’s file reach the Tokyo team?')
     }
     const failed = items.filter(item => item.current).length
     const waiting = d.events.filter(e => e.state === 'pending').length
@@ -1510,13 +1510,13 @@ function findHere() {
     () => compare.recent(), 'today schedule rewind daytime history'])
   const world = root.querySelector('.voyage-link')
   if (world) actions.push(demo
-    ? ['Explore Claw World', 'Visit a city or a neighbour', '◎', () => world.click(), 'map atlas globe']
+    ? ['Explore Claw World', 'Visit a city or a neighbour', '◎', () => world.dispatchEvent(new Event('atlas')), 'map atlas globe']
     : ['Handover clock', 'Compare working hours across cities', '◎', () => world.click(), 'world map time zones'])
   if (demo && world) actions.push(['Festival postcard', 'Visit the street and leave a greeting', '✉',
     () => world.dispatchEvent(new Event('festival')), 'neighbour neighbor visit send greetings fireworks crane'])
   const film = root.querySelector('.film-key'), rescue = root.querySelector('.tokyo-key')
   if (film) actions.push(['Watch the film', 'A Night in the City', '▶', () => film.click(), 'video walkthrough'])
-  if (rescue) actions.push(['Tokyo rescue', 'Follow a missing release', '↗', () => rescue.click(), 'exercise OpenClaw'])
+  if (rescue) actions.push(['Tokyo rescue', 'Did the file reach the right team?', '↗', () => rescue.click(), 'exercise OpenClaw'])
   actions.push(
     ['Front desk', 'Review work and edit HQ', '▤', () => { editor(); $('find').focus() }, 'building'],
     ['Postcard studio', 'Give a room as a PNG', '✦', () => giftStudio(), 'snow globe gift'],

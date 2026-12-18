@@ -51,7 +51,8 @@ try:
             if case == 'local':
                 page.goto(url+'#world')
             else:
-                page.get_by_role("button", name="Explore Claw World").click()
+                page.get_by_role("button", name="Claw World menu").click()
+                page.get_by_role("button", name="Explore the atlas").click()
             atlas = page.locator('.voyage')
             expect(atlas).to_be_visible()
             picker = atlas.get_by_label('Destination city')

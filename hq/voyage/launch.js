@@ -7,13 +7,15 @@ const button = document.createElement('button')
 button.type = 'button'
 button.className = 'brand voyage-link'
 button.append(badge.querySelector('img'), 'Claw World')
-button.setAttribute('aria-label', 'Explore Claw World')
-button.title = 'Explore the world and visit a neighbour'
+button.setAttribute('aria-label', 'Claw World menu')
+button.setAttribute('aria-controls', 'world-links')
+button.setAttribute('aria-expanded', 'false')
+button.title = 'Claw World menu'
 badge.replaceWith(button)
 const ticket = document.createElement('button')
 ticket.type = 'button'
 ticket.className = 'tokyo-key'
-ticket.textContent = 'Missing file demo →'
+ticket.textContent = 'Did it arrive? →'
 ticket.title = 'See how a job can pass while the file goes to the wrong team'
 document.getElementById('panorama').append(ticket)
 let journey
@@ -36,7 +38,62 @@ async function explore(replay = false, source = replay ? ticket : button, agent 
     console.error(error)
   }
 }
-button.onclick = () => explore()
+const links = document.createElement('nav')
+links.id = 'world-links'
+links.setAttribute('aria-label', 'Claw World destinations')
+links.popover = 'auto'
+document.body.append(links)
+button.popoverTargetElement = links
+if (document.documentElement.hasAttribute('data-tour')) {
+  const home = document.createElement('a')
+  home.className = 'tour-start'
+  home.href = 'Claw-World-Start-Here.html'
+  home.textContent = 'Start Here'
+  links.append(home)
+  button.after(home.cloneNode(true))
+  // Editor already has a Building control. Give it a direct route to the tour too.
+  const editorHome = document.querySelector('header .brand')
+  editorHome.href = home.href
+  editorHome.onclick = null
+  editorHome.replaceChildren(editorHome.querySelector('img'), 'Start Here')
+}
+function destination(title, go) {
+  const option = document.createElement('button')
+  option.type = 'button'
+  option.textContent = title
+  option.onclick = () => {
+    links.hidePopover()
+    button.focus({ preventScroll: true })
+    go()
+  }
+  links.append(option)
+}
+destination('Explore the atlas', () => explore())
+destination('Festival & postcards', () => explore(false, button, false, 'festival'))
+destination('Check a delivery', () => explore(true, button))
+destination('Set up my HQ', () => invite(button))
+links.addEventListener('beforetoggle', event => {
+  button.setAttribute('aria-expanded', String(event.newState === 'open'))
+})
+links.addEventListener('toggle', () => {
+  if (links.matches(':popover-open')) links.firstElementChild.focus({ preventScroll: true })
+})
+links.onkeydown = event => {
+  // The building also handles Escape and +/- on document.
+  event.stopPropagation()
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    links.hidePopover()
+    button.focus({ preventScroll: true })
+    return
+  }
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    const items = [...links.children]
+    items[(items.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus()
+  }
+}
+button.addEventListener('atlas', () => explore())
 button.addEventListener('festival', () => explore(false, button, false, 'festival'))
 ticket.onclick = () => explore(true)
 // Keep the street clear. Give the viewer a choice at the film instead.

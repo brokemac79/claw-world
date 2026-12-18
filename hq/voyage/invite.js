@@ -3,14 +3,14 @@
 const requests = [
   ['Needs attention', 'What needs my attention now? Include the review link if available.'],
   ['Last night', 'What happened overnight? Include the Night Shift link, time zone and any gaps.'],
-  ['Room plan', 'Suggest rooms for my work. Send the design link for me to review.'],
+  ['Room plan', 'Explain your room choices. Include the design link so I can adjust them.'],
 ]
 export function setupRequest(index) {
   if (!Number.isInteger(index) || !requests[index]) throw Error('Unknown setup request')
   return [
     requests[index][1] + '\n\n',
     'On my trusted single-user host, set up https://github.com/brokemac79/claw-world on main per AGENTS.md. ',
-    'Keep HQ on loopback. Verify a fresh private brief or stop. Share the building link without names or logs. ',
+    'Build the rooms for my OpenClaw using existing GitHub access if available. Keep HQ on loopback. Verify a fresh private brief or stop. Share the building link without names or logs. ',
     'No publishing, job changes or retries.',
   ].join('')
 }
@@ -26,12 +26,12 @@ const panel = `
     <button type="button" aria-label="Close setup preview">Close</button>
   </div>
   <div class="ki-body">
-    <h2 id="ki-title">Your first morning in HQ</h2>
-    <p>London uses sample data. To see your own work, paste this request into a private OpenClaw chat.</p>
-    <div class="ki-title" id="ki-question">What should it show you first?</div>
+    <h2 id="ki-title">Build my private HQ</h2>
+    <p>Paste one request into a private OpenClaw chat. Your agent chooses the rooms, builds your HQ and checks the link.</p>
+    <div class="ki-title" id="ki-question">Include in the reply</div>
     <div class="ki-options" role="group" aria-labelledby="ki-question"></div>
     <div class="ki-request" aria-live="polite" tabindex="0"></div>
-    <p class="ki-consent"><strong>Sending this request</strong> lets your agent install local HQ dependencies and read health, schedules, recent runs, session metadata and host readings. Other processes on that machine can reach HQ.<span hidden> Reading history can update daily totals if archiving is already on.</span></p>
+    <p class="ki-consent"><strong>Sending this request</strong> lets your agent install local HQ dependencies and read health, schedules, recent runs, session metadata, host readings and available GitHub activity. Other processes on that machine can reach HQ.<span hidden> Reading history can update daily totals if archiving is already on.</span></p>
     <button class="ki-copy gold" type="button">Copy request for OpenClaw</button>
     <p class="ki-status" role="status"></p>
   </div>`
