@@ -1,7 +1,7 @@
 import {T,V,pi,group,bake,bulb,glow,sign,shade,box,ink,brass,gold,texture,rand} from './kit.js'
 import {atmosphere,stations} from './life.js'
 import {buildShell} from './props.js'
-import {worker} from './crew.js'
+import {worker,rounds} from './crew.js'
 import {conveyor} from './belt.js'
 import {furnish} from './sets.js'
 import {current,evidence,caption,floor} from './rooms.js'
@@ -19,6 +19,10 @@ export function buildRoom(canvas,onHit,config,shared){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15
  const scene=new T.Scene(), camera=new T.OrthographicCamera(-8,8,5,-5,.1,100)
+ // Scene-local variation also staggers repeated copies of the same design.
+ const variation=scene.id%997
+ const route=delivery?null:rounds(config,variation)
+ let elapsed=0
  const rigid=group(scene)
  const sun=new T.DirectionalLight(0xffdda6,1.23)
  sun.position.set(-4,10,6);sun.castShadow=true;sun.shadow.mapSize.setScalar(shared?384:1536)
@@ -36,7 +40,7 @@ export function buildRoom(canvas,onHit,config,shared){
  const belt=delivery?conveyor(scene,rigid):null
  config.decorate?.(rigid,config)
  let data=config.workshop?{}:evidence(config,null,true),event=null
- const ambience=atmosphere(scene,config,shared)
+ const ambience=atmosphere(scene,config)
  bake(rigid)
  // Reuse one lighting shader across all miniatures rather than compiling
  // permutations for each room during the first overview render.
@@ -72,6 +76,7 @@ export function buildRoom(canvas,onHit,config,shared){
   }
   crew=group(scene);theme=name
   runner=worker(crew,name,0,config.i);clerk=worker(crew,name,1,config.i)
+  runner.root.name='runner'
   clerk.root.position.set(...config.seat);clerk.root.rotation.y=config.i===7?.144:.424;clerk.root.scale.setScalar(.84)
   runner.root.scale.setScalar(shared?1.182:1.06)
   crew.operators=[]
@@ -82,7 +87,7 @@ export function buildRoom(canvas,onHit,config,shared){
    extra.root.scale.setScalar(.82)
    crew.operators.push(extra)
   }
-  if(config.id==="agents")crew.desks=stations(crew,clerk,runner,shared)
+  if(config.id==="agents")crew.desks=stations(crew,clerk)
   cast.set(name,[crew,runner,clerk])
  }
  function size(){
@@ -208,29 +213,53 @@ export function buildRoom(canvas,onHit,config,shared){
   pose=pose.map((n,i)=>{const d=goal[i]-n;if(Math.abs(d)<.00012)return goal[i];moving=true;return n+d*f})
 
   const t=reduce.matches?0:ms/1000,p=reduce.matches?10:(ms-started)/1000
-  const carry=['delivered','unknown','not-delivered'].includes(mode)
-  const out=carry?smooth((p-.71)/1.61):0,back=carry?smooth((p-3.57)/1.68):0,u=out-back
-  const release=smooth((p-2.34)/.55),turn=carry?smooth((p-3.12)/.67)-smooth((p-4.96)/.6):0
-  if(delivery&&view==='mail')goal[3]=-2.06+u*1.42
+  const carry=delivery&&['delivered','unknown','not-delivered'].includes(mode)
+  const out=carry?smooth((p-.65)/1.67):0,back=carry?smooth((p-3.78)/1.46):0,u=out-back
+  const release=smooth((p-2.34)/.55)
+  if(view==='mail')goal[3]=delivery?-2.06+u:runner.root.position.x
   if(!districtLens)lens(crop)
   dust.position.set(Math.cos(.29*t)*.35,Math.sin(.48*t)*.124,Math.sin(.33*t)*.36)
-  const playing=carry&&p<5.6
+  const playing=carry&&p<5.98
   const wave=playing||reduce.matches?0:Math.sin(pi*clamp((ms-waveAt)/1890))
-  const stretch=playing?0:Math.sin(pi*clamp((t%16-11)/3))
-  const lean=playing?0:Math.sin(pi*clamp((t%12-5)/3))
+  const still=reduce.matches||!!data.postcard
+  const dt=still||prev<0?0:clamp((ms-prev)/1000,0,.275)
+  // Use the existing frame loop. Don't jump across the room on tab resume or
+  // on entering quiet view. The evidence clock and timed replay stay separate.
+  elapsed+=Math.min(.14,dt)*(canvas.closest('.still,.quiet')?.42:1)
+  const local=still?0:elapsed+variation*.71
+  const work=typing||p<(delivery?2.58:5.6)
   if(delivery){
-  runner.root.position.set(-2.827+1.62*u,0,1.39-.327*u+.21*Math.sin(pi*back))
-  runner.root.rotation.y=.50+.98*smooth(out*2)-.98*back-2.71*turn+Math.sin(t*.77)*.085-.29*wave
-  runner.pose(t,Math.sin(u*pi),carry?smooth(p/.4)*(1-release):0,0,lean*.72-.24*wave,wave+.27*stretch)
-  clerk.pose(t,0,0,typing||p<2.58?1:0,-.49*stretch)
-  const progress=p<2.89?-1:smooth((p-2.89)/2.72)
-  belt(mode,t,progress,progress>=0&&progress<1&&carry,runner.grip,release,smooth(p/.44))
+   // Keep the release aligned with the belt. Approach, deposit, turn on
+   // planted feet, then take the longer outside arc back to the counter.
+   const pivot=carry?smooth((p-2.89)/.89):0
+   const home=carry?smooth((p-5.24)/.74):0
+   const walk=smooth(u*8)*smooth((1-u)*8)
+   const turn=carry?smooth(p/.65):0
+   const returning=back>0
+   const arc=.17*u*(1-u)*4
+   const launch=.5+1.83*turn
+   const face=returning?-.81-1.08*back+2.39*home:launch-1.08*out-2.06*pivot
+   const turning=Math.sin(pi*turn)+Math.sin(pi*pivot)+Math.sin(pi*home)
+   const gesture=still||playing?0:smooth((p-5.98)/.6)*Math.max(0,Math.sin(local*1.16))
+   runner.root.position.set(-2.827+1.06*u,config.wall?.025:.008,1.39-.327*u+(returning?arc:-arc))
+   runner.root.rotation.y=face-.26*wave
+   const stride=walk?1.17*(out+back):.71*turn+.8*pivot+.93*home
+   const direction=walk?0:p<2.89||p>5.24?1:-1
+   runner.pose(local,{wave,walk:walk+turning,carry:carry?smooth(p/.4)*(1-release):0,
+    look:.23*gesture,distance:stride,turn:direction,action:'sort',amount:gesture})
+   const progress=p<2.89?-1:smooth((p-2.89)/2.72)
+   belt(mode,t,progress,progress>=0&&progress<1&&carry,runner.grip,release,smooth(p/.44))
   }else{
-   set({data,t,p,dt:reduce.matches?0:clamp((ms-prev)/1000,0,.275),runner,clerk,wave,lean,stretch,event})
+   route(runner,local,wave,still)
+   set({data,t,p,dt,event})
   }
-  const dt=reduce.matches?0:clamp((ms-prev)/1000,0,.275)
-  crew.desks?.(data,t,dt)
-  ambience(data,t,runner,typing||p<5.6)
+  // Separate eyelines and small rests, even for two desks in one window.
+  if(crew.desks)crew.desks(data,local,dt)
+  else{
+   const glance=still?0:Math.max(0,Math.sin(local*.83+config.i))**3
+   clerk.pose(local*.91,{work:work?1-.65*glance:0,look:.4*glance,action:'nod',amount:glance*.7})
+  }
+  ambience(data,t)
   sun.intensity=1.23+(data.sun||0)*.63
   moon.intensity=2.15-(data.sun||0)*.77
   // Only the overview reuses shadow maps. The actual scene moves every frame.

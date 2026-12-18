@@ -1,5 +1,5 @@
-import {T,box,group,light,gold,teal,cyl,ink,ring,glow,oval,sign,bar,cream,brass} from './kit.js'
-import {readout,mug} from './fittings.js'
+import {box,group,light,gold,teal,cyl,ink,ring,glow,oval,sign,bar} from './kit.js'
+import {readout} from './fittings.js'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 export function enrich(c,d,s,offline,selected){
  const f=d.signals=offline||selected?{}:s?.signals||{}
@@ -43,19 +43,15 @@ export function daylight(w){
  const rise=w?.rise??day+7*36e5,set=w?.set??day+18*36e5
  return Math.max(0,Math.min(1,.5+Math.min(now-rise,set-now)/36e5))
 }
-export function atmosphere(scene,c,shared){
+export function atmosphere(scene,c){
+ // A single bracket-mounted incident lamp. No implied fire, damage or repair.
  const alarm=group(scene,4.87,3.92,-2.04)
+ box(alarm,0,-.04,-.57,.37,.11,1.28,ink)
+ box(alarm,0,-.16,-1.08,.43,.45,.16,gold)
  cyl(alarm,0,.07,0,.29,.14,ink)
  cyl(alarm,0,.29,0,.214,.34,light(0xff4020))
  const flash=glow(alarm,.22,.34,.22,2.4,0xff3113)
- const sparks=Array.from({length:7},()=>box(alarm,0,0,0,.06,.17,.06,light(0xffcd54)))
- const smoke=Array.from({length:5},()=>oval(alarm,0,0,0,.35,.36,.32,new T.MeshBasicMaterial({color:0xc0c9da,transparent:true,opacity:.28,depthWrite:false})))
  alarm.traverse(o=>o.userData.beacon=true)
- const tool=group(scene)
- box(tool,0,.19,0,.62,.41,.36,0xc9431f,.05)
- box(tool,0,.32,0,.63,.041,.38,gold)
- ring(tool,0,.42,0,.12,.032,ink)
- const cup=group(scene);mug(cup,0,0,0,0x72caba)
  const winter=new Date().getMonth()===11
  if(winter){
   for(let i=-4;i<=4;i++){
@@ -84,17 +80,9 @@ export function atmosphere(scene,c,shared){
   }
  }
  if(c.id==='home'||c.id==='servers')badge=readout(scene,0,.39,3.2,3.24,.47)
- return (d,t,runner,busy)=>{
-  alarm.visible=tool.visible=!!d.incident
-  if(alarm.visible){
-   flash.position.x=.27*Math.cos(t*4);flash.material.opacity=.6+.25*Math.sin(4*t)
-   sparks.forEach((o,i)=>{const a=(t*1.5+i*.143)%1;o.position.set(-.8-a*(1+i%4)*.24,-2.46+Math.sin(a*3.14)*.83,3.21+.37*Math.cos(i));o.rotation.z=i+a;o.visible=!reduce.matches})
-   smoke.forEach((o,i)=>{const a=(t*.47+i*.2)%1;o.position.set(-1.36-.43*a,-2.47+a*2.53,3.18);o.scale.setScalar(.19+a*.65);o.material.opacity=(1-a)*.32})
-   if(c.id!=='mailroom'){runner.root.position.x+=1.95+.88*Math.sin(t*1.9);runner.root.rotation.y=1.12}
-   tool.position.copy(runner.root.position);tool.position.add(new T.Vector3(.54,.3,.45))
-  }
-  cup.visible=!busy&&!alarm.visible&&t%29>23&&t%29<28
-  if(cup.visible){cup.position.copy(runner.root.position);cup.position.add(new T.Vector3(.46,.73+.27*Math.sin((t%29-23)*.63),.56))}
+ return (d,t)=>{
+  alarm.visible=!!d.incident
+  if(alarm.visible)flash.material.opacity=.62+.14*Math.sin(2*t)
   shelves.forEach((b,j)=>{b.visible=!!d.signals?.books?.latest[j];b.position.y=.43+(j===0?.05+.05*Math.cos(t*2):0)})
   if(c.id==='servers'){
    const h=d.signals?.hardware
@@ -103,7 +91,7 @@ export function atmosphere(scene,c,shared){
   if(c.id==='home')badge(d.ring?'DING DONG':d.signals?.vacuum?.label.toUpperCase()||'VACUUM —')
  }
 }
-export function stations(crew,clerk,runner,shared){
+export function stations(crew,clerk){
  const desks=[clerk,...crew.operators]
  for(const [i,who] of desks.entries()){
   const tag=readout(who.root,0,1.985,0,1.35,.34,['#ffde85','#a8f2ff','#80ffcd'][i])
@@ -123,12 +111,15 @@ export function stations(crew,clerk,runner,shared){
    who.tag(who.name.toUpperCase()+(row?' •':''))
    if(i===2){
     const u=who.amount=reduce.matches?Number(!!row):Math.max(0,Math.min(1,who.amount+(row?1:-1)*dt*.73))
-    who.root.visible=u>0
-    who.root.position.set(1.09,.13+Math.abs(Math.sin(u*Math.PI*7))*.12,1.88).lerp(who.home,u)
-    who.root.rotation.y=-.132+Math.sin(u*Math.PI)*2.61
-    who.root.scale.setScalar(.82*Math.min(1,u*5))
+    // Sink into the lift, emerge at the chair. Never walk through the CRTs.
+    const lift=u<.5
+    const size=lift?Math.sin(2*Math.PI*u):.5-.5*Math.cos((u-.5)*2*Math.PI)
+    who.root.visible=size>.01
+    if(lift)who.root.position.set(1.09,.13,1.88)
+    else who.root.position.copy(who.home)
+    who.root.scale.setScalar(.82*size)
    }
-   who.pose(t+i*1.83,i===2?Math.sin(who.amount*Math.PI):0,0,row||data.replaying?1:0)
+   who.pose(t+i*1.83,{work:row||data.replaying?1:0})
   })
  }
 }
