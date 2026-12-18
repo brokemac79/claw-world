@@ -6,6 +6,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { delimiter, isAbsolute, join } from 'node:path'
 import { request, verified } from './brief.mjs'
+import { personalMode } from '../hq/inventory.mjs'
 
 class SetupError extends Error {}
 
@@ -55,7 +56,12 @@ function cliAvailable() {
 let launched = false
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 24) throw new SetupError('Use Node 24 or newer with npm.')
-  const config = request()
+  const personal = personalMode()
+  if ((!personal && (process.argv.includes('--personal') || process.argv.includes('--no-github'))) ||
+      process.env.npm_config_personal || process.env.npm_config_github === 'false')
+    throw new SetupError('Use npm run setup -- --personal [--no-github] for a private build, never with --demo.')
+  const config = request(personal ? [] : undefined)
+  config.personal = personal
   if (config.rescue) {
     const { status } = await import('../hq/rescue/project.mjs')
     try { status(config.rescue) } catch { throw new SetupError('Rehearsal not found or invalid. See RESCUE.md.') }

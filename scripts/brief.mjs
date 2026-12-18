@@ -3,9 +3,9 @@ import { options, check } from './hq-check.mjs'
 
 // npm may consume flags before "--" instead of passing them to the script.
 // Never let a request for a showroom silently become a private CLI read.
-export function request() {
+export function request(args) {
   try {
-    const config = options()
+    const config = options(args)
     if (!config.demo && process.env.npm_config_demo) throw Error()
     if (process.env.npm_config_port && Number(process.env.npm_config_port) !== config.port) throw Error()
     return config

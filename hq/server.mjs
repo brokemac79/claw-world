@@ -1,5 +1,9 @@
 import {discover,feeds} from './designer.mjs'
 import {assets} from './atelier/assets.mjs'
+import {channelCount, inventory, personalMode} from './inventory.mjs'
+import {githubFeeds} from './personal.js'
+const personal=personalMode()
+let discovered, channels=null
 let designing=false
 import {reader,archive} from './ledger.mjs'
 import {signals} from './signals.mjs'
@@ -94,10 +98,27 @@ if(typeof h?.ok!=='boolean'||!j.jobs.every(x=>typeof x.id==='string'&&x.id.trim(
 const jobs=j.jobs.map(({id,name,state:s={},agentId,effectiveAgentId})=>({id:hash(id),name,agent:effectiveAgentId||agentId,next:s.nextRunAtMs,active:s.runningAtMs}))
 const runs=r.entries.map(x=>normalise(x,jobs))
 const jobsPartial=partialPage(j,jobs.length),runsPartial=partialPage(r,runs.length,runLimit)
+if(personal)channels=channelCount(h)
 state={...state,jobsPartial,runsPartial,jobs,runs:runs.sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
 if(Date.now()-viewed<20000)setTimeout(sample,14000);else polling=false
 }
 const files={...assets,'/':'text/html','/state':'application/json'}
+if(personal){
+ files['/personal.js']=files['/personal-entry.js']='text/javascript'
+}
+async function sources(){
+ const local=await feeds(process.env.HQ_FEEDS)
+ if(!discovered)return local
+ const info={...discovered,channels}
+ const github=githubFeeds(info.github)
+ if(github.length){
+  const list=local.feeds||[]
+  // Never displace a configured producer or invalidate its entire adapter list.
+  if(list.length+github.length>64||list.some(f=>github.some(g=>f.source===g.source)))info.github=null
+  else local.feeds=[...list,...github]
+ }
+ return {...local,personal:info}
+}
 // The private handover clock has no dependency on the World service or simulated streets.
 for(const name of ['owner','planner','hours','globe','time'])files['/voyage/'+name+'.js']='text/javascript'
 for(const name of ['atlas','geo'])files['/world/client/'+name+'.js']='text/javascript'
@@ -162,12 +183,15 @@ try{
   // Sample only while HQ is in use; a slow activity lookup never blocks the feed.
   viewed=Date.now();void readActivity();if(!polling){polling=true;void sample()}
   const now=Date.now()
-  payload=JSON.stringify({...state,...await feeds(process.env.HQ_FEEDS),worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<25000?activity:null})
+  payload=JSON.stringify({...state,...await sources(),worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<25000?activity:null})
  }else{
   payload=readFileSync(new URL(asset(p),import.meta.url))
-  if(p==='/'||p==='/atelier')payload=payload.toString().replace('</head>',
-    '<link rel="stylesheet" href="/voyage/voyage.css"><link rel="stylesheet" href="/voyage/hours.css">'+
-    '<script type="module" src="/voyage/owner.js"></script></head>')
+  if(p==='/'||p==='/atelier'){
+   const styles='<link rel="stylesheet" href="/voyage/voyage.css"><link rel="stylesheet" href="/voyage/hours.css">'
+   const html=payload.toString().replace('</head>',styles+'</head>')
+   payload=personal?html.replace('src="/atelier/app.js"','src="/personal-entry.js"')
+     :html.replace('</head>','<script type="module" src="/voyage/owner.js"></script></head>')
+  }
  }
 }catch{
  return res.writeHead(503,{'Content-Type':'text/plain'}).end('Asset unavailable')
@@ -176,6 +200,7 @@ res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-refe
 res.end(payload)
 }).listen(port,host,()=>{
  console.log('Local HQ: http://127.0.0.1:'+port+'/atelier · Ctrl+C to stop')
+ if(personal)void inventory(cli,personal).then(info=>{discovered=info})
  void sample()
 })
 }

@@ -6,9 +6,11 @@
 
 On your trusted single-user machine, paste this into a private OpenClaw chat.
 
-> Set up https://github.com/brokemac79/claw-world from main. Follow AGENTS.md, verify my private HQ, then send me the building link and tell me what needs attention. Keep it local. No publishing, job changes or retries.
+> Build my private Claw World HQ from https://github.com/brokemac79/claw-world using my OpenClaw setup and existing GitHub access.
 
-Your agent needs access to the repo, Node 24+, npm and a working OpenClaw CLI. It can install the locked HQ dependencies and start the loopback server. HQ reads local health, schedules, recent runs, session metadata and host readings. Other processes on the same machine can reach it. Sharing a building exterior is separate and optional.
+Your agent fetches main with existing access, starts a private HQ, verifies the reading and returns a building link, room choices, schedule coverage and anything needing attention. No setup wizard. The first visit in a new browser applies the rooms automatically. An existing layout always wins.
+
+You need repository access, Node 24+, npm and a working local OpenClaw CLI. HQ runs on loopback; other processes on that machine can reach it. The optional GitHub snapshot needs an already authorised GitHub CLI, not another sign-in. No posting, pairing or changes to your OpenClaw.
 
 [Agent instructions](AGENTS.md) · [Try fictional London](#try-london-without-an-account) · [Manual setup](#connect-your-own-openclaw) · [Privacy](PRIVACY.md) · [Release checks](RELEASE-READINESS.md)
 
@@ -71,11 +73,19 @@ This starts a fresh named session using that agent’s normal tools, permissions
 
 ## Connect your own OpenClaw
 
-For manual setup on your trusted OpenClaw host, use the repository root. Setup installs the three locked HQ dependencies if needed.
+On the trusted OpenClaw host, from the repository root:
 
 ```sh
-npm run setup
+npm run setup -- --personal
+# In a second terminal, on the same PORT:
+npm run --silent brief
 ```
+
+Personal setup reads the normal local health, schedules, recent runs, active session metadata and host readings. It checks configured channels in health, reads agent and eligible skill lists once and uses any configured local feeds. A build can light Engineering; inbox jobs share the Post Office by stable ID. Ambiguous names go to Automation. At most 100 schedules are linked. A skill alone can suggest an **unlinked** room, not an account connection. Missing or incomplete schedule inventory won't seed a layout.
+
+**GitHub is optional.** At startup, the existing `gh` can make two read-only GitHub.com searches for your merged PRs in the last seven days and open review requests. Counts only, no repository or OpenClaw data in the queries. The setup snapshot is not polled; like other local feeds it goes stale after 75 seconds. Missing access or an incomplete search is not zero. Use `npm run setup -- --personal --no-github` to skip these searches. Plain `npm run setup` keeps the manual experience without extra inventory, automatic layout or GitHub reads. All modes install just the three locked HQ dependencies if missing.
+
+**Reruns keep your edits.** Rooms and source IDs stay in this browser on this port. The brief describes what a new browser would get, not a read-back of your saved layout. Use Edit HQ for later changes. Stop the foreground process with Ctrl+C; setup doesn't install a service.
 
 Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). For a remote host, forward only with SSH using the actual port, for example `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port. On Windows, setup recognises standard global npm installs. See [AGENTS.md](AGENTS.md) for other CLI locations, verification and shutdown.
 
@@ -90,7 +100,7 @@ For repeat conversations, the [optional morning handover skill](skills/claw-worl
 
 ### Make the building yours
 
-1. Ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the current snapshot without a model or extra inventory. Connections start off. You approve the plan and keep existing rooms. **Review setup** is the separate one-time inventory.
+1. For an optional redesign, ask “Design my HQ” or open the brief’s `design` link. The [local plan](docs/ROOMS.md#designing-locally) uses the current snapshot without a model or extra inventory. Connections start off. You approve the plan and keep existing rooms. **Review setup** is the separate one-time inventory.
 2. Select **Unassigned sources** or **Edit room → Connections**. Connect explicit job, agent, built-in or producer IDs. A Post Office doesn't log into Gmail. A Treasury doesn't open your books. Completion alone cannot prove an invoice was paid.
 3. **Front desk** summarises work across the installation. **Activity** shows evidence for one room. Use [**Compare finishes**](docs/v9/README.md#compare-finishes) to check whether the run and its delivery both changed. Layouts stay in this browser, separate from the showroom. [Classic HQ](http://127.0.0.1:18774/overview#building) retains the original building and shift views.
 

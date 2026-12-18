@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import { personalPlan } from '../hq/personal.js'
 import { recent } from '../hq/atelier/shift.js'
 import { collect, handover } from '../hq/atelier/events.js'
 import { blueprint, designCounts } from '../hq/atelier/blueprint.js'
@@ -16,7 +17,7 @@ export function options(args = process.argv.slice(2), port = process.env.PORT) {
   return { demo, rescue, port: number, origin: 'http://127.0.0.1:' + number }
 }
 
-export async function check({ demo, origin, rescue }, wait = 0) {
+export async function check({ demo, origin, rescue, personal }, wait = 0) {
   const read = async path => {
     const res = await fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(4000) })
     if (!res.ok) throw Error('Unavailable')
@@ -26,6 +27,15 @@ export async function check({ demo, origin, rescue }, wait = 0) {
   if (!html.includes('id="panorama"') || html.includes('<html data-demo') !== demo)
     throw Error('Unexpected server')
   if (html.includes('data-rescue=') !== !!rescue) throw Error('Unexpected server')
+  const tailored = !demo && html.includes('src="/personal-entry.js"')
+  if (personal && !tailored) throw Error('Expected personal setup')
+  if (tailored) {
+    for (const asset of ['/personal-entry.js', '/personal.js']) {
+      const res = await read(asset)
+      await res.body.cancel()
+      if (!/^text\/javascript\b/i.test(res.headers.get('content-type'))) throw Error('Invalid personal module')
+    }
+  }
   for (const asset of [rescue ? '/rescue/view.js' : '/atelier/app.js', '/three.module.min.js', '/space.woff2']) {
     const res = await read(asset)
     await res.body.cancel()
@@ -50,6 +60,12 @@ export async function check({ demo, origin, rescue }, wait = 0) {
     const state = demo ? showroomSnapshot() : await (await read('/state')).json()
     if (!Array.isArray(state.jobs) || !Array.isArray(state.runs)) throw Error('Invalid snapshot')
     if (typeof state.ok !== 'boolean') state.time = undefined
+    if (tailored && !state.personal && Date.now() < end) {
+      await sleep(500)
+      continue
+    }
+    if (tailored && (!state.personal || personal && state.personal.mode !== personal))
+      throw Error('Unexpected personal mode')
     const ledger = collect(state, demo ? showroomAt : Date.now())
     const { summary } = handover(ledger)
     // The first request after an idle period starts session sampling.
@@ -70,6 +86,7 @@ export async function check({ demo, origin, rescue }, wait = 0) {
         ...(summary.fresh && recent(state, demo ? showroomAt : Date.now())?.rows.length
           ? { recent: url + '#recent' } : {}),
         ...summary,
+        ...(tailored ? { personal: personalPlan(state, ledger).summary } : {}),
         design: url + '#design',
         designEstimate: designCounts(blueprint(ledger, [], demo)),
         ...(summary.priority ? { review: url + '#attention' } : {}),
