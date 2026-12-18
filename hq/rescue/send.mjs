@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs'
 import { promisify } from 'node:util'
 import { request } from '../voyage/tokyo.js'
 
+import { instance } from '../instance.mjs'
 const run = promisify(execFile)
 export async function turn(agent, id, prompt) {
   let entry = process.env.HQ_OPENCLAW_ENTRY
@@ -14,7 +15,7 @@ export async function turn(agent, id, prompt) {
     if (existsSync(standard)) entry = standard
   }
   if (entry && (!isAbsolute(entry) || !entry.endsWith('.mjs'))) throw Error('Invalid CLI path')
-  const args = ['agent', '--agent', agent, '--session-id', id, '--message', prompt, '--json']
+  const args = [...instance().prefix, 'agent', '--agent', agent, '--session-id', id, '--message', prompt, '--json']
   const { stdout } = await run(entry ? process.execPath : 'openclaw', entry ? [entry, ...args] : args,
     { windowsHide: true, timeout: 610000, maxBuffer: 2097152 })
   const result = JSON.parse(stdout)

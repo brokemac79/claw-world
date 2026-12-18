@@ -15,7 +15,7 @@ badge.replaceWith(button)
 const ticket = document.createElement('button')
 ticket.type = 'button'
 ticket.className = 'tokyo-key'
-ticket.textContent = 'Did it arrive? →'
+ticket.textContent = 'Trace the missing file →'
 ticket.title = 'See how a job can pass while the file goes to the wrong team'
 document.getElementById('panorama').append(ticket)
 let journey
@@ -123,7 +123,7 @@ if (cinema) {
   const stops = [
     [0, 'London', 'Morning rounds', 'rounds'],
     [19.2, 'Night Shift', 'Replay last night', 'night'],
-    [36, 'The replay', 'Replay Tokyo', 'tokyo'],
+    [36, 'The replay', 'Check the inbox', 'tokyo'],
     [45.6, 'Local check', 'Recorded hashes', 'hashes'],
     [57.6, 'My HQ', 'Design my HQ', 'plan'],
     [67.2, 'The city', 'Visit Tokyo', 'street'],
@@ -173,7 +173,7 @@ if (cinema) {
   const repair = document.createElement('button')
   repair.type = 'button'
   repair.className = 'accent'
-  repair.textContent = 'Try the Tokyo rescue'
+  repair.textContent = 'Fix the missing file'
   repair.onclick = () => {
     cinema.close()
     explore(true, document.querySelector('.film-key'), true)

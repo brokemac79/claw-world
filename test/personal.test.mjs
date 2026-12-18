@@ -11,15 +11,18 @@ import { githubFeeds, personalPlan } from '../hq/personal.js'
 import { restore } from '../hq/atelier/catalogue.js'
 import { collect, view, handover, attentionRoom } from '../hq/atelier/events.js'
 
+import { instance, verifyTarget } from '../hq/instance.mjs'
+import { layoutKey, ensureInstance } from '../hq/atelier/blueprint.js'
+
 const host = '127.0.0.1'
-async function fixture(t, mode, flags = ['--personal']) {
+async function fixture(t, mode, flags = ['--personal'], profile = '') {
   const dir = await mkdtemp(join(tmpdir(), 'personal hq '))
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 3 }))
   const probe = createServer().listen(0, host)
   await once(probe, 'listening')
   const PORT = String(probe.address().port)
   await new Promise(resolve => probe.close(resolve))
-  const env = { PORT, HOME: dir, PATH: dir, FIXTURE: mode, TRACE: join(dir, 'trace'),
+  const env = { PORT, HQ_OPENCLAW_PROFILE: profile, HOME: dir, PATH: dir, FIXTURE: mode, TRACE: join(dir, 'trace'),
     HQ_OPENCLAW_ENTRY: join(dir, 'test cli.mjs') }
   if (mode) env.TEST_CLOCK = '1'
   if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot
@@ -40,7 +43,8 @@ async function fixture(t, mode, flags = ['--personal']) {
   const origin = 'http://' + host + ':' + PORT
   const get = (path, headers) => fetch(origin + path, { headers })
   const state = await (await get('/state')).json()
-  const again = async (args = flags) => {
+  const again = async (args = flags, target = profile) => {
+    env.HQ_OPENCLAW_PROFILE = target
     const proc = args ? start(args) : spawn(process.execPath, ['scripts/brief.mjs'], { env, windowsHide: true, timeout: 8000 })
     const done = once(proc, 'close')
     let out = ''
@@ -203,4 +207,35 @@ test('only active private state reads refresh GitHub; failed refreshes do not re
   await waitForCalls(8)
   const trace = (await calls()).split('\n')
   for (const key of ['agents list', 'skills list']) assert.equal(trace.filter(cmd => cmd === key).length, 1)
+})
+
+test('two OpenClaw profiles keep private sessions distinct with the same GitHub account', async t => {
+  const [a,b] = await Promise.all(['home','work'].map(p => fixture(t, '', ['--personal'], p)))
+  for (const [current, other] of [[a,b],[b,a]]) {
+    const name = current.result.instance
+    assert.equal(current.state.jobs[0].name, name + ' build')
+    assert.deepEqual(current.result.personal.github, { status: 'available', merged7d: 4, reviewRequests: 2 })
+    assert.match(await (await current.get('/atelier')).text(), new RegExp('data-hq="' + current.state.instanceKey + '" data-label="' + name + '"'))
+    assert.notEqual(layoutKey(current.state.instanceKey), layoutKey(other.state.instanceKey))
+    assert.throws(() => ensureInstance(current.state, other.state.instanceKey))
+    assert.equal((await current.again(null)).code, 0)
+    for (const target of ['',other.result.instance]) {
+      assert.equal((await current.again(null, target)).code, 1)
+      assert.equal((await current.again(['--personal'], target)).code, 1)
+    }
+  }
+  assert.deepEqual([a.result.instance,b.result.instance], ['home','work'])
+})
+
+test('profile ports are stable, do not follow GitHub login and fail closed on ambiguity', () => {
+  const work = instance({ HQ_OPENCLAW_PROFILE: 'work' })
+  assert.deepEqual(work, instance({ OPENCLAW_PROFILE: 'work', GH_HOST: 'github.com' }))
+  assert.notEqual(work.port, instance({ HQ_OPENCLAW_PROFILE: 'home' }).port)
+  assert.equal(instance({}).port, 18774)
+  assert.equal(layoutKey(''), 'atelier:local:v1')
+  assert.throws(() => verifyTarget({}, work))
+  assert.throws(() => instance({ HQ_OPENCLAW_PROFILE:'one', OPENCLAW_PROFILE:'two' }))
+  assert.throws(() => instance({ HQ_OPENCLAW_PROFILE:'one', OPENCLAW_STATE_DIR:'elsewhere' }))
+  assert.throws(() => instance({ HQ_INSTANCE:'"><script>' }))
+  assert.throws(() => instance({ HQ_OPENCLAW_PROFILE:'--dev' }))
 })

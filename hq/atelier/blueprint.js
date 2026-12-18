@@ -5,6 +5,10 @@ import { demoBindings } from './sample.js'
 // The private launcher can supply a first-open design before the editor loads.
 // Empty in the showroom and in manual setup. Never serialise the handover.
 export const firstVisit = {}
+export const layoutKey = key => 'atelier:local:v1' + (key ? ':' + key : '')
+export function ensureInstance(state, key) {
+  if ((state.instanceKey || '') !== (key || '')) throw Error('HQ changed. Reopen the building link.')
+}
 
 const fictional = new Map(Object.entries(demoBindings).map(([type, i]) => ['sample' + i, type]))
 

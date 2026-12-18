@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import { instance, verifyTarget } from '../hq/instance.mjs'
 import { personalPlan } from '../hq/personal.js'
 import { recent } from '../hq/atelier/shift.js'
 import { collect, handover } from '../hq/atelier/events.js'
@@ -11,7 +12,7 @@ export function options(args = process.argv.slice(2), port = process.env.PORT) {
   if (!rescue && (args.length > 1 || (args.length && args[0] !== '--demo')))
     throw Error('Use no arguments for private HQ or --demo for the fictional showroom.')
   const demo = args.includes('--demo')
-  const number = Number(port || (rescue ? 18819 : demo ? 18818 : 18774))
+  const number = Number(port || (rescue ? 18819 : demo ? 18818 : instance().port))
   if (!Number.isInteger(number) || number < 1024 || number > 65535)
     throw Error('PORT must be a local port from 1024 to 65535.')
   return { demo, rescue, port: number, origin: 'http://127.0.0.1:' + number }
@@ -58,6 +59,7 @@ export async function check({ demo, origin, rescue, personal }, wait = 0) {
   let triedActivity = false
   for (;;) {
     const state = demo ? showroomSnapshot() : await (await read('/state')).json()
+    if (!demo) verifyTarget(state)
     if (!Array.isArray(state.jobs) || !Array.isArray(state.runs)) throw Error('Invalid snapshot')
     if (typeof state.ok !== 'boolean') state.time = undefined
     if (tailored && !state.personal && Date.now() < end) {
@@ -79,6 +81,7 @@ export async function check({ demo, origin, rescue, personal }, wait = 0) {
       const url = origin + '/atelier'
       return {
         mode: demo ? 'simulated' : 'private',
+        ...(!demo && instance().label ? { instance: instance().label } : {}),
         building: url + '#shift',
         world: url + '#world',
         ...(demo ? { simulatedAt: new Date(showroomAt).toISOString(), rescue: url + '#rescue' } : {}),

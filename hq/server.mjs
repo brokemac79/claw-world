@@ -14,16 +14,18 @@ import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import os from 'node:os'
-const port=Number(process.env.PORT||18774)
+import {instance} from './instance.mjs'
+const target=instance()
+const port=Number(process.env.PORT||target.port)
 const entry=process.env.HQ_OPENCLAW_ENTRY
 if(entry&&(!isAbsolute(entry)||!entry.endsWith('.mjs')))throw Error('HQ_OPENCLAW_ENTRY must be an absolute path to openclaw.mjs')
 const cli=async (...args)=>{
  const options={timeout:25000,maxBuffer:8e6,windowsHide:true}
- const result=await promisify(execFile)(entry?process.execPath:'openclaw',[...(entry?[entry]:[]),...args,'--json'],options)
+ const result=await promisify(execFile)(entry?process.execPath:'openclaw',[...(entry?[entry]:[]),...target.prefix,...args,'--json'],options)
  return JSON.parse(result.stdout)
 }
 const hash=id=>createHash('sha256').update(String(id)).digest('hex').slice(0,12)
-let state={theme:process.env.CLAW_THEME||'Claw',jobs:[],runs:[]}
+let state={...(target.key?{instanceKey:target.key}:{}),theme:process.env.CLAW_THEME||'Claw',jobs:[],runs:[]}
 // Only ask for direct active work. Keep session keys, titles and content off the wire.
 const sessionQuery='{"activeOnly":true,"excludeCron":true,"excludeSystem":true,"rowMode":"compact","limit":100,"includeDerivedTitles":false,"includeLastMessage":false,"includeActivitySummary":true}'
 let activity=null,reading=false,lastRead=0
@@ -188,7 +190,8 @@ try{
   payload=readFileSync(new URL(asset(p),import.meta.url))
   if(p==='/'||p==='/atelier'){
    const styles='<link rel="stylesheet" href="/voyage/voyage.css"><link rel="stylesheet" href="/voyage/hours.css">'
-   const html=payload.toString().replace('</head>',styles+'</head>')
+   let html=payload.toString().replace('</head>',styles+'</head>')
+   if(target.key)html=html.replace('<html ','<html data-hq="'+target.key+'" data-label="'+target.label+'" ')
    payload=personal?html.replace('src="/atelier/app.js"','src="/personal-entry.js"')
      :html.replace('</head>','<script type="module" src="/voyage/owner.js"></script></head>')
   }

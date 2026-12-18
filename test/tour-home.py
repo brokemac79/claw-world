@@ -23,6 +23,11 @@ with sync_playwright() as pw:
         find = page.locator
         expect(find('#city option')).to_have_count(54)
         expect(find('#totals')).to_contain_text('Presence only')
+        for index, href in [(1, '#tokyo'), (2, '#ant'), (0, '#example')]:
+            find('.case-grid button').nth(index).click()
+            expect(find('.case-grid button[aria-pressed=true]')).to_have_count(1)
+            assert find('#step a').get_attribute('href').endswith(href)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         find('#city').select_option(label='Manchester')
         find('#hours').fill('72')
         expect(find('#timing')).to_contain_text('72h 15m')

@@ -1,4 +1,4 @@
-import { firstVisit } from './blueprint.js'
+import { firstVisit, layoutKey, ensureInstance } from './blueprint.js'
 import { folio } from './folio.js'
 import { find } from './finder.js'
 import { copyRoom } from './visual.js'
@@ -34,7 +34,9 @@ const shiftLinks = ['#shift', '#attention', '#rounds', '#night', '#rewind', '#re
 if (demo) shiftLinks.push('#example')
 else shiftLinks.push('#world')
 const shiftLink = shiftLinks.includes(location.hash)
-const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
+const { hq, label: instanceLabel } = document.documentElement.dataset
+const storage = demo ? 'atelier:sample:v1' : layoutKey(hq)
+if (instanceLabel) document.title = instanceLabel + ' · Private Claw HQ'
 const drawer = $('drawer'),
   panel = $('panel'),
   house = $('house')
@@ -579,7 +581,7 @@ async function building(initialRoom = null, startRounds = false, focusActivity =
   if (root.classList.contains('still')) quietKey.click()
   document.body.classList.remove('quiet')
   document.body.classList.add('visiting')
-  $('address').textContent = demo ? 'Demo HQ   /   London' : profile.name === 'Claw HQ' ? 'Inside HQ' : profile.name
+  $('address').textContent = demo ? 'Demo HQ   /   London' : instanceLabel || (profile.name === 'Claw HQ' ? 'Inside HQ' : profile.name)
   quietKey.before($('replay'))
   root.hidden = false
   root.dataset.ready = 'loading'
@@ -1310,6 +1312,7 @@ async function localSnapshot() {
   })
   if (!response.ok) throw Error('Unavailable')
   const s = await response.json()
+  ensureInstance(s, hq)
   if (!Array.isArray(s.jobs) || !Array.isArray(s.runs)) throw Error('Invalid snapshot')
   if (typeof s.ok !== 'boolean') s.time = undefined
   return s
@@ -1500,6 +1503,7 @@ function scheduleEvidence(key) {
 function showSetup() {
   refresh()
   open('Why these rooms?')
+  if (instanceLabel) add(panel, 'h3', 'OpenClaw · ' + instanceLabel)
   add(panel, 'span', 'Private HQ · ' + visible().length + ' rooms', 'eyebrow')
   if (broken) {
     add(panel, 'p', 'Your saved layout could not be read. It has been left untouched.')
@@ -1522,6 +1526,7 @@ function showSetup() {
       ? 'GitHub · ' + when(info.github.observed) : 'GitHub · ' + gh.status
     add(panel, 'h3', tag)
     if (gh.status === 'available') {
+      add(panel, 'p', 'These totals cover your GitHub account. Two HQs using it show the same work. Count it once.')
       const counts = []
       if (gh.merged7d != null) counts.push(gh.merged7d + ' of your PRs merged in 7 days')
       if (gh.reviewRequests != null) counts.push(gh.reviewRequests + ' open review requests')

@@ -1,6 +1,7 @@
 // One interval, two private readings. No CLI, browser storage or background loop.
 import { get } from 'node:http'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { verifyTarget } from '../hq/instance.mjs'
 import { options } from './hq-check.mjs'
 import { compareReadings } from '../hq/atelier/compare.js'
 
@@ -40,6 +41,7 @@ async function observe(origin) {
   if (!html.includes('id="panorama"') || /\bdata-(demo|rescue)\b/i.test(html)) throw Error()
   const state = JSON.parse(await read(origin + '/state', 8 * 1024 * 1024))
   if (!state || !Array.isArray(state.jobs) || !Array.isArray(state.runs)) throw Error()
+  verifyTarget(state)
   return { state, at: Date.now() }
 }
 

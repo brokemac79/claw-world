@@ -1,6 +1,8 @@
 # Claw World · Living HQ
 
-**Ask OpenClaw what needs you. Step inside the room where it happened.** Claw World turns your schedules, recent runs and waiting sessions into a local building. Replay the night shift, follow a failed job through its next run or plan a handover between 54 cities.
+**What did my OpenClaw do overnight?** Each room in your private HQ shows a different part of your agent’s work. Follow a red window to the job that failed. Rewind to the last good run. See which tasks still need a decision.
+
+**Trying the demo?** Four red rooms all track the same failed release. Start with the building, then try the missing file case. London and Tokyo are labels for two fictional inboxes on one computer. Your location has nothing to do with the failure.
 
 ### Give your OpenClaw one request
 
@@ -11,6 +13,8 @@ On your trusted single-user machine, paste this into a private OpenClaw chat.
 Your agent fetches main with existing access, starts a private HQ, verifies the reading and returns a building link, room choices, schedule coverage and anything needing attention. No setup wizard. Your first visit applies the rooms automatically. Existing layouts take priority. Choose **Why these rooms?** in the building or search for it with **/** to see which schedules are connected.
 
 Use a trusted computer with Node 24+, npm and the OpenClaw CLI. The agent needs read access to this repository or an extracted source ZIP. Other processes on the same computer can reach HQ. If GitHub CLI is already signed in, your agent can include read-only activity counts. No posting, pairing or changes to your OpenClaw.
+
+Running two OpenClaws under one GitHub account? Ask each to build its own HQ. [Keep the profiles separate](docs/PRIVATE-PROFILES.md). Each building has its own schedules and layout. Shared GitHub figures count the same work.
 
 [Agent instructions](AGENTS.md) · [Try fictional London](#try-london-without-an-account) · [Manual setup](#connect-your-own-openclaw) · [Privacy](PRIVACY.md) · [Release checks](RELEASE-READINESS.md)
 

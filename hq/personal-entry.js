@@ -1,12 +1,13 @@
 // Private --personal startup, before Atelier reads its v1 layout. A saved value,
 // including an empty design or unreadable data, always wins.
-import { firstVisit } from './atelier/blueprint.js'
+import { firstVisit, layoutKey, ensureInstance } from './atelier/blueprint.js'
 import { personalPlan } from './personal.js'
 import { restore } from './atelier/catalogue.js'
 import { collect } from './atelier/events.js'
 
 async function seed() {
-  const key = 'atelier:local:v1'
+  const target = document.documentElement.dataset.hq
+  const key = layoutKey(target)
   try {
     if (localStorage.getItem(key) !== null) return 'saved'
   } catch {
@@ -21,6 +22,7 @@ async function seed() {
     const res = await fetch('/state', { cache: 'no-store', redirect: 'error', signal })
     if (!res.ok) return
     const state = await res.json()
+    ensureInstance(state, target)
     if (state.offline) return
     const ledger = collect(state, state.serverTime || Date.now())
     if (!state.personal || !ledger.ok) continue

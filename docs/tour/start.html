@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' file: data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
-<title>Claw World · Start Here</title>
+<title>Claw World · What happened overnight?</title>
 <style>
 @font-face{font-family:DM;src:url(data:font/woff2;base64,DMFONT)}
 @font-face{font-family:Space;src:url(data:font/woff2;base64,SPFONT)}
@@ -172,26 +172,51 @@ body:has(dialog[open]){overflow:hidden}
  .intro .cta{padding-inline:9px;font-size:13px}
  .intro .festival{font-size:13px}
 }
+.case-file{background:#0c1a29;padding:clamp(22px,3vw,40px) var(--gutter);border-bottom:1px solid var(--line)}
+.case-file .row{margin-bottom:18px}.case-file h2{font-size:clamp(24px,2.2vw,36px)}
+.case-grid{display:grid;grid-template-columns:minmax(200px,2fr) minmax(0,3fr);gap:clamp(16px,3vw,54px);align-items:center}
+.case-grid ol{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.case-grid button{width:100%;display:flex;text-align:left;align-items:center;gap:15px;color:#c3d3e3;background:transparent;border:1px solid transparent;border-radius:10px;padding:10px 14px;font:700 clamp(15px,1.15vw,18px) Space}
+.case-grid button span{font:700 13px DM, sans-serif;color:#a4b9ce}
+.case-grid button[aria-pressed=true]{background:#1d3449;color:#fff;border-color:#476882}
+.case-grid button[aria-pressed=true] span{color:var(--gold)}
+.case-grid button:hover{background:#162b40}.case-grid p{margin:8px 0 14px;max-width:54ch;color:#cedeed}
+.case-grid h3{font-size:clamp(19px,1.6vw,27px)}
+@media(max-width:720px){.case-grid{grid-template-columns:1fr}.case-grid button{min-height:44px}.case-file .row{gap:8px}.case-grid section{min-height:190px}}
 </style>
-<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#ant">Delivery demo ↓</a><a class="top" href="#world">Heartbeat ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
+<header><div class="brand">MARKSVG Claw World</div><nav class="nav"><a class="top" href="#case">First case ↓</a><a class="top" href="#world">Heartbeat ↓</a><a class="top" href="#owner">Set up my HQ ↓</a></nav></header>
 <main>
 <section class="hero">
 <div class="intro">
-<div class="kicker">Start Here &nbsp; / &nbsp; Offline tour</div>
-<h1>See your <span>OpenClaw</span> at work.</h1>
-<p>One failed job lights up four rooms. Find the cause, then check whether the right team got the file. Try the demo or build your own private HQ.</p>
-<div class="actions"><a class="cta main" href="Claw-World-Overnight.html">Enter demo HQ →</a><button class="cta" id="play">▶ &nbsp; Watch 48s</button></div>
-<a class="top festival" href="Claw-World-Overnight.html#neighbours">Visit the festival &amp; leave a postcard →</a>
+<div class="kicker">Interactive demo &nbsp; / &nbsp; Fictional jobs</div>
+<h1>What did <span>OpenClaw</span> do overnight?</h1>
+<p>Claw World turns your automations into rooms. Four windows are red this morning. One failed job explains them all.</p>
+<div class="actions"><a class="cta main" href="Claw-World-Overnight.html">Explore demo HQ →</a><button class="cta" id="play">▶ &nbsp; Watch 48s</button></div>
+<a class="top festival" href="#case">New here? Follow the missing file ↓</a>
 </div>
 <div class="scene" role="img" aria-label="Four red windows in the 17-room London demo mark a single failed release"></div>
 </section>
+<section id="case" class="case-file" aria-labelledby="case-title">
+<div class="row"><h2 id="case-title">Why didn’t my team get the file?</h2><span class="kicker">Try the case &nbsp; / &nbsp; Offline</span></div>
+<div class="case-grid">
+<ol aria-label="Follow the missing file">
+<li><button aria-pressed="true" aria-controls="step"><span>01</span> Find the failure</button></li>
+<li><button aria-pressed="false" aria-controls="step"><span>02</span> Check the inbox</button></li>
+<li><button aria-pressed="false" aria-controls="step"><span>03</span> See how Ant fixed it</button></li>
+</ol>
+<section id="step" aria-live="polite" aria-atomic="true">
+<h3>The release stopped at 07:49</h3>
+<p>Press Play to rewind the building. The job worked twice, then failed because the release notes had no instructions for undoing the update. Four rooms track that one job.</p>
+<a class="top" href="Claw-World-Overnight.html#example">Rewind the building →</a>
+</section>
+</div></section>
 <section class="strip">
-<div class="row"><h2>Four things to try</h2><a class="top" href="Claw-World-Overnight.html#world">Open the 54-city atlas →</a></div>
+<div class="row"><h2>Explore the rest of Claw World</h2><a class="top" href="Claw-World-Overnight.html#world">Open the 54-city atlas →</a></div>
 <div class="routes">
-<a class="stop" href="Claw-World-Overnight.html#example"><div class="kicker ticket">01 &nbsp; Rewind</div><div class="pic"><img src="Claw-World-Recent.png" alt="Rewind on the building"></div>
-<h3>Find the failed run ↗</h3><p>Press <b>Play</b> to see two successful runs and a failure. Choose <b>Visit room</b>, then <b>Activity</b> and <b>See why</b>.</p></a>
-<a class="stop" href="Claw-World-Overnight.html#tokyo"><div class="kicker ticket">02 &nbsp; Delivery</div><div class="pic"><img src="Claw-World-Tokyo.png" alt="Recorded delivery evidence in Tokyo"></div>
-<h3>Did the file arrive? ↗</h3><p>The London team sends an update to the Tokyo team. See why a successful job can still leave the right inbox empty.</p></a>
+<a class="stop" href="Claw-World-Overnight.html#rounds"><div class="kicker ticket">01 &nbsp; Morning rounds</div><div class="pic"><img src="Claw-World-Recent.png" alt="Rewind on the building"></div>
+<h3>Walk the building ↗</h3><p>Visit the rooms with work to review. See what succeeded and what still needs you.</p></a>
+<a class="stop" href="Claw-World-Overnight.html#neighbours"><div class="kicker ticket">02 &nbsp; Neighbours</div><div class="pic"><img src="Claw-World-Tokyo.png" alt="Recorded delivery evidence in Tokyo"></div>
+<h3>Visit the festival ↗</h3><p>Meet fictional neighbours on the street and leave a postcard. Try the heartbeat simulator below to see what you could share.</p></a>
 <a class="stop" href="Claw-World-Overnight.html#design"><div class="kicker ticket">03 &nbsp; The architect</div><div class="pic"><img src="Claw-World-London-Plan.png" alt="A proposed building before any links have been accepted"></div>
 <h3>Walk inside a draft ↗</h3><p>Try <b>London · 17 rooms</b> and choose <b>Walk inside</b>. Look around before you decide which schedules belong where.</p></a>
 <a class="stop" href="Claw-World-Overnight.html#gift/home/Honey/Reading%20bench/Ant"><div class="kicker ticket">04 &nbsp; The gift shop</div><div class="pic"><img class="globe" src="Claw-World-Winter-Cabin.png" alt="A fireside reading room in a snow globe"></div>
@@ -200,10 +225,10 @@ body:has(dialog[open]){overflow:hidden}
 </section>
 <section class="report" id="ant">
 <div><div class="kicker">Fictional delivery &nbsp; / &nbsp; Local files</div>
-<h2>A job can pass and still miss its target</h2>
-<p>Imagine sending release notes to a colleague. Your automation says “success” but saves the file to your own folder. How would you know?</p>
+<h2>Ant fixed the file and checked the copy</h2>
+<p>The replay makes a deliberate mistake. The build passes, but the file goes back to the sender. Only the third attempt reaches the intended inbox.</p>
 <p>In this example, <b>London sends the file</b> and <b>Tokyo should receive it</b>. They’re fictional teams with two folders on one computer. You can pick your own HQ city separately in World.</p>
-<p>In a separate test, our OpenClaw agent Ant restored the missing instructions, chose the right folder on its first try and checked all 53 bytes in the inbox.</p>
+<p>In a separate local test, our OpenClaw agent Ant restored the missing instructions, chose the right folder on its first try and checked all 53 bytes in the inbox.</p>
 <a class="top" href="Claw-World-Overnight.html#rescue">Try the case with your OpenClaw →</a></div>
 <div class="docket">
 <div class="kicker">Recorded example &nbsp; / &nbsp; Fictional times</div>
@@ -245,6 +270,7 @@ body:has(dialog[open]){overflow:hidden}
 </section>
 <section class="owner" id="owner"><div><div class="kicker">Private HQ &nbsp; / &nbsp; On your computer</div><h2>One message builds your HQ</h2>
 <p>Paste this into a private chat with your OpenClaw. It picks rooms for your agents and schedules, checks the building and sends you a link with anything that needs attention. Your first visit applies the plan automatically. Saved rooms stay as you left them.</p>
+<details><summary>Can two OpenClaws share my GitHub account?</summary><p>Yes. Send this prompt to each OpenClaw. On a shared machine, name its existing profile in the message. Each gets its own local link and rooms. The GitHub counts cover the same account, so count them once.</p></details>
 <details><summary>What does my agent need?</summary>
 <p>Use a trusted single-user computer with Node 24+, npm, OpenClaw and access to this repository or the source ZIP. A GitHub account needs permission to read this private repo. With GitHub CLI access, HQ can refresh merged PR and review counts while you use it. Ask for local-only setup to skip those searches. Never paste a token into chat.</p>
 <p>HQ reads health, schedules, recent runs, session metadata, host readings and available GitHub activity. Other processes on the same computer can reach HQ. Nothing is published and no jobs are changed.</p></details>
@@ -266,6 +292,22 @@ body:has(dialog[open]){overflow:hidden}
 <p id="caption"></p><p>Try it yourself. <a class="top" href="Claw-World-Overnight.html#example">Rewind the three runs →</a> · <a class="top" href="Claw-World-Overnight.html#neighbours">Visit the festival →</a></p></dialog>
 <script>
 const get=id=>document.getElementById(id),dialog=document.querySelector('dialog'),video=document.querySelector('video')
+const steps = [...document.querySelectorAll('.case-grid button')]
+const detail = get('step')
+const story = [
+  [detail.querySelector('h3').textContent,detail.querySelector('p').textContent,detail.querySelector('a').textContent,detail.querySelector('a').getAttribute('href')],
+  ['A green tick can hide a mistake','The release notes are fixed, but they went into the wrong folder. London is the sender. Tokyo is the intended recipient. Both are pretend inboxes on one computer.','Compare the two deliveries →','Claw-World-Overnight.html#tokyo'],
+  ['How do you know it arrived?','Ant is our OpenClaw. In a separate practice run it restored the missing line, chose the right inbox and read back the file. Compare its result with the replay below.','Inspect the receipt ↓','#ant']
+]
+steps.forEach((button,i)=>button.onclick=()=>{
+  steps.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+  const [title,text,label,href]=story[i]
+  detail.querySelector('h3').textContent=title
+  detail.querySelector('p').textContent=text
+  const link=detail.querySelector('a')
+  link.textContent=label
+  link.href=href
+})
 const shortCues=TOUR_CAPTIONS,longCues=LONG_CAPTIONS
 let captions=shortCues
 function caption(){

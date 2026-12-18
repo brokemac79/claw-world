@@ -15,6 +15,11 @@ if (process.env.TEST_CLOCK) Date.now = () => start + (existsSync(clock) ? Number
 function stub() { throw Error('Unexpected subprocess') }
 stub[promisify.custom] = async (file, args, options) => {
   const gh = file === 'gh'
+  const profile = process.env.HQ_OPENCLAW_PROFILE
+  if (!gh && profile) {
+    if (args[1] !== '--profile' || args[2] !== profile) throw Error('Wrong installation')
+    args = [args[0], ...args.slice(3)]
+  }
   const cmd = gh ? 'gh' : args.slice(1, 3).join(' ')
   // The parent advances the fake clock when it sees this call. Capture the
   // request time before publishing it, never during a clock-file rewrite.
@@ -54,6 +59,7 @@ stub[promisify.custom] = async (file, args, options) => {
       { name: 'trello-' + marker, eligible: true }, { name: 'weather', eligible: true, disabled: true },
     ] },
   }[cmd]
+  if (profile && cmd === 'cron list') result.jobs[0].name = profile + ' build'
   if (!result || mode === 'missing' && /^(agents|skills)/.test(cmd)) throw Error(marker)
   if (mode === 'partial' && cmd === 'cron list') result.hasMore = true
   return { stdout: JSON.stringify(result), stderr: marker }

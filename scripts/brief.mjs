@@ -10,7 +10,7 @@ export function request(args) {
     if (process.env.npm_config_port && Number(process.env.npm_config_port) !== config.port) throw Error()
     return config
   } catch {
-    console.error('Use the same PORT (1024–65535) for setup and brief. For the showroom append -- --demo to both npm commands.')
+    console.error('Check the OpenClaw profile and conflicting overrides. Use the same PORT (1024–65535) for setup and brief. For the showroom append -- --demo to both npm commands.')
     process.exit(1)
   }
 }
