@@ -1,3 +1,4 @@
+import { firstVisit } from './blueprint.js'
 import { folio } from './folio.js'
 import { find } from './finder.js'
 import { copyRoom } from './visual.js'
@@ -132,6 +133,7 @@ let store, baseline, undo
 const temporaryNote = 'Browser storage unavailable. Existing layouts are untouched. Changes disappear on reload.'
 let temporary = false
 try {
+  if (firstVisit.temporary) throw Error('Temporary setup')
   store = window.localStorage
   baseline = store.getItem(storage)
 } catch {
@@ -141,7 +143,8 @@ try {
     setItem: (key, value) => data.set(key, value),
     removeItem: key => data.delete(key),
   }
-  baseline = null
+  if (firstVisit.layout) store.setItem(storage, JSON.stringify(firstVisit.layout))
+  baseline = store.getItem(storage)
   temporary = true
   warn(temporaryNote)
   $('design-confirmation').textContent = 'Temporary design. Changes disappear on reload.'
@@ -1494,6 +1497,65 @@ function scheduleEvidence(key) {
   })
   showHistory(panel, [item], { add, when, demo, compare })
 }
+function showSetup() {
+  refresh()
+  open('Why these rooms?')
+  add(panel, 'span', 'Private HQ · ' + visible().length + ' rooms', 'eyebrow')
+  if (broken) {
+    add(panel, 'p', 'Your saved layout could not be read. It has been left untouched.')
+    return
+  }
+  if (temporary) add(panel, 'p', temporaryNote)
+  if (firstVisit.status === 'saved') add(panel, 'p', 'Your saved layout took priority. These are its current connections.')
+  else if (firstVisit.status === 'built') add(panel, 'p', 'OpenClaw selected rooms for your setup. You can change any connection in Edit HQ.')
+  else add(panel, 'p', 'Setup could not verify a full reading. Check your feed and reload to try again.')
+  const keys = new Set(visible().flatMap(r => r.sources))
+  if (ledger.ok && !ledger.jobsPartial) {
+    const mapped = ledger.jobs.filter(j => keys.has('job:' + j.id)).length
+    add(panel, 'h3', mapped + ' of ' + ledger.jobs.length + ' schedules linked')
+    add(panel, 'p', 'Direct connections to visible rooms. Open a room to see its activity.')
+  } else add(panel, 'p', 'Full schedule coverage is unknown.')
+  const info = snapshot.personal
+  if (info) {
+    const gh = firstVisit.plan(snapshot, ledger).summary.github
+    const tag = gh.status === 'available'
+      ? 'GitHub · ' + when(info.github.observed) : 'GitHub · ' + gh.status
+    add(panel, 'h3', tag)
+    if (gh.status === 'available') {
+      const counts = []
+      if (gh.merged7d != null) counts.push(gh.merged7d + ' of your PRs merged in 7 days')
+      if (gh.reviewRequests != null) counts.push(gh.reviewRequests + ' open review requests')
+      add(panel, 'p', counts.join(' · '))
+    }
+  }
+  add(panel, 'h3', 'Room connections')
+  for (const r of visible()) {
+    const jobs = r.sources.filter(k => k.startsWith('job:'))
+    const details = []
+    if (jobs.length) {
+      const count = jobs.length + (jobs.length === 1 ? ' schedule' : ' schedules')
+      details.push(r.type === 'automation' ? count + ' without a clear room match' : count)
+    }
+    const sources = r.sources.filter(k => !k.startsWith('job:'))
+    const other = new Set(sources.map(k => {
+      const reading = ledger.sources.get(k)
+      if (!reading?.available) return 'Reading unavailable'
+      return k === 'feed:claw-world-github' || k === 'feed:claw-world-reviews'
+        ? 'GitHub activity' : reading.label
+    }))
+    details.push(...other)
+    if (!details.length) {
+      const suggested = firstVisit.reasons?.get(r.key)?.includes('eligible skill')
+      details.push(suggested ? 'Suggested by an eligible skill. Nothing connected.' : 'No connection')
+    }
+    const d = data(r)
+    if (d.incident) details.push('Needs attention')
+    option(panel, r.name, details.join(' · '), () => {
+      close()
+      goToRoom(r)
+    })
+  }
+}
 function findHere() {
   if (document.querySelector('dialog[open]') || root.matches('.on-rounds,.still') ||
       document.body.classList.contains('quiet')) return
@@ -1508,6 +1570,8 @@ function findHere() {
   actions.push(['Replay last night', 'Review the Night Shift', '☾', () => $('replay').click(), 'overnight history'])
   actions.push(['Recent runs', 'Rewind up to 24 hours on the building', '↶',
     () => compare.recent(), 'today schedule rewind daytime history'])
+  if (firstVisit.plan) actions.push(['Why these rooms?', 'Private setup and connected schedules', '✧',
+    showSetup, 'my setup github room choices coverage'])
   const world = root.querySelector('.voyage-link')
   if (world) actions.push(demo
     ? ['Explore Claw World', 'Visit a city or a neighbour', '◎', () => world.dispatchEvent(new Event('atlas')), 'map atlas globe']
@@ -1536,6 +1600,14 @@ function findHere() {
       unassigned(key)
     },
   })
+}
+if (firstVisit.plan) {
+  $('inventory').textContent = 'Inspect available connections'
+  const setup = button($('design').parentElement, 'Why these rooms?', showSetup, 'setup-info')
+  $('design').before(setup)
+  // Use the desktop address slot. Find and the Front desk also work on phones.
+  const link = button(root.querySelector('.arrival'), 'Why these rooms?', showSetup, 'setup-info')
+  $('address').before(link)
 }
 $('find').onclick = findHere
 document.addEventListener('keydown', event => {

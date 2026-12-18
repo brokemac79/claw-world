@@ -2,6 +2,10 @@ import { matches } from './connect.js'
 import { room } from './catalogue.js'
 import { demoBindings } from './sample.js'
 
+// The private launcher can supply a first-open design before the editor loads.
+// Empty in the showroom and in manual setup. Never serialise the handover.
+export const firstVisit = {}
+
 const fictional = new Map(Object.entries(demoBindings).map(([type, i]) => ['sample' + i, type]))
 
 // Work with the same bounded, read-only evidence as the front desk. No discovery,

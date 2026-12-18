@@ -10,7 +10,7 @@ export function setupRequest(index) {
   return [
     requests[index][1] + '\n\n',
     'On my trusted single-user host, set up https://github.com/brokemac79/claw-world on main per AGENTS.md. ',
-    'Build the rooms for my OpenClaw using existing GitHub access if available. Keep HQ on loopback. Verify a fresh private brief or stop. Share the building link without names or logs. ',
+    'Use personal setup and existing GitHub access if available. Keep HQ on loopback. Verify a fresh private brief or stop. Share the building link without names or logs. ',
     'No publishing, job changes or retries.',
   ].join('')
 }

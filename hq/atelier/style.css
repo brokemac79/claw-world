@@ -2385,6 +2385,14 @@ body:not(.quiet) .district.tall {
 
 /* The drawing table uses the same miniature sets as the offline catalogue. */
 #design { margin-top: 10px; }
+dialog.personal-opening {
+  margin: auto; width: min(340px, 92vw); height: auto; text-align: center;
+  padding: 24px; border: 1px solid var(--edge); border-radius: 14px; color: var(--mint);
+}
+.setup-info { color: var(--mint); margin-top: 10px }
+.arrival .setup-info { margin: 0; border: none; background: transparent; font-size: 14px; white-space: nowrap }
+.arrival .setup-info + #address { display: none }
+@media (max-width: 1140px) { .arrival .setup-info { display: none } }
 #accepted {
   background:#103632; padding:8px 16px; text-align:center; color:var(--mint);
 }
