@@ -32,7 +32,7 @@ npm --prefix hq ci --ignore-scripts
 
 ### A morning in another city
 
-Use the **Claw World** menu at the top left of London HQ, or open the
+Choose **Claw World → Explore the atlas** at the top left of the demo HQ, or open the
 [local atlas](http://127.0.0.1:18818/atelier#world) while the demo is running.
 Pick one of 54 destinations. Drag to rotate the globe, or use the city selector
 and previous and next buttons. Choose **Next 9 am there** to see the same
@@ -42,7 +42,7 @@ London is the starting point. The page never requests a location.
 
 * **Visit Tokyo** takes you down to a street. Select a tower or choose a
   neighbour from the list. Each lobby is fictional. **Atlas** returns to the
-  globe. **London HQ** takes you back inside your building.
+  globe. **Demo HQ** takes you back inside your building. In the full offline tour, **Start Here** returns to the home page.
 * **Plan with OpenClaw** creates a plain text request for a simulated
   handover. Read it, copy it if you want and paste it into your own agent.
   The page never sends anything or creates a schedule. An agent needs access
@@ -60,6 +60,8 @@ Do not reset someone’s HQ to test the demo. Neither path requires an account,
 a live installation, World services or a capability scan.
 
 ### Follow the release from Engineering to Tokyo
+
+London and Tokyo are fictional teams with two folders on one computer. London should send the release notes to Tokyo. At 08:13 a successful job writes the file to the wrong folder. At 08:14 the correct inbox contains the exact approved file.
 
 Choose **1 failed run · 4 rooms** on the street and open **Activity** in Engineering. All four windows point to the same release.
 The [original run](release-390.png) stopped at 07:49 UTC. Choose **Rescue

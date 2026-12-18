@@ -8,9 +8,9 @@ On your trusted single-user machine, paste this into a private OpenClaw chat.
 
 > Build my private Claw World HQ from https://github.com/brokemac79/claw-world using my OpenClaw setup and existing GitHub access.
 
-Your agent fetches main with existing access, starts a private HQ, verifies the reading and returns a building link, room choices, schedule coverage and anything needing attention. No setup wizard. The first visit in a new browser applies the rooms automatically. An existing layout always wins.
+Your agent fetches main with existing access, starts a private HQ, verifies the reading and returns a building link, room choices, schedule coverage and anything needing attention. No setup wizard. Your first visit applies the rooms automatically. Existing layouts take priority. Choose **Why these rooms?** in the building or search for it with **/** to see which schedules are connected.
 
-You need repository access, Node 24+, npm and a working local OpenClaw CLI. HQ runs on loopback; other processes on that machine can reach it. The optional GitHub snapshot needs an already authorised GitHub CLI, not another sign-in. No posting, pairing or changes to your OpenClaw.
+Use a trusted computer with Node 24+, npm and the OpenClaw CLI. The agent needs read access to this repository or an extracted source ZIP. Other processes on the same computer can reach HQ. If GitHub CLI is already signed in, your agent can include read-only activity counts. No posting, pairing or changes to your OpenClaw.
 
 [Agent instructions](AGENTS.md) · [Try fictional London](#try-london-without-an-account) · [Manual setup](#connect-your-own-openclaw) · [Privacy](PRIVACY.md) · [Release checks](RELEASE-READINESS.md)
 
@@ -34,11 +34,11 @@ The red entrance beacon and lit windows point to a current failure. A single job
 
 **Until reload** means the browser blocked access to the layout when HQ opened. You can still walk around, try a design and undo it. Changes stay on the current page and disappear on reload. Any earlier layout stays untouched. If HQ reports an unreadable layout instead, keep the existing data until you can check it.
 
-**Find your way around.** Tap the magnifying glass beside **17 rooms** or press **/**, **Ctrl K** or **⌘ K**. Try `release` to see the failed schedule, `roof` to find rooms upstairs or **Explore** for the film, atlas and postcard studio. This [local directory](docs/v9/README.md#find-a-room-or-action) also works in private HQ.
+**Find your way around.** In the full offline tour, **Start Here** is home. Use the **Claw World** menu in the building or the link beside the back button in the atlas, street and replay. The heartbeat simulator uses fictional totals. It sends and saves nothing. Tap the magnifying glass beside **17 rooms** or press **/**, **Ctrl K** or **⌘ K**. Try `release` to see the failed schedule, `roof` to find rooms upstairs or **Explore** for the film, atlas and postcard studio. This [local directory](docs/v9/README.md#find-a-room-or-action) also works in private HQ.
 
 ### Why did a successful job leave the inbox empty?
 
-[Rewind the three release runs](http://127.0.0.1:18818/atelier#example) and press **Play**. After two successes, Engineering stops the third run. Choose **Visit room → Activity → See why**. The recorded example shows how fixing a build and getting the right file to Tokyo are separate checks. One failed run can light up several rooms.
+[Rewind the three release runs](http://127.0.0.1:18818/atelier#example) and press **Play**. After two successes, Engineering stops the third run. Choose **Visit room → Activity → See why**. London is the sender and Tokyo is the intended recipient. The two teams are represented by folders on the same machine. The job passes twice. The first time it saves the file in London’s own folder. The second time the Tokyo inbox contains the approved file. One failed run can light up several rooms.
 
 | [Find the lit window](docs/v9/london-390.png) | [Read the evidence](docs/v9/release-390.png) | [Inspect the file](docs/v9/tokyo-390.png) |
 | --- | --- | --- |
@@ -81,11 +81,11 @@ npm run setup -- --personal
 npm run --silent brief
 ```
 
-Personal setup reads the normal local health, schedules, recent runs, active session metadata and host readings. It checks configured channels in health, reads agent and eligible skill lists once and uses any configured local feeds. A build can light Engineering; inbox jobs share the Post Office by stable ID. Ambiguous names go to Automation. At most 100 schedules are linked. A skill alone can suggest an **unlinked** room, not an account connection. Missing or incomplete schedule inventory won't seed a layout.
+Personal setup reads the normal local health, schedules, recent runs, active session metadata and host readings. It checks configured channels in health, reads agent and eligible skill lists once and uses any configured local feeds. A build can light Engineering. Inbox jobs share the Post Office by stable ID. Ambiguous names go to Automation. At most 100 schedules are linked. A skill alone can suggest an **unlinked** room. It never grants account access. Missing or incomplete schedule inventory won't seed a layout.
 
-**GitHub is optional.** At startup, the existing `gh` can make two read-only GitHub.com searches for your merged PRs in the last seven days and open review requests. Counts only, no repository or OpenClaw data in the queries. The setup snapshot is not polled; like other local feeds it goes stale after 75 seconds. Missing access or an incomplete search is not zero. Use `npm run setup -- --personal --no-github` to skip these searches. Plain `npm run setup` keeps the manual experience without extra inventory, automatic layout or GitHub reads. All modes install just the three locked HQ dependencies if missing.
+**GitHub is optional.** With existing GitHub CLI access, personal setup checks your merged PRs over seven days and open review requests. The two read-only searches send no schedule or repository names. If at least one succeeds, using HQ can refresh them at most once every five minutes. Each count expires independently after ten minutes. Missing counts remain unknown. Use `npm run setup -- --personal --no-github` to skip both searches. Plain `npm run setup` keeps the manual setup without inventory, automatic layout or GitHub reads. All modes install only missing locked HQ dependencies.
 
-**Reruns keep your edits.** Rooms and source IDs stay in this browser on this port. The brief describes what a new browser would get, not a read-back of your saved layout. Use Edit HQ for later changes. Stop the foreground process with Ctrl+C; setup doesn't install a service.
+**Reruns keep your edits.** Rooms and source IDs stay in this browser on this port. The brief describes a fresh build. Check **Why these rooms?** for actual connections in this browser. Use Edit HQ for later changes. Stop the foreground process with Ctrl+C. Setup leaves no service behind.
 
 Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). For a remote host, forward only with SSH using the actual port, for example `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port. On Windows, setup recognises standard global npm installs. See [AGENTS.md](AGENTS.md) for other CLI locations, verification and shutdown.
 

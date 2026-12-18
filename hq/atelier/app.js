@@ -1525,6 +1525,8 @@ function showSetup() {
       const counts = []
       if (gh.merged7d != null) counts.push(gh.merged7d + ' of your PRs merged in 7 days')
       if (gh.reviewRequests != null) counts.push(gh.reviewRequests + ' open review requests')
+      if (gh.merged7d == null) counts.push('Merged PR count unavailable')
+      if (gh.reviewRequests == null) counts.push('Review count unavailable')
       add(panel, 'p', counts.join(' · '))
     }
   }
