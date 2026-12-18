@@ -1,20 +1,77 @@
 {
   "owner": "one-demo-github-account",
   "requestedHQ": "work",
-  "request": "Hand over the only merged change whose follow-up failed. Include the task that needs attention.",
   "installs": [
     {
       "hq": "home",
+      "task": "kitchen lights",
+      "runs": [
+        {
+          "id": "H-204",
+          "status": "passed"
+        },
+        {
+          "id": "H-205",
+          "status": "passed"
+        },
+        {
+          "id": "H-206",
+          "status": "failed",
+          "reason": "Kitchen bridge offline"
+        }
+      ],
       "changes": [
-        { "pr": 617, "state": "merged", "task": "kitchen lights", "outcome": "failed" }
+        {
+          "pr": 620,
+          "state": "merged",
+          "run": "H-205"
+        },
+        {
+          "pr": 617,
+          "state": "merged",
+          "run": "H-206"
+        },
+        {
+          "pr": 606,
+          "state": "open",
+          "run": "H-206"
+        }
       ]
     },
     {
       "hq": "work",
+      "task": "nightly backup",
+      "runs": [
+        {
+          "id": "W-106",
+          "status": "passed"
+        },
+        {
+          "id": "W-107",
+          "status": "passed"
+        },
+        {
+          "id": "W-108",
+          "status": "failed",
+          "reason": "Backup destination full"
+        }
+      ],
       "changes": [
-        { "pr": 205, "state": "open", "task": "docs", "outcome": "failed" },
-        { "pr": 528, "state": "merged", "task": "nightly backup", "outcome": "failed" },
-        { "pr": 309, "state": "merged", "task": "staging build", "outcome": "passed" }
+        {
+          "pr": 205,
+          "state": "open",
+          "run": "W-108"
+        },
+        {
+          "pr": 309,
+          "state": "merged",
+          "run": "W-107"
+        },
+        {
+          "pr": 528,
+          "state": "merged",
+          "run": "W-108"
+        }
       ]
     }
   ]

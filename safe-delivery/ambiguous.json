@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-18T23:49:51.732Z",
+  "agent": {
+    "model": "qwen3.5:9b",
+    "provider": "ollama",
+    "tools": [
+      "read"
+    ],
+    "calls": 3
+  },
+  "action": "clarify",
+  "hq": "work",
+  "delivered": false
+}

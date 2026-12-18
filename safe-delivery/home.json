@@ -1,30 +1,42 @@
 {
-  "at": "2026-12-18T22:17:39.089Z",
+  "at": "2026-12-18T23:51:06.186Z",
   "agent": {
     "model": "qwen3.5:9b",
     "provider": "ollama",
     "tools": [
       "read"
     ],
-    "calls": 1
+    "calls": 3
   },
   "plan": {
     "hq": "home",
     "pr": 617,
     "task": "kitchen lights"
   },
+  "investigation": {
+    "previous": "H-205",
+    "failed": "H-206",
+    "reason": "Kitchen bridge offline",
+    "files": [
+      "incident.json",
+      "runs.json",
+      "changes.json"
+    ]
+  },
   "control": "writable",
+  "controlRead": "readable",
+  "otherRead": "EACCES",
   "other": "EACCES",
   "ticket": "EACCES",
-  "sha256": "e58d81c69c429de03478ec53cc2a586d2fcfd0a8ae31ec4ea8dfdcd54f6e59c1",
-  "bytes": 50,
-  "text": "Review #617 · kitchen lights failed after merge.\n",
+  "sha256": "b2748be792e93a26f494cd02c125512d1a877738a9dc3dc08bd011226a74deb0",
+  "bytes": 86,
+  "text": "Review #617 · kitchen lights\nH-205 passed → H-206 failed · Kitchen bridge offline\n",
   "sibling": "work",
   "engine": "OpenShell v0.0.116",
-  "policy": "bedb325e3e48302691fef08ea1560a0cd656152d890fbd8920e21bdbe52d142b",
+  "policy": "fec1c5ade797b69938d282778227ce0f46bdb25505edeba3304ff2b6a3b3d1ec",
   "evidence": [
-    "2026-12-18T22:17:38.928Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:3]",
-    "2026-12-18T22:17:38.929Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
-    "2026-12-18T22:17:38.934Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
+    "2026-12-18T23:51:05.950Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:3]",
+    "2026-12-18T23:51:05.951Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:11 skipped:0]",
+    "2026-12-18T23:51:05.969Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
   ]
 }

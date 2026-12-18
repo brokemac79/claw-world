@@ -1,7 +1,7 @@
 version: 1
 filesystem_policy:
   include_workdir: false
-  read_only: [/usr, /lib, /lib64, /etc, /proc, /dev/urandom, /ticket, /hq/OTHER]
+  read_only: [/usr, /lib, /lib64, /etc, /proc, /dev/urandom, /ticket]
   read_write: [/hq/APPROVED, /dev/null]
 landlock:
   compatibility: hard_requirement

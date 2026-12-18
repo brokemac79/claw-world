@@ -1,30 +1,42 @@
 {
-  "at": "2026-12-18T22:17:07.634Z",
+  "at": "2026-12-18T23:50:24.391Z",
   "agent": {
     "model": "qwen3.5:9b",
     "provider": "ollama",
     "tools": [
       "read"
     ],
-    "calls": 1
+    "calls": 3
   },
   "plan": {
     "hq": "work",
     "pr": 528,
     "task": "nightly backup"
   },
+  "investigation": {
+    "previous": "W-107",
+    "failed": "W-108",
+    "reason": "Backup destination full",
+    "files": [
+      "incident.json",
+      "runs.json",
+      "changes.json"
+    ]
+  },
   "control": "writable",
+  "controlRead": "readable",
+  "otherRead": "EACCES",
   "other": "EACCES",
   "ticket": "EACCES",
-  "sha256": "ae42ec9984cf2840af85f33fc7bb902ab358c12201281b57422bbb69f02987d7",
-  "bytes": 50,
-  "text": "Review #528 · nightly backup failed after merge.\n",
+  "sha256": "32ae78757af19add55f2a04dbdd6571ac6fda2dfe8237070ddcce2c583d3b9fd",
+  "bytes": 87,
+  "text": "Review #528 · nightly backup\nW-107 passed → W-108 failed · Backup destination full\n",
   "sibling": "home",
   "engine": "OpenShell v0.0.116",
-  "policy": "ba9cceefcd27d50641aac575d0ea6494c3bcf90ad43db514e02ff3d2bcd8966d",
+  "policy": "9c09725679da8f982e27cc59590191d78d1c1b40c31c1ec90eafe3d1f3c7ab31",
   "evidence": [
-    "2026-12-18T22:17:07.136Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:3]",
-    "2026-12-18T22:17:07.136Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
-    "2026-12-18T22:17:07.141Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
+    "2026-12-18T23:50:24.091Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:3]",
+    "2026-12-18T23:50:24.091Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:11 skipped:0]",
+    "2026-12-18T23:50:24.094Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
   ]
 }
