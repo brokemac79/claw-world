@@ -1,5 +1,6 @@
 import {boundedText,fail,json,page,pageSize,reportOffset,serve} from './operations.mjs'
 import {refresh} from './feed.mjs'
+import {metrics,sample} from '../client/highlights.js'
 const day=86400000,minute=60000
 const encode=s=>new TextEncoder().encode(s)
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
@@ -26,7 +27,8 @@ async function body(req){
 function schema(data,fields=[]){
  if(Object.keys(data).length!==fields.length||fields.some(k=>!Object.hasOwn(data,k)))fail(400,'Unexpected fields')
 }
-const revoked='code=NULL,deadline=NULL,beacon=NULL,paused=0,simulated=0,lastBeat=NULL,signalConsent=NULL'
+const resetSharing="hours=24,schedule=24,sharing='[]',highlights=NULL"
+const revoked='code=NULL,deadline=NULL,beacon=NULL,paused=0,simulated=0,lastBeat=NULL,signalConsent=NULL,'+resetSharing
 const hidden=revoked+',listed=0,listingConsent=NULL,slot=NULL,plot=lower(hex(randomblob(12)))'
 const stale='(listingConsent IS NULL OR coalesce(lastBeat,listingConsent)<=?)'
 const active='listed=1 AND suspended=0 AND NOT '+stale
@@ -35,7 +37,9 @@ function presence(r,now){
  if(r.paused||!r.signalConsent||r.signalConsent>now||r.lastBeat>now||(!r.beacon&&!r.simulated))return 'private'
  if(!r.lastBeat)return 'waiting'
  const age=now-r.lastBeat
- return age<30*minute?'online':age<day?'recent':age<7*day?'offline':'dormant'
+ // Use the schedule acknowledged at the last successful check, not an unsent edit.
+ const due=r.schedule*60*minute+15*minute
+ return age<30*minute?'online':age<due?'recent':age<7*day?'offline':'dormant'
 }
 export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const url=new URL(req.url),path=url.pathname,origin=url.origin,get=req.method==='GET',post=req.method==='POST'
@@ -48,7 +52,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const originHeader=req.headers.get('origin')
  if(originHeader!==null&&originHeader!==origin)fail(403,'Wrong origin')
  if(!get&&!post)fail(405,'Method not allowed')
- const device=['/api/beat','/api/exchange','/api/revoke'].includes(path)
+ const device=['/api/beat','/api/activity','/api/exchange','/api/revoke'].includes(path)
  if(post&&!device&&originHeader!==origin)fail(403,'Same origin required')
  if(device&&(originHeader!==null||req.headers.has('cookie')||!post))fail(403,'Connector only')
  const trial=(env.WORLD_MODE??'preview')==='preview'
@@ -70,7 +74,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const isAdmin=async id=>!trial&&(await Promise.all(admins.map(v=>identity(pepper,v)))).includes(id)
  if(probe){
   // No registration, fingerprint pinning, housekeeping or upstream calls on a probe.
-  await first(`SELECT (SELECT plot FROM owners WHERE listed=1 AND suspended=0 LIMIT 1),
+  await first(`SELECT (SELECT coalesce(highlights,sharing,hours,schedule) FROM owners WHERE listed=1 AND suspended=0 LIMIT 1),
    (SELECT sid FROM sessions LIMIT 1),(SELECT state FROM flows LIMIT 1),
    (SELECT filed FROM reports INDEXED BY reports_filed LIMIT 1),
    (SELECT n FROM limits LIMIT 1),(SELECT swept FROM wire LIMIT 1),
@@ -86,6 +90,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    ...['owners','flows','sessions','limits'].map(table=>stmt('DELETE FROM '+table+' WHERE expires<=?',now)),
    stmt('DELETE FROM reports WHERE filed<=?',cutoff),
    stmt('UPDATE owners SET code=NULL,deadline=NULL WHERE deadline<=?',now),
+   stmt('UPDATE owners SET highlights=NULL WHERE highlights IS NOT NULL AND lastBeat<=?',now-day),
    stmt('UPDATE owners SET '+hidden+' WHERE listed=1 AND '+stale,cutoff)
   ])
  }
@@ -108,13 +113,19 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
  const domainArgs=trial?[now]:[]
  const visible=r=>{
   const state=presence(r,now)
-  return {plot:r.plot,alias:r.alias,city:r.city,style:r.style,tint:r.tint,greeting:r.greeting,slot:r.slot,state,online:state==='private'?null:state==='online',simulated:!!r.simulated}
+  const row={plot:r.plot,alias:r.alias,city:r.city,style:r.style,tint:r.tint,greeting:r.greeting,slot:r.slot,state,online:state==='private'?null:state==='online',simulated:!!r.simulated}
+  if(r.highlights&&now-r.lastBeat<day&&['online','recent'].includes(state)){
+   const counts=JSON.parse(r.highlights),allowed=JSON.parse(r.sharing)
+   const entries=Object.entries(counts).filter(([k,n])=>Object.hasOwn(metrics,k)&&allowed.includes(k)&&Number.isInteger(n)&&n>=0&&n<=1000000)
+   if(entries.length)row.activity=Object.fromEntries(entries)
+  }
+  return row
  }
- const mine=async r=>({...visible(r),admin:await isAdmin(r.owner),listed:!!r.listed,paused:!!r.paused,suspended:!!r.suspended,paired:!!r.beacon||!!r.simulated,listingConsent:r.listingConsent,signalConsent:r.signalConsent,policy:'one-world-1'})
+ const mine=async r=>({...visible(r),admin:await isAdmin(r.owner),listed:!!r.listed,paused:!!r.paused,suspended:!!r.suspended,paired:!!r.beacon||!!r.simulated,listingConsent:r.listingConsent,signalConsent:r.signalConsent,hours:r.hours,sharing:JSON.parse(r.sharing),policy:'one-world-2'})
  if(get&&path==='/api/directory'){
   const after=url.searchParams.get('after')??''
   if(!/^[A-Za-z0-9_-]{0,32}$/.test(after))fail(400,'Invalid page')
-  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,simulated,beacon IS NOT NULL AS beacon FROM owners WHERE '+active+' AND '+domain+' AND plot>? ORDER BY plot LIMIT ?',cutoff,...domainArgs,after,pageSize+1)
+  const rows=await all('SELECT plot,alias,city,style,tint,greeting,slot,paused,signalConsent,lastBeat,schedule,sharing,highlights,simulated,beacon IS NOT NULL AS beacon FROM owners WHERE '+active+' AND '+domain+' AND plot>? ORDER BY plot LIMIT ?',cutoff,...domainArgs,after,pageSize+1)
   return page(rows,visible)
  }
  let allowed
@@ -196,18 +207,29 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    if(typeof data.code!=='string'||!/^([A-F0-9]{4}-){2}[A-F0-9]{4}$/.test(data.code))fail(400,'Check the code.')
    const code=await hash(data.code),token=key()
    const u=await first('SELECT owner FROM owners WHERE expires IS NULL AND code=?',code)
-   if(!u||!await permitted(u.owner)||!await first('UPDATE owners SET code=NULL,deadline=NULL,beacon=?,lastBeat=NULL,paused=0,signalConsent=? WHERE owner=? AND code=? AND deadline>? AND '+active+' RETURNING owner',await hash(token),now,u.owner,code,now,cutoff))fail(410,'Code expired or already used.')
+   if(!u||!await permitted(u.owner)||!await first('UPDATE owners SET '+resetSharing+',code=NULL,deadline=NULL,beacon=?,lastBeat=NULL,paused=0,signalConsent=? WHERE owner=? AND code=? AND deadline>? AND '+active+' RETURNING owner',await hash(token),now,u.owner,code,now,cutoff))fail(410,'Code expired or already used.')
    return json({token,origin})
   }
-  if(!bearer||req.body&&!(await req.body.getReader().read()).done)fail(400,'Empty device signal only')
+  if(!bearer||path!=='/api/activity'&&req.body&&!(await req.body.getReader().read()).done)fail(400,'Empty device signal only')
   const token=await hash(bearer)
-  const u=await first('SELECT owner,paused FROM owners WHERE beacon=? AND expires IS NULL AND signalConsent IS NOT NULL AND '+active,token,cutoff)
+  const u=await first('SELECT owner,paused,sharing,lastBeat FROM owners WHERE beacon=? AND expires IS NULL AND signalConsent IS NOT NULL AND '+active,token,cutoff)
   if(!u||!await permitted(u.owner))fail(401,'Pairing inactive')
   if(path==='/api/revoke')await run('UPDATE owners SET '+revoked+' WHERE beacon=?',token)
   else{
    await rate('device:'+u.owner,6)
    if(u.paused)fail(409,'Paused')
-   if(!await first('UPDATE owners SET lastBeat=? WHERE beacon=? AND paused=0 AND signalConsent IS NOT NULL AND '+active+' RETURNING owner',now,token,cutoff))fail(401,'No longer paired')
+   if(path==='/api/activity'){
+    const data=await body(req);schema(data,['beat','counts'])
+    const {beat,counts}=data,allowed=JSON.parse(u.sharing)
+    if(!counts||Object.getPrototypeOf(counts)!==Object.prototype||!Object.keys(counts).length||
+       Object.entries(counts).some(([k,v])=>!Object.hasOwn(metrics,k)||!allowed.includes(k)||!Number.isInteger(v)||v<0||v>1000000))fail(400,'Only selected counts are accepted')
+    if(!beat||beat!==u.lastBeat||beat>now||now-beat>5*minute||
+       !await first('UPDATE owners SET highlights=? WHERE beacon=? AND paused=0 AND lastBeat=? AND sharing=? AND highlights IS NULL AND '+active+' RETURNING owner',JSON.stringify(counts),token,beat,u.sharing,cutoff))fail(409,'Check-in changed')
+   }else{
+    const saved=await first('UPDATE owners SET lastBeat=?,schedule=hours,highlights=NULL WHERE beacon=? AND paused=0 AND signalConsent IS NOT NULL AND '+active+' RETURNING hours,sharing',now,token,cutoff)
+    if(!saved)fail(401,'No longer paired')
+    return json({ok:true,beat:now,hours:saved.hours,sharing:JSON.parse(saved.sharing)})
+   }
   }
   return json({ok:true})
  }
@@ -262,6 +284,12 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    const slot='CASE WHEN city=? AND slot IS NOT NULL THEN slot ELSE (SELECT min(n) FROM (SELECT 0 n UNION ALL SELECT slot+1 FROM owners WHERE city=? AND slot IS NOT NULL) WHERE n NOT IN (SELECT slot FROM owners WHERE city=? AND slot IS NOT NULL)) END'
    await change(fields+'plot=CASE WHEN listed=0 THEN lower(hex(randomblob(12))) ELSE plot END,listed=1,listingConsent=?,slot='+slot,[...vals,now,city,city,city],'suspended=0')
   }else await change(fields+hidden,vals)
+ }else if(path==='/api/sharing'){
+  schema(data,['hours','sharing'])
+  const {hours,sharing}=data
+  if(!Number.isInteger(hours)||hours<1||hours>72||!Array.isArray(sharing)||new Set(sharing).size!==sharing.length||
+     sharing.some(k=>typeof k!=='string'||!Object.hasOwn(metrics,k)))fail(400,'Choose 1–72 hours and known counts')
+  await change('hours=?,sharing=?,highlights=NULL',[hours,JSON.stringify(sharing)],'listed=1 AND (beacon IS NOT NULL OR simulated=1)')
  }else if(path==='/api/report'&&!trial){
   schema(data,['plot','reason'])
   if(typeof data.plot!=='string'||!['Impersonation','Offensive name','Spam'].includes(data.reason)||r.suspended)fail(400,'Invalid report')
@@ -278,7 +306,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
   await db.batch(ops)
  }else if(trial&&path==='/api/simulate'){
   schema(data,['code'])
-  if(typeof data.code!=='string'||!await first('UPDATE owners SET simulated=1,paused=0,code=NULL,deadline=NULL,signalConsent=?,lastBeat=? WHERE code=? AND deadline>? AND listed=1 AND '+guard+' RETURNING owner',now,now,await hash(data.code),now,...params))fail(410,'Invalid trial code')
+  if(typeof data.code!=='string'||!await first('UPDATE owners SET '+resetSharing+',simulated=1,paused=0,code=NULL,deadline=NULL,signalConsent=?,lastBeat=? WHERE code=? AND deadline>? AND listed=1 AND '+guard+' RETURNING owner',now,now,await hash(data.code),now,...params))fail(410,'Invalid trial code')
  }else{
   schema(data)
   if(path==='/api/delete'||path==='/api/logout'){
@@ -295,8 +323,8 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
    return json({code,origin,expiresIn:600})
   }else if(path==='/api/cancel')await change('code=NULL,deadline=NULL')
   else if(path==='/api/disconnect')await change(revoked)
-  else if(trial&&path==='/api/light')await change('lastBeat=?',[now],'simulated=1 AND paused=0')
-  else if(path==='/api/pause'||path==='/api/resume')await change('code=NULL,deadline=NULL,paused=?,lastBeat=NULL,listingConsent=?',[+(path==='/api/pause'),now],'(beacon IS NOT NULL OR simulated=1)')
+  else if(trial&&path==='/api/light')await change('lastBeat=?,schedule=hours,highlights=CASE WHEN sharing=? THEN ? END',[now,r.sharing,JSON.stringify(sample(JSON.parse(r.sharing)))],'simulated=1 AND paused=0')
+  else if(path==='/api/pause'||path==='/api/resume')await change('code=NULL,deadline=NULL,paused=?,lastBeat=NULL,highlights=NULL,listingConsent=?',[+(path==='/api/pause'),now],'(beacon IS NOT NULL OR simulated=1)')
   else fail(400,'Unknown action')
  }
  return json({ok:true})

@@ -12,7 +12,7 @@ Your agent needs access to the repo, Node 24+, npm and a working OpenClaw CLI. I
 
 [Agent instructions](AGENTS.md) · [Try fictional London](#try-london-without-an-account) · [Manual setup](#connect-your-own-openclaw) · [Privacy](PRIVACY.md) · [Release checks](RELEASE-READINESS.md)
 
-![The fictional 17-room London HQ at night](docs/v9/fresh.png)
+![The 17-room demo at night with a red beacon over the entrance](docs/tour/london.png)
 
 **[Watch Room by Room · 48 seconds](docs/tour/room-by-room.mp4)** · [English captions](docs/tour/short.srt) · A quick tour of the 3D rooms and a delivery that goes to the wrong office. To build the offline tour with both films, install the locked root and HQ dependencies, run `node scripts/tour.mjs --film`, then open `screens/Claw-World/Claw-World-Start-Here.html`. Keep the folder together.
 
@@ -26,7 +26,9 @@ Extract the repository ZIP. In its top folder run the following with Node 24+ an
 npm run setup -- --demo
 ```
 
-Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC on 13 December 2026. All 17 rooms use fictional data. Stop with **Ctrl+C**. Without WebGL 2, illustrated rooms keep their lights, evidence and replay. Use WebGL 2 for the rotating camera, custom furniture and crew.
+Open [the demo HQ](http://127.0.0.1:18818/). London is the setting for this story. In World you can choose any available city. The showroom is paused at 08:12 UTC on 13 December 2026. All 17 rooms use fictional data. Stop with **Ctrl+C**. Without WebGL 2, illustrated rooms keep their lights, evidence and replay. Use WebGL 2 for the rotating camera, custom furniture and crew.
+
+The red entrance beacon and lit windows point to a current failure. A single job can affect several rooms. Click the failure count to investigate. Quiet view and reduced motion keep the light steady. Replaying history never triggers a live alarm.
 
 **Until reload** means the browser blocked access to the layout when HQ opened. You can still walk around, try a design and undo it. Changes stay on the current page and disappear on reload. Any earlier layout stays untouched. If HQ reports an unreadable layout instead, keep the existing data until you can check it.
 
@@ -46,6 +48,12 @@ Open [London HQ](http://127.0.0.1:18818/). The showroom is paused at 08:12 UTC o
 4. At **08:14**, choose **Review the note for reception**. A caller wants to know which booking time to trust. Play both desks offline, send an objection back to London or ask OpenClaw for [a second opinion](RELAY.md).
 
 To switch from the demo to your own work, choose **Set up my own HQ** beneath the film or after a successful rehearsal receipt. [Preview the request](http://127.0.0.1:18818/atelier#my-hq) for current priorities, last night or a room plan. You decide whether to send it. The showroom never reads your OpenClaw data.
+
+### Send the rescue directly
+
+The normal demo and offline tour keep **Copy request** available. To enable one real agent turn, use a trusted checkout with HQ dependencies installed and a working [OpenClaw agent CLI](https://docs.openclaw.ai/cli/agent). Run `node hq/preview.mjs --send-rescue main` in your own terminal, replacing `main` with your agent ID. Open the printed loopback link (default port 18820). Read the fixed request, enter the one-time code within ten minutes and choose **Send to OpenClaw**.
+
+This starts a fresh named session using that agent’s normal tools, permissions and credits. The request is limited to the fictional exercise. The agent itself is not sandboxed by Claw World. The reply appears in the terminal. If interrupted, check the session there before starting another. Stop the listener with **Ctrl+C**. Never share the code or forward this port. No sending is enabled by normal setup. On nonstandard Windows installations set `HQ_OPENCLAW_ENTRY` to the absolute path to `openclaw.mjs`.
 
 ### Explore at your own pace
 
@@ -97,6 +105,7 @@ Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CO
 1. Open the local World preview on port 18817. Select **Wire** for release notes, **Fireworks** for a celebration, or **Discord → GitHub** to follow a fix. **City Lights** offers the [new film](http://127.0.0.1:18817/tour#film), the original interactive tour and fictional rooms.
 2. Pick a city → **Claim a plot** → **Start trial**. Give it a made-up name. Leave listing unticked for a private draft or tick it to see your building on the street.
 3. **My HQ → Try pairing** → allow status → **Generate pairing code → Simulate connection**. Try **Pause**, **Resume**, **Send test signal** and **Disconnect**. **End trial** deletes it.
+4. Before disconnecting, open **Heartbeat & sharing**. Pick 1–72 hours and any optional counts, save, then choose **Send test signal → View lobby**. Try **Presence only** to clear them. The offline start page has a visitor preview with a time slider. See [connector settings](connector/README.md) for the separate community service.
 
 This is a two-hour rehearsal, **not registration**. Trial codes cannot pair an installation. Real GitHub sign-in and presence are off. The public [City Lights demo](https://claw-world.compassionateblade4.chatgpt.site/) is separate and unchanged.
 

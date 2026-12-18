@@ -121,7 +121,7 @@ export function folio({
     const summary = () =>
       prior.length
         ? 'Add only. Keep ' + count(prior.length, temporary ? 'current room' : 'saved room') + ' and all existing links.'
-        : london ? 'London · 17 rooms. Spare rooms stay disconnected.'
+        : london ? 'London demo layout · 17 rooms. Spare rooms stay disconnected.'
         : 'Replace the starter only. Undo before editing or reloading.'
     let selected = draft[0]
     function page() {
@@ -248,7 +248,7 @@ export function folio({
         add(ticket, 'small', floorName(r.floor).toUpperCase() + '   /   DESIGN NOTE')
         add(ticket, 'h3', r.name)
         add(ticket, 'p', g.spare
-          ? 'A spare room in the London building. No connections. Furnish it or give it work later.'
+          ? 'A spare room from the demo layout. No connections. Furnish it or give it work later.'
           : why(g, demo))
         for (const i of g.items) {
           const line = add(ticket, 'div', '', 'clue')

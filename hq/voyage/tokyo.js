@@ -25,7 +25,7 @@ export async function verifyTrace(rows, digest = globalThis.crypto?.subtle) {
   }
 }
 
-const request = 'From https://github.com/brokemac79/claw-world on main, follow RESCUE.md for the fictional Tokyo release. Show me Engineering before the repair. Why didn’t the 07:49 release get there? Fix only the disposable project. Check the build and local receipt separately, show me what changed and keep the original failure in history. No real jobs, private data, deployment or external delivery.'
+export const request = 'From https://github.com/brokemac79/claw-world on main, follow RESCUE.md for the fictional Tokyo release. Show me Engineering before the repair. Why didn’t the 07:49 release get there? Fix only the disposable project. Check the build and local receipt separately, show me what changed and keep the original failure in history. No real jobs, private data, deployment or external delivery.'
 const times = trace.map(r => new Date(r.at).toISOString().slice(11, 16))
 const chapters = [
   ['Why is the file missing?', 'London owes Tokyo an update. Engineering blocked the release because the file left out how to undo the change.', 'See the first fix →'],
@@ -61,10 +61,14 @@ const ticket = `
   </div>
   <div class="tk-agent" hidden>
     <h2>Can your agent get it to Tokyo?</h2>
-    <p>The 07:49 release failed in London. Paste this into your OpenClaw chat to try a fresh local case.</p>
+    <p>The 07:49 release failed in London. Use this request to start a fresh case in your own OpenClaw.</p>
     <div class="tk-request" tabindex="0"></div>
     <button class="vw-hot tk-copy">Copy request for OpenClaw</button>
     <p class="vw-note" role="status"></p>
+    <details class="tk-direct">
+      <summary>Send directly from a local checkout</summary>
+      <p>This tour has no chat access. To enable one send, run <code>node hq/preview.mjs --send-rescue main</code> in your trusted Claw World checkout. Replace main with your agent ID and open the link printed there.</p>
+    </details>
     <button class="tk-back">Watch the recorded repair →</button>
   </div>
   <p class="vw-note tk-note">Recorded checks · UTC · No external delivery</p>`
@@ -81,7 +85,7 @@ export function makeTokyo(root, { frame, visit, explain }) {
   const ask = find('.tk-ask')
   const message = find('.tk-agent .vw-note')
   const prompt = find('.tk-request')
-  const needs = 'Needs repo access, Node 24+ and npm. Nothing runs here.'
+  const needs = 'Your agent needs repo access, Node 24+ and npm.'
   let directRequest = false
   const text = (tag, value) => {
     const element = document.createElement(tag)

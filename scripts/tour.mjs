@@ -1,5 +1,6 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { metrics } from '../world/client/highlights.js'
 
 if (!process.argv.includes('--film')) throw Error('Build the full tour with node scripts/tour.mjs --film')
 await import('./showroom.mjs')
@@ -22,6 +23,7 @@ for (const [file, source] of Object.entries(assets)) await copyFile(source, pref
 
 const read = path => readFile(path, 'utf8')
 let page = await read('docs/tour/start.html')
+page = page.replace('TOUR_METRICS', () => JSON.stringify(metrics))
 // Inline the captions so narrow phones can show full-sized text below
 // the picture, even when opened from a file without a web server.
 const captions = (await read(assets['Press-Rewind.srt'])).trim().split(/\r?\n\r?\n/).map(block => {

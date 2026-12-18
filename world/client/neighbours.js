@@ -1,4 +1,5 @@
 import {connectWire} from './wire.js'
+import {metrics,sample} from './highlights.js'
 import {mapEvent} from './island.js'
 import {stories} from './stories.js'
 import {stops} from './city.js'
@@ -138,7 +139,7 @@ function street(){
  $('country').textContent=ready?nation+'  /  '+count(country.length,'HQ'):nation
  $('town').textContent=view.name
  const online=people.filter(r=>r.online).length
- $('occupancy').textContent=!ready?'Directory unavailable':restricted&&!me?'Members only':people.length?count(people.length,'building')+' · '+online+(trial?' signalling':' online'):'No listed buildings'
+ $('occupancy').textContent=!ready?'Directory unavailable':restricted&&!me?'Members only':people.length?count(people.length,'building')+' · '+online+(trial?' signalling':' seen in 30m'):'No listed buildings'
  $('claim').textContent=me?.alias?me.city===view.key?'Manage HQ':'Move here':'Claim a plot'
  $('claim').disabled=!ready
  $('sceneLabel').textContent=!people.length?'Sample street':trial?'Trial street · '+(block+1):'Block '+(block+1)
@@ -215,6 +216,12 @@ function visit(r,preview=false){
  content.append(lobby(r))
  msg(content,'blockquote',greetings[r.greeting])
  p(stateText(r)+' · Plot '+(r.slot+1)+' · '+styles[r.style])
+ if(r.activity){
+  msg(content,'h3',r.simulated?'Sample activity':'Shared by this HQ')
+  p('24 hours before its last check-in. These figures are self-reported.')
+  summary(msg(content,'div',''),r.activity)
+  if(Object.keys(r.activity).some(k=>!['jobs','runs'].includes(k)))p('Public work authored by the chosen GitHub account. OpenClaw is a subset of GitHub. People and agents may share an account.')
+ }
  p('Reception only. Private rooms are not connected to this world.')
  const a=actions()
  btn(a,preview?'Back to My HQ':'Back to street',()=>{if(preview)manage();else{dlg.close();walk(true)}},'primary')
@@ -236,7 +243,7 @@ function privacy(){
  modal('Privacy · One World','Your building, your call')
  p(trial?'Private rehearsal. Use a made-up name. Each trial identity expires after two hours. Expired rows are cleared on the next housekeeping pass when the site is used. Signing out deletes it. This tab holds a temporary key. No GitHub or Gateway connection.':'GitHub verifies account ownership. We use a keyed identifier and do not save your GitHub profile or token. Your necessary session cookie lasts up to eight hours. Operator: '+contact+'.')
  p('Your alias, virtual city and building choices stay private until you list them. Listing shares them, a lobby greeting and a random plot ID with '+(restricted?'approved members.':trial?'anyone with access to this trial.':'any visitor.')+' A city is not a location check.')
- p('A separate opt-in shows recent connectivity, not human activity. We keep only the last signal. Under 30 min: online. Under 24 hours: recent. After a day: offline. After a week: dormant. Visitors could record what they see.')
+ p('Optional check-ins show device connectivity. Choose 1–72 hours. The last signal time and interval are private. Visitors see a status and any selected activity totals. Counts disappear after 24 hours or a missed check-in, whichever comes first. People can record or infer activity from updates.')
  p('Plots return to the city after 30 days without a signal (or a listing save for unpaired plots). Your design stays private. Hiding rotates your link and revokes the connection. My HQ lets you export or delete your account and change permissions.')
  p('The Wire refreshes from public sources. Watchlists and tour preferences stay in this browser. This is an independent project, not an official OpenClaw service.')
  if(!trial)p('We use necessary account data to provide the service and consent for optional publication. We retain saved settings until account deletion. Moderators review listing reports for up to 30 days. The network and host process connection information. Contact the operator for access, corrections or concerns. You may complain to your data protection authority.')
@@ -275,6 +282,7 @@ function edit(t){
  const frame=msg(content,'div','')
  const name=input(content,'Building name',me.alias||'');name.maxLength=22;name.placeholder='e.g. Lantern House';name.autocomplete='off'
  const city=input(content,'Virtual city',t?.key??me.city,towns.map(t=>t.name+' · '+places[t.country].name))
+ p('Pick a city for your building. It can be anywhere on the map. We never look up your location.')
  const line=msg(content,'div','','split')
  const style=input(line,'Architecture',me.style,styles),tint=input(line,'Finish',me.tint,tints)
  const greeting=input(content,'Reception greeting',me.greeting??0,greetings)
@@ -291,6 +299,51 @@ function edit(t){
  paint()
  btn(content,'Account settings',manage)
 }
+function summary(parent,data){
+ parent.replaceChildren()
+ if(!Object.keys(data).length)msg(parent,'p','Presence only · no activity counts')
+ for(const [k,n] of Object.entries(data)){
+  if(!Object.hasOwn(metrics,k))continue
+  const line=msg(parent,'div','','total-line')
+  msg(line,'span',metrics[k][0]);msg(line,'strong',String(n))
+ }
+}
+function settings(){
+ modal('My HQ / Presence','Heartbeat & sharing')
+ p(trial?'Trial only. Nothing runs in the background. Send a test signal to refresh your lobby.':'Your connector picks up changes at the next successful check-in. To update sooner, restart it. Any old totals disappear on save.')
+ const hours=input(content,'Hours between check-ins (1–72)',me.hours)
+ hours.type='number';hours.min=1;hours.max=72;hours.required=true
+ p('Visitors see your status. Pick any extra totals to display for the 24 hours before each check-in. Leave all unticked for presence only.')
+ p('GitHub counts public issues and PRs authored by one account. Others may close or merge them. The OpenClaw organisation is included in the GitHub totals.')
+ const boxes=Object.entries(metrics).map(([k,[name]])=>{
+  const check=consent(name);check.checked=me.sharing.includes(k)
+  return [k,check]
+ })
+ const selected=()=>boxes.filter(([,el])=>el.checked).map(([k])=>k)
+ const pick=actions()
+ btn(pick,'Presence only',()=>{for(const [,el] of boxes)el.checked=false;paint()})
+ msg(content,'strong','Example visitor view')
+ const preview=msg(content,'div','')
+ const info=msg(content,'p',''),command=msg(content,'code','')
+ function paint(){
+  const keys=selected()
+  summary(preview,sample(keys))
+  preview.setAttribute('aria-label','Illustrative totals')
+  info.textContent=!keys.length?'':trial?'These are sample totals.':'Also allow the same counts on the paired device. Replace GITHUB_LOGIN with your public account name if shown. Counts can reveal routines, even without names.'
+  command.hidden=trial||!keys.length
+  command.textContent=command.hidden?'':'node connector/beacon.mjs counts '+keys.join(',')+(keys.some(k=>!['jobs','runs'].includes(k))?' GITHUB_LOGIN':'')
+ }
+ for(const [,el] of boxes)el.onchange=paint
+ paint()
+ const a=actions()
+ btn(a,'Save sharing',async()=>{
+  if(!hours.reportValidity())return
+  await api('sharing',{hours:+hours.value,sharing:selected()})
+  await sync();manage()
+  toast(trial?'Saved. Send a test signal to try it.':'Saved. Changes apply at the next check-in.')
+ },'primary')
+ btn(a,'Cancel',manage)
+}
 function manage(){
  modal(me.listed?'Listed · '+towns[me.city].name:'Private · Only you',me.alias||'Your account')
  if(me.suspended)p('Listing suspended. Please contact '+contact+'.')
@@ -306,10 +359,12 @@ function manage(){
  msg(content,'h3','Presence')
  p(!me.listed?'List your building first. Presence is optional.':status(me))
  if(me.listed){
+  if(me.paired)p('Every '+me.hours+'h · '+(me.sharing.length?me.sharing.length+' counts selected':'Presence only'))
   const a=actions()
   const act=async name=>{await api(name,{});await sync();manage()}
   if(!me.paired)btn(a,trial?'Try pairing':'Connect OpenClaw',pair,'primary')
   else{
+   btn(a,'Heartbeat & sharing',settings)
    if(trial&&!me.paused)btn(a,'Send test signal',()=>act('light'))
    btn(a,me.paused?'Resume':'Pause',()=>act(me.paused?'resume':'pause'))
    if(!trial)btn(a,'Replace',pair)
@@ -356,9 +411,9 @@ async function review(){
 }
 function pair(){
  modal('03 / Optional presence',trial?'Trial pairing':'Connect OpenClaw')
- p(trial?'This is a rehearsal. A simulated connector will spend a real single-use trial code. No installation or Gateway access.':'The standalone connector checks OpenClaw locally every 15 minutes. Only a successful check sends an empty authenticated signal.')
- p('Under 30 min: online. Under 24 hours: recently seen. After a day: offline. After a week: dormant. A plot without signals for 30 days returns to the city.')
- p('Only the latest signal time is saved. Other people see the status, never the timestamp. Replace a connection only on a device you trust.')
+ p(trial?'This is a rehearsal. A simulated connector will spend a real single-use trial code. No installation or Gateway access.':'The connector sends an empty signal after a successful local check. The default is every 24 hours. After pairing, choose 1–72 hours in Heartbeat & sharing.')
+ p('Recent check-ins light your building for 30 minutes. After the expected interval plus 15 minutes the check-in is overdue. After a week the HQ goes dormant. After 30 days the city reclaims its plot.')
+ p('Visitors see status only by default. Additional totals need separate permission. Replacing a connection resets those choices.')
  const agree=consent('Show recent connectivity to '+(restricted?'members':trial?'trial visitors':'visitors')+'. I can pause or disconnect.')
  const go=btn(content,'Generate pairing code',async()=>{
   if(!agree.checked)return
@@ -410,7 +465,7 @@ async function sync(){
  if(lost&&dlg.open){dlg.close();toast('Session ended.')}
  $('account').disabled=false;$('account').textContent=me?'My HQ':trial?'Try it':'Sign in'
  $('mode').textContent=trial?'Preview':restricted?'Members':'Community'
- $('online').textContent=!ready?'Directory unavailable':restricted&&!me?'Sign in to view members':count(rows.filter(r=>r.online).length,trial?'test signal':'HQ')+(trial?'':' online')
+ $('online').textContent=!ready?'Directory unavailable':restricted&&!me?'Sign in to view members':count(rows.filter(r=>r.online).length,trial?'test signal':'HQ')+(trial?'':' seen in 30m')
  $('intro').textContent=trial?'Explore 54 cities or try a building for two hours. Sample streets are fictional.':'Choose a virtual city. Interiors stay on your device.'
  $('total').textContent=!ready?'Directory unavailable':'54 cities · '+count(rows.length,'listing')
  list();street()

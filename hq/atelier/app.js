@@ -567,7 +567,7 @@ async function building(initialRoom = null, startRounds = false, focusActivity =
   if (root.classList.contains('still')) quietKey.click()
   document.body.classList.remove('quiet')
   document.body.classList.add('visiting')
-  $('address').textContent = demo ? 'London   /   Inside HQ' : profile.name === 'Claw HQ' ? 'Inside HQ' : profile.name
+  $('address').textContent = demo ? 'Demo HQ   /   London' : profile.name === 'Claw HQ' ? 'Inside HQ' : profile.name
   quietKey.before($('replay'))
   root.hidden = false
   root.dataset.ready = 'loading'

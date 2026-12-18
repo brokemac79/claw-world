@@ -14,7 +14,68 @@ const service='claw-world-beacon.service',unit=join(cfg,'systemd/user',service)
 const signature='# Claw World V7 · opt-in presence'
 const execute=promisify(execFile)
 const ctl=(...args)=>execute('systemctl',['--user',...args],{timeout:15000})
-export const interval=15*60*1000
+const hour=3600000
+export const interval=24*hour
+const queries={
+ issues:'is:issue created:',closed:'is:issue is:closed closed:',prs:'is:pr created:',merges:'is:pr merged:',
+ ocIssues:'org:openclaw is:issue created:',ocClosed:'org:openclaw is:issue is:closed closed:',
+ ocPrs:'org:openclaw is:pr created:',ocMerges:'org:openclaw is:pr merged:'
+}
+const validAccount=s=>typeof s==='string'&&/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(s)
+export function permission(list,account){
+ const allow=list==='off'?[]:list.split(',')
+ if(new Set(allow).size!==allow.length||allow.some(k=>!['jobs','runs'].includes(k)&&!Object.hasOwn(queries,k)))throw Error('Unknown count')
+ const github=allow.some(k=>Object.hasOwn(queries,k))
+ if(github?!validAccount(account):account!==undefined)throw Error('Check GitHub account')
+ return github?{allow,account}:{allow}
+}
+async function history(offset){
+ const {stdout}=await execute('openclaw',['cron','runs','--all','--limit','200','--offset',String(offset),'--sort','desc','--json'],
+  {timeout:25000,maxBuffer:8e6,windowsHide:true})
+ return JSON.parse(stdout)
+}
+async function automations(read,at){
+ const since=at-interval,jobs=new Set()
+ let runs=0,offset=0,total,previous=Infinity
+ for(let i=0;i<4;i++){
+  const data=await read(offset)
+  if(!Array.isArray(data.entries)||!Number.isSafeInteger(data.total)||(i&&data.total!==total))return
+  total=data.total
+  for(const row of data.entries){
+   if(!Number.isSafeInteger(row.ts)||row.ts>previous||typeof row.jobId!=='string'||!row.jobId)return
+   previous=row.ts
+   const started=row.runAtMs??row.ts
+   if(!Number.isSafeInteger(started)||started>row.ts)return
+   if(started>since&&started<=at){runs++;jobs.add(row.jobId)}
+  }
+  offset+=data.entries.length
+  if(previous<=since||(data.hasMore===false&&offset===total))return {jobs:jobs.size,runs}
+  if(!data.hasMore||!data.entries.length||data.nextOffset!==offset)return
+ }
+}
+// No user data goes to World except locally authorised totals. Missing means unknown.
+export async function collect(pair,selected,{read=history,search=fetch,at=Date.now()}={}){
+ const keys=(pair.allow||[]).filter(k=>selected.includes(k)),counts={}
+ if(keys.includes('jobs')||keys.includes('runs')){
+  try{
+   const found=await automations(read,at)
+   if(found)for(const k of ['jobs','runs'])if(keys.includes(k))counts[k]=found[k]
+  }catch{}
+ }
+ if(validAccount(pair.account))for(const k of keys){
+  if(!Object.hasOwn(queries,k))continue
+  const span=new Date(at-interval+1000).toISOString().slice(0,19)+'Z..'+new Date(at).toISOString().slice(0,19)+'Z'
+  const q='is:public author:'+pair.account+' '+queries[k]+span
+  try{
+   const res=await search('https://api.github.com/search/issues?'+new URLSearchParams({q,per_page:'1'}),
+    {redirect:'error',signal:AbortSignal.timeout(8000),headers:{'User-Agent':'Claw-World-counts','Accept':'application/vnd.github+json'}})
+   if(!res.ok)break
+   const data=await res.json(),n=data.total_count
+   if(data.incomplete_results===false&&Number.isSafeInteger(n)&&n>=0&&n<=1000000)counts[k]=n
+  }catch{break}
+ }
+ return counts
+}
 function check(origin,token){
  const url=new URL(origin)
  if(url.origin!==origin||!['https:','http:'].includes(url.protocol)||(url.protocol==='http:'&&!['127.0.0.1','localhost'].includes(url.hostname)))throw Error('Use HTTPS or a loopback origin')
@@ -30,17 +91,31 @@ export async function exchange(origin,code,request=fetch){
  check(origin,data.token)
  return {origin,token:data.token}
 }
-async function device({origin,token},path,request=fetch){
+async function device({origin,token},path,request=fetch,payload){
  if(!token)throw Error('Missing credential')
  check(origin,token)
- return request(origin+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+token}})
+ const headers={Authorization:'Bearer '+token}
+ if(payload)headers['Content-Type']='application/json'
+ return request(origin+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers,body:payload?JSON.stringify(payload):undefined})
 }
-export async function signal(pair,probe,request=fetch){
+export async function signal(pair,probe,request=fetch,options={}){
  if(!await probe())return 'silent'
  const res=await device(pair,'/api/beat',request)
  if(res.status===401)return 'disconnected'
  if(res.status===409)return 'paused'
- return res.ok?'online':'unavailable'
+ if(!res.ok)return 'unavailable'
+ const plan=await res.json()
+ if(Number.isInteger(plan.hours)&&plan.hours>=1&&plan.hours<=72)options.schedule?.(plan.hours*hour)
+ if(pair.allow?.length&&Array.isArray(plan.sharing)&&Number.isSafeInteger(plan.beat)){
+  try{
+   const counts=await collect(pair,plan.sharing,options)
+   if(Object.keys(counts).length){
+    const sent=await device(pair,'/api/activity',request,{beat:plan.beat,counts})
+    if(!sent.ok)options.warn?.()
+   }
+  }catch{options.warn?.()}
+ }
+ return 'online'
 }
 async function running(){
  try{
@@ -79,6 +154,13 @@ async function main(){
   const pair=await exchange(arg,await ask())
   writeFileSync(file,JSON.stringify(pair),{flag:'wx',mode:0o600})
   console.log('Paired. Use run (foreground) or install (Linux user service).')
+ }else if(cmd==='counts'){
+  if(process.argv.length>5)throw Error('Expected counts and optional GitHub name')
+  const {origin,token}=load(),config=permission(arg,process.argv[4])
+  check(origin,token)
+  writeFileSync(file+'.new',JSON.stringify({origin,token,...config}),{flag:'wx',mode:0o600})
+  renameSync(file+'.new',file)
+  console.log('Local permissions saved. My HQ must also allow each count. Removing it there hides it immediately.')
  }else if(cmd==='install'){
   load()
   if(process.platform!=='linux'||managed())throw Error('Linux user service required, or already installed.')
@@ -108,11 +190,14 @@ async function main(){
   if(existsSync(bin))unlinkSync(bin)
   console.log('Local connector removed. Stop any foreground copy.')
  }else if(cmd==='run'||cmd==='once'||arg==='--once'){
-  const pair=load(arg==='--once'?cmd:file)
-  let failures=0,previous
+  const path=arg==='--once'?cmd:file
+  const initial=load(path)
+  let failures=0,previous,delay=interval
   async function run(){
    let state
-   try{state=await signal(pair,running)}catch{state='unavailable'}
+   const pair=load(path),start=Date.now()
+   if(pair.origin!==initial.origin||pair.token!==initial.token)return
+   try{state=await signal(pair,running,fetch,{schedule:ms=>delay=ms,warn:()=>console.warn('Optional totals unavailable.')})}catch{state='unavailable'}
    if(cmd!=='run')console.log(state)
    else if(state==='disconnected')console.log('Pairing revoked. Exiting.')
    else if(state==='unavailable'&&previous!==state)console.warn('World unreachable; retrying.')
@@ -120,9 +205,9 @@ async function main(){
    if(state==='disconnected'||cmd!=='run')return
    const retry=state==='unavailable'
    failures=retry?Math.min(5,failures+1):0
-   setTimeout(run,retry?Math.min(60000*2**(failures-1),interval):interval)
+   setTimeout(run,retry?Math.min(60000*2**(failures-1),delay):Math.max(60000,delay-(Date.now()-start)))
   }
   await run()
- }else console.log('node beacon.mjs pair ORIGIN | once | run | install | status | pause | resume | uninstall')
+ }else console.log('node beacon.mjs pair ORIGIN | once | run | counts off | counts FIELD,FIELD [GITHUB_LOGIN] | install | status | pause | resume | uninstall')
 }
 if(process.argv[1]===self)main().catch(()=>{console.error('Unable to complete. Check pairing, file permissions and local service availability.');process.exitCode=1})

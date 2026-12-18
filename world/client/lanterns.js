@@ -1,7 +1,7 @@
 import {seed,halo,circle,clamp} from './atlas.js'
 import {neighbourhood,slab,line,poly,ellipse,claw,tree} from './city.js'
 export const greetings=['Welcome to my corner of the world.','Come in. The kettle’s on.','Building things, one claw at a time.','Good to see another night owl.','Greetings from the roof garden!']
-const labels={online:'Online · under 30 min',recent:'Seen within 24h',offline:'Offline · 1–7 days',dormant:'Dormant · over 7 days',private:'Presence private',waiting:'Awaiting signal'}
+const labels={online:'Checked in · under 30 min',recent:'Within check-in window',offline:'Check-in overdue',dormant:'Dormant · over 7 days',private:'Presence private',waiting:'Awaiting signal'}
 export const stateText=r=>(r.simulated?'Test · ':'')+(labels[r.state]||labels.private)
 const colour={online:'#7cffd3',recent:'#ffca78',offline:'#9db3d2',dormant:'#b5a0cf',waiting:'#c8dcff',private:'#adbccf'}
 export function samples(city){

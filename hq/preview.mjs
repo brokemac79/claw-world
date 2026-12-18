@@ -1,5 +1,6 @@
 import { exhibition } from './exhibit.mjs'
-// Standalone fictional showroom. No private API, command runner or path fallthrough.
+// Fictional showroom. Only an explicit local launch can enable one fixed agent turn.
+import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
@@ -25,7 +26,7 @@ for (const name of 'campus night show metrics kit fittings crew room rooms wings
   files.set('/loft/' + name + '.js', '/loft/' + name + '.js')
 files.set('/loft/mark.svg', '/loft/mark.svg')
 const host = process.env.SHOWROOM_HOST || '127.0.0.1',
-  port = Number(process.env.PORT || 18818)
+  port = Number(process.env.PORT || (process.argv.includes('--send-rescue') ? 18820 : 18818))
 const origin = 'http://' + host + ':' + port
 // Opt-in local rehearsal. No generic file mapping, execution or browser writes.
 let trial, project
@@ -47,12 +48,23 @@ if (!trial) {
     files.set('/relay/' + name, '/relay/' + name)
 }
 const house = process.argv.includes('--open-house') ? exhibition(origin) : null
+let bridge, agent
+if (process.argv.includes('--send-rescue')) {
+  if (process.argv[1] !== fileURLToPath(import.meta.url) || process.argv.length !== 4 ||
+      process.argv[2] !== '--send-rescue' || house || trial || host !== '127.0.0.1')
+    throw Error('Start separately with node hq/preview.mjs --send-rescue AGENT')
+  agent = process.argv[3]
+  const { oneTurn } = await import('./rescue/send.mjs')
+  bridge = oneTurn(origin, agent)
+  files.set('/rescue/direct.js', '/rescue/direct.js')
+}
 if (house) {
   if (host !== '127.0.0.1') throw Error('Open House requires IPv4 loopback')
   files.set('/open-house', '/atelier/exhibit.html')
   for (const ext of ['js', 'css']) files.set('/atelier/exhibit.' + ext, '/atelier/exhibit.' + ext)
 }
 createServer(async (req, res) => {
+  if (bridge && req.url === '/send-rescue') return bridge.send(req, res)
   if (trial) {
     if (req.method !== 'GET' || req.headers.host !== host + ':' + port)
       return res.writeHead(403).end()
@@ -109,16 +121,18 @@ createServer(async (req, res) => {
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy':
         "default-src 'self'; connect-src " +
-        (house || trial ? "'self'" : "'none'") +
+        (house || trial || bridge ? "'self'" : "'none'") +
         "; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     })
     if (type !== 'text/html') return res.end(raw)
-    const html = raw.toString().replace('<html', '<html data-demo')
+    const direct = bridge ? ' data-rescue-agent="' + agent + '"' : ''
+    const html = raw.toString().replace('<html', '<html data-demo' + direct)
     if (trial) return res.end(html.replace('data-rescue=""', 'data-rescue="' + project + '"'))
     const world = '<link rel="stylesheet" href="/voyage/voyage.css">' +
       '<link rel="stylesheet" href="/voyage/invite.css">' +
       '<link rel="stylesheet" href="/voyage/desks.css">' +
-      '<script type="module" src="/voyage/launch.js"></script>'
+      '<script type="module" src="/voyage/launch.js"></script>' +
+      (bridge ? '<script type="module" src="/rescue/direct.js"></script>' : '')
     res.end(path === '/atelier/index.html' ? html.replace('</head>', world + '</head>') : html)
   } catch {
     res.writeHead(404).end()
@@ -126,4 +140,6 @@ createServer(async (req, res) => {
 }).listen(port, host, () => {
   console.log('Fictional showroom ' + origin)
   if (house) console.log(house.ownerLink)
+  if (bridge) console.log('One real OpenClaw turn for ' + agent + ' · ' + origin + '/#rescue\n' +
+    'Private one-time code (10 minutes, do not share): ' + bridge.code)
 })

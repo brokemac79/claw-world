@@ -13,6 +13,23 @@ node connector/beacon.mjs pair https://world.example.org
 node connector/beacon.mjs once
 ```
 
-Check the building lights up. For foreground checks every 15 minutes run `node connector/beacon.mjs run` (Ctrl+C stops). A successful local Gateway RPC status check sends an authenticated empty POST; its output is never uploaded. The distinct device secret lives under the local XDG config directory in `claw-world-beacon/pair.json`, mode 0600.
+Check the building lights up. Run `node connector/beacon.mjs run` in the foreground. Ctrl+C stops it. Only a successful Gateway check sends an authenticated empty heartbeat. Its output stays on this computer. Keep the device credential in the private XDG config file `claw-world-beacon/pair.json` with mode 0600.
+
+## Choose what the city sees
+
+In **My HQ → Heartbeat & sharing**, choose a whole number from 1 to 72 hours. The default is 24. The next successful check adopts the interval. Restart the foreground connector to check sooner. Use the current connector version. Old copies do not read these settings. The light marks a check-in within 30 minutes. A missed check-in becomes overdue after 15 minutes of grace.
+
+Presence alone is the default. Each total also needs explicit permission on this computer. Select only the fields you want in My HQ, save, and run the command shown there. For example, to allow only automation counts, use `node connector/beacon.mjs counts runs,jobs`. To allow those and OpenClaw PRs merged, use `node connector/beacon.mjs counts runs,jobs,ocMerges GITHUB_LOGIN` with your public GitHub login. Each command replaces the previous local choices. No GitHub credential is needed.
+
+| Field | What it counts in the previous 24 hours |
+| --- | --- |
+| `runs`, `jobs` | Recorded automation starts and distinct jobs. Uses run start time when available, otherwise the record timestamp. In-progress work without a record is excluded. |
+| `issues`, `closed` | Public issues authored by that account and opened or closed in the window. Closed issues must still be closed. |
+| `prs`, `merges` | Public PRs authored by that account and opened or merged in the window. |
+| `ocIssues`, `ocClosed`, `ocPrs`, `ocMerges` | The same four counts limited to the OpenClaw GitHub organisation. These are subsets of the corresponding GitHub totals. |
+
+These are self-reported snapshots. Other people may close or merge the account’s work. A user and their agent may share an account. GitHub receives the public search query, including the login. The World service receives only selected integers in a separate authenticated request. Missing or incomplete results are omitted. GitHub indexing delays and local history retention can affect totals. A new check-in replaces the snapshot. Counts expire after 24 hours or when overdue, even on a 72-hour interval.
+
+To withdraw, choose **Presence only → Save sharing** for immediate removal and run `node connector/beacon.mjs counts off` to clear local permissions. Stopping the connector alone leaves the last snapshot visible until it expires.
 
 Use **My HQ → Pause** to hide status immediately, or **Disconnect** to revoke the device. Resume needs a fresh check. On Linux, optional user-service commands are `install`, `status`, `pause`, `resume` and `uninstall` in place of `once`. Local pause only stops future checks. Stop any foreground copy first. Uninstall attempts revocation and removes local managed files; use Disconnect if offline. Never share the pairing file or paste secrets in chat.

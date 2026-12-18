@@ -16,7 +16,7 @@ const asClock = (key, when) => reading(zones[key], when)
 // All markup is constant. Towns, times and the copyable request use text nodes.
 const frame = `
   <div class="vw-bar">
-    <button class="vw-up">‹ London HQ</button>
+    <button class="vw-up">‹ Demo HQ</button>
     <span class="vw-logo">Claw World</span>
     <span class="vw-badge">Simulated</span>
     <button class="vw-pause" aria-pressed="false">Pause motion</button>
@@ -63,7 +63,7 @@ const frame = `
         <select aria-label="Visit a fictional neighbour"></select>
         <button aria-label="Next neighbour">›</button>
       </div>
-      <button class="vw-home vw-hot">Return to London HQ →</button>
+      <button class="vw-home vw-hot">Return to demo HQ →</button>
       <p class="vw-note">Fictional neighbours. Visitors see a lobby. Your rooms and job history stay local.</p>
     </div>
     <div class="vw-request" hidden>
@@ -203,7 +203,7 @@ export function createVoyage(trigger, receiptPanel = null) {
       mode === 'tokyo' ? 'Simulated replay' : 'Simulated'
     for (const id of ['atlas', 'street', 'request', 'tokyo']) find('.vw-' + id).hidden = mode !== id
     const home = receiptPanel ? 'HQ' : opener?.closest('.cinema') ? 'Film' : opener?.closest('#drawer') ? 'Activity' :
-      trigger.closest('#panorama').hidden ? 'HQ' : 'London HQ'
+      trigger.closest('#panorama').hidden ? 'HQ' : 'Demo HQ'
     upLabel = mode === 'atlas' || (mode === 'tokyo' && fromHQ) ? '‹ ' + home : '‹ Atlas'
     find('.vw-up').textContent = upLabel
     find('.vw-home').textContent = 'Return to ' + home + ' →'
