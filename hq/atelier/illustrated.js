@@ -141,9 +141,9 @@ export function illustratedCity(art, entries, profile, extras, stateName, refres
       skyline(c, w, h, day)
       const { y, scale } = bounds
       const span = Math.min(4096, Math.max(1280, Math.ceil(w / scale)))
-      const stamp = [day, span, ...rooms.flatMap(r => [get(r).state, get(r).caption])].join(':')
+      const stamp = [day, span, view.alarm, ...rooms.flatMap(r => [get(r).state, get(r).caption])].join(':')
       if (stamp !== sig) {
-        elevation(house, rows, profile, get, stateName, art, extras, span)
+        elevation(house, rows, profile, get, stateName, art, extras, span, view.alarm)
         sig = stamp
       }
       c.drawImage(house, (w - span * scale) / 2, y, span * scale, height * scale)

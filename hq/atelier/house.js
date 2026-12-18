@@ -35,7 +35,8 @@ export function levelAt(x, y, count) {
   const i = Math.floor((y - top + Math.max(0, dx - 30) * 0.21) / rise)
   return i >= 0 && i < count ? i : -1
 }
-export function elevation(canvas, rows, profile, get, stateName, art, extras, span = width) {
+export function elevation(canvas, rows, profile, get, stateName, art, extras, span = width,
+  alarm = rows.some(({ row }) => row.some(r => get(r).state === 'error'))) {
   const height = streetHeight(rows.length)
   const scale = Math.min(2, Math.sqrt(5_000_000 / (span * height)), 8192 / height)
   canvas.width = Math.floor(span * scale)
@@ -364,6 +365,16 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
   box(459, base + 16, 182, 9, night)
   box(459, base + 16, 182, 2, copper)
   for (let i = 0; i < 12; i++) box(469 + i * 14, base + 20, 6, 3, '#fff7c5')
+  if (alarm) {
+    // Steady illustrated counterpart of the canopy lamp.
+    box(461, base + 18, 178, 5, '#ff4823')
+    shine(550, base, 74, '#ff4219')
+    box(528, base + 7, 44, 9, night)
+    oval(550, base - 7, 17, 17, '#ff431a')
+    box(533, base - 7, 34, 14, '#ff431a')
+    box(533, base, 34, 4, gold)
+    oval(544, base - 13, 4, 6, '#fff3ad')
+  }
   for (const x of [468, 627]) {
     box(x, base + 25, 6, 62, night)
     box(x, base + 25, 2, 62, copper)

@@ -318,7 +318,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
         signals: {},
         jobs: [],
         staff: [],
-        incident: state === 'error',
+        incident: false, // An archived failure is not a live alarm.
         top: { id: r.id + ':' + index, at: start ? r.at : r.end, delivery: start ? null : r.delivery },
       })
       const same = target && target === lastRoom && scene.querySelector('canvas.lit')

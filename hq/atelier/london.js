@@ -127,6 +127,7 @@ export function visit({
     // continues for the rest of HQ. Leaving the tour returns to the latest.
     frozen = new Map(rooms.filter(r => !r.hidden).map(r => [r, data(r)]))
     root.classList.add('on-rounds')
+    sync()
     layers.inert = true
     endGuide = guide({
       root, ...plan, add, button,
@@ -273,6 +274,9 @@ export function visit({
       tile.classList.toggle('lead', cue?.[0] === r)
       tile.inert = !!trace && !trace.available.has(r)
       const d = frozen ? frozen.get(r) : data(r)
+      // Frozen readings still show the recorded outcome, not a live alarm.
+      const incident = !model && !frozen && d.state === 'error' && !!d.incident
+      tile.classList.toggle('fault', incident)
       const state = cue ? d.label : stateName(d.state) + (d.missing && d.top ? ' · partial' : '')
       const title = r.name + ' · ' + state + (trace && !tile.inert ? ' · Trace room' : '')
       if (tile.title !== title) {
@@ -288,6 +292,7 @@ export function visit({
       // Stable fixture clocks and fresh polls must not animate idle windows.
       const stamp = JSON.stringify([
         d.state,
+        incident,
         d.active,
         d.label,
         d.top?.id,
@@ -301,8 +306,15 @@ export function visit({
       if (item.stamp === stamp) continue
       item.stamp = stamp
       const mode = item.c.design === 'mailroom' ? d.top?.delivery || 'idle' : d.state
-      room.update(mode, r.crew, false, !!d.active, false, d)
+      room.update(mode, r.crew, false, !!d.active, false, { ...d, incident })
       if (ready) invalidate()
+    }
+    // One entrance lamp even for an unassigned failure or another wing.
+    // A waiting decision keeps its gold question mark, never a siren.
+    const alarm = (!!alert && !alert.waiting) || !!layers.querySelector('.window.fault')
+    if (alarm !== view.alarm) {
+      view.alarm = alarm
+      invalidate()
     }
   }
   function go(deck = null, pick = null, finishes) {

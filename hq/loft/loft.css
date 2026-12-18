@@ -331,6 +331,8 @@ body:not([data-floor=overview]) .bay:before,body:not([data-floor=overview]) .bay
 .cutaway[data-view=building]:active{cursor:grabbing}
 .cutaway[data-view=building] :is(.tier,.strip){display:contents}
 .cutaway[data-view=building] .cell{position:absolute;transform-origin:0 0;min-height:0;border-radius:0}
+.cutaway[data-view=building] .cell.fault{box-shadow:inset 0 0 0 2px #ff7146,inset 0 0 19px #ff411955,0 0 12px #ff471a99}
+.cutaway[data-view=building] .cell.fault:after{content:'!';position:absolute;right:3%;top:4%;background:#ff875a;color:#170e10;border:1px solid;border-radius:50%;width:1.3em;line-height:1.3;font-weight:bold}
 .cutaway[data-view=building] .cell:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #ffcd7f,inset 0 0 22px #ffad4c42;outline:none}
 .cutaway[data-view=building] .ename{bottom:0;background:#081528e6;border:none;border-radius:2px;box-shadow:none;color:#fff4d6;pointer-events:none;padding:1px 4px;gap:3px;font:700 clamp(9px,1.42cqh,14px) Space;letter-spacing:.01em}
 .cutaway[data-view=building] .ename em{display:none}

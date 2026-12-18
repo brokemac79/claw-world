@@ -137,8 +137,10 @@ export async function createCampus(canvas,buttons){
   if(run&&animate&&!upstairs)launch(run,performance.now(),true)
   for(const [i,config] of rooms.entries()){
    const b=buttons[i],state=evidence(config,snapshot,offline)
+   // During a replay, even the rooms off the route must not signal live work.
+   if(run)state.incident=null
    states[i]=state
-   b.classList.toggle('fault',!!state.incident&&!run)
+   b.classList.toggle('fault',!!state.incident)
    b.classList.toggle('ringing',!!state.ring&&!run)
    const onRoute=!upstairs&&[1,2,3].includes(i)
    const show=run&&onRoute
@@ -258,6 +260,7 @@ function cutaway({canvas,renderer,bays,buttons,redraw,reset}){
   tip.hidden=false
   placeGuide(stack,tile,tip)
  }
+ const faults=new Set()
  const native=new Map(rooms.map((c,i)=>[c.id,buttons[i]]))
  const addLabel=(node,label)=>node.setAttribute('aria-label',label)
  for(const d of decks){
@@ -295,6 +298,9 @@ function cutaway({canvas,renderer,bays,buttons,redraw,reset}){
   if(!latest)return
   const {snapshot,offline,theme}=latest,d=evidence(c,snapshot,offline)
   const {tile,label,reading}=entries.get(c.id)
+  if(d.incident&&!offline)faults.add(c)
+  else faults.delete(c)
+  tile.classList.toggle('fault',faults.has(c))
   reading.textContent=d.label
   label.textContent=d.label;tile.dataset.tone=d.incident?'error':d.status
   addLabel(tile,c.name+' · '+d.label)
@@ -500,7 +506,7 @@ function cutaway({canvas,renderer,bays,buttons,redraw,reset}){
  },true)
  function draw(ms,dirty,frame){
   if(!active)return false
-  return paintCutaway({canvas,renderer,city,bank,deck,pick,start,until,before,layout,az,elevation,zoom,panX,panY},ms,dirty,frame)
+  return paintCutaway({canvas,renderer,city,bank,alarm:faults.size>0,deck,pick,start,until,before,layout,az,elevation,zoom,panX,panY},ms,dirty,frame)
  }
  function show(){
   if(active&&!deck)leaveView();else go()
@@ -532,12 +538,12 @@ function cutaway({canvas,renderer,bays,buttons,redraw,reset}){
 }
 
 // One projection and viewport pass for Classic and Atelier. No data routing here.
-export function paintCutaway({canvas,renderer,city,bank,deck,pick,start,until,before,layout,az,elevation,zoom,panX,panY},ms,dirty,frame){
+export function paintCutaway({canvas,renderer,city,bank,alarm,deck,pick,start,until,before,layout,az,elevation,zoom,panX,panY},ms,dirty,frame){
   renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true)
   if(!deck){
    renderer.setViewport(0,0,canvas.clientWidth,canvas.clientHeight)
    renderer.setScissorTest(false)
-   city.render(renderer,bank,reduced.matches?0:ms,dirty,frame)
+   city.render(renderer,bank,reduced.matches?0:ms,dirty,frame,alarm)
    renderer.setScissorTest(true)
    return true
   }

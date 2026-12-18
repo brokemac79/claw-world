@@ -43,14 +43,30 @@ export function daylight(w){
  const rise=w?.rise??day+7*36e5,set=w?.set??day+18*36e5
  return Math.max(0,Math.min(1,.5+Math.min(now-rise,set-now)/36e5))
 }
+// Both sizes use the same glass and clock. Never extinguish the lens between
+// pulses; a frozen frame must still read as a warning. No additional lights.
+export function alarmLamp(base){
+ cyl(base,0,.07,0,.35,.14,ink)
+ cyl(base,0,.16,0,.32,.055,gold)
+ const lens=light(0xff3618)
+ cyl(base,0,.36,0,.28,.37,lens,'y',.25)
+ oval(base,0,.54,0,.5,.23,.5,lens)
+ ring(base,0,.31,0,.274,.025,light(0xffb249),'y')
+ const halo=glow(base,0,.43,.32,3.5,0xff1b0d)
+ return (t,quiet)=>{
+  const level=(quiet||reduce.matches) ? .65 : .5-.5*Math.cos(Math.PI*t) // 0.5 Hz
+  lens.color.setRGB(1,.006+.072*level,.008)
+  halo.material.opacity=.42+.55*level
+  halo.scale.setScalar(2.6+1.6*level)
+ }
+}
 export function atmosphere(scene,c){
  // A single bracket-mounted incident lamp. No implied fire, damage or repair.
  const alarm=group(scene,4.87,3.92,-2.04)
  box(alarm,0,-.04,-.57,.37,.11,1.28,ink)
  box(alarm,0,-.16,-1.08,.43,.45,.16,gold)
- cyl(alarm,0,.07,0,.29,.14,ink)
- cyl(alarm,0,.29,0,.214,.34,light(0xff4020))
- const flash=glow(alarm,.22,.34,.22,2.4,0xff3113)
+ alarm.name='room-alarm'
+ const pulse=alarmLamp(alarm)
  alarm.traverse(o=>o.userData.beacon=true)
  const winter=new Date().getMonth()===11
  if(winter){
@@ -85,9 +101,9 @@ export function atmosphere(scene,c){
   plate=group(scene,0,.39,3.2)
   badge=readout(plate,0,0,0,3.24,.47)
  }
- return (d,t)=>{
-  alarm.visible=!!d.incident
-  if(alarm.visible)flash.material.opacity=.62+.14*Math.sin(2*t)
+ return (d,t,quiet)=>{
+  alarm.visible=!!d.incident&&!d.offline&&!d.replaying&&!d.postcard
+  if(alarm.visible)pulse(t,quiet)
   shelves.forEach((b,j)=>{b.visible=!!d.signals?.books?.latest[j];b.position.y=.43+(j===0?.05+.05*Math.cos(t*2):0)})
   if(c.id==='servers'){
    const h=d.signals?.hardware

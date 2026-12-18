@@ -50,7 +50,27 @@ try:
         expect(a.locator("#cutaway[data-view=floor] .cell:visible")).to_have_count(2)
         a.keyboard.press("Escape")
         expect(a.locator("#cutaway[data-view=building]")).to_be_visible()
-        print("Classic native cutaway and return OK", flush=True)
+        expect(a.locator(".cell.fault[data-room=engineering]")).to_be_visible()
+        # The failed build is a current incident in Engineering. Classic
+        # replays a delivery route; other rooms must not keep live lamps.
+        a.keyboard.press("Escape")
+        expect(a.locator("#cutaway")).to_be_hidden()
+        a.evaluate("""async()=>{
+          const {T}=await import('/loft/kit.js')
+          const after=T.Scene.prototype.onAfterRender
+          window.lastLamps=new Map()
+          T.Scene.prototype.onAfterRender=function(...args){
+            after.apply(this,args)
+            const lamp=this.getObjectByName('room-alarm')
+            if(lamp)lastLamps.set(this.id,lamp.visible)
+          }
+          document.querySelector('#watch').click()
+        }""")
+        expect(a.locator("#live")).to_be_visible()
+        a.wait_for_function("lastLamps.size===8 && ![...lastLamps.values()].some(Boolean)")
+        a.locator("#live").click()
+        a.wait_for_function("[...lastLamps.values()].some(Boolean)")
+        print("Classic native cutaway, replay and live return OK", flush=True)
         a.goto(url + "/atelier")
         expect(a.locator("#welcome")).to_be_visible()
         assert a.evaluate("localStorage.getItem('atelier:local:v1')===null")

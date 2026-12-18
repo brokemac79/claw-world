@@ -50,6 +50,7 @@ export function night(canvas){
 // Keep the room simulations in their own lighting rigs. A change of basis for
 // each camera lets every room share the district's projection AND depth buffer.
 import {T,group,box,cyl,oval,light,bar,ring,sign,texture,glow,shade,mesh,bake,pi,V} from './kit.js'
+import {alarmLamp} from './life.js'
 export function district(options={}){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,520)
  const block=group(scene),motion=[],placements=new Map()
@@ -311,7 +312,22 @@ export function district(options={}){
    })
   }
  }
- function render(renderer,bank,ms,refresh,tick){
+ // A physical alarm on the entrance canopy. Keep it out of the baked
+ // geometry, attached to the same corner through every camera angle.
+ let canopy,pulse
+ function render(renderer,bank,ms,refresh,tick,alarm=false){
+  if(alarm&&!canopy){
+   canopy=group(core)
+   canopy.name='entrance-alarm'
+   const lamp=group(canopy,0,6.63,5.6)
+   lamp.scale.setScalar(4.2)
+   pulse=alarmLamp(lamp)
+   box(canopy,0,6.26,6.83,10.86,.4,.1,light(0xff3018))
+   glow(canopy,0,6.3,7.2,18,0xff1a0b,.62)
+   pool(canopy,0,.26,8,18,11,0xff230c,.69)
+  }
+  if(canopy)canopy.visible=alarm
+  if(alarm)pulse(ms/1000,renderer.domElement.closest('.still,.quiet,body.focus'))
   for(const move of motion)move(ms/1000)
   const old=renderer.autoClear
   renderer.autoClear=false

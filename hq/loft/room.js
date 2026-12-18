@@ -225,7 +225,8 @@ export function buildRoom(canvas,onHit,config,shared){
   const dt=still||prev<0?0:clamp((ms-prev)/1000,0,.275)
   // Use the existing frame loop. Don't jump across the room on tab resume or
   // on entering quiet view. The evidence clock and timed replay stay separate.
-  elapsed+=Math.min(.14,dt)*(canvas.closest('.still,.quiet')?.42:1)
+  const quiet=canvas.closest('.still,.quiet')
+  elapsed+=Math.min(.14,dt)*(quiet ? .42 : 1)
   const local=still?0:elapsed+variation*.71
   const work=typing||p<(delivery?2.58:5.6)
   if(delivery){
@@ -259,7 +260,7 @@ export function buildRoom(canvas,onHit,config,shared){
    const glance=still?0:Math.max(0,Math.sin(local*.83+config.i))**3
    clerk.pose(local*.91,{work:work?1-.65*glance:0,look:.4*glance,action:'nod',amount:glance*.7})
   }
-  ambience(data,t)
+  ambience(data,t,quiet||document.body.classList.contains('focus'))
   sun.intensity=1.23+(data.sun||0)*.63
   moon.intensity=2.15-(data.sun||0)*.77
   // Only the overview reuses shadow maps. The actual scene moves every frame.
