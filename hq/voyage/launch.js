@@ -13,8 +13,8 @@ badge.replaceWith(button)
 const ticket = document.createElement('button')
 ticket.type = 'button'
 ticket.className = 'tokyo-key'
-ticket.textContent = '07:49　Tokyo rescue →'
-ticket.title = 'Try the fictional release with your OpenClaw or watch the repair'
+ticket.textContent = 'Missing file demo →'
+ticket.title = 'See how a job can pass while the file goes to the wrong team'
 document.getElementById('panorama').append(ticket)
 let journey
 async function explore(replay = false, source = replay ? ticket : button, agent = false, scene, fragment) {
@@ -110,7 +110,8 @@ if (cinema) {
   offerSetup(actions).addEventListener('click', () => film.pause())
 }
 document.getElementById('drawer').addEventListener('rehearse', event => {
-  if (event.target.matches('.room-signal .rehearse')) explore(true, event.target, true)
+  if (event.target.matches('.room-signal .replay-file')) explore(true, event.target)
+  else if (event.target.matches('.room-signal .rehearse')) explore(true, event.target, true)
 })
 function route() {
   const hash = location.hash

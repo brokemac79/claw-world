@@ -351,7 +351,7 @@
   font: 600 13px DM;
   padding: 12px 4px 8px;
 }
-.tk-next, .tk-back {
+.tk-ask, .tk-back {
   width: 100%;
   border: 1px solid #33526a;
   margin: 8px 0 0;
@@ -388,7 +388,7 @@
   .tk-lines { font-size: 12px; margin: 7px 0; padding: 5px 0; line-height: 1.55 }
   .tk-hashes { padding: 7px 0 0; font-size: 12px }
   .tk-request, .tk-detail dl { padding: 10px; font-size: 13px }
-  .voyage .vw-tokyo .vw-hot, .tk-next, .tk-back { font-size: 14px; padding: 9px }
+  .voyage .vw-tokyo .vw-hot, .tk-ask, .tk-back { font-size: 14px; padding: 9px }
   .voyage .tk-note { font-size: 11px }
 }
 @media (max-width: 540px) and (max-height: 670px) {
@@ -405,14 +405,15 @@
   .vw-badge::before { display: none }
 }
 
-.room-signal .rehearse {
-  display: block;
-  background: var(--mint);
-  color: #061b17;
-  margin: 12px 0 7px;
+.room-signal .replay-file, .room-signal .rehearse {
+  display: inline-block;
+  margin: 10px 4px 6px 0;
   min-height: 40px;
-  padding: 8px 14px;
+  padding: 8px 10px;
 }
+.room-signal .replay-file { background: #ff906d; color: #20100a }
+.room-signal .replay-file:hover { background: #ffa27c }
+.room-signal .rehearse { background: var(--mint); color: #061b17 }
 .room-signal .rehearse:hover { background: #beffe9 }
 .room-signal .rehearse + small { display: block; color: #dfc9c4; line-height: 1.4 }
 .tk-agent .vw-note { min-height: 2.8em; font-size: 13px; line-height: 1.4 }

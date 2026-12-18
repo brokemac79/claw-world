@@ -30,7 +30,8 @@ const artwork = (path) =>
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
 const shiftLinks = ['#shift', '#attention', '#rounds', '#night', '#rewind', '#recent']
-if (!demo) shiftLinks.push('#world')
+if (demo) shiftLinks.push('#example')
+else shiftLinks.push('#world')
 const shiftLink = shiftLinks.includes(location.hash)
 const storage = demo ? 'atelier:sample:v1' : 'atelier:local:v1'
 const drawer = $('drawer'),
@@ -759,10 +760,16 @@ function paintActivity(r) {
     // Link only this exact sample, even if a visitor has renamed the room.
     if (demo && d.top.at === releaseAt && d.top.keys.includes('job:sample6') &&
         document.querySelector('.tokyo-key')) {
+      const replay = button(signal, 'See why →', () => {
+        replay.dispatchEvent(new Event('rehearse', { bubbles: true }))
+      }, 'replay-file')
       const action = button(signal, 'Rescue with OpenClaw →', () => {
         action.dispatchEvent(new Event('rehearse', { bubbles: true }))
       }, 'rehearse')
-      add(signal, 'small', 'Fictional snapshot · 08:12 UTC. Try a fresh case or watch the recorded repair.')
+      const affected = visible().filter(room => view(room.sources, ledger).top?.id === d.top.id)
+      add(signal, 'small', 'Demo at 08:12 UTC. ' + (affected.length > 1
+        ? 'One failed run appears in ' + affected.length + ' rooms.'
+        : 'Try the repair on a practice copy.'))
     }
     const failed = items.filter(item => item.current).length
     const waiting = d.events.filter(e => e.state === 'pending').length
@@ -1690,21 +1697,26 @@ const compare = install({
 })
 new ResizeObserver(skyline).observe($('city'))
 async function openShift() {
-  if (location.hash === '#recent') {
+  const recentLink = location.hash
+  const example = demo && recentLink === '#example'
+  if (recentLink === '#recent' || example) {
     const ticket = ++rev
     await readSnapshot(true)
     // A first read after idle can start the sampler and still return an
     // expired snapshot. Give it a moment, but never borrow an old finish.
     if (!demo) for (const ms of [600, 1200]) {
-      if (ticket !== rev || snapshot.offline || ledger.ok || location.hash !== '#recent') break
+      if (ticket !== rev || snapshot.offline || ledger.ok || location.hash !== recentLink) break
       await new Promise(resolve => setTimeout(resolve, ms))
-      if (ticket !== rev || location.hash !== '#recent') return
+      if (ticket !== rev || location.hash !== recentLink) return
       await readSnapshot(true)
     }
-    if (ticket !== rev || location.hash !== '#recent' || document.querySelector('dialog[open]')) return
+    if (ticket !== rev || location.hash !== recentLink || document.querySelector('dialog[open]')) return
     if (broken || !visible().length) render()
     else await building()
-    if (location.hash === '#recent' && !document.querySelector('dialog[open]')) compare.recent()
+    if (location.hash === recentLink && !document.querySelector('dialog[open]')) {
+      if (example) compare.recent('sample' + demoBindings.engineering, true)
+      else compare.recent()
+    }
     return
   }
   if (location.hash === '#night' || location.hash === '#rewind') {
@@ -1767,6 +1779,7 @@ function destination(hash) {
     '#night': 'Night Shift', '#rewind': 'Rewind HQ', '#recent': 'Recent runs',
     '#design': 'Design my HQ', '#world': 'Claw World',
   }
+  if (hash === '#example' && demo) return 'the release replay'
   if (hash === '#world' && !worldRoute) return
   if (Object.hasOwn(names, hash)) return names[hash]
   if (demo && /^#gift(?:$|\/)/.test(hash)) return 'Postcard studio'

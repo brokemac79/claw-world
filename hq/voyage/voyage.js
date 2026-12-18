@@ -49,7 +49,7 @@ const frame = `
       <div class="vw-sentence" aria-live="polite"></div>
       <button class="vw-fly vw-hot"></button>
       <button class="vw-plan">Plan with OpenClaw</button>
-      <button class="vw-trace">07:49　Replay the Tokyo rescue →</button>
+      <button class="vw-trace">Why did Tokyo miss the file? →</button>
     </div>
     <div class="vw-tokyo" hidden></div>
     <div class="vw-street" hidden>
@@ -256,7 +256,7 @@ export function createVoyage(trigger, receiptPanel = null) {
   function open(caseOnly = false, source = trigger, agent = false, filmScene) {
     // Only the active drawer or the paused film may open a scene above it.
     const parent = document.querySelector('dialog[open]')
-    if (!ui.open && parent && !(agent && source.closest('#drawer') === parent) &&
+    if (!ui.open && parent && !(caseOnly && source.closest('#drawer') === parent) &&
         !(filmScene && source.closest('.cinema') === parent)) return
     opener = source
     if (!ui.open) {

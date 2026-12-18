@@ -66,6 +66,15 @@ def scenario(browser, demo):
         page.goto("about:blank")
         page.goto(url + "#recent")
 
+    if demo:
+        page.goto(url + "#example")
+        expect(player).to_be_visible(timeout=60000)
+        expect(caption).to_contain_text("Release build")
+        expect(caption).to_contain_text("23:50")
+        expect(seek).to_have_value("0")
+        seek.press("End")
+        expect(caption).to_contain_text("07:49")
+        expect(caption).to_contain_text("Failed · Not delivered")
     jump()
     expect(player).to_be_visible(timeout=60000)
     expect(root).to_have_attribute("data-ready", "yes", timeout=90000)

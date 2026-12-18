@@ -37,7 +37,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
     controller
   const exit = () => dialog.close()
   const clearNightLink = () => {
-    if (link === location.hash && ['#night', '#rewind', '#recent'].includes(link)) {
+    if (link === location.hash && ['#night', '#rewind', '#recent', '#example'].includes(link)) {
       try { window.history.replaceState(null, '', location.pathname + location.search) } catch {}
     }
   }
@@ -132,7 +132,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       duration.title = 'Playback time to the final event, excluding pauses and loading'
     }
     if (failed.length) button(tools, 'Failures only', () => play(failed, 'Failures only'), 'failures')
-    const full = daytime ? 'All finishes' : 'Full shift'
+    const full = daytime ? 'All runs' : 'Full shift'
     button(tools, full, () => play(rows, full))
     if (canRewind?.()) {
       const key = button(tools, 'Rewind HQ', () => {
@@ -140,7 +140,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
         if (daytime) {
           reel.tracks = history.tracks
           if (direct === true) {
-            reel.initial = reel.steps.length - 1
+            reel.initial = history.fromStart ? 0 : reel.steps.length - 1
             reel.job = history.job
           }
         } else if (direct === true) {
@@ -171,7 +171,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       add(text, 'span', 'Latest failure · ' + stamp(r.end), 'eyebrow')
       add(text, 'strong', r.name)
       add(text, 'small', (target?.name || 'No room assigned') + ' · ' + outcome(r).receipt)
-      add(jump, 'span', 'View finish →', 'jump-action')
+      add(jump, 'span', 'View result →', 'jump-action')
     }
     add(
       body,
@@ -401,7 +401,7 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
   }
   // A second entry to the same projector. Use the already sampled state,
   // never an archive request. A missing selection cannot open a sibling.
-  function openRecent(job) {
+  function openRecent(job, fromStart = false) {
     ++generation
     const { state, now } = reading()
     const sample = recent(state, now)
@@ -413,10 +413,10 @@ export function install({ demo, stage, add, button, rooms, extras, resume, canRe
       const body = header('Recent runs')
       add(body, 'p', sample ? 'No finish for that schedule in this reading.'
         : 'No fresh reading. Check the connection and try again.', 'warn')
-      button(body, 'Check latest reading', () => openRecent(job), 'accent')
+      button(body, 'Check latest reading', () => openRecent(job, fromStart), 'accent')
       return
     }
-    history = { ...sample, job, tracks: scheduleTracks(sample.rows, state.jobs) }
+    history = { ...sample, job, fromStart, tracks: scheduleTracks(sample.rows, state.jobs) }
     summary(true)
   }
   // Reuse the room projector above the open drawer. No archive request.

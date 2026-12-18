@@ -2517,7 +2517,7 @@ body:has(#folio[open]) { overflow:hidden }
 .gift-globe:enabled::after {
   content: 'Tap to shake';
   position: absolute;
-  bottom: 12%;
+  top: 23%;
   right: 3%;
   padding: 4px 8px;
   font-size: 11px;

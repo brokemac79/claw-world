@@ -214,7 +214,10 @@ export function visit({
     // Keep input responsive even on a software graphics stack.
     const cost = performance.now() - before
     noteProjectionCost(cost)
-    delay = Math.min(3000, Math.max(view.deck ? 45 : 80, cost * 2))
+    // Spend the most frames on the room the visitor is inspecting.
+    // A small allowance keeps a rounded rAF interval from skipping a frame.
+    const fps = view.pick ? 60 : view.deck ? 30 : 24
+    delay = Math.min(3000, Math.max(1000 / fps - 1, cost * 2))
   }
   function measure() {
     if (!view.city || stopped) return

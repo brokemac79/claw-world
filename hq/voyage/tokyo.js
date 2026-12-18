@@ -28,9 +28,9 @@ export async function verifyTrace(rows, digest = globalThis.crypto?.subtle) {
 const request = 'From https://github.com/brokemac79/claw-world on main, follow RESCUE.md for the fictional Tokyo release. Show me Engineering before the repair. Why didn’t the 07:49 release get there? Fix only the disposable project. Check the build and local receipt separately, show me what changed and keep the original failure in history. No real jobs, private data, deployment or external delivery.'
 const times = trace.map(r => new Date(r.at).toISOString().slice(11, 16))
 const chapters = [
-  ['The 07:49 to Tokyo', 'Engineering stopped the release. Tokyo needed three lines. One was missing.', 'Compare the next build →'],
-  ['Right file. Wrong desk.', 'The rollback line fixed the build. This test routed it to London. Tokyo still had no receipt.', 'Follow the final check →'],
-  ['Received in Tokyo', 'The next check routed the same file to the local Tokyo inbox. Its bytes matched the approved release.', 'Explore Tokyo →'],
+  ['Why is the file missing?', 'London owes Tokyo an update. Engineering blocked the release because the file left out how to undo the change.', 'See the first fix →'],
+  ['It passed. Did it arrive?', 'The fixed file went to London. Claw World checks the Tokyo inbox separately. It’s still empty.', 'See the corrected delivery →'],
+  ['Tokyo got the file', 'The copy in Tokyo matches the file London approved. Now we know the job finished and the right team got the update.', 'Explore Tokyo →'],
 ]
 
 const ticket = `
@@ -49,8 +49,8 @@ const ticket = `
     </div>
     <button class="tk-hashes"></button>
     <button class="tk-review" hidden>Review the note for reception →</button>
-    <button class="vw-hot tk-ask">Try with OpenClaw</button>
-    <button class="tk-next"></button>
+    <button class="vw-hot tk-next"></button>
+    <button class="tk-ask">Try with OpenClaw</button>
   </div>
   <div class="tk-desk" hidden></div>
   <div class="tk-detail" hidden>
@@ -98,7 +98,7 @@ export function makeTokyo(root, { frame, visit, explain }) {
     }
     find('.tk-result').textContent = lines[review]
     hashButton.textContent = review === 'mismatch' ? 'File check failed' :
-      'SHA-256　' + trace[current].bundleSHA256.slice(0, 12) + '…　↗'
+      'Compare file fingerprints ↗'
     hashButton.setAttribute('aria-label', 'Compare recorded SHA-256 hashes')
     next.disabled = review === 'mismatch'
     reviewButton.hidden = current !== 2 || review !== 'match' || !globalThis.crypto?.randomUUID
@@ -117,7 +117,7 @@ export function makeTokyo(root, { frame, visit, explain }) {
     const desk = name === 'desk'
     explain(asking, desk)
     find('.tk-over').textContent = desk ? 'Second opinion' :
-      asking ? 'Start a fresh case' : 'Fictional case replay'
+      asking ? 'Start a fresh case' : 'Delivery demo　·　' + (current + 1) + ' of 3'
     find('.tk-tabs').hidden = asking || desk
     find('.tk-note').hidden = asking || desk
     find('.tk-note').textContent = current === 2
@@ -173,7 +173,7 @@ export function makeTokyo(root, { frame, visit, explain }) {
     })
     find('.tk-main h2').textContent = title
     find('.tk-story').textContent = body
-    find('.tk-bill strong').textContent = 'Desk  ' + row.desk
+    find('.tk-bill strong').textContent = (row.desk === 'TYO' ? 'Tokyo' : 'London') + ' · ' + row.desk
     const expected = trace[2].file.trimEnd().split('\n')
     const actual = row.file.trimEnd().split('\n')
     find('.tk-lines').replaceChildren(...expected.map((line, i) => {
