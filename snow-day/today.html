@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Snow Day · Release planner</title>
+<style>
+@font-face{font-family:Snow;src:url("art/dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#102843;--muted:#475f78;--line:#cad9e6;--blue:#1253b5;--ice:#f3f8fd;--amber:#ffda92}
+body{margin:0;display:grid;grid-template-columns:47% 53%;background:var(--ice);color:var(--ink);font:500 16px/1.45 Snow,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,ol{margin:0}
+button,input,a{font:inherit;color:inherit}
+button,a,summary{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #005ac8;outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+button,a{display:flex;align-items:center;justify-content:center;min-height:46px;gap:10px;padding:9px 16px;border-radius:13px;border:1px solid #a8bfd6;background:white;font-weight:750;text-decoration:none;color:var(--blue)}
+button:hover,a:hover{background:#e2efff;border-color:var(--blue)}
+button:disabled{cursor:default;opacity:.55}
+.primary{background:var(--blue);border-color:transparent;color:white;min-height:54px;box-shadow:0 4px 0 #093a81,0 8px 18px #153a7621;font-size:17px}
+.primary:hover{background:#0b4399}
+.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #093a81}
+.arrow{display:inline-block;width:19px;height:2px;background:currentColor;position:relative;margin-left:5px}
+.arrow:after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+/* Winter street. Keep the clock separate from all painted scenery. */
+header{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;overflow:hidden;isolation:isolate;text-align:center;color:white;background:linear-gradient(#081c38,#163960 35%,#6589b3 74%,#142950 88%);container-type:size}
+.village,.bank,.flurry{position:absolute;z-index:-1;pointer-events:none}
+.village{width:clamp(94cqh,145%,126cqh);min-width:100%;left:50%;transform:translateX(-51%);bottom:9%;mask-image:linear-gradient(transparent,#000 30%)}
+.bank{width:clamp(80cqh,113%,100cqh);min-width:100%;bottom:-2%;left:50%;transform:translateX(-50%)}
+.bank img{display:block;width:100%}
+.bank .claw{position:absolute;bottom:10%;width:min(25%,24cqh);right:48%;filter:drop-shadow(0 5px 5px #152f5730)}
+.bank .builder{left:48%;right:auto}
+.flurry{inset:0;background:radial-gradient(2px 2px at 14% 80%,#fff,transparent),radial-gradient(3px 3px at 64% 28%,#d3eeff,transparent),radial-gradient(1.5px 1.5px at 34% 50%,white,transparent);background-size:123px 157px,229px 201px,87px 111px;opacity:.6;mask-image:linear-gradient(#000,transparent 26%,#000 54%,transparent 98%)}
+@media(prefers-reduced-motion:no-preference){
+ .flurry{animation:snow 4s ease-out both}
+ @keyframes snow{from{background-position:12px -105px,18px -143px,8px -56px}to{background-position:0 0}}
+}
+.brand{padding-top:clamp(24px,6cqh,90px);text-shadow:0 3px 16px #081d37}
+.kicker{display:flex;align-items:center;justify-content:center;gap:13px;letter-spacing:.24em;font-weight:800;font-size:13px;color:#daedff}
+.kicker:before,.kicker:after{content:"";width:32px;height:1px;background:#95b5d3}
+h1{font-size:min(17cqw,12cqh);line-height:1.12;font-weight:950;letter-spacing:-.075em}
+h1 span{color:var(--amber)}
+#route{margin:clamp(16px,4cqh,60px) auto 0;width:min(76%,410px);text-shadow:0 1px 6px #091933}
+#route p{font-weight:650;font-size:14px;color:#dceeff}
+#route ol{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;margin-top:13px}
+#route li{font-size:14px;color:#deebff;position:relative}
+#route li:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#dcedff;margin:auto auto 8px;box-shadow:0 0 0 4px #dcedff24}
+#route li+li:after{content:"";position:absolute;width:calc(100% - 26px);border-top:2px dotted #97b8db;top:3px;right:calc(50% + 13px)}
+#route li:nth-child(2):before{background:var(--amber);box-shadow:0 0 0 4px #ffda9240,0 0 14px #ffcb71}
+#route b{display:block;line-height:1.18;color:white;font-size:clamp(22px,4.7cqw,30px);letter-spacing:-.035em}
+#route #collect{color:var(--amber)}
+main{min-width:0;align-self:center;width:min(100%,690px);padding:clamp(26px,5vh,65px) clamp(26px,5vw,76px);margin:auto}
+.steps{display:flex;align-items:center;list-style:none;padding:0;margin-bottom:clamp(20px,4vh,44px);color:var(--muted);font-size:14px;font-weight:700}
+.steps li{display:flex;align-items:center;gap:8px}
+.steps li+li{flex:1}
+.steps li+li:before{content:"";height:1px;background:#b3c8de;flex:1;margin:0 8px 0 16px}
+.steps b{border-radius:50%;width:27px;height:27px;text-align:center;line-height:27px;background:#dde9f5}
+.steps [aria-current]{color:var(--blue)}
+.steps [aria-current] b{background:var(--blue);color:white}
+h2{font-size:clamp(29px,3vw,42px);line-height:1.1;letter-spacing:-.052em;font-weight:850;text-wrap:balance}
+.sub,small,.hint,details,#busyNote{color:var(--muted)}
+.sub{margin:7px 0 22px}
+.sub strong{color:var(--ink)}
+fieldset{margin:0;padding:0;border:none;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wide{grid-column:1/-1}
+label,h3{display:block;font-size:15px;font-weight:750}
+label small{font-size:14px;font-weight:500}
+.split{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+input{width:100%;min-width:0;min-height:48px;padding:9px 13px;background:white;border:1px solid #9fb5cc;border-radius:12px;box-shadow:0 2px 3px #10284306;font-size:18px;line-height:1.45;font-weight:650;margin-top:5px}
+input::placeholder{font-weight:450;color:#5a718b;font-size:16px;opacity:1}
+input:hover{border-color:var(--blue)}
+input[aria-invalid=true]{border-color:#b51b2d}
+.units{position:relative;display:block}
+.units input{padding-right:58px}
+.units span{position:absolute;right:14px;bottom:13px;color:var(--muted);font-size:15px}
+.meet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:5px}
+.meet input{margin:0;font-size:16px}
+#choose{font-size:15px}
+#busyNote{font-size:14px;margin-top:8px}
+#busyNote:empty{display:none}
+#busyNote.invalid{color:#83171c;font-weight:700}
+#remove{display:inline;padding:0 4px;font-size:14px;min-height:36px;text-decoration:underline;background:none;border:none}
+#find{width:100%;margin:24px 0 6px}
+.hint,details{font-size:14px;line-height:1.5}
+.hint{margin-top:13px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+summary{padding:10px 0;color:#34516f;font-weight:700}
+details p+p{margin-top:7px}
+#error.info{background:#def2ef;color:#17554a;border-color:#157766}
+.alert{padding:13px 16px;border-left:4px solid #b52d25;background:#ffede9;color:#83171c;margin:14px 0;border-radius:6px;font-weight:650}
+#progress{margin:22px 0 12px;font-size:18px;font-weight:700;color:var(--blue)}
+#progress:not(:empty):before{content:"";display:inline-block;border-radius:100%;width:11px;height:11px;margin-right:10px;background:currentColor;box-shadow:0 0 0 4px #d2e6fb}
+#progress:empty{display:none}
+#again{margin:15px 0}
+#timeline{padding:0;list-style:none;display:grid;gap:10px;margin:17px 0}
+#timeline article{position:relative;display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:12px;padding:13px 16px 13px 10px;background:#e0eefc;border:1px solid #b0ceec;border-radius:18px;color:#10386f}
+#timeline article.home{background:#fff0d8;border-color:#ecc996;color:#653816}
+#timeline img{width:100%}
+#gap{display:flex;gap:16px;align-items:center;margin:-6px 0 -6px 49px;font-size:14px;color:var(--muted);font-weight:650}
+#gap:before{content:"";height:22px;width:3px;background:#92abc5;border-radius:3px}
+#timeline b{display:block;font-size:clamp(26px,2.5vw,34px);font-weight:850;letter-spacing:-.04em;line-height:1.15;margin:2px 0}
+#timeline p{font-size:15px;font-weight:600}
+#items{padding-left:23px;margin-top:5px}
+#items li{padding-left:3px;margin:4px 0}
+#items li::marker{color:var(--blue);font-weight:800}
+#decision{margin-top:18px;border-top:1px solid var(--line)}
+#limit{margin-top:10px;font-weight:700}
+#clock{color:var(--blue);white-space:nowrap}
+.actions{display:flex;gap:12px;margin-top:14px}
+.actions button{flex:auto}
+#links{display:grid;gap:10px;margin:18px 0}
+#links a{justify-content:space-between;padding:16px 20px;text-decoration:underline;text-underline-offset:3px}
+#links a:after{content:"↓";font-size:22px;line-height:1}
+#done h2{color:#086453}
+@media(min-width:821px) and (max-aspect-ratio: 6/5){
+ .village{width:103cqh}
+ .bank{width:82cqh}
+}
+@media(min-width:821px) and (min-aspect-ratio: 2/1){
+ .village{height:65cqh;object-fit:cover;object-position:50% 30%;left:51%;bottom:9%}
+ .bank{bottom:-3%;left:50%}
+}
+@media(min-width:821px) and (max-height:800px){
+ main{padding-block:22px}
+ .steps{margin-bottom:18px}
+ .sub{margin-bottom:16px}
+ #timeline{margin:12px 0}
+ #timeline article{padding-block:9px}
+ #decision,details{margin-top:12px}
+ .hint{margin-top:9px}
+ .brand{padding-top:4cqh}
+ #route{margin-top:2.8cqh}
+}
+@media(max-width:820px){
+ body{display:block}
+ header{position:relative;min-height:0;height:clamp(158px,34vw,235px);text-align:left;background:#102749}
+ header:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,#102749 43%,#102749ed 50%,transparent 66%);z-index:-1}
+ .brand{padding:22px 0 0 6%}
+ .village,.bank{min-width:0}
+ h1{font-size:9cqw}
+ .kicker{font-size:11px;justify-content:start;gap:9px}
+ .kicker:before{display:none}
+ .village{width:85%;left:79%;bottom:-7%;mask-image:linear-gradient(to right,transparent,#000 36%)}
+ .bank{width:64%;bottom:-12%;left:78%}
+ .bank .claw{width:26%;bottom:14%;left:27%}
+ .bank .builder{left:48%}
+ #route{width:52%;margin:10px 0 0 2%;text-align:center}
+ #route p{font-size:12px}
+ #route ol{margin-top:6px}
+ #route li{font-size:12px}
+ #route li:before,#route li+li:after{display:none}
+ #route b{font-size:clamp(16px,3.5cqw,23px)}
+ main{padding:24px clamp(18px,6vw,52px)}
+ .steps{margin-bottom:20px}
+}
+@media(max-width:560px){
+ .village{width:106%;bottom:4%;left:81%}
+ .bank{width:84%;left:81%;bottom:-7%}
+ .bank .claw{width:28%;left:23%;bottom:13%}
+ .bank .builder{left:47%}
+ header:after{background:linear-gradient(to right,#102749 47%,#102749e6 53%,transparent 64%)}
+ .kicker{font-size:10px}
+ .brand{padding-top:17px}
+ h1{font-size:10cqw}
+ #route{margin-top:10px}
+ .sub{margin-bottom:16px}
+ fieldset{gap:13px 10px}
+ input{padding:9px}
+ main{padding-block:19px}
+ .steps{font-size:13px;margin-bottom:16px}
+ #find{margin-top:16px}
+ #review .sub strong{display:block}
+ #review .sub span{font-size:14px}
+ .steps li{gap:5px}
+ .steps li+li:before{margin:0 3px 0 8px}
+ .steps b{width:23px;height:23px;line-height:23px}
+ #choose{padding:8px 11px}
+ .actions{flex-direction:column}
+ #timeline article{grid-template-columns:54px 1fr;gap:7px;padding:13px 9px 13px 5px}
+ #gap{margin-left:31px;font-size:13px}
+ #timeline p{font-size:14px}
+}
+@media(max-width:400px){
+ .village{width:116%;bottom:9%}
+ .bank{width:90%;bottom:-3%}
+ .meet{grid-template-columns:1fr;gap:6px}
+ #format{display:block;font-size:13px;margin-top:3px}
+ #choose{min-height:42px}
+ #route{width:55%;margin-left:1%}
+ #route p{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><p class="kicker">CLAW WORLD</p><h1>Snow <span>Day</span></h1></div>
+  <div id="route" hidden>
+    <p id="caption">Pickup preview</p>
+    <ol>
+      <li><b id="leave"></b>Leave</li>
+      <li><b id="collect"></b>Pickup</li>
+      <li><b id="back"></b>Back</li>
+    </ol>
+  </div>
+  <img class="village" src="art/city.webp" alt="">
+  <div class="bank">
+    <img src="art/verge.webp" alt="">
+    <img class="claw" src="art/boots.webp" alt="">
+    <img class="claw builder" src="art/hardhat.webp" alt="">
+  </div>
+  <div class="flurry"></div>
+</header>
+<main>
+  <ol class="steps" aria-label="Release plan">
+    <li aria-current="step"><b>1</b> Times</li><li><b>2</b> Review</li><li><b>3</b> Files</li>
+  </ol>
+  <noscript>This planner needs JavaScript. Open it through your local OpenClaw.</noscript>
+  <section id="edit" hidden>
+    <h2 tabindex="-1">Plan around pickup</h2>
+    <p class="sub">Git changes: <strong id="changes"></strong></p>
+    <form autocomplete="off" novalidate>
+      <fieldset>
+        <label class="wide"><span class="split">Date <small>Local time · 24-hour</small></span>
+          <input type="date" id="date" required aria-label="Date">
+        </label>
+        <label>School pickup<input id="pickup" inputmode="numeric" placeholder="HH:MM" required></label>
+        <label>Walk each way<span class="units"><input type="number" min="1" max="120" id="walk" inputmode="numeric" required aria-label="Walk each way in minutes"><span>min</span></span></label>
+        <label>Earliest start<input id="earliest" inputmode="numeric" placeholder="HH:MM" required></label>
+        <label>Release deadline<input id="deadline" inputmode="numeric" placeholder="HH:MM" required></label>
+        <div class="wide">
+          <label for="meetings">Meetings <small>· Optional</small></label>
+          <div class="meet">
+            <input id="meetings" placeholder="HH:MM-HH:MM, …" spellcheck="false" aria-describedby="format">
+            <button type="button" id="choose">+ Add .ics</button>
+            <input id="calendar" type="file" accept=".ics,text/calendar" hidden>
+          </div>
+          <small id="format">Separate ranges with commas. The file stays in your browser.</small>
+          <div id="busyNote" role="status"></div>
+          <button type="button" id="remove" hidden>Remove calendar</button>
+        </div>
+      </fieldset>
+      <button class="primary" id="find">Find a release slot <span class="arrow" aria-hidden="true"></span></button>
+    </form>
+  </section>
+  <section id="review" hidden>
+    <h2 tabindex="-1">Verified plan</h2>
+    <p class="sub"><strong id="day"></strong> <span>Local time · 24-hour</span></p>
+    <div id="timeline" role="group" aria-label="Planned times, earliest first"></div>
+    <h3>Work checklist · <span id="summary"></span></h3>
+    <ol id="items"></ol>
+    <div id="decision">
+      <p class="hint">Approval creates two calendar files, a work checklist and a private receipt. Nothing is added to your calendars. No tests or deployments run.</p>
+      <p id="limit">Time left to approve: <span id="clock" role="timer"></span></p>
+      <div class="actions">
+        <button class="primary" id="approve">Approve &amp; create files</button>
+        <button id="decline">Decline &amp; edit</button>
+      </div>
+    </div>
+  </section>
+  <section id="done" hidden>
+    <h2 tabindex="-1">Your files are ready</h2>
+    <p class="sub" id="approved"></p>
+    <div id="links"></div>
+    <p>Choose each download separately. Import Home and Work into their own calendars if you wish. Keep the receipt private.</p>
+    <p class="hint">No calendars changed. No tests or deployments ran.</p>
+  </section>
+  <div id="progress" role="status" tabindex="-1">Opening your release…</div>
+  <div id="error" class="alert" role="alert" tabindex="-1" hidden></div>
+  <button id="again" hidden>Try opening again</button>
+  <details>
+    <summary>What stays private?</summary>
+    <p>Two OpenClaws use local Ollama under NVIDIA OpenShell. Home sees pickup and walk time. Work gets only the busy start and end, plus Git category counts.</p>
+    <p>Your .ics file stays in this browser. Meeting ranges stay in the local scheduler. Only after you approve can two restricted writers create separate Home and Work calendar files.</p>
+  </details>
+</main>
+<!--DAY_API-->
+<script>
+(() => {
+  'use strict'
+  const desk = window.dayDesk
+  const $ = id => document.getElementById(id)
+  const form = document.querySelector('form')
+  const fields = form.querySelector('fieldset')
+  const show = (id, value) => { $(id).textContent = value }
+  const message = e => e instanceof Error && e.message || 'Something went wrong. Try again.'
+  const isTime = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+  const minute = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3))
+  const pad = n => String(n).padStart(2, '0')
+  const stamp = n => pad(Math.floor(n / 60)) + ':' + pad(n % 60)
+  const span = slot => slot.start + ' – ' + slot.end
+  const dateLabel = date => new Intl.DateTimeFormat('en-GB', {dateStyle:'full'}).format(new Date(date + 'T12:00'))
+  let state = 'opening', operation = 0, reading = 0, calendar = null, timer
+  let expires, started, expired, uncertain
+
+  function notice(text = '', field) {
+    $('error').classList.toggle('info', text.startsWith('Plan declined.'))
+    show('error', text)
+    $('error').hidden = !text
+    for (const input of form.querySelectorAll('[aria-invalid]')) {
+      input.removeAttribute('aria-invalid')
+      input.removeAttribute('aria-errormessage')
+    }
+    if (field) {
+      $(field).setAttribute('aria-invalid', 'true')
+      $(field).setAttribute('aria-errormessage', 'error')
+      $(field).focus()
+    } else if (text) $('error').focus()
+  }
+
+  function controls() {
+    fields.disabled = state !== 'edit'
+    $('find').disabled = state !== 'edit' || !!(calendar && !calendar.ranges)
+    $('approve').disabled = state !== 'review' || expired || uncertain
+    $('decline').disabled = state !== 'review'
+  }
+
+  function screen(next, focus = true) {
+    state = next
+    operation++
+    show('progress', '')
+    notice()
+    const pages = ['edit', 'review', 'done']
+    document.querySelectorAll('.steps li').forEach((step, index) => {
+      const active = pages[index] === next
+      $(pages[index]).hidden = !active
+      if (active) step.setAttribute('aria-current', 'step')
+      else step.removeAttribute('aria-current')
+    })
+    controls()
+    if (focus) {
+      $(next).querySelector('h2').focus({preventScroll:true})
+      window.scrollTo(0, 0)
+    }
+  }
+
+  // Only the current invocation can update progress, even if a callback arrives late.
+  function begin(next, text) {
+    state = next
+    const id = ++operation
+    notice()
+    controls()
+    show('progress', text)
+    $('progress').focus()
+    return phase => { if (id === operation && typeof phase === 'string') show('progress', phase) }
+  }
+
+  function away() {
+    const pickup = $('pickup').value, walk = $('walk').valueAsNumber
+    if (!isTime(pickup) || !Number.isInteger(walk) || walk < 1 || walk > 120) return null
+    const at = minute(pickup)
+    if (at < walk || at + walk >= 1440) return null
+    return {start:stamp(at - walk), end:stamp(at + walk)}
+  }
+
+  function route(slot, pickup, caption) {
+    $('route').hidden = !slot
+    if (!slot) return
+    show('leave', slot.start)
+    show('collect', pickup)
+    show('back', slot.end)
+    show('caption', caption)
+  }
+  const preview = () => route(away(), $('pickup').value, 'Pickup preview')
+
+  async function open() {
+    $('again').hidden = true
+    show('progress', 'Opening your release…')
+    notice()
+    try {
+      if (!desk) throw Error('This page needs your local OpenClaw. Ask it to open Snow Day for this release.')
+      const data = await desk.open()
+      for (const key of ['date', 'pickup', 'walk', 'earliest', 'deadline']) $(key).value = data[key] ?? ''
+      show('changes', data.summary)
+      preview()
+      screen('edit', false)
+    } catch (e) {
+      show('progress', '')
+      $('again').hidden = !desk
+      notice(message(e))
+    }
+  }
+
+  function importState(value, text) {
+    calendar = value
+    $('busyNote').classList.toggle('invalid', !!calendar && !calendar.date)
+    $('remove').hidden = !calendar
+    show('choose', calendar ? 'Reimport .ics' : '+ Add .ics')
+    show('busyNote', text)
+    controls()
+  }
+  function invalidate(reason) {
+    reading++
+    importState({}, reason + ' Reimport or remove the calendar before planning.')
+  }
+  function checkDate() {
+    if (calendar?.date && calendar.date !== $('date').value) invalidate('Date changed. Imported times discarded.')
+  }
+  $('date').addEventListener('change', checkDate)
+  form.addEventListener('input', event => {
+    if (state !== 'edit') return
+    notice()
+    checkDate()
+    const input = event.target
+    if (['earliest', 'deadline', 'pickup'].includes(input.id) && /^\d{4}$/.test(input.value)) {
+      input.value = input.value.slice(0, 2) + ':' + input.value.slice(2)
+    }
+    preview()
+  })
+  $('choose').addEventListener('click', () => $('calendar').click())
+  $('remove').addEventListener('click', () => {
+    reading++
+    importState(null, 'Calendar removed.')
+    $('choose').focus()
+  })
+  $('calendar').addEventListener('change', async () => {
+    const file = $('calendar').files[0], date = $('date').value
+    $('calendar').value = ''
+    if (!file || state !== 'edit') return
+    const id = ++reading
+    importState({date}, 'Reading busy times in this browser…')
+    try {
+      if (!date) throw Error('Choose a date first.')
+      if (!/\.ics$/i.test(file.name)) throw Error('Choose an .ics file.')
+      const ranges = await desk.importBusy(file, date)
+      if (id !== reading) return
+      if (date !== $('date').value) return invalidate('Date changed.')
+      if (!Array.isArray(ranges) || !ranges.every(pair => Array.isArray(pair) && pair.length === 2 &&
+          pair.every(Number.isInteger) && pair[0] >= 0 && pair[0] < pair[1] && pair[1] <= 1440)) {
+        throw Error('Could not verify calendar times.')
+      }
+      const list = ranges.map(([a,b]) => stamp(a) + '–' + stamp(b)).join(', ')
+      importState({date, ranges}, dateLabel(date) + ' · ' + (list || 'No busy times found.'))
+    } catch (e) {
+      if (id === reading) invalidate(message(e))
+    }
+  })
+
+  function inputs() {
+    checkDate()
+    if (calendar && !calendar.ranges) return
+    const {date, pickup, earliest, deadline, meetings} = Object.fromEntries(
+      ['date','pickup','earliest','deadline','meetings'].map(key => [key, $(key).value.trim()]))
+    const walk = $('walk').valueAsNumber
+    if (!date || !$('date').validity.valid || date.length !== 10) return notice('Choose a valid date.', 'date')
+    if (!isTime(pickup)) return notice('Enter pickup in 24-hour HH:MM format.', 'pickup')
+    if (!Number.isInteger(walk) || walk < 1 || walk > 120) return notice('Enter 1 to 120 whole minutes each way.', 'walk')
+    if (!away()) return notice('The walk out and back must fit on this date.', 'pickup')
+    if (!isTime(earliest)) return notice('Enter the earliest start as HH:MM.', 'earliest')
+    if (!isTime(deadline) || deadline <= earliest) return notice('Enter a deadline after the start, as HH:MM.', 'deadline')
+    const manual = meetings ? meetings.split(',').map(s => s.trim()) : []
+    for (const range of manual) {
+      const [a,b] = range.split('-')
+      if (range.length !== 11 || !isTime(a) || !isTime(b) || a >= b) {
+        return notice('Use HH:MM-HH:MM for each meeting, end after start. Separate meetings with commas.', 'meetings')
+      }
+    }
+    return {date, pickup, walk, earliest, deadline, meetings:manual.join(','), imported:calendar?.ranges || []}
+  }
+
+  function review(data, request) {
+    const {home, work, minutes, check, summary, items, moved} = data
+    const valid = slot => isTime(slot?.start) && isTime(slot.end) && slot.start < slot.end
+    if (!valid(home) || !valid(work) || minute(work.end) - minute(work.start) !== minutes ||
+        home.start > request.pickup || home.end < request.pickup ||
+        (home.start < work.end && work.start < home.end) || typeof moved !== 'boolean' ||
+        typeof check !== 'string' || typeof summary !== 'string' ||
+        !Array.isArray(items) || !items.every(item => typeof item === 'string')) {
+      throw Error('The review is inconsistent. Ask OpenClaw to check the plan.')
+    }
+    route(home, request.pickup, 'Verified pickup')
+    show('day', dateLabel(request.date))
+    show('summary', summary)
+    $('items').replaceChildren()
+    for (const text of items) {
+      const item = document.createElement('li')
+      item.textContent = text
+      $('items').append(item)
+    }
+    $('timeline').replaceChildren()
+    const ordered = [home, work].sort((a,b) => minute(a.start) - minute(b.start))
+    const buffer = minute(ordered[1].start) - minute(ordered[0].end)
+    const gap = document.createElement('div')
+    gap.id = 'gap'
+    gap.textContent = buffer ? buffer + ' min between slots' : 'Back to back · no buffer'
+    for (const slot of ordered) {
+      if (slot === ordered[1]) $('timeline').append(gap)
+      const personal = slot === home
+      const row = document.createElement('article')
+      const icon = document.createElement('img')
+      icon.alt = ''
+      icon.src = personal ? "art/school.webp" : "art/hardhat.webp"
+      const info = document.createElement('div')
+      const label = document.createElement('h3')
+      const interval = document.createElement('b')
+      const detail = document.createElement('p')
+      row.className = personal ? 'home' : 'work'
+      label.textContent = personal ? 'Home · School pickup' : 'Work · ' + check + ' check'
+      interval.textContent = span(slot)
+      detail.textContent = personal ? 'Pickup ' + request.pickup + ' · ' + request.walk + ' min each way'
+        : minutes + ' min · ' + (moved ? 'Moved to fit' : 'Original slot')
+      info.append(label, interval, detail)
+      row.append(icon, info)
+      $('timeline').append(row)
+    }
+    expired = uncertain = false
+    $('limit').hidden = false
+    show('decline', 'Decline & edit')
+    screen('review')
+    timer = setInterval(tick, 1000)
+    tick()
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    if (state !== 'edit') return
+    const request = inputs()
+    if (!request) return
+    const phase = begin('planning', 'Finding a slot…')
+    try {
+      const data = await desk.plan(request, phase)
+      if (data.status === 'blocked') return edit('No plan · ' + data.reason)
+      if (data.status !== 'review') throw Error('No verified plan was returned.')
+      expires = Date.now() + 300000
+      started = performance.now()
+      review(data, request)
+    } catch (e) {
+      edit(message(e))
+    }
+  })
+
+  function edit(text) {
+    clearInterval(timer)
+    preview()
+    screen('edit', false)
+    notice(text)
+  }
+
+  function tick() {
+    if (state !== 'review' || uncertain || expired) return
+    const left = Math.ceil(Math.min(expires - Date.now(), 300000 - (performance.now() - started)) / 1000)
+    if (left > 0) return show('clock', Math.floor(left / 60) + ':' + pad(left % 60))
+    clearInterval(timer)
+    expired = true
+    controls()
+    $('limit').hidden = true
+    show('decline', 'Decline & edit')
+    notice('Review expired. Decline this plan and find a fresh slot to approve.')
+  }
+  document.addEventListener('visibilitychange', tick)
+
+  function downloads(files) {
+    if (!Array.isArray(files) || !files.length) throw Error('No files returned.')
+    const links = files.map(({label, href, download}) => {
+      if (![label, href, download].every(s => typeof s === 'string' && s.trim())) throw Error('Incomplete download.')
+      const url = new URL(href, location.href)
+      const local = url.origin === location.origin && (url.protocol === 'blob:' || /^https?:$/.test(url.protocol))
+      const embedded = /^data:(?:text\/(?:calendar|plain|markdown)|application\/(?:json|octet-stream))[,;]/i.test(href)
+      if (!local && !embedded) throw Error('Unexpected download address.')
+      const link = document.createElement('a')
+      link.textContent = label
+      link.href = href
+      link.download = download
+      return link
+    })
+    $('links').replaceChildren(...links)
+    show('approved', $('day').textContent + ' · Approved')
+    screen('done')
+  }
+
+  async function decide(yes) {
+    if (state !== 'review') return
+    tick()
+    if (yes && (expired || uncertain)) return
+    clearInterval(timer)
+    $('limit').hidden = true
+    const phase = begin('deciding', yes ? 'Checking approval…' : 'Declining the plan…')
+    let data
+    try {
+      data = await desk.decide(yes, phase)
+      if (data.status === 'declined') return edit('Plan declined. Adjust your times and find a new slot.')
+      if (data.status === 'blocked') return edit('Decision blocked · ' + data.reason)
+      if (!yes || data.status !== 'approved') throw Error('Unexpected decision.')
+    } catch (e) {
+      uncertain = true
+      screen('review', false)
+      notice(message(e) + ' Decision unconfirmed. Check with OpenClaw before continuing, or decline to edit.')
+      return
+    }
+    try {
+      downloads(data.files)
+    } catch {
+      operation++
+      show('progress', '')
+      $('decision').hidden = true
+      notice('Approved, but the download links could not be verified. Ask OpenClaw to check the files.')
+    }
+  }
+  // A second click on Find must not approve a fast review in the same position.
+  $('approve').addEventListener('click', event => {
+    if (event.detail <= 1) decide(true)
+  })
+  $('decline').addEventListener('click', () => decide(false))
+  $('again').addEventListener('click', open)
+  open()
+})()
+</script>
+</body>
+</html>
