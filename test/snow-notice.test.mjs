@@ -34,11 +34,44 @@ test('only a closed timing vocabulary and normalised clock times enter the Home 
   for(const input of ['','Pickup at 2:30.','Office update: 09:00','Bus at 15:00.','Former pickup was cancelled at 13:45.',
     'Pickup today 13:15 or 14:00.','Pickup at 16:00. Possibly 15:00.','Usual pickup 14:00.',
     'Pickup at 15:00. Pickup at 14:10.','Pickup at 15:60.','Collection at 24:00.',
-    'Pickup 14:00. New pickup 2 pm.', 'Pickup 14:00. Collection now 3.15pm.','Pickup 14:00?','a'.repeat(2001)])
+    'Pickup 14:00. New pickup 3 pm.', 'Pickup 14:00. Collection now 3.15pm.','Pickup 14:00?','a'.repeat(2001)])
     assert.throws(()=>extractNotice(input),input)
   for(const bad of [['pickup 16:04 <b>'],['today 15:12\npickup 12:17'],['pickup 12:10 private'],['pickup 24:00'],
     null,{},new Array(6).fill('pickup 14:35')])assert.throws(()=>updateDesk(bad,17))
   assert.throws(()=>updateDesk(lines,121))
+})
+test('common local formats normalise only after checking the selected school day in the browser',()=>{
+  const selected='2026-12-23',now=new Date(2026,11,22,23,59)
+  for(const [text,clock] of [
+    ['Pickup at 2.35 pm on Wednesday.','14:35'],
+    ['School closes on 23rd December 2026 at 2.35 p.m.','14:35'],
+    ['Collection 23 Dec at 2pm','14:00'],
+    ['Tomorrow school finishes at 12 pm.','12:00'],
+    ['Pickup on Wed 2026-12-23 at 9am.','09:00'],
+    ['Pickup 14:00. New pickup 2 pm.','14:00'],
+    ['Pickup now at 2 p.m. instead of 3.15 pm.','14:00'],
+    ['Dismissal moved from 3.30 pm to 2.35pm.','14:35']
+  ]){
+    const lines=extractNotice(text,selected,now)
+    assert.deepEqual(noticeLines(lines),[clock])
+    assert.doesNotMatch(lines.join(' '),/wed|dec|2026|tomorrow|today/)
+  }
+  assert.deepEqual(extractNotice('Today pickup 2pm','2026-12-22',now),['pickup 14:00'])
+  for(const word of ['Friday','Thu','24 December','23 December 2025','2026-12-24','12/23/26','today','next Wednesday','Mon 23 December','Dec 24','the 24th']){
+    assert.throws(()=>extractNotice('Pickup '+word+' at 2pm.',selected,now),word)
+  }
+})
+test('never choose a stale time after dropping a clock, range or ambiguous follow-up',()=>{
+  for(const bad of [
+    'Pickup from 14:15 to 14:35.','Pickup between 14:00 and 14:30.',
+    'Pickup at 14:00. Now 15:00.','Pickup was 14:00. Now TBC.',
+    'Pickup 14:35. Collection at noon.','Pickup 14:35. Please collect at half past two.',
+    'Pickup 14:35. Collection at 15.30.','Collection 14:35 GMT.',
+    'Pickup 14:35 or 2.35pm','Pickup 14:35. Dismissal moved to 1500.',
+    'Pickup 14:35. New pickup 3:3pm.','School office closes at 14:00.',
+    'Club finishes at 13:00 and pickup at 14:35.','Gates close at 14:00.',
+    'School pickup before 14:00, possibly later.','Pick up at 23pm.'
+  ])assert.throws(()=>extractNotice(bad,'2026-12-23'),bad)
 })
 test('one verified Home read can precede the Work request, with no pasted text, timing extract or identifier in the receipt',async()=>{
   const {action,calls,advance,close}=fixture()

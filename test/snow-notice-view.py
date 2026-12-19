@@ -42,9 +42,15 @@ with sync_playwright() as pw:
         q=p.locator
         expect(q('#schoolOpen')).to_be_visible()
         q('#schoolOpen').click()
-        for text in ['Pickup 14:35. Pickup 15:30.','Maybe pickup at 14:35?','Bus at 14:10.','']:
+        for text in ['Pickup 14:35. Pickup 15:30.','Maybe pickup at 14:35?','Bus at 14:10.',
+                     'Pickup on Friday 2.35 pm','School office closes at 2 pm.',
+                     'Pickup 14:35. Collection now at noon.','']:
             q('#schoolText').fill(text)
             expect(q('#schoolRead')).to_be_disabled()
+        q('#schoolText').fill('School pickup Wednesday 23 December at 2.35 pm.')
+        expect(q('#schoolRead')).to_be_enabled()
+        expect(q('#extract')).to_contain_text('school pickup at 14:35')
+        expect(q('#extract')).not_to_contain_text('Wednesday')
         assert len(calls)==1
         def ask():
             with p.expect_request(origin+'/today'):

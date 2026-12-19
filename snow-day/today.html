@@ -400,7 +400,7 @@ details p+p{margin-top:7px}
           <button type="button" id="schoolOpen" aria-expanded="false" aria-controls="schoolBody">Ask Home to read a school update</button>
           <div id="schoolBody" hidden>
             <div class="letter"><img src="art/boots.webp" alt=""><label for="schoolText">One confirmed update for this date</label></div>
-            <p id="schoolHint">Paste only timing lines in English. Omit names. Use 14:35 or 2:35 pm. The original stays in this tab.</p>
+            <p id="schoolHint">Paste only timing lines in English. Omit names. Use local times like 14:35, 2.35 pm or 2 pm. We check weekdays and dates like 23 December here. The original stays in this tab.</p>
             <textarea id="schoolText" rows="3" maxlength="2000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="schoolHint" placeholder="School office confirms pickup at 14:35."></textarea>
             <button type="button" id="schoolSample" class="example">Try a fictional notice</button>
             <h3>What Home will see</h3>
@@ -714,7 +714,7 @@ details p+p{margin-top:7px}
       if (input.value.trim()) {
         try {
           if (!Number.isInteger(walk) || walk < 1 || walk > 120) throw Error('Check the walk time first.')
-          lines = desk.extractNotice(input.value)
+          lines = desk.extractNotice(input.value, $('date').value)
           text = lines.join('\n') + '\nWalk each way · ' + walk + ' min'
         } catch (e) { text = message(e) }
       }
