@@ -7,8 +7,14 @@ import {verifyAllTrials,verifyFourth} from './evidence.mjs'
 import {tag} from './run-room.mjs'
 
 export function verifyAudit(data){
-  assert.deepEqual(Object.keys(data).sort(),['kind','pair','trials'])
-  assert.equal(data.kind,'claw-world/openshell-1')
+  const third=data.kind==='claw-world/openshell-2'
+  if(third){
+    assert.deepEqual(Object.keys(data).sort(),['kind','minimal','pair','trials'])
+    assert.ok(data.pair && data.minimal)
+  }else{
+    assert.deepEqual(Object.keys(data).sort(),['kind','pair','trials'])
+    assert.equal(data.kind,'claw-world/openshell-1')
+  }
   assert.ok(Array.isArray(data.trials))
   const {written,winners}=verifyAllTrials(data.trials)
   let last=''
@@ -25,6 +31,11 @@ export function verifyAudit(data){
   assert.deepEqual(Object.keys(data.pair).sort(),['files','folder'])
   for(const scope of ['folder','files'])sequence(verifyFourth(scope,data.pair[scope]))
   assert.deepEqual(data.pair.files.agent.answer,data.pair.folder.agent.answer)
+  if(third){
+    sequence(verifyFourth('minimal',data.minimal))
+    assert.deepEqual(data.minimal.agent.answer,data.pair.files.agent.answer)
+    return info+' · Same OpenClaw decision in three runs · Busy interval and reminder blocked with two files'
+  }
   return info+' · OpenClaw fourth read blocked with three files · Same answer'
 }
 
@@ -33,9 +44,11 @@ const asset=name=>readFileSync(new URL('art/'+name,import.meta.url)).toString('b
 export function reportPage(data){
   verifyAudit(data)
   const content=JSON.stringify(data).replaceAll('<','\\u003c').replaceAll('&','\\u0026')
-  const script=read('report.js').trim()
+  // Keep the original view so earlier exported HTML remains verifiable byte for byte.
+  const base=data.kind==='claw-world/openshell-1'?'report-v1':'report'
+  const script=read(base+'.js').trim()
   const hash=createHash('sha256').update(script).digest('base64')
-  return read('report.html')
+  return read(base+'.html')
     .replace('REPORT_FONT',()=>asset('dm-sans.woff2'))
     .replace('REPORT_ROOM',()=>asset('work.webp'))
     .replace('REPORT_TAG',()=>tag)

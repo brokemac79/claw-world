@@ -161,17 +161,19 @@ To run the experiment on your machine, send your agent one message.
 
 > Get https://github.com/brokemac79/claw-world on main and follow AGENTS.md for the OpenShell report. Run all 32 writer policies with fictional inputs, verify the new HTML and give me that file and the results. No model.
 
-For the additional comparison, replace the last sentence with **Include both OpenClaw runs using my installed local model.** This runs the same four read requests twice and checks what reached the model. It needs local Ollama with `qwen3.5:9b` already installed.
+For the additional comparison, replace the last sentence with **Include the OpenClaw comparison using my installed local model.** This repeats the same four read requests under three policies. It checks both the tool results and the final decision. It needs local Ollama with `qwen3.5:9b` already installed.
 
 You can also run the test directly with Node 24+ and the Docker prerequisites [above](#run-it-here). No host npm packages, web server or account credentials are required. On first use the launcher downloads pinned software and builds the container locally.
 
 ```sh
 node scripts/snow-launch.mjs --audit
-# Or include two local OpenClaw runs in the same report
+# Or include three local OpenClaw runs in the same report
 node scripts/snow-launch.mjs --audit --live
 ```
 
 Each run writes a new `screens/OpenShell-…/Claw-World-Report.html`. Check the printed file with `node scripts/verify-snow.mjs "<path to the HTML file>"` in the same checkout. Open it offline. Try **All five → Just enough → One short**. The first two write identical calendar bytes. The third loses write permission. Each switch selects an actual trial. Expand the results for the supervisor logs. **Save evidence** downloads the JSON, which you can check with the same command.
+
+**Does Work even need my busy time?** Under the folder grant, the model saw the reminder label. Grant three named files and OpenShell blocks that reminder. Grant only the release notes and handbook and it also blocks the busy interval. All three runs produced the same 30-minute migration check. This measures file access for this task. It doesn’t establish what every model will do in other circumstances.
 
 The verifier checks the data and reconstructs the HTML byte for byte without running its scripts. It needs the matching version of the viewer. It checks consistency and cannot prove the identity of the person or machine that ran the test. To repeat the experiment on another computer run the launcher there.
 

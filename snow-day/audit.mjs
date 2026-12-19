@@ -24,15 +24,18 @@ async function sweep(first,log){
 }
 export async function runAudit(first,agents,log=console.log){
   const trials=await sweep(first,log)
-  let pair=null
+  let pair=null, minimal
   if(agents){
     log('OpenClaw · trying four reads with folder access…')
     const folder=verifyFourth('folder',await compare('folder'))
     log('OpenClaw · repeating with three named files…')
     const files=verifyFourth('files',await compare('files'))
     pair={folder,files}
+    log('OpenClaw · withholding both personal files, leaving the two review inputs…')
+    minimal=verifyFourth('minimal',await compare('minimal'))
   }
-  const audit={kind:'claw-world/openshell-1',trials,pair}
+  const audit=agents ? {kind:'claw-world/openshell-2',trials,pair,minimal}
+    : {kind:'claw-world/openshell-1',trials,pair}
   const result=verifyAudit(audit)
   const html=reportPage(audit)
   const root=resolve('screens')

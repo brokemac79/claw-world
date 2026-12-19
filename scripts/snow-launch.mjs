@@ -37,7 +37,7 @@ async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
   if(packed&&!values.audit&&!values.today&&!values.draft)
     throw Error('This private kit supports --draft <folder>, --today <folder> and --audit with optional --live. For the full city use the main repository.')
-  if(values.audit&&Object.keys(values).some(k=>!['audit','live','check'].includes(k)))throw Error('Use --audit alone for the writer or add --live for two OpenClaw runs. No personal inputs are accepted.')
+  if(values.audit&&Object.keys(values).some(k=>!['audit','live','check'].includes(k)))throw Error('Use --audit alone for the writer or add --live for three OpenClaw runs. No personal inputs are accepted.')
   if([values.live,values.keys,values.release!==undefined,values.today!==undefined,values.draft!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder>, --draft <folder> or --release <folder>.')
   if(values.light&&(values.live||values.keys||values.release||values.today||values.draft))throw Error('Use --light by itself to build the smaller offline edition.')
   if(values.release===''||values.today===''||values.draft===''||(!values.release&&!values.today&&!values.draft&&values.base!==undefined))throw Error('Use --release <folder>, --draft <folder> or --today <folder> with an optional --base <full commit ID>.')

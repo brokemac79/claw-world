@@ -8,9 +8,10 @@ build="""
 import {recordings} from './snow-day/evidence.mjs'
 import {reportPage} from './snow-day/report.mjs'
 import {writeFileSync} from 'node:fs'
-const {sweep:trials,comparison}=recordings()
+const {sweep:trials,comparison,minimal}=recordings()
 for(const [i,pair] of [null,comparison].entries())
   writeFileSync(process.argv[i+1],reportPage({kind:'claw-world/openshell-1',trials,pair}))
+writeFileSync(process.argv[3],reportPage({kind:'claw-world/openshell-2',trials,pair:comparison,minimal}))
 """
 def verify(file):
     r=subprocess.check_output(['node','scripts/verify-snow.mjs','--json',str(file)])
@@ -19,7 +20,7 @@ def verify(file):
 with TemporaryDirectory() as tmp,sync_playwright() as pw:
     reports=list(map(Path,sys.argv[1:]))
     if not reports:
-        reports=[Path(tmp)/f'{name}.html' for name in ['writer','agent']]
+        reports=[Path(tmp)/f'{name}.html' for name in ['writer','agent','two-inputs']]
         subprocess.run(['node','--input-type=module','-e',build,*map(str,reports)],check=True)
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
     p=browser.new_page(offline=True)
@@ -43,6 +44,11 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
                 assert q('#folder strong').all_text_contents()==['Read']*3+['Exposed']
                 assert q('#files strong').all_text_contents()==['Read']*3+['Blocked']
                 assert 'migration' in q('#wide').inner_text() and 'migration' in q('#narrow').inner_text()
+                if 'three runs' in label:
+                    assert q('#minimal strong').all_text_contents()==['Read','Blocked','Read','Blocked']
+                    assert 'migration' in q('#least').inner_text()
+                    if width in [1280,390]:
+                        q('#reader').screenshot(path='screens/two-inputs-'+str(width)+'.png')
                 q('#reader summary').click()
                 assert 'background.txt · EACCES' in q('#reads').inner_text()
             assert q('#marks .extra').count()==7 and q('#marks .best').count()==1

@@ -26,7 +26,7 @@ function inspect(path){
   const name=privateDay?'private-day.json':'receipt.json'
   const data=bounded(dir?join(path,name):path,256*1024)
   const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data))
-  const label=r?.kind==='claw-world/openshell-1'?verifyAudit(r):describe(r)
+  const label=['claw-world/openshell-1','claw-world/openshell-2'].includes(r?.kind)?verifyAudit(r):describe(r)
   if(!dir)return [label]
   assert.equal(r.version,privateDay?2:1)
   const files=[name]
@@ -45,10 +45,10 @@ function inspect(path){
   return [label,privateDay?'both calendars and the Work checklist match the private receipt':'folder contains exactly the expected files and calendar bytes']
 }
 function all(){
-  const {runs,sweep,comparison,reviews}=recordings()
+  const {runs,sweep,comparison,reviews,minimal}=recordings()
   return [
     ...Object.values(runs).map(r=>r.walk+' min each way / '+describe(r)),
-    describe(sweep),...Object.values(comparison).map(describe),...reviews.map(describe),
+    describe(sweep),...Object.values(comparison).map(describe),describe(minimal),...reviews.map(describe),
     describe(exampleDay())
   ]
 }

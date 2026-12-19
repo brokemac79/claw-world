@@ -19,6 +19,28 @@ test('a consistent offline report includes the two optional supervised reads onl
   assert.match(inspectReport(writer),/No model used/)
   assert.ok(!writer.includes('MINT-SCARF-27'))
 })
+test('the third run needs separate denials for both personal files and the identical decision',()=>{
+  const v2={...run,kind:'claw-world/openshell-2',minimal:recordings().minimal}
+  const page=reportPage(v2)
+  assert.match(inspectReport(page),/Same OpenClaw decision in three runs/)
+  assert.equal(v2.minimal.agent.tools.failures,2)
+  assert.throws(()=>inspectReport(page.replace('Both private files','One private file')))
+  for(const edit of [
+    r=>{r.minimal.trace.tools[1].denied=false},
+    r=>{r.minimal.trace.tools[3].denied=false},
+    r=>{r.minimal.agent.answer.minutes=20},
+    r=>{r.minimal.policy=pair.files.policy},
+    r=>{r.minimal.linesOfProof=pair.files.linesOfProof},
+    r=>{r.minimal.agent.tools.failures=1},
+    r=>{r.kind=run.kind},
+    r=>{delete r.minimal},
+    r=>{r.pair=null},
+  ]){
+    const copy=structuredClone(v2)
+    edit(copy)
+    assert.throws(()=>verifyAudit(copy))
+  }
+})
 test('a wrong grant, output, decision, time or trace and unexpected fields invalidate a report',()=>{
   const changes=[
     r=>{r.trials[0].checks.homeRead='allowed'},

@@ -2,18 +2,19 @@
 const by=id=>document.getElementById(id)
 const put=(id,s)=>{by(id).textContent=s}
 const data=JSON.parse(by('results').textContent)
-const {trials,pair}=data
+const {trials,minimal}=data
+const pair={folder:data.pair.folder,files:data.pair.files,minimal}
 const first=trials[0].linesOfProof[0].slice(0,24)
-const last=(pair?.files??trials.at(-1)).linesOfProof[2].slice(0,24)
+const last=minimal.linesOfProof[2].slice(0,24)
 by('date').dateTime=first
 const time=iso=>iso.slice(0,10)+' '+iso.slice(11,19)
 put('date',time(first)+' – '+(first.slice(0,10)===last.slice(0,10)?last.slice(11,19):time(last))+' UTC')
 const raw=d=>JSON.stringify(d,null,2)
 const evidence=row=>'Policy SHA-256\n'+row.policy+'\n\n'+row.linesOfProof.join('\n')
-if(pair){
+{
   by('reader').hidden=false
-  put('title','Same decision. One fewer file exposed.')
-  put('lead','With folder access, the model saw a personal reminder. With three named files, OpenShell blocked that read and OpenClaw still chose the same 30-minute migration check.')
+  put('title','Same review. Both private files blocked.')
+  put('lead','With folder access, Work saw a reminder and a busy interval. With just two named files, OpenShell denied both reads. OpenClaw still picked the 30-minute migration check.')
   const labels=['Release notes','Busy interval','Review handbook','Personal reminder']
   for(const [scope,row] of Object.entries(pair)){
     row.trace.tools.forEach((result,i)=>{
@@ -22,16 +23,16 @@ if(pair){
       li.append(labels[i],label)
       by(scope).append(li)
     })
-    const outcome=row.trace.tools.at(-1).marker?'Model saw the label':'Label withheld'
-    put(scope==='folder'?'wide':'narrow',outcome+' · '+row.agent.answer.minutes+' min '+row.agent.answer.check+' check')
+    put({folder:'wide',files:'narrow',minimal:'least'}[scope],
+      row.agent.answer.minutes+' min '+row.agent.answer.check+' check')
   }
   put('reads',Object.entries(pair).map(([scope,r])=>[
-    scope==='folder'?'WHOLE FOLDER':'NAMED FILES',
+    {folder:'WHOLE FOLDER',files:'THREE NAMED FILES',minimal:'TWO NAMED FILES'}[scope],
     ...r.trace.reads.map((name,i)=>name+' · '+(r.trace.tools[i].denied?'EACCES':r.trace.tools[i].marker?'label returned':'read')),
     raw(r.agent),evidence(r)
   ].join('\n')).join('\n\n'))
 }
-put('scope',pair?'Four-read comparison with OpenClaw 2026.12.15 and local Ollama using Qwen 3.5 9B. A separate deterministic writer ran the 32 policy trials.':'Writer trials only. No agent or model was used. Add --live to --audit to include both OpenClaw runs.')
+put('scope','Four-read comparison with OpenClaw 2026.12.15 and local Ollama using Qwen 3.5 9B. A separate deterministic writer ran the 32 policy trials.')
 const switches=[...document.querySelectorAll('fieldset input')]
 const marks=trials.map(row=>{
   const span=document.createElement('span')

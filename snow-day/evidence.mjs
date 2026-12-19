@@ -39,7 +39,7 @@ function room(r,scope){
   assert.deepEqual(r.control,control)
   const yaml=scope?comparisonPolicy(template,scope):renderPolicy(template,r.role)
   assert.equal(r.policy,digest(yaml))
-  log(r.linesOfProof,writer?9:scope==='files'?12:10,writer?4:3)
+  log(r.linesOfProof,writer?9:scope==='files'?12:scope==='minimal'?11:10,writer?4:3)
   if(writer){
     assert.deepEqual(r.agent,{bytes:Buffer.byteLength(r.event)})
     assert.deepEqual(r.trace,{reads:[],inferences:0})
@@ -125,9 +125,9 @@ export function describe(r){
     return 'policy '+r.mask+' / '+r.result
   }
   if(Object.hasOwn(r,'background')){
-    const scope=r.background==='allowed'?'folder':'files'
+    const scope=r.background==='allowed'?'folder':r.trace?.tools?.[1]?.denied?'minimal':'files'
     verifyFourth(scope,r)
-    return scope+' / fourth read '+r.background+' / migration check unchanged'
+    return scope+(scope==='minimal'?' / busy interval EACCES':'')+' / fourth read '+r.background+' / migration check unchanged'
   }
   if(r.version===2){
     verifyPrivateDay(r)
@@ -157,5 +157,6 @@ export function recordings(){
   for(const scope of ['files','folder'])comparison[scope]=verifyFourth(scope,recording('four-'+scope))
   const reviews=['revision','manual','database'].map(name=>verifyGit(recording('review-'+name)))
   assert.deepEqual(reviews.map(r=>r.minutes),[20,10,30])
-  return {runs,sweep,comparison,reviews}
+  const minimal=verifyFourth('minimal',recording('four-minimal'))
+  return {runs,sweep,comparison,reviews,minimal}
 }

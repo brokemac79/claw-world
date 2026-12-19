@@ -77,7 +77,9 @@ test('CLI checks fresh folder contents and never prints rejected input',t=>{
     assert.equal(p.stdout,'')
     assert.doesNotMatch(p.stderr,/PRIVATE_INPUT/)
   }
-  assert.equal(JSON.parse(cmd().stdout).checks.length,12)
+  const all=JSON.parse(cmd().stdout).checks
+  assert.equal(all.length,13)
+  assert.ok(all.some(s=>s.startsWith('minimal / busy interval EACCES / fourth read EACCES')))
   const r=runs[20]
   save('receipt.json',JSON.stringify(r))
   assert.equal(cmd(join(folder,'receipt.json')).status,0)

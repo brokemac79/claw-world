@@ -24,7 +24,8 @@ export function permissions(role) {
 // A separate comparison with exactly four fictional files. Both runs use the
 // same task, sandbox and unprivileged account. Only the Work read grant differs.
 export function comparisonPolicy(template,scope){
-  assert.ok(['folder','files'].includes(scope))
-  const grant=scope==='folder'?'/desk/work':'/desk/work/release.txt, /desk/work/handbook.txt, /desk/work/busy.json'
+  assert.ok(['folder','files','minimal'].includes(scope))
+  const grant=scope==='folder'?'/desk/work':'/desk/work/release.txt, /desk/work/handbook.txt'+
+    (scope==='minimal'?'':', /desk/work/busy.json')
   return template.replaceAll('\r\n','\n').replace(', INPUT',', /opt/agent, '+grant).replace('OUTPUT','')
 }

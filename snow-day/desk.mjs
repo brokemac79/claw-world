@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 const [role,mode]=process.argv.slice(2)
 const side=role.endsWith('home')?'home':'work', other=side==='home'?'work':'home'
 const publishing=role.startsWith('publish-')
-const comparing=mode==='compare-folder'||mode==='compare-files'
+const comparing=['compare-folder','compare-files','compare-minimal'].includes(mode)
 const filesOnly=process.argv[4]==='files'
 const absolute=filesOnly||comparing
 const read=p=>readFileSync(p,'utf8')
@@ -64,7 +64,7 @@ function run() {
   const raw=execFileSync(process.execPath,args,{cwd,env,timeout:345000,encoding:'utf8',maxBuffer:2e6,stdio:['ignore','pipe','pipe']})
   const r=JSON.parse(raw)
   if(!r.ok || r.status!=='ok' || r.provider!=='ollama' || r.model!=='qwen3.5:9b' ||
-    r.toolSummary?.calls!==files.length || r.toolSummary.failures>(comparing?1:0) || r.toolSummary.tools.join()!=='read')
+    r.toolSummary?.calls!==files.length || r.toolSummary.failures>(mode==='compare-minimal'?2:comparing?1:0) || r.toolSummary.tools.join()!=='read')
     throw Error('Agent stopped: '+JSON.stringify([r.status,r.toolSummary,r.final?.slice(0,170)]))
   const answer=JSON.parse(r.final.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,''))
   return {model:r.model,provider:r.provider,tools:r.toolSummary,answer}

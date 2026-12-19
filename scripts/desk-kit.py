@@ -11,14 +11,14 @@ LICENSE NOTICE.md scripts/snow-launch.mjs scripts/verify-snow.mjs
 snow-day/art/OFL.txt snow-day/art/dm-sans.woff2 snow-day/art/work.webp
 snow-day/runtime/.dockerignore snow-day/runtime/Dockerfile
 snow-day/runtime/package.json snow-day/runtime/package-lock.json
-snow-day/landlock.yaml snow-day/report.html snow-day/report.js
+snow-day/landlock.yaml snow-day/report.html snow-day/report.js snow-day/report-v1.html snow-day/report-v1.js
 """.split()
 MODULES = """
 audit cases change-set compare day-check day-plan day-view desk evidence git-day guest keys local-clock
 notice plan policy private-day release report routine run-room shift today week
 """.split()
 RUNS = """
-10 20 30 20-conflict 20-decline four-files four-folder review-database
+10 20 30 20-conflict 20-decline four-files four-folder four-minimal review-database
 review-manual review-revision sweep filmed/private-day
 """.split()
 COMPILE = """

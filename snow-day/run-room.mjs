@@ -165,7 +165,7 @@ export function payload(role,c,events,correction) {
 }
 export async function room(dir,role,mode,c,events,correction='',mask=null,observe) {
   const template=readFileSync(new URL('landlock.yaml',base),'utf8')
-  const comparing=mode==='compare-folder'||mode==='compare-files'
+  const comparing=['compare-folder','compare-files','compare-minimal'].includes(mode)
   if(comparing)assert.ok(role==='work'&&mask===null)
   if(comparing){
     assert.deepEqual(c,comparisonCase())

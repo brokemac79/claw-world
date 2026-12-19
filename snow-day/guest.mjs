@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline'
 import assert from 'node:assert/strict'
 const kit='/kit/'
 const [role,mode]=process.argv.slice(2)
-const comparing=mode==='compare-folder'||mode==='compare-files'
+const comparing=['compare-folder','compare-files','compare-minimal'].includes(mode)
 const side=role.split('-').at(-1)
 const read=p=>readFileSync(p,'utf8')
 const uid=Number(execFileSync('id',['-u','sandbox']).toString())

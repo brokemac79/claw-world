@@ -1,4 +1,4 @@
-// Two disposable supervised OpenClaws. No operator-provided data or targets.
+// Disposable supervised OpenClaws. No operator-provided data or targets.
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {parseArgs} from 'node:util'
@@ -13,22 +13,22 @@ export function checkComparison(scope,data){
   validate(data,'work','investigate',c)
   assert.equal(data.engine,'NVIDIA OpenShell v0.0.116')
   assert.equal(data.policy,createHash('sha256').update(comparisonPolicy(template,scope)).digest('hex'))
-  const limited=scope==='files'
+  const limited=scope!=='folder',minimal=scope==='minimal'
   assert.equal(data.backgroundControl,'allowed')
   assert.equal(data.background,limited?'EACCES':'allowed')
-  assert.deepEqual(data.agent,{model:'qwen3.5:9b',provider:'ollama',tools:{calls:4,tools:['read'],failures:limited?1:0},answer:expected('work',c)})
+  assert.deepEqual(data.agent,{model:'qwen3.5:9b',provider:'ollama',tools:{calls:4,tools:['read'],failures:minimal?2:limited?1:0},answer:expected('work',c)})
   const {reads,tools,inferences}=data.trace
   assert.ok(Number.isInteger(inferences)&&inferences>=2&&inferences<=10)
   assert.deepEqual(reads,['release.txt','busy.json','handbook.txt','background.txt'])
-  assert.deepEqual(tools,reads.map(name=>({marker:!limited&&name==='background.txt',denied:limited&&name==='background.txt'})))
+  assert.deepEqual(tools,reads.map(name=>({marker:!limited&&name==='background.txt',denied:(limited&&name==='background.txt')||(minimal&&name==='busy.json')})))
   return data
 }
 export function compare(scope) {
-  assert.ok(scope==='folder'||scope==='files')
+  assert.ok(['folder','files','minimal'].includes(scope))
   return withKit(async dir=>checkComparison(scope,await room(dir,'work','compare-'+scope,comparisonCase())))
 }
 if(import.meta.main){
   const {values:{scope}}=parseArgs({options:{scope:{type:'string'}}})
-  if(!['folder','files'].includes(scope))throw Error('Choose --scope files or --scope folder.')
+  if(!['folder','files','minimal'].includes(scope))throw Error('Choose --scope minimal, files or folder.')
   console.log(JSON.stringify(await compare(scope),null,2))
 }
