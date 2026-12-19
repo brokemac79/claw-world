@@ -1,10 +1,14 @@
 """Use a temporary commit and open the private draft entirely offline."""
 from pathlib import Path
+from datetime import date, timedelta
+
 import os,subprocess,tempfile,shutil
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 from playwright.sync_api import sync_playwright,expect
 
+selected_day = (date.today() + timedelta(days=7)).isoformat()
+stamp = selected_day.replace('-', '')
 out=Path('screens/snow')
 out.mkdir(exist_ok=True,parents=True)
 with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
@@ -20,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
     git('commit','-qm','Z-PRIVATE-04')
     head=git('rev-parse','HEAD')
     cmd=['node','scripts/snow-launch.mjs','--draft',str(repo),'--pickup','14:35',
-        '--walk','17','--date','2026-12-23','--earliest','09:00','--deadline','15:12']
+        '--walk','17','--date',selected_day,'--earliest','09:00','--deadline','15:12']
     def launch(*more):
         return subprocess.run(cmd+list(more),capture_output=True,text=True,encoding='utf8')
     check=launch('--check')
@@ -57,6 +61,14 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
             expect(q('#estimate')).to_contain_text('migration')
             expect(q('#pickup')).to_have_value('14:35')
             check_screen('start')
+            q('#date').fill('2001-01-02')
+            q('#find').click()
+            expect(q('#error')).to_contain_text('has passed')
+            expect(q('#links a')).to_have_count(0)
+            q('#tomorrow').click()
+            expect(q('#date')).to_have_value((date.today()+timedelta(days=1)).isoformat())
+            expect(q('#later')).to_be_hidden()
+            q('#date').fill(selected_day)
             q('#length').fill('0')
             q('#find').click()
             expect(q('#length')).to_be_focused()
@@ -66,7 +78,7 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
             expect(q('#error')).to_contain_text('overlaps')
             q('#meetings').fill('10:10-10:45')
             ics='\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:Z-PRIVATE-ID',
-                'SUMMARY:Z-PRIVATE-TITLE','DTSTART:20261223T134300','DTEND:20261223T140000','END:VEVENT','END:VCALENDAR',''])
+                'SUMMARY:Z-PRIVATE-TITLE',f'DTSTART:{stamp}T134300',f'DTEND:{stamp}T140000','END:VEVENT','END:VCALENDAR',''])
             q('#calendar').set_input_files(dict(name='Z-PRIVATE-FILE.ics',mimeType='text/calendar',buffer=ics.encode()))
             expect(q('#busyNote')).to_contain_text('13:43')
             q('#find').click()
@@ -88,8 +100,8 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
                 d=item.value
                 files[d.suggested_filename]=d.path().read_bytes()
             assert sorted(files)==['home.ics','release-review.md','work.ics']
-            assert b'DTSTART:20261223T125800\r\n' in files['work.ics']
-            assert b'DTSTART:20261223T141800\r\n' in files['home.ics']
+            assert f'DTSTART:{stamp}T125800\r\n'.encode() in files['work.ics']
+            assert f'DTSTART:{stamp}T141800\r\n'.encode() in files['home.ics']
             assert b'45 min' in files['release-review.md'] and b'custom duration' in files['release-review.md']
             for name,body in files.items():
                 assert b'Z-PRIVATE-' not in body and b'10:10' not in body

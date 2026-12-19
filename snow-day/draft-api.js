@@ -1,5 +1,6 @@
 // This entry point is a file, never a loopback client. No OpenClaw or
 // OpenShell results can be produced from this path.
+import {clockRisk} from './local-clock.mjs'
 import {importBusy} from './read-day.js'
 import {fit} from './week.mjs'
 import {calendar} from './plan.mjs'
@@ -30,6 +31,8 @@ window.dayDesk=Object.freeze({
     const {date,deadline}=preferences(prefs)
     const {error,home,work}=fit({...prefs,length,meetings,imported})
     if(error)return {status:'blocked',reason:error}
+    const reason=clockRisk(date,home,work)
+    if(reason)return {status:'blocked',reason}
     pending={date,home,work,length}
     return {status:'review',home,work,minutes:length,moved:work.end!==deadline,
       summary:budget.summary,items:budget.items,check:budget.check}
@@ -39,6 +42,8 @@ window.dayDesk=Object.freeze({
     const {date,home,work,length}=pending
     clear()
     if(!yes)return {status:'declined'}
+    const reason=clockRisk(date,home,work)
+    if(reason)return {status:'blocked',reason}
     const stamp=approvalTime(new Date().toISOString())
     const day=date.replaceAll('-','')
     return {status:'approved',files:[

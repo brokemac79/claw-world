@@ -5,8 +5,11 @@ import subprocess
 import tempfile
 import sys
 from pathlib import Path
+from datetime import date, timedelta
 from playwright.sync_api import sync_playwright, expect
 
+selected_day = (date.today() + timedelta(days=7)).isoformat()
+stamp = selected_day.replace('-', '')
 notice = '--notice' in sys.argv
 change = '--change' in sys.argv
 
@@ -27,7 +30,7 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
     git('commit', '-qm', 'private title')
     head = git('rev-parse', 'HEAD')
     args = ['node', 'scripts/snow-launch.mjs', '--today', str(repo), '--pickup', '15:30' if notice else '14:35', '--walk', '17',
-            '--earliest', '09:00', '--deadline', '15:12', '--date', '2026-12-23']
+            '--earliest', '09:00', '--deadline', '15:12', '--date', selected_day]
     subprocess.run(args + ['--check'], check=True)
     proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, encoding='utf-8')
     try:
@@ -87,7 +90,7 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
                 expect(q('#links a')).to_have_count(0)
             q('#meetings').fill('10:10-10:45')
             ics = '\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:HIDDEN-ID',
-                'SUMMARY:HIDDEN-TITLE','DTSTART:20261223T134300','DTEND:20261223T140000','END:VEVENT','END:VCALENDAR',''])
+                'SUMMARY:HIDDEN-TITLE',f'DTSTART:{stamp}T134300',f'DTEND:{stamp}T140000','END:VEVENT','END:VCALENDAR',''])
             q('#calendar').set_input_files(dict(name='HIDDEN-FILE.ics',mimeType='text/calendar',buffer=ics.encode()))
             expect(q('#busyNote')).to_contain_text('13:43')
             p.screenshot(path=out/'today-times.png',full_page=True)

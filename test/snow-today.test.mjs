@@ -85,6 +85,28 @@ test('wrong tab, decline, time limit, edited and invalid plans never dispatch wr
   assert.equal((await desk.action(decide(fourth.id))).status,'blocked')
   assert.equal(calls.length,8)
 })
+test('do not issue stale proposals or start a writer after the work slot has begun',async()=>{
+  const start=Number(new Date(settings.date+'T13:13:00'))
+  const offset=start-Date.parse(r.reviewed)
+  const before=fixture()
+  before.advance(offset)
+  assert.match((await before.desk.action(plan)).reason,/has passed/)
+  assert.equal(before.calls.length,0)
+  const during=fixture(()=>during.advance(1000))
+  during.advance(offset-1500)
+  assert.match((await during.desk.action(plan)).reason,/has passed/)
+  assert.equal(during.calls.length,2)
+  const later=fixture()
+  later.advance(offset-10000)
+  const proposal=await later.desk.action(plan)
+  assert.equal(proposal.status,'review')
+  later.advance(10000)
+  const stale=await later.desk.action(decide(proposal.id))
+  assert.match(stale.reason,/has passed/)
+  assert.equal(stale.files,undefined)
+  assert.equal(later.calls.length,2)
+  for(const f of [before,during,later])f.desk.close()
+})
 test('stop on revision changes before reading, review, approval and output',async()=>{
   for(const [when,n] of [[1,0],[2,2],[3,2],[4,4]]){
     let i=0

@@ -1,5 +1,6 @@
 import {randomBytes} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
+import {clockRisk} from './local-clock.mjs'
 import {estimate} from './change-set.mjs'
 import {request,preferences,privateDesk,inspectPlan,binding} from './day-plan.mjs'
 import {verifyPrivateDay,verifyPrivateRole} from './evidence.mjs'
@@ -48,6 +49,10 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
   const fresh=snapshot=>{
     const next=readable()
     if(!isDeepStrictEqual(next,snapshot))offerChange(snapshot,next)
+  }
+  const upcoming=({settings,home,work})=>{
+    const reason=clockRisk(settings.date,home,work,now())
+    if(reason)throw new Stop(reason)
   }
   const discard=()=>{
     clearTimeout(pending?.timer)
@@ -120,6 +125,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         fresh(snapshot)
         const plan={version:2,head,base:base??null,counts,...fit,rooms:[],attempts:[]}
         const expected=inspectPlan(plan)
+        upcoming(plan)
         const selected=suggestion
         forgetSuggestion()
         if(a.source!==undefined){
@@ -148,6 +154,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         })
         report('Checking the two proposals against your available time…')
         fresh(snapshot)
+        upcoming(plan)
         plan.reviewed=iso()
         const id=key()
         pending={id,plan,snapshot,timer:setTimeout(discard,300000).unref()}
@@ -162,6 +169,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       plan.approved=iso()
       const elapsed=Date.parse(plan.approved)-Date.parse(plan.reviewed)
       if(elapsed<0||elapsed>=300000)return blocked(expired)
+      upcoming(plan)
       plan.approval=binding(plan)
       await run(async execute=>{
         for(const side of ['home','work']){
@@ -175,6 +183,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       report('Verifying the calendars and permission checks…')
       verifyPrivateDay(plan)
       fresh(snapshot)
+      upcoming(plan)
       const file=(label,download,body)=>({label,download,body})
       return {status:'approved',proof:proof(plan.rooms),files:[
         file('Home calendar','home.ics',plan.rooms[2].event),

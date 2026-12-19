@@ -90,6 +90,8 @@ input[aria-invalid=true]{border-color:#b51b2d}
 #draftDuration .units{width:110px;flex-shrink:0}
 #draftDuration input{margin:0}
 #draftDuration .units span{bottom:12px}
+#later{padding:12px;border-radius:10px;background:#ffedc9;color:#573512;grid-column:1/-1}
+#later button{border:none;padding:0;justify-content:start;min-height:40px;text-decoration:underline;background:none;color:#573512}
 #schoolDesk{font-size:15px;min-width:0}
 #schoolOpen{background:none;text-decoration:underline;text-align:left;justify-content:start;padding:0 3px;min-height:38px;border:0}
 #schoolBody{padding:15px;border:1px solid #b7cde6;border-radius:16px;background:#e6f0ff}
@@ -388,6 +390,10 @@ details p+p{margin-top:7px}
           <input type="date" id="date" required aria-label="Date" aria-describedby="dateText">
           <span id="dateText"></span>
         </label>
+        <div hidden id="later">
+          <span id="past"></span>
+          <button type="button" id="tomorrow"></button>
+        </div>
         <label>School pickup<input id="pickup" inputmode="numeric" placeholder="HH:MM" required></label>
         <label>Walk each way<span class="units"><input type="number" min="1" max="120" id="walk" inputmode="numeric" required aria-label="Walk each way in minutes"><span>min</span></span></label>
         <div class="wide" id="schoolDesk" hidden>
@@ -653,6 +659,24 @@ details p+p{margin-top:7px}
     const date = $('date').value
     show('dateText', date && date.length === 10 ? dateLabel(date) : '')
     route(away(), $('pickup').value, 'Pickup preview')
+    const clock = new Date()
+    const localDate = d => [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
+    const today = localDate(clock)
+    const late = date === today && [away()?.start,$('deadline').value].some(
+      start => isTime(start) && minute(start) <= clock.getHours()*60+clock.getMinutes())
+    const past = date && date.length === 10 && date < today
+    $('later').hidden = !(late || past)
+    if (late || past) {
+      const day = new Date(clock.getFullYear(),clock.getMonth(),clock.getDate()+1,12)
+      show('past', past ? 'That date has passed.' : 'Departure or the deadline has passed. Edit the times or choose a new date.')
+      show('tomorrow','Use '+dateLabel(localDate(day)))
+      $('tomorrow').value = localDate(day)
+    }
+  }
+  $('tomorrow').onclick = () => {
+    $('date').value = $('tomorrow').value
+    $('date').dispatchEvent(new Event('input',{bubbles:true}))
+    $('date').focus()
   }
 
   if (desk?.askHome) {

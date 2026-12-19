@@ -7,7 +7,7 @@ test('the owner page is a static shell, and only a same-origin keyed request can
   const {head,counts,settings}=JSON.parse(readFileSync('snow-day/runs/filmed/private-day.json'))
   let attempted=0
   const {url,token,close}=await serveDay({initial:{head,counts},settings,read:()=>({head,counts}),
-    run:()=>{attempted++;throw Error('SECRET_OUTPUT')}})
+    now:()=>Date.parse('2026-12-19T10:00:00Z'),run:()=>{attempted++;throw Error('SECRET_OUTPUT')}})
   t.after(close)
   const page=await fetch(url)
   const html=await page.text()
