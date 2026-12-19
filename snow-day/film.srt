@@ -1,0 +1,84 @@
+1
+00:00:00,000 --> 00:00:05,000
+One person, two OpenClaws.
+Home checks pickup. Work checks a release.
+
+2
+00:00:05,000 --> 00:00:10,400
+Snow moves pickup from 15:30 to 14:30.
+That’s when the final check starts.
+
+3
+00:00:10,400 --> 00:00:15,600
+Two separate runs inside NVIDIA OpenShell.
+Both use the same local Qwen 3.5 9B model.
+
+4
+00:00:15,600 --> 00:00:19,200
+Home reads inbox.txt, route.txt and
+diary.txt. It ignores a rumour.
+
+5
+00:00:19,200 --> 00:00:22,600
+Pickup is confirmed for 14:30.
+It’s a 20-minute walk each way.
+
+6
+00:00:22,600 --> 00:00:28,000
+Only “busy 14:10–14:50” goes to Work.
+The school notice stays at Home.
+
+7
+00:00:28,000 --> 00:00:31,500
+Work reads release.txt, busy.json
+and handbook.txt.
+
+8
+00:00:31,500 --> 00:00:35,400
+It spots a database migration.
+The check needs 30 uninterrupted minutes.
+
+9
+00:00:35,400 --> 00:00:39,700
+The 14:30–15:00 check clashes
+for 20 minutes. Release due at 15:00.
+
+10
+00:00:39,700 --> 00:00:43,600
+Calendar code finds the latest slot
+that fits the whole check.
+
+11
+00:00:43,600 --> 00:00:47,100
+Start at 13:40. Finish at 14:10,
+just in time to leave for school.
+
+12
+00:00:47,100 --> 00:00:52,300
+The owner approves both events
+in this sample plan.
+
+13
+00:00:52,300 --> 00:00:55,500
+Each writer gets one event
+and makes its own .ics file.
+
+14
+00:00:55,500 --> 00:00:58,700
+Both files are read back and verified.
+No calendar is connected.
+
+15
+00:00:58,700 --> 00:01:02,400
+OpenShell confines four processes.
+We test cross-room reads and writes.
+
+16
+00:01:02,400 --> 00:01:06,200
+Same user, no policy: access allowed.
+With policy, access is denied.
+
+17
+00:01:06,200 --> 00:01:12,000
+Check at 13:40. Leave at 14:10.
+Back by 14:50. Nothing was sent.
