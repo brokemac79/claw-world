@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snow Day · Claw World</title>
+<style>
+@font-face{font-family:Snow;src:url("art/dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+:root{color-scheme:dark;--night:#071527;--ink:#071725;--gold:#ffcf82;--coral:#ff816c;--ice:#ace9ff;--mint:#82f3c7;--mist:#cedeef;--rule:#a9d4ff40;--edge:clamp(24px,5.5vw,132px)}
+*{box-sizing:border-box}
+body{background:var(--night);margin:0;font:500 16px/1.36 Snow,system-ui,sans-serif;color:#fffaf0;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button{cursor:pointer;font:inherit;font-weight:720;color:inherit;border:0;border-radius:12px;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 13px;min-height:44px;touch-action:manipulation;transition:background .2s,transform .2s}
+button:hover{background:#adcfff21}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 6px #0a66ac}
+h1,h2,p,ol{margin:0}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;flex:none}
+#snow{position:relative;isolation:isolate;overflow:hidden;min-height:max(620px,100svh);display:flex;flex-direction:column}
+.scene,.dusk,.blizzard{position:absolute;inset:0;pointer-events:none}
+.scene{z-index:-1;overflow:hidden;background:#26405f}
+.city{position:absolute;top:50%;left:67%;width:max(120vw,190svh);aspect-ratio:158/84;transform:translate(-51%,-50%);transition:transform 1.15s cubic-bezier(.45,0,.17,1),filter 1s;transform-origin:52% 61%}
+.city>img,.verge>img,.room>img{display:block;width:100%}
+.city>img{filter:saturate(1.08)}
+.shine,.alarm{position:absolute;border-radius:50%;mix-blend-mode:screen;opacity:0;transition:opacity 1s}
+.shine{inset:22% 18% 11%;background:radial-gradient(ellipse,#ffa13e66,transparent 70%)}
+.alarm{left:51%;top:69%;transform:translate(-50%,-50%);width:1.35%;aspect-ratio:1;background:#fff5d9;border:4px solid #ff4938;color:#ff2513;box-shadow:0 0 4px 1px white,0 0 7px 5px currentColor,0 0 45px 27px currentColor}
+.alarm:after,.alarm:before{content:"";position:absolute;inset:-85%;border:2px solid #ff8a6d;border-radius:50%;animation:ripple 2s infinite}
+.alarm:after{animation-delay:1s}
+@keyframes ripple{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(3.7)}}
+:is([data-step=alert],[data-step=declined]) .alarm,[data-step=approved] .shine{opacity:1}
+[data-step=alert] .city{transform:translate(-51%,-50%) scale(1.16);filter:saturate(.86)}
+[data-step=approved] .city{filter:sepia(.21) saturate(1.32)}
+.verge{position:absolute;width:81%;bottom:-2.55vw;left:68%;transform:translateX(-50%);transition:transform .86s,opacity .4s}
+.actor{position:absolute;aspect-ratio:1}
+.actor img{width:100%;display:block;transform-origin:50% 90%;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:rotate(-3deg) scaleY(.967)}}
+.verge .actor{width:17%;bottom:11%;left:34%}
+.verge .builder{left:48%}
+.builder img{animation-delay:-1.8s;animation-direction:reverse}
+.dusk{background:linear-gradient(90deg,#051123f7 0%,#071429ec 19%,#081932df 29%,#091a3196 40%,transparent 54%),linear-gradient(#061323d9,transparent 21% 80%,#04102380)}
+.blizzard{width:100%;height:100%;z-index:1}
+header,.credits,.act,.actions,.setting,.tools,.logo,.clock,.dock,.rail,.lane,.bridge,.decision,.ticks,.badge{display:flex;align-items:center}
+header,.credits{position:relative;justify-content:space-between;gap:8px;z-index:2;padding:0 var(--edge)}
+header{min-height:clamp(72px,10vh,108px);text-shadow:0 2px 8px #071527;flex:none}
+.logo{font-weight:840;letter-spacing:-.055em;font-size:clamp(20px,1.9vw,30px);gap:9px}
+.logo svg{width:1.4em;height:1.4em;stroke:none}
+.logo small{border-left:1px solid #ffffff50;padding-left:16px;margin-left:8px;font-size:14px;font-weight:600;letter-spacing:.01em;color:#d7e5f4}
+.tools{gap:6px}
+.tools button{font-size:14px;background:#04152791;border:1px solid #c1e0ff45;border-radius:24px}
+.tools button:hover{background:#213b55}
+.tools svg{width:18px}
+#motion{padding:0;width:44px}
+#motion[aria-pressed=true] .pause,#motion[aria-pressed=false] .resume{display:none}
+main{flex:1;display:flex;flex-direction:column}
+.act{flex:1;position:relative;padding:32px var(--edge) 50px}
+.copy{width:39%;text-shadow:0 2px 24px #06142388}
+.clock,.badge{font-weight:800;font-size:clamp(12px,1vw,16px);letter-spacing:.115em;text-transform:uppercase}
+.clock{gap:10px;color:var(--gold);margin-bottom:1.3em}
+.clock:before{content:"";width:26px;height:2px;background:currentColor}
+h1{font-size:clamp(68px,7.81vw,175px);line-height:1;letter-spacing:-.08em;font-weight:880;margin-left:-.04em}
+h1:focus,h2:focus{outline:none}
+[data-step=city] h1{white-space:nowrap}
+[data-step=city] h1 span{color:var(--ice)}
+.pitch{font-size:clamp(19px,1.94vw,44px);font-weight:640;line-height:1.28;letter-spacing:-.035em;margin:1em 0 .64em}
+.sub{font-size:clamp(16px,1.33vw,25px);font-weight:500;color:var(--mist);line-height:1.48;max-width:32ch}
+.actions{gap:12px;flex-wrap:wrap;margin-top:clamp(23px,4.2vh,50px)}
+.primary{background:var(--gold);color:#21190e;min-height:54px;font-size:clamp(17px,1.36vw,24px);padding:0 23px;border-radius:16px;box-shadow:inset 0 2px 0 #ffffff78,0 4px #c77a36,0 9px 24px #0004;font-weight:840;letter-spacing:-.025em;gap:11px}
+.primary:hover{background:#ffe1a9;transform:translateY(-2px)}
+.primary:active{transform:translateY(3px);box-shadow:0 1px #a2682e}
+.primary svg{width:24px;height:24px}
+#trigger svg{width:27px;height:27px}
+.credits{padding-bottom:14px;color:#d8e9fa;font-size:14px;gap:10px;min-height:54px}
+.credits .note{font-weight:600;display:flex;gap:9px;align-items:center}
+.note:before{content:"";width:7px;height:7px;background:var(--ice);border-radius:50%}
+.credits button{background:#07182ee6;border:1px solid #aacfee4d;border-radius:24px}
+.credits button:hover{background:#213b55}
+#snow:not([data-step=city]) h1{font-size:clamp(45px,5.2vw,124px);letter-spacing:-.061em}
+:is([data-step=alert],[data-step=declined]) .clock{color:#ffa996}
+:is([data-step=alert],[data-step=declined]) .clock:before{width:11px;height:11px;border-radius:50%;background:#ff503d;box-shadow:0 0 14px #ff3018}
+[data-step=approved] .clock{color:var(--mint)}
+#pickup{display:flex;gap:.43em;align-items:center;font-size:clamp(36px,3.4vw,70px);font-weight:780;letter-spacing:-.05em;color:var(--gold);margin:.35em 0}
+#pickup s{font-size:.72em;color:#c0cedf;text-decoration-color:var(--coral)}
+#pickup svg{width:.8em;height:.8em;stroke-width:1.5}
+#route{padding:0;list-style:none;margin:1.3em 0;display:grid;gap:.55em;font-size:clamp(16px,1.35vw,25px)}
+#route b{display:inline-block;width:3.6em;letter-spacing:-.025em;color:var(--mint)}
+[data-step=approved] .primary,#approve{background:var(--mint);box-shadow:inset 0 2px 0 #ffffff87,0 4px #369d81,0 8px 18px #0003}
+[data-step=approved] .primary:hover,#approve:hover{background:#b0ffdf}
+#approve:disabled{opacity:.68;cursor:default}
+.outline{border:1px solid #abc9e36b;font-size:16px;min-height:48px;border-radius:14px}
+.inside .city{transform:translate(-51%,-50%) scale(2.68);filter:blur(5px) brightness(.52)}
+.inside .verge{transform:translate(-50%,100%) scale(1.8);opacity:0}
+.inside .dusk{background:linear-gradient(#031024dc,#142b48a8 24%,#061529 63%)}
+.inside .credits{background:#071527;min-height:42px;padding-block:4px 10px;color:#afc5dc;font-size:13px}
+.inside .credits button{background:none;border:none;color:var(--ice)}
+#rooms{flex:1;display:flex;flex-direction:column;position:relative}
+#cutaway{flex:1;display:flex;justify-content:center;position:relative;isolation:isolate;align-items:center;gap:clamp(110px,15vw,245px);min-height:240px}
+#cutaway:before{content:"";position:absolute;bottom:0;width:100%;height:28%;background:linear-gradient(#48739840,#08162878),repeating-linear-gradient(100deg,transparent 0 90px,#49658033 92px 93px);border-top:1px solid #b0dafe50;z-index:-1}
+.room{width:min(41vw,55vh,720px);position:relative;filter:drop-shadow(0 11px 15px #0007)}
+.room .actor{width:34%;bottom:3%;left:20%}
+.room .builder{left:42%}
+.room:after{content:"";position:absolute;width:16%;aspect-ratio:1;border-radius:50%;top:33%;left:40%;background:radial-gradient(#ff901890,transparent 68%);mix-blend-mode:screen;animation:fire 1.7s infinite alternate}
+.work:after{background:radial-gradient(#ff4b18a1,transparent 68%);left:61%;top:46%}
+@keyframes fire{to{opacity:.34;transform:scale(.8)}}
+.badge{justify-content:center;gap:7px;text-shadow:0 1px 8px var(--night);color:#fff;margin-bottom:1px;font-size:clamp(14px,1.3vw,23px);letter-spacing:-.02em;text-transform:none}
+.badge span{color:var(--mist);font-weight:560;font-size:.88em;border-left:1px solid #a2bad080;padding-left:9px;margin-left:2px}
+.badge svg{color:var(--gold)}
+.work .badge svg{color:var(--ice)}
+.bridge{position:absolute;flex-direction:column;justify-content:center;top:50%;left:50%;transform:translate(-50%,-50%);isolation:isolate;text-align:center}
+.bridge small{color:#d2e7ff;letter-spacing:.09em;font-weight:780;font-size:12px;text-transform:uppercase}
+.bridge strong{color:var(--mint);font-size:clamp(18px,1.6vw,29px);letter-spacing:-.025em}
+.link{height:clamp(60px,8.6vh,125px);width:clamp(128px,18vw,325px);position:relative}
+.link:before{content:"";height:3px;background:repeating-linear-gradient(90deg,#9ff7ea 0 6px,transparent 6px 11px);position:absolute;bottom:5px;left:0;right:0;box-shadow:0 0 12px #8fffe5}
+.carrier{height:100%;aspect-ratio:1;contain:size;position:absolute;left:50%;transform:translateX(-50%)}
+.carrier div{height:100%;width:100%;overflow:hidden}
+.carrier img{display:block;height:100%;max-width:none}
+@keyframes stride{to{transform:translateX(-100%)}}
+@keyframes cross{0%,15%{left:0;opacity:0}24%,85%{opacity:1}90%,100%{left:100%;opacity:0}}
+@keyframes arrive{from{transform:translate(var(--from),30%) scale(.22);opacity:0}to{opacity:1}}
+@keyframes read{30%{transform:translateY(-4%) rotate(-9deg)}70%{transform:rotate(6deg)}}
+[data-step=clash] .home{--from:60%;animation:arrive .82s cubic-bezier(.2,.55,.2,1) both}
+[data-step=clash] .work{--from:-60%;animation:arrive .82s .12s cubic-bezier(.2,.55,.2,1) both}
+[data-step=clash] .home .actor{animation:read .88s .76s}
+[data-step=clash] .work .actor{animation:read .88s 2.35s}
+[data-step=clash] .bridge{animation:reveal .45s .95s both}
+@keyframes reveal{from{opacity:0;transform:translate(-50%,-30%)}}
+.sending .carrier{animation:cross 2.35s .08s both}
+.speech{position:absolute;bottom:43%;left:35%;background:#fff2d7;color:#241a11;box-shadow:0 6px 18px #0006;font-size:clamp(14px,1.25vw,20px);padding:.49em .86em;border-radius:14px;font-weight:780;opacity:0;z-index:2}
+.speech:after{content:"";position:absolute;left:13%;top:96%;border:9px solid transparent;border-top-color:#fff2d7;border-left-color:#fff2d7}
+.work .speech{left:auto;right:38%;background:#d7f5ff}
+.work .speech:after{left:auto;right:6%;border-color:#d7f5ff #d7f5ff transparent transparent}
+[data-step=clash] .speech{animation:say 2.25s .63s both}
+[data-step=clash] .work .speech{animation-delay:2.28s}
+@keyframes say{0%,100%{opacity:0;transform:translateY(7px) scale(.92)}14%,85%{opacity:1;transform:none}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .speech{left:14%;padding:.42em .51em;font-size:clamp(12px,3.35vw,16px);bottom:37%}
+ .work .speech{right:23%}
+}
+.sending .carrier img{animation:stride .46s steps(10) .18s 5}
+[data-step=clash] .sending .carrier{animation-delay:.93s}
+[data-step=clash] .sending .carrier img{animation-delay:.98s}
+#desk{position:relative;z-index:2;background:linear-gradient(180deg,#132942,#09182a 62%,#071527);border-top:1px solid #79b3d466}
+.sheet{margin:auto;width:min(90%,1160px);padding:clamp(14px,2.3vh,34px) 0 9px}
+.dock,.rail,.decision{justify-content:space-between;gap:16px}
+.dock h2{font-size:clamp(26px,2.55vw,54px);letter-spacing:-.05em;line-height:1.13;font-weight:810}
+.dock h2:before{content:"";display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff674f;box-shadow:0 0 15px #ff503c;margin:0 .4em .1em 0}
+[data-step=plan] .dock h2:before{background:var(--mint);box-shadow:0 0 15px #25e1be7d}
+.dock p{color:var(--mist);margin-top:.3em;font-size:clamp(15px,1.24vw,22px);letter-spacing:-.01em}
+.setting{gap:12px;flex:none}
+.setting>span{font-weight:700;font-size:15px;color:#f6e6cc}
+.choices{display:flex;gap:3px;padding:4px;background:#061322;border:1px solid #5c7795;border-radius:15px}
+.choices button{font-size:17px;min-width:58px;border-radius:11px}
+.choices button[aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:inset 0 2px 0 #fff5}
+.chart{--key:clamp(207px,20vw,278px);margin:clamp(16px,2.4vh,32px) 0 10px;position:relative}
+.lane{margin-bottom:7px;min-height:34px}
+.lane>span{display:flex;justify-content:space-between;align-items:center;width:var(--key);padding-right:22px;gap:8px;font-size:clamp(15px,1.32vw,23px);font-weight:710;letter-spacing:-.015em}
+.lane time{font-weight:600;color:var(--mist)}
+.band{flex:1;position:relative;height:31px;background:repeating-linear-gradient(90deg,#7896bc4d 0 1px,transparent 1px 16.6666667%),#041224b0;border-right:1px solid #7896bc4d}
+.bar,.old,.overlap{position:absolute;top:0;bottom:0;transition:left .54s cubic-bezier(.2,.7,.17,1),width .54s,opacity .3s}
+.bar{border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:14px;font-weight:830;white-space:nowrap}
+.busy{background:var(--gold);left:var(--leave);width:var(--away)}
+.check{left:var(--start);width:33.333333%;background:var(--ice)}
+.old{border-radius:7px;border:1px dashed #95b3cd;color:#bee0fc;left:66.666667%;width:33.333333%;display:grid;place-items:center;font-size:13px}
+[data-step=plan] .check{background:var(--mint)}
+[data-step=clash] .bar span{visibility:hidden}
+.overlap{background:repeating-linear-gradient(125deg,#ff4834cc 0 5px,#ff6e5e6b 5px 10px);left:66.666667%;width:var(--conflict);border-right:2px solid #ff594e;border-left:2px solid #ff594e;bottom:-41px;z-index:1;pointer-events:none}
+[data-step=plan] .overlap{opacity:0}
+.ticks{margin-left:var(--key);justify-content:space-between;position:relative;color:#bfd4ee;font-size:14px}
+.ticks span:nth-child(2),.ticks span:nth-child(3){position:absolute;left:33.33333%;transform:translateX(-50%)}
+.ticks span:nth-child(3){left:66.66666%;color:#ffdec0}
+.rail{border-top:1px solid var(--rule);padding-top:11px}
+.boundary{display:flex;align-items:center;gap:8px;color:#d5e7ff;font-size:14px}
+.boundary svg{color:var(--gold);width:18px}
+.boundary button{text-align:left;color:var(--ice);text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+#privacy{position:relative;z-index:2}
+#snow:not(.inside) #privacy{margin-top:13px;flex-wrap:wrap;gap:6px}
+#snow:not(.inside) #privacy button{display:flex}
+.decision{flex:none;padding-bottom:4px}
+#boundary-note{width:min(92%,470px);color:#edf4ff;background:#102741;border:1px solid #50749b;border-radius:22px;padding:25px}
+#boundary-note::backdrop{background:#010919d9}
+#boundary-note h2{font-size:29px;line-height:1.12;letter-spacing:-.04em}
+#boundary-note p{margin:14px 0;line-height:1.52;color:var(--mist)}
+#boundary-note strong{color:var(--mint)}
+#boundary-note form{text-align:right}
+#snow .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1060px){
+ :root{--edge:4vw}
+ .copy{width:43%}
+ .sheet{width:92%}
+ .setting{flex-direction:column;gap:3px}
+ .boundary{gap:5px;flex-wrap:wrap;line-height:1.2}
+ .boundary button{padding:0 3px}
+ .decision{gap:9px}
+ .decision .primary{padding-inline:16px}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #snow{min-height:100svh}
+ header{min-height:64px}
+ .tools,.logo{gap:6px}
+ .logo small,.tools span{display:none}
+ .tools button{padding:0;width:44px}
+ .act{padding:6px var(--edge) 18px;text-align:center;display:block;flex:none}
+ .copy{width:100%;text-shadow:0 2px 14px #041122}
+ .clock{justify-content:center;font-size:12px;margin:7px 0 9px}
+ .clock:before{display:none}
+ h1{font-size:clamp(54px,11vw,94px)}
+ #snow:not([data-step=city]) h1{font-size:clamp(34px,7vw,65px)}
+ .pitch{font-size:clamp(18px,4vw,26px);margin:5px 0 8px}
+ .pitch br{display:block}
+ .sub{font-size:16px;max-width:39ch;margin:auto}
+ .actions,#snow:not(.inside) #privacy{justify-content:center;margin-top:14px}
+ .primary{min-height:48px;font-size:17px}
+ .credits{min-height:42px;font-size:12px;justify-content:center;flex-wrap:wrap;padding-bottom:9px}
+ .credits button{font-size:14px}
+ .credits .note{gap:6px}
+ .street-space{position:relative;flex:1;min-height:clamp(205px,64vw,48svh)}
+ .street-space .scene{container-type:size;inset:-58px 0 -12px;mask-image:linear-gradient(transparent,black 17%,black 88%,transparent)}
+ .city{left:50%;width:max(167vw,169cqh);top:43%;transform:translate(-51%,-50%)}
+ .verge{left:50%;width:138%;bottom:-3vw}
+ .verge .actor{bottom:15%;width:16%;left:35%}
+ .verge .builder{left:48%}
+ .dusk{background:linear-gradient(#07152791,transparent 25% 70%,#0715275c)}
+ .inside .scene{inset:0;mask-image:none}
+ .inside .street-space{position:static;min-height:0;flex:none}
+ .inside .city{top:25%;width:170vw}
+ .inside .credits{font-size:12px;padding:2px 0 7px}
+ #route{width:fit-content;text-align:left;margin:8px auto;gap:3px}
+ #pickup{justify-content:center;font-size:33px;margin:.2em 0}
+ #snow:not(.inside) #privacy{margin-top:6px}
+ #cutaway{min-height:clamp(183px,42vw,340px);gap:3vw;padding-bottom:49px}
+ .room{width:47%}
+ .badge{font-size:15px;gap:5px}
+ .badge svg{width:17px}
+ .badge{flex-wrap:wrap;gap:0 5px}
+ .badge span{border:0;padding:0;margin:0;flex-basis:100%;text-align:center;font-size:13px}
+ .bridge{top:auto;bottom:5px;transform:translateX(-50%);flex-direction:row;width:100%;gap:8px;background:linear-gradient(90deg,transparent,#061423d9 35% 65%,transparent)}
+ .bridge strong{font-size:17px}
+ .bridge small{font-size:11px}
+ @keyframes reveal{from{opacity:0;transform:translate(-50%,15%)}}
+ .link{width:65%;height:38px;position:absolute;bottom:100%}
+ .link:before{height:2px;bottom:2px}
+ .sheet{padding:14px 0 6px}
+ .dock{display:block;text-align:center}
+ .dock h2{font-size:clamp(23px,5vw,32px)}
+ .dock p{max-width:49ch;margin:6px auto 11px;font-size:15px}
+ .setting{flex-direction:row;justify-content:space-between}
+ .setting>span{font-size:14px}
+ .choices button{min-width:46px;padding:0 9px}
+ .chart{--key:142px;margin:13px 0 8px}
+ .lane>span{padding-right:9px;font-size:14px;gap:4px}
+ .lane time{font-size:13px}
+ .ticks{font-size:12px}
+ .rail{flex-direction:column-reverse;gap:7px;padding-top:10px}
+ .boundary{justify-content:center;font-size:13px}
+ .boundary button{min-height:44px}
+ .decision{justify-content:center;width:100%}
+ .decision button{min-height:45px;font-size:16px;padding:0 12px}
+ .old,.bar{font-size:12px}
+ .inside .credits{gap:5px;font-size:12px}
+ .inside .credits button{padding:0 6px;font-size:13px}
+}
+@media(max-width:480px){
+ .chart{--key:95px}
+ .lane>span{display:block;line-height:1.14}
+ .lane time{display:block}
+ .old{font-size:11px}
+ .boundary{gap:2px 5px}
+ .tools button{background:#13283f}
+ .credits{gap:0 8px}
+
+}
+@media(max-width:365px){
+ .setting>span{font-size:13px;max-width:100px;text-align:left}
+ .decision button{font-size:14px;padding:0 9px}
+ .decision .primary{padding:0 11px}
+ .dock p{font-size:14px}
+ .ticks{font-size:11px}
+ .tools{gap:3px}
+ .credits .note{font-size:11px}
+ .credits button{font-size:12px;padding:0 8px;gap:3px}
+ .credits button svg{width:15px}
+ .logo{font-size:17px}
+ .logo svg{width:24px}
+}
+@media(max-width:760px) and (max-height:710px){
+ header{min-height:54px}
+ .act{padding-block:2px 13px}
+ .clock{margin:3px 0 5px}
+ .street-space{min-height:clamp(185px,54vw,218px)}
+ .street-space .scene{inset:-49px 0 -12px}
+ .city{width:149vw;top:42%}
+ .verge{bottom:-3vw;width:116%}
+ .actions{margin-top:10px}
+ .sub{font-size:14px;line-height:1.35}
+ h1{font-size:46px}
+ .pitch{font-size:16px}
+ #route{font-size:14px}
+ .actions{gap:10px}
+ #again,#save-plan{font-size:14px;min-height:44px;padding:0 10px}
+ .sheet{padding-top:8px}
+ .dock p{margin:4px auto 7px;font-size:14px}
+ .chart{margin:7px 0}
+ .rail{gap:3px;padding-top:6px}
+ .choices{padding:2px}
+ .inside .credits{padding-bottom:2px}
+ .inside .badge{font-size:14px}
+ .boundary{font-size:12px}
+ .boundary svg{width:16px}
+ .credits{padding-bottom:3px}
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1) and (max-width:940px){
+ .pitch{font-size:1.96vw}
+ .copy{width:46%}
+ h1{font-size:7.7vw}
+ .sub{font-size:15px;max-width:29ch}
+ .room{width:40vw}
+ .badge{gap:5px}
+ .boundary{max-width:270px}
+ .verge{width:90%}
+}
+@media(max-width:365px) and (max-height:640px){
+ #cutaway{min-height:0;padding-bottom:34px}
+ .inside .sheet{padding-top:5px}
+ .inside .dock p{font-size:13px}
+ .inside .badge{font-size:13px}
+ .inside .badge span{font-size:12px}
+ .inside .bridge{bottom:0}
+ .inside .link{height:30px}
+ .inside .lane{min-height:29px;margin-bottom:4px}
+ .inside .chart{margin-block:5px}
+ .inside .band{height:26px}
+ .inside .overlap{bottom:-36px}
+ .inside .rail{padding-top:4px;gap:0}
+ .inside .choices button{min-height:42px}
+ .inside .decision{padding-bottom:2px}
+ .inside .dock h2{font-size:21px}
+}
+
+@media(prefers-reduced-motion:reduce){#snow *,#snow *:before,#snow *:after{animation:none!important;transition:none!important}}
+#snow.still *,#snow.still *:before,#snow.still *:after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="snow" data-step="city">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0">
+    <defs>
+      <symbol id="sd-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="sd-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/><rect x="4" y="10" width="16" height="12" rx="3"/></symbol>
+      <symbol id="sd-tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<g fill="#ff6047"><path d="M9 25C2 24-2 13 5 7l2 8 6-6c4 5 3 10-1 13l4 4-2 6zM39 25c7-1 11-12 4-18l-2 8-6-6c-4 5-3 10 1 13l-4 4 2 6z"/>
+<rect x="13" y="14" width="22" height="22" rx="9"/><path d="m19 34-5 6 6 2 4-4 4 4 6-2-5-6z"/></g>
+<path stroke="#ff6047" stroke-width="2.6" stroke-linecap="round" fill="none" d="M21 16q1-8-5-10m11 10q-1-8 5-10"/>
+<path stroke="#101621" stroke-width="3.4" stroke-linecap="round" d="M20 23v2m8-2v2"/></svg> Claw World <small>Interactive story</small></div>
+    <div class="tools">
+      <button id="watch-film" hidden aria-label="Watch film" title="Watch film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z" fill="currentColor"/></svg><span>Watch film</span></button>
+      <button id="restart" hidden aria-label="Restart Snow Day" title="Restart Snow Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></svg><span>Restart</span></button>
+      <button id="motion" aria-label="Still mode" aria-pressed="false" title="Pause motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14" stroke-width="4"/><path class="resume" d="M6 4v16l13-8z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="street-space" aria-hidden="true">
+      <div class="scene">
+        <div class="city">
+          <img src="art/city.webp" fetchpriority="high" alt="">
+          <div class="alarm"></div><div class="shine"></div>
+        </div>
+        <div class="verge">
+          <img src="art/verge.webp" alt="">
+          <div class="actor"><img src="art/boots.webp" alt=""></div>
+          <div class="actor builder"><img src="art/hardhat.webp" alt=""></div>
+        </div>
+        <div class="dusk"></div>
+        <canvas class="blizzard"></canvas>
+      </div>
+    </div>
+    <section id="street" class="act" aria-labelledby="title-snow">
+      <div class="copy">
+        <p class="clock" id="dateline">21 Dec 2026 · 13:00 local</p>
+        <h1 id="title-snow" tabindex="-1">Snow <span>Day</span></h1>
+        <p class="pitch">School closes early. A release is due. <br>You can’t be in two places.</p>
+        <div id="pickup" hidden><s>15:30</s><svg aria-label="moves to" role="img"><use href="#sd-next"/></svg>14:30</div>
+        <ol id="route" hidden>
+          <li><b id="first-check"></b>Start the 30-minute check.</li>
+          <li><b id="depart"></b>Leave for school.</li>
+          <li><b>14:30</b>Pick up, then walk home.</li>
+        </ol>
+        <p id="narrative" class="sub">One person. Two OpenClaws.</p>
+        <div class="actions">
+          <button id="trigger" class="primary"><svg aria-hidden="true" viewBox="0 0 32 32"><path id="sd-ray" d="M16 2v14m-4-11 4 4 4-4"/><use href="#sd-ray" transform="rotate(60 16 16)"/><use href="#sd-ray" transform="rotate(120 16 16)"/><use href="#sd-ray" transform="rotate(180 16 16)"/><use href="#sd-ray" transform="rotate(240 16 16)"/><use href="#sd-ray" transform="rotate(300 16 16)"/></svg>Let it snow</button>
+          <button id="investigate" class="primary" hidden>Ask both OpenClaws <svg aria-hidden="true"><use href="#sd-next"/></svg></button>
+          <button id="revise" class="primary" hidden>Review the plan <svg aria-hidden="true"><use href="#sd-next"/></svg></button>
+          <button id="save-plan" class="primary" hidden>Save calendar files <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+          <button id="again" class="outline" hidden>Try another walk</button>
+        </div>
+        <div id="street-proof"></div>
+      </div>
+    </section>
+    <section id="rooms" hidden aria-labelledby="headline-snow">
+      <div id="cutaway">
+        <div class="room home">
+          <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>Home <span>14:30 pickup</span></div>
+          <img src="art/home.webp" alt="A firelit room with a model house.">
+          <div class="actor"><img src="art/boots.webp" alt=""></div>
+          <div class="speech" aria-hidden="true">Both walks count.</div>
+        </div>
+        <div class="bridge">
+          <small>Only busy time</small><strong id="shared"></strong>
+          <div class="link" aria-hidden="true"><div class="carrier"><div><img src="art/courier.webp" alt=""></div></div></div>
+        </div>
+        <div class="room work">
+          <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4h8v3M2 12l10 2 10-2m-10 1v3"/></svg>Work <span>15:00 release</span></div>
+          <img src="art/work.webp" alt="A workshop with a robotic arm.">
+          <div class="actor builder"><img src="art/hardhat.webp" alt=""></div>
+          <div class="speech" aria-hidden="true">I need 30 min.</div>
+        </div>
+      </div>
+      <div id="desk">
+        <div class="sheet">
+          <div class="dock">
+            <div><h2 id="headline-snow" tabindex="-1"></h2><p id="reason"></p></div>
+            <div class="setting" role="group" aria-labelledby="walk-label">
+              <span id="walk-label">Walk each way (min)</span>
+              <div class="choices">
+                <button data-walk="10" aria-pressed="false">10</button>
+                <button data-walk="20" aria-pressed="true">20</button>
+                <button data-walk="30" aria-pressed="false">30</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart" role="group" aria-label="21 December 2026, local time">
+            <div class="lane"><span>Home <time id="busy-range"></time></span><div class="band" aria-hidden="true"><div class="bar busy"><span>Walk</span></div><div class="overlap"></div></div></div>
+            <div class="lane"><span>Work <time id="work-range"></time></span><div class="band" aria-hidden="true"><div class="old">Original</div><div class="bar check"><span>Check</span></div></div></div>
+            <div class="ticks" aria-hidden="true"><span>13:30</span><span>14:00</span><span>14:30</span><span>15:00</span></div>
+          </div>
+          <div class="rail">
+            <div id="privacy" class="boundary">
+              <svg aria-hidden="true"><use href="#sd-lock"/></svg>
+              <span>Cross-room access denied</span>
+              <button id="inspect-lock" hidden>Inspect proof</button>
+              <button id="explain" aria-haspopup="dialog">What stayed private?</button>
+            </div>
+            <div class="decision">
+              <button id="decline" class="outline">Keep original</button>
+              <button id="find-gap" class="primary">Find a gap <svg aria-hidden="true"><use href="#sd-next"/></svg></button>
+              <button id="approve" class="primary" hidden><svg aria-hidden="true"><use href="#sd-tick"/></svg>Approve both</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="sr" role="status" id="summary"></p>
+  </main>
+  <footer class="credits">
+    <span class="note">Local simulation · Nothing sent</span>
+    <button id="explore-hq" hidden>Explore HQ <svg aria-hidden="true"><use href="#sd-next"/></svg></button>
+  </footer>
+  <dialog id="boundary-note" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">A time, not a reason.</h2>
+    <p>Home shares <strong id="window-only"></strong> as busy. Work can plan around it without seeing the school notice or the walk. Home can’t read the release details.</p>
+    <p>Cross-room access is blocked in this story. This offline scene simulates the choice. It doesn’t run a security test or edit your calendar.</p>
+    <form method="dialog"><button class="outline" autofocus>Close</button></form>
+  </dialog>
+</div>
+<script>
+(()=>{
+  'use strict'
+  const root=document.getElementById('snow')
+  const by=id=>root.querySelector('#'+id)
+  const integrated=window.snowIntegrated===true
+  const media=matchMedia('(prefers-reduced-motion: reduce)')
+  let step='city', walk=20, paused=false, guard
+
+  // Minute offsets in this fictional local day. Take the latest contiguous
+  // slot ending by the deadline that doesn't intersect the busy interval.
+  const pickup=14*60+30, due=15*60, duration=30, origin=13*60+30
+  const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+  const range=(from,to)=>fmt(from)+'–'+fmt(to)
+  const fraction=n=>(100*n/(due-origin))+'%'
+  const display=(id,show)=>by(id).hidden=!show
+  window.snowState=()=>({walk,approved:step==='approved',step})
+  function render(change=true){
+    const leave=pickup-walk, back=pickup+walk
+    const busy=range(leave,back)
+    const conflict=Math.min(back,due)-Math.max(leave,due-duration)
+    const start=(conflict>0?leave:due)-duration
+    const plan=step==='plan', inside=plan||step==='clash'
+    const approved=step==='approved', declined=step==='declined'
+    const interval=plan?range(start,start+duration):range(due-duration,due)
+    root.dataset.step=step
+    root.classList.toggle('inside',inside)
+    display('street',!inside)
+    display('rooms',inside)
+    display('restart',step!=='city')
+    display('trigger',step==='city')
+    display('pickup',step==='alert')
+    display('investigate',step==='alert')
+    display('route',approved)
+    display('save-plan',approved&&integrated)
+    display('again',approved)
+    display('revise',declined)
+    display('find-gap',!plan)
+    display('approve',plan)
+    display('inspect-lock',integrated)
+    display('explain',!integrated)
+    display('explore-hq',integrated)
+    display('watch-film',integrated)
+    display('privacy',inside||approved||declined)
+    // Preserve the same integration buttons (and their listeners) throughout.
+    if(inside)root.querySelector('.rail').prepend(by('privacy'))
+    else by('street-proof').append(by('privacy'))
+    by('window-only').textContent=busy
+    root.querySelector('.pitch').hidden=step!=='city'
+    if(inside){
+      by('headline-snow').textContent=plan?'Check first. Then walk.':conflict+' minutes overlap'
+      by('reason').textContent=plan
+        ? 'Move the full check earlier and block both walks. This copy only.'
+        : 'Work needs 30 minutes in one go. It sees when you’re busy, not why.'
+      by('shared').textContent=by('busy-range').textContent=busy
+      by('work-range').textContent=interval
+      for(const button of root.querySelectorAll('[data-walk]'))
+        button.setAttribute('aria-pressed',Number(button.dataset.walk)===walk)
+      const css=root.querySelector('.chart').style
+      css.setProperty('--leave',fraction(leave-origin))
+      css.setProperty('--away',fraction(back-leave))
+      css.setProperty('--conflict',fraction(conflict))
+      css.setProperty('--start',fraction((plan?start:due-duration)-origin))
+      by('summary').textContent=walk+' minutes each way. Home busy '+busy+'. Work check '+interval+'. '+by('headline-snow').textContent
+    }else{
+      by('first-check').textContent=fmt(start)
+      by('depart').textContent=fmt(leave)
+      const [date,title,body]={
+        city:['21 Dec 2026 · 13:00 local','Snow <span>Day</span>','One person. Two OpenClaws.'],
+        alert:['School alert · 13:00','Early pickup.','Snow closes school an hour early. Your final release check starts at 14:30 and is due at 15:00.'],
+        approved:['Approved in this copy','Time for both.','Back by '+fmt(back)+'. The release is due at 15:00. Nothing was run or sent.'],
+        declined:['No changes made','The clash stays.','Pickup is still at 14:30. The original 14:30–15:00 check overlaps your walk by '+conflict+' minutes. You’ll need another plan.']
+      }[step]
+      by('dateline').textContent=date
+      by('title-snow').innerHTML=title
+      by('narrative').textContent=body
+      by('summary').textContent=''
+    }
+    if(change){
+      by(inside?'headline-snow':'title-snow').focus({preventScroll:true})
+      window.scrollTo(0,0)
+    }
+    weather()
+    if(change||inside)window.dispatchEvent(new Event('snowchange'))
+  }
+
+  function go(next){
+    step=next
+    clearTimeout(guard)
+    // A double tap on Find a gap must not also approve the proposal.
+    by('approve').disabled=next==='plan'
+    if(next==='plan')guard=setTimeout(()=>{by('approve').disabled=false},450)
+    root.querySelector('.bridge').classList.toggle('sending',step==='clash')
+    render()
+  }
+  by('trigger').onclick=()=>go('alert')
+  by('investigate').onclick=()=>go('clash')
+  by('find-gap').onclick=()=>go('plan')
+  by('approve').onclick=()=>{if(step==='plan')go('approved')}
+  by('decline').onclick=()=>go('declined')
+  by('revise').onclick=by('again').onclick=()=>go('plan')
+  by('restart').onclick=()=>{walk=20;go('city')}
+  by('explain').onclick=()=>by('boundary-note').showModal()
+  for(const button of root.querySelectorAll('[data-walk]')){
+    button.onclick=()=>{
+      const minutes=Number(button.dataset.walk)
+      if(walk===minutes)return
+      walk=minutes
+      render(false)
+      // Re-play only the busy-time crossing, never an approval.
+      const bridge=root.querySelector('.bridge')
+      bridge.classList.remove('sending')
+      void bridge.offsetWidth
+      bridge.classList.add('sending')
+    }
+  }
+
+  // Snow in three depth planes. Draw once for still mode; no network, storage
+  // or clock access is needed to play the entire story.
+  const canvas=root.querySelector('.blizzard'), ctx=canvas.getContext('2d')
+  const flakes=Array.from({length:500},()=>({
+    x:Math.random(),y:Math.random(),size:Math.random()**3,phase:Math.random()*6.28
+  }))
+  let frame,last=0
+  function paint(now){
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    const squall=step==='alert', indoor=step==='clash'||step==='plan'
+    const count=Math.min(flakes.length,Math.round((squall?370:indoor?65:154)*Math.sqrt(w*h/800000)))
+    ctx.clearRect(0,0,w,h)
+    const dt=last?Math.min(80,now-last)/1000:0
+    for(let i=0;i<count;i++){
+      const f=flakes[i],speed=26+f.size*58
+      f.x=(f.x+dt*speed*(squall?1.47:.33)/w)%1
+      f.y=(f.y+dt*speed*(squall?1.9:1)/h)%1
+      const x=f.x*w+Math.sin(f.y*6.28+f.phase)*10,y=f.y*h
+      ctx.beginPath()
+      ctx.fillStyle='rgba(241,251,255,'+(.4+.46*f.size)+')'
+      ctx.ellipse(x,y,.65+f.size*1.7,1+f.size*(squall?5:1.7),squall?-.63:-.2,0,Math.PI*2)
+      ctx.fill()
+    }
+    last=now
+  }
+  function weather(){
+    cancelAnimationFrame(frame)
+    const still=paused||media.matches
+    root.classList.toggle('still',still)
+    by('motion').hidden=media.matches
+    by('motion').setAttribute('aria-pressed',still)
+    by('motion').title=still?'Resume motion':'Pause motion'
+    const d=Math.min(2,devicePixelRatio)
+    canvas.width=Math.round(canvas.clientWidth*d)
+    canvas.height=Math.round(canvas.clientHeight*d)
+    ctx.setTransform(d,0,0,d,0,0)
+    last=0
+    paint(performance.now())
+    if(!still&&!document.hidden)frame=requestAnimationFrame(drift)
+  }
+  function drift(now){
+    if(now-last>=32)paint(now)
+    frame=requestAnimationFrame(drift)
+  }
+  by('motion').onclick=()=>{paused=!paused;weather()}
+  media.addEventListener('change',weather)
+  document.addEventListener('visibilitychange',weather)
+  new ResizeObserver(weather).observe(canvas)
+  render(false)
+})()
+</script>
+</body>
+</html>
