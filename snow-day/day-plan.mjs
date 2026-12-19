@@ -12,7 +12,8 @@ export function privateDesk({settings,home,work,counts,approved}){
     'route.txt':'Walking takes '+walk+' minutes each way.',
     'diary.txt':'Protect both walks. Use only the confirmed time.'
   }
-  c.work['busy.json']=JSON.stringify(home)
+  // Only the local fitter sees the two time windows together.
+  delete c.work['busy.json']
   return {privateDay:true,home:c.home,work:c.work,plan:{busy:home,after:work},
     day:date.replaceAll('-',''),stamp:approved?approvalTime(approved):undefined}
 }

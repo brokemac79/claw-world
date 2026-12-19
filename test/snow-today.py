@@ -115,13 +115,13 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             p.screenshot(path=out/'today-planning.png',full_page=True)
             print('PASS Home answer reused, import, Work started' if notice else 'PASS real page, conflict blocked before inference, import, Home started',flush=True)
             expect(q('#review')).to_be_visible(timeout=1550000)
-            assert p.evaluate('observed')=={'home':3,'work':3}
-            print('PASS both live request displays reached all three inputs',flush=True)
+            assert p.evaluate('observed')=={'home':3,'work':2}
+            print('PASS Home requested three inputs and Work requested just two',flush=True)
             expect(q('#timeline')).to_contain_text('13:13')
             expect(q('#timeline')).to_contain_text('14:52')
             expect(q('#gap')).to_contain_text('18 min free')
             expect(q('#gap')).to_contain_text('17 min busy')
-            expect(q('#reviewProof')).to_contain_text('2 allowed · 16 denied · 6 agent reads')
+            expect(q('#reviewProof')).to_contain_text('2 allowed · 16 denied · 5 agent reads')
             expect(q('#links a')).to_have_count(0)
             p.screenshot(path=out/'today-review.png',full_page=True)
             p.set_viewport_size({'width':320,'height':640})
@@ -158,7 +158,7 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             q('#approve').click()
             expect(q('#links a')).to_have_count(4,timeout=220000)
             p.set_viewport_size({'width':1280,'height':800})
-            expect(q('#fileProof')).to_contain_text('6 allowed · 30 denied · 6 agent reads')
+            expect(q('#fileProof')).to_contain_text('6 allowed · 30 denied · 5 agent reads')
             p.screenshot(path=out/'today-complete.png',full_page=True)
             downloads = Path(temp) / 'downloads'
             downloads.mkdir()
@@ -178,6 +178,10 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             print('PASS saved a separate review sheet for the approved revision, no Home inputs',flush=True)
             receipt = (downloads/'private-day.json').read_text()
             assert json.loads(receipt)['head'] == head
+            current = json.loads(receipt)
+            assert current['version'] == 3
+            assert current['rooms'][1]['trace']['reads'] == ['release.txt','handbook.txt']
+            assert 'busy.json' not in receipt
             if change:
                 assert json.loads(receipt)['work']=={'start':'15:02','end':'15:12'}
                 assert [json.loads(body)['op'] for body in sent][-5:]==['plan','decide','adopt','plan','decide']

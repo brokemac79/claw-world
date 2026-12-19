@@ -123,7 +123,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         if(fit.reason)return blocked(fit.reason)
         report('Checking the selected Git revision…')
         fresh(snapshot)
-        const plan={version:2,head,base:base??null,counts,...fit,rooms:[],attempts:[]}
+        const plan={version:3,head,base:base??null,counts,...fit,rooms:[],attempts:[]}
         const expected=inspectPlan(plan)
         upcoming(plan)
         const selected=suggestion

@@ -210,7 +210,7 @@ def validation(b):
     p = page(b, motion='no-preference')
     p.set_viewport_size(dict(width=320, height=640))
     p.click('summary')
-    for word in ['Ollama', 'NVIDIA OpenShell', 'busy start', 'Meeting ranges', 'Git category counts']:
+    for word in ['Ollama', 'NVIDIA OpenShell', 'no pickup times', 'Meeting ranges', 'Git category counts']:
         expect(p.locator('details')).to_contain_text(word)
     p.click('summary')
     for field, invalid in [('walk', ['0', '121', '1.5', '']), ('pickup', ['24:00', '12:75', '00:05']),
@@ -339,7 +339,7 @@ def desks(b):
                   'workSourceChange','otherDecision','decisionChange']
       flags.proof=['home','work','publish-home','publish-work'].map((role,i)=>{
         const yes=i<2?[i]:[i,4]
-        return {role,reads:i<2?3:0,allowed:yes.length,blocked:9-yes.length,engine:'NVIDIA OpenShell v0.0.116',
+        return {role,reads:i===0?3:i===1?2:0,allowed:yes.length,blocked:9-yes.length,engine:'NVIDIA OpenShell v0.0.116',
           policy:String(i).repeat(64),checks:Object.fromEntries(keys.map((k,j)=>[k,yes.includes(j)?'allowed':'EACCES']))}
       })
       review.proof=flags.proof.slice(0,2)
@@ -389,7 +389,10 @@ def desks(b):
     assert p.evaluate('document.getAnimations().length') == 0
     phase('Work is choosing a check from the changed categories…','work')
     p.evaluate("late({desk:'work',requested:7,replies:3})")
-    expect(p.locator('#progress .sent')).to_have_count(3)
+    expect(p.locator('#progress .sent')).to_have_count(0)
+    p.evaluate("late({desk:'work',requested:3,replies:2})")
+    expect(p.locator('#progress .sent')).to_have_count(2)
+    expect(p.locator('#progress')).not_to_contain_text('Busy time')
     expect(p.locator('#progress')).to_contain_text('Git totals')
     expect(p.locator('#progress')).not_to_contain_text('Pickup')
     render(p,'desks')
@@ -403,7 +406,7 @@ def desks(b):
         expect(p.locator('#why')).to_contain_text(text)
     for text in ['18 min free','14:00–14:18','17 min busy']:
         expect(p.locator('#gap')).to_contain_text(text)
-    expect(p.locator('#reviewProof')).to_contain_text('2 allowed · 16 denied · 6 agent reads')
+    expect(p.locator('#reviewProof')).to_contain_text('2 allowed · 16 denied · 5 agent reads')
     expect(p.locator('#reviewProof section')).to_have_count(2)
     expect(p.locator('#fileProof')).to_be_hidden()
     render(p,'reason')
@@ -415,7 +418,7 @@ def desks(b):
     phase('Verifying the calendars and permission checks…','verify')
     expect(p.locator('#links a')).to_have_count(0)
     p.evaluate("flags.hold='';resume()")
-    expect(p.locator('#fileProof')).to_contain_text('6 allowed · 30 denied · 6 agent reads')
+    expect(p.locator('#fileProof')).to_contain_text('6 allowed · 30 denied · 5 agent reads')
     for text in ['personal calendar','No pickup','Work-only','Git revision']:
         expect(p.locator('#links')).to_contain_text(text)
     render(p,'proof')

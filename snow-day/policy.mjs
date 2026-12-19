@@ -2,14 +2,17 @@ import { roles } from './cases.mjs'
 import assert from 'node:assert/strict'
 export const inputs={
   home:['inbox.txt','route.txt','diary.txt'],
-  work:['release.txt','busy.json','handbook.txt']
+  work:['release.txt','handbook.txt']
 }
-export function renderPolicy(template, role, files=false) {
+// Version 2 files include the earlier filmed handoff. New private sessions
+// give the classifier no schedule at all.
+export const recordedInputs={...inputs, work:['release.txt','busy.json','handbook.txt']}
+export function renderPolicy(template, role, files=false, version=3) {
   assert.ok(roles.includes(role))
   const publishing=role.startsWith('publish-')
   const side=role.split('-').at(-1)
   const grants=publishing?['/approval/'+side+'/event.json']:['/opt/agent','/desk/'+side]
-  if(files&&!publishing)grants.splice(1,1,...inputs[side].map(name=>'/desk/'+side+'/'+name))
+  if(files&&!publishing)grants.splice(1,1,...(version===2?recordedInputs:inputs)[side].map(name=>'/desk/'+side+'/'+name))
   return template.replaceAll('\r\n','\n').replace(', INPUT', ', '+grants.join(', '))
     .replace('OUTPUT',publishing?', /out/'+side:'')
 }

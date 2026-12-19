@@ -7,9 +7,13 @@ import {payload,readProgress} from '../snow-day/run-room.mjs'
 import {describe} from '../snow-day/evidence.mjs'
 import {readBusy} from '../snow-day/busy.mjs'
 
-const r=JSON.parse(readFileSync('snow-day/runs/filmed/private-day.json','utf8'))
+import {syntheticDay} from './snow-private-fixture.mjs'
+
+const r=syntheticDay()
 const {settings,counts,head}=r
 test('the three filmed downloads still match the four-role receipt byte for byte',()=>{
+  const r=JSON.parse(readFileSync('snow-day/runs/filmed/private-day.json','utf8'))
+  assert.match(describe(r),/two three-file readers/)
   const files={'home.ics':r.rooms[2].event,'work.ics':r.rooms[3].event,'release-review.md':inspectPlan(r).brief}
   for(const [file,value] of Object.entries(files))
     assert.deepEqual(readFileSync('snow-day/runs/filmed/'+file),Buffer.from(value))
@@ -19,8 +23,9 @@ test('local progress exposes fixed categories, not messages or success claims',(
   const tool={role:'tool',content:'SECRET ERROR'}
   assert.deepEqual(readProgress('home',['diary.txt','inbox.txt'],[tool,{role:'user',content:'PRIVATE'}]),
     {desk:'home',requested:5,replies:1})
-  assert.deepEqual(readProgress('work',['busy.json','release.txt','handbook.txt'],[tool,tool,tool]),
-    {desk:'work',requested:7,replies:3})
+  assert.deepEqual(readProgress('work',['release.txt','handbook.txt'],[tool,tool]),
+    {desk:'work',requested:3,replies:2})
+  assert.equal(readProgress('work',['busy.json'],[tool]),undefined)
   assert.equal(readProgress('work',['inbox.txt'],[tool]),undefined)
   assert.equal(readProgress('work',['busy.json','busy.json'],[tool,tool]),undefined)
   assert.equal(readProgress('home',['unrecognised'],[]),undefined)
@@ -53,7 +58,7 @@ test('private day, single-date import, exact scheduling and four isolated output
   assert.deepEqual(a.home,{start:'14:18',end:'14:52'})
   assert.deepEqual(a.work,{start:'13:13',end:'13:43'})
   assert.equal(a.files,undefined)
-  assert.deepEqual(a.proof.map(row=>[row.role,row.reads,row.allowed,row.blocked]),[['home',3,1,8],['work',3,1,8]])
+  assert.deepEqual(a.proof.map(row=>[row.role,row.reads,row.allowed,row.blocked]),[['home',3,1,8],['work',2,1,8]])
   assert.doesNotMatch(JSON.stringify(a.proof),/walk|pickup|14:35|14:52|answer|event/i)
   assert.deepEqual(calls.map(x=>x.role),['home','work'])
   const b=await approve(a.id)
@@ -68,7 +73,11 @@ test('private day, single-date import, exact scheduling and four isolated output
   const [home,work,homeWriter,workWriter]=calls.map(c=>c.fixture)
   assert.deepEqual(home.work,{'release.txt':'control'})
   assert.deepEqual(work.home,{'inbox.txt':'control'})
-  assert.deepEqual(JSON.parse(work.work['busy.json']),a.home)
+  assert.deepEqual(Object.keys(work.work),['release.txt','handbook.txt'])
+  assert.doesNotMatch(JSON.stringify(work),/busy|14:18|14:35|14:52|pickup|13:13|13:43/)
+  const c=privateDesk(r)
+  c.work['busy.json']=JSON.stringify(a.home)
+  assert.throws(()=>payload('work',c))
   for(const [side,writer] of [['home',homeWriter],['work',workWriter]]){
     assert.deepEqual(Object.keys(writer.events),[side])
     assert.deepEqual(writer.home,{'inbox.txt':'control'})
@@ -217,7 +226,7 @@ test('concurrent decisions are single-use and a partial writer failure releases 
 })
 test('private receipt consistency covers four policies, both event files and approved scope',()=>{
   assert.match(describe(r),/private day/)
-  for(const change of [a=>a.settings.walk++,a=>a.work.start='13:12',a=>a.head='f'.repeat(40),a=>a.counts.docs++,
+  for(const change of [a=>a.version=2,a=>a.rooms[1].trace.reads.splice(1,0,'busy.json'),a=>a.settings.walk++,a=>a.work.start='13:12',a=>a.head='f'.repeat(40),a=>a.counts.docs++,
     a=>a.approved=a.reviewed,a=>a.rooms[1].trace.reads.reverse(),a=>a.rooms[0].checks.workRead='allowed',
     a=>a.rooms[2].event=a.rooms[3].event,a=>a.rooms[3].event+='x',a=>a.rooms[1].agent.answer.minutes=50,
     a=>a.approval='a'.repeat(64),a=>a.rooms.pop(),a=>a.rooms[2].policy='changed',a=>a.notes='extra']){

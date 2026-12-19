@@ -45,7 +45,7 @@ export function inspectPlan(p){
 // A consistency binding for the private receipt. No secret, signature or identity.
 export function commitment(p){
   const {date,pickup,walk,earliest,deadline}=p.settings
-  return JSON.stringify([p.head,p.base,date,pickup,walk,earliest,deadline,
+  return JSON.stringify([...(p.version===3?['snow-day/3']:[]),p.head,p.base,date,pickup,walk,earliest,deadline,
     p.home.start,p.home.end,p.work.start,p.work.end,Object.entries(p.counts).sort(),p.reviewed,p.approved])
 }
 
@@ -60,7 +60,7 @@ function same(expected,actual){
   return keys.length===Object.keys(actual).length&&keys.every(k=>Object.hasOwn(actual,k)&&same(expected[k],actual[k]))
 }
 const iso=value=>typeof value==='string'&&new Date(value).toISOString()===value
-function verifyLogs(lines,writer){
+function verifyLogs(lines,writer,readCount){
   ensure(Array.isArray(lines)&&lines.length===3)
   const [a,b,c]=lines.map((s,i)=>{
     ensure(typeof s==='string'&&iso(s.slice(0,24)))
@@ -68,14 +68,14 @@ function verifyLogs(lines,writer){
     return s.slice(24)
   })
   ensure(/^ OCSF CONFIG:APPLYING \[INFO\] Applying Landlock filesystem sandbox \[abi:V\d+ compat:HardRequirement ro:\d+ rw:\d+\]$/.test(a))
-  ensure(a.endsWith(writer?' ro:9 rw:4]':' ro:12 rw:3]'))
-  ensure(b===' OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:'+(writer?13:15)+' skipped:0]')
+  ensure(a.endsWith(writer?' ro:9 rw:4]':' ro:'+(9+readCount)+' rw:3]'))
+  ensure(b===' OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:'+(writer?13:12+readCount)+' skipped:0]')
   ensure(/^ OCSF PROC:LAUNCH \[INFO\] \/usr\/local\/bin\/node\([1-9]\d*\)$/.test(c))
 }
 export function checkRole(data,rule,event=null){
   const {role,policy,checks,control,reads}=rule
   const writer=role.startsWith('publish-')
-  verifyLogs(data.linesOfProof,writer)
+  verifyLogs(data.linesOfProof,writer,reads.length)
   const expected={role,policy,checks,control,uid:1001,engine:'NVIDIA OpenShell v0.0.116',
     linesOfProof:data.linesOfProof,event}
   if(writer){
@@ -88,15 +88,16 @@ export function checkRole(data,rule,event=null){
     expected.trace={reads,inferences}
     // The caller must independently compare the proposed answer to the plan.
     ensure(fields(data.agent,'answer model provider tools'))
-    expected.agent={model:'qwen3.5:9b',provider:'ollama',tools:{calls:3,tools:['read'],failures:0},answer:null}
+    expected.agent={model:'qwen3.5:9b',provider:'ollama',tools:{calls:reads.length,tools:['read'],failures:0},answer:null}
   }
   ensure(same(expected,writer?data:{...data,agent:{...data.agent,answer:null}}))
 }
 // Both clients check the approval digest separately with their platform's
 // SHA-256 library. No raw file content becomes an error message.
-export function inspectDay(r,rules){
+export function inspectDay(r,versions){
   ensure(fields(r,'version settings home work head base counts rooms reviewed approved approval attempts'))
-  ensure(r.version===2&&iso(r.reviewed)&&iso(r.approved))
+  ensure((r.version===2||r.version===3)&&iso(r.reviewed)&&iso(r.approved))
+  const rules=versions[r.version]
   const elapsed=Date.parse(r.approved)-Date.parse(r.reviewed)
   ensure(elapsed>=0&&elapsed<300000)
   ensure(Array.isArray(r.rooms)&&r.rooms.length===4&&rules.length===4)

@@ -28,7 +28,7 @@ function inspect(path){
   const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data))
   const label=['claw-world/openshell-1','claw-world/openshell-2'].includes(r?.kind)?verifyAudit(r):describe(r)
   if(!dir)return [label]
-  assert.equal(r.version,privateDay?2:1)
+  assert.ok(privateDay?[2,3].includes(r.version):r.version===1)
   const files=[name]
   if(privateDay){
     assert.ok(Buffer.from(inspectPlan(r).brief).equals(bounded(join(path,'release-review.md'),8192)))

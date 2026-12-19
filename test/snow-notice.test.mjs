@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {extractNotice,noticeLines,proposedTime,updateDesk} from '../snow-day/notice.mjs'
 import {session} from '../snow-day/private-day.mjs'
 import {payload} from '../snow-day/run-room.mjs'
-import {exampleDay} from '../snow-day/evidence.mjs'
+import {syntheticDay} from './snow-private-fixture.mjs'
 
 const raw='Hi Sample Name! Usual dismissal at 15:30. Due to snow, the office confirms early pickup at 2:35 p.m. Bus leaves at 14:10. Staff sample@example.invalid https://example.invalid/12:30'
 const lines=extractNotice(raw)
 const question={op:'notice',lines,walk:17}
-const r=exampleDay()
+const r=syntheticDay()
 const plan={op:'plan',input:{...r.settings,meetings:'',imported:[[823,840]]}}
 function fixture(change=()=>{}){
   const calls=[]
@@ -85,7 +85,8 @@ test('one verified Home read can precede the Work request, with no pasted text, 
   assert.equal(calls.length,2)
   assert.match(calls[0].home['inbox.txt'],/usual dismissal/)
   assert.deepEqual(calls[0].work,{'release.txt':'control'})
-  assert.deepEqual(JSON.parse(calls[1].work['busy.json']),r.home)
+  assert.deepEqual(Object.keys(calls[1].work),['release.txt','handbook.txt'])
+  assert.doesNotMatch(JSON.stringify(calls[1]),/14:18|14:52|14:35|busy|pickup/)
   advance(Date.parse(r.approved)-Date.parse(r.reviewed))
   const files=await action({op:'decide',id:a.id,approve:true})
   assert.equal(files.status,'approved')

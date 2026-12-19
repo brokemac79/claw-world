@@ -497,7 +497,7 @@ details p+p{margin-top:7px}
   <button id="again" hidden>Try opening again</button>
   <details>
     <summary>What stays private?</summary>
-    <p>Two OpenClaws use local Ollama under NVIDIA OpenShell. Home sees pickup and walk time. Work gets only the busy start and end, plus Git category counts.</p>
+    <p>Two OpenClaws use local Ollama under NVIDIA OpenShell. Home sees pickup and walk time. Work reads Git category counts and the review rules. It receives no pickup times. The local planner fits the two answers together.</p>
     <p>Your calendar stays in this browser. You can use a free/busy export (.ifb) covering the entire day. Meeting ranges stay in the local scheduler. Only after you approve can two restricted writers create separate Home and Work calendar files.</p>
   </details>
 </main>
@@ -575,8 +575,8 @@ details p+p{margin-top:7px}
   const descriptions = {
     start:'The planner checks for conflicts before asking Home or Work. Keep this page open.',
     git:'The local planner checks the revision behind your Git counts. Work gets categories, not code or file names.',
-    home:'Home uses your pickup time and the walk each way. Only the resulting busy interval goes to Work.',
-    work:'Work gets the busy interval and Git category counts. The pickup reason and your meetings stay out of its brief.',
+    home:'Home checks pickup and the walk each way. The local planner sets that time aside.',
+    work:'Work sees just the change counts and the review rules. Pickup times stay out of its workspace.',
     fit:'The local scheduler checks for a continuous slot before your deadline. Neither desk gets your meeting list.',
     confirm:'The planner checks that the reviewed revision still matches. No calendar is changed.',
     writeHome:'The Home writer prepares the approved pickup event. It has its own output folder.',
@@ -619,7 +619,7 @@ details p+p{margin-top:7px}
     show('motion', paused ? 'Resume motion' : 'Pause motion')
   })
 
-  // Only a fixed desk, three request bits and the reply count reach this view.
+  // Only a fixed desk, two or three request bits and the reply count reach this view.
   // A tool returning data is not proof of a successful or permitted read.
   function observe(phase, at, id) {
     if (!['home','work'].includes(at) || phase?.desk !== at) return
@@ -630,13 +630,13 @@ details p+p{margin-top:7px}
       return
     }
     const { requested, replies } = phase
-    if (!Number.isInteger(requested) || requested < 0 || requested > 7 ||
-        !Number.isInteger(replies) || replies < 0 || replies > 3) return
-    const labels = home ? ['Pickup','Walk','Instructions'] : ['Git totals','Busy time','Rules']
+    const labels = home ? ['Pickup','Walk','Instructions'] : ['Git totals','Rules']
+    if (!Number.isInteger(requested) || requested < 0 || requested >= (1 << labels.length) ||
+        !Number.isInteger(replies) || replies < 0 || replies > labels.length) return
     const total = labels.filter((_,i) => requested & (1 << i)).length
     if (replies > total) return
     const count = replies === 1 ? '1 reply' : replies + ' replies'
-    const stage = !total ? 'Choosing inputs…' : replies === 3 ? 'Checking 3 replies…' : count + ' so far'
+    const stage = !total ? 'Choosing inputs…' : replies === labels.length ? 'Checking ' + replies + ' replies…' : count + ' so far'
     show(id, name + ' · ' + stage)
     const list = document.createElement('div')
     list.className = 'requests'

@@ -16,7 +16,7 @@ async function receipt(source,rules){
   const digest=await crypto.subtle.digest('SHA-256',encoder.encode(commitment(data)))
   const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
   if(hex!==data.approval)throw Error('Approval mismatch')
-  return {files,bits:accessBits(data.rooms)}
+  return {files,bits:accessBits(data.rooms),privateWork:data.version===3}
 }
 // No owner content or chosen filename is displayed, logged, persisted, copied,
 // or sent to another frame. Forget references on every navigation.
@@ -86,7 +86,7 @@ export function installFileCheck({example,rules,template},show){
     if(failed.length){
       result('bad','Check before importing',failed.join(', ')+' · The file differs from the approved version. Get a clean copy from the same run.')
     }else{
-      security.append(accessMap(checked.bits,recorded))
+      security.append(accessMap(checked.bits,recorded,checked.privateWork))
       result('ok','All four agree','Both calendars and the checklist match the receipt. It records 36 baseline and 36 enforced checks, not a fresh run or proof of origin.')
     }
   }

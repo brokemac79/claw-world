@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 import {checkRole,inspectDay} from './day-check.mjs'
 import {binding,privateDesk} from './day-plan.mjs'
 import {scenario,calendarFor,roles} from './cases.mjs'
-import {renderPolicy,comparisonPolicy,permissions,inputs} from './policy.mjs'
+import {renderPolicy,comparisonPolicy,permissions,inputs,recordedInputs} from './policy.mjs'
 import {checkReceipt} from './shift.mjs'
 import {checkComparison} from './compare.mjs'
 import {verifyReview} from './release.mjs'
@@ -49,12 +49,13 @@ function room(r,scope){
     assert.ok(Number.isInteger(r.trace.inferences)&&r.trace.inferences>=2&&r.trace.inferences<=10)
   }
 }
-export const dayRules=roles.map(role=>({
-  role,policy:digest(renderPolicy(template,role,true)),checks:permissions(role),control,reads:inputs[role]??[]
+const rulesFor=(version,files)=>roles.map(role=>({
+  role,policy:digest(renderPolicy(template,role,true,version)),checks:permissions(role),control,reads:files[role]??[]
 }))
+export const dayRules={2:rulesFor(2,recordedInputs),3:rulesFor(3,inputs)}
 export function verifyPrivateRole(role,data,plan){
   const event=role.startsWith('publish-')?calendarFor(role.slice(8),privateDesk(plan)):null
-  checkRole(data,dayRules.find(rule=>rule.role===role),event)
+  checkRole(data,dayRules[3].find(rule=>rule.role===role),event)
 }
 export function verifyPrivateDay(r){
   inspectDay(r,dayRules)
@@ -129,8 +130,9 @@ export function describe(r){
     verifyFourth(scope,r)
     return scope+(scope==='minimal'?' / busy interval EACCES':'')+' / fourth read '+r.background+' / migration check unchanged'
   }
-  if(r.version===2){
+  if(r.version===2||r.version===3){
     verifyPrivateDay(r)
+    if(r.version===3)return 'private day / Home reads three files, Work reads two without pickup times / two calendar writers / review within five minutes'
     return 'private day / two three-file readers and two calendar writers / review within five minutes / meeting ranges and Git checkout excluded'
   }
   if(Object.hasOwn(r,'counts')){

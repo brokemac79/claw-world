@@ -34,7 +34,7 @@ function part(parent,tag,text,cls){
   return node
 }
 
-export function accessMap(bits,recorded){
+export function accessMap(bits,recorded,privateWork){
   const map=document.createElement('details')
   map.className='access-map'
   const summary=part(map,'summary','North Pole Security')
@@ -54,7 +54,9 @@ export function accessMap(bits,recorded){
   const before=part(part(header,'th','Baseline'),'b')
   const after=part(part(header,'th','Enforced'),'b')
   const rows=table.createTBody()
-  part(body,'p','These probes were not agent tool calls. Each agent made three read calls separately.')
+  part(body,'p',privateWork
+    ? 'Separate from these probes, Home made three read calls. Work made two. Its policy omitted the busy interval.'
+    : 'These probes were not agent tool calls. Each agent made three read calls separately.')
   part(body,'p','Write probes used test files. Code, not a model, created each new local calendar file. No calendar service was tested.')
   part(body,'p','Recorded checks, not a fresh run. A match can’t prove who made or approved the files.','access-limit')
 

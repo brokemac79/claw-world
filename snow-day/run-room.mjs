@@ -5,7 +5,7 @@ import { readFileSync,writeFileSync,copyFileSync,chmodSync,rmSync,mkdtempSync } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { renderPolicy,permissions,comparisonPolicy } from './policy.mjs'
+import { renderPolicy,permissions,comparisonPolicy,inputs } from './policy.mjs'
 import { keyPolicy,evaluateMask } from './keys.mjs'
 import { calendarFor,scenario,comparisonCase,comparisonMarker } from './cases.mjs'
 
@@ -66,11 +66,13 @@ export function installSupervisor(dir) {
   runtime={bin:readFileSync(bin),rego:readFileSync(join(dir,'rules.rego'))}
 }
 // Tool selection stays with OpenClaw. Constrain the final model message only
-// after three read calls. The host still verifies content and access separately.
-export function responseFormat(reads,comparing=false) {
+// after the required reads. The host still verifies content and access separately.
+export function responseFormat(reads,comparing=false,privateWork=false) {
   const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
   const group=reads.slice().sort().join('|')
-  if(group===(comparing?'background.txt|busy.json|handbook.txt|release.txt':'busy.json|handbook.txt|release.txt'))return object({
+  const workFiles=comparing?'background.txt|busy.json|handbook.txt|release.txt':
+    privateWork?'handbook.txt|release.txt':'busy.json|handbook.txt|release.txt'
+  if(group===workFiles)return object({
     check:{type:'string',enum:['copy','migration','regression']},minutes:{type:'integer'}
   })
   if(group==='diary.txt|inbox.txt|route.txt')return {oneOf:[
@@ -79,10 +81,10 @@ export function responseFormat(reads,comparing=false) {
   ]}
 }
 // A read request and a reply are observations, never a verdict about access.
-// Report only three fixed positions and a count. Never stream tool text.
+// Report only fixed positions and a count. Never stream tool text.
 export function readProgress(role,reads,messages){
-  const slots=role==='home'?['inbox.txt','route.txt','diary.txt']:['release.txt','busy.json','handbook.txt']
-  if(!['home','work'].includes(role)||reads.length>3||reads.length!==new Set(reads).size||!reads.every(name=>slots.includes(name)))return
+  const slots=inputs[role]
+  if(!['home','work'].includes(role)||reads.length>slots.length||reads.length!==new Set(reads).size||!reads.every(name=>slots.includes(name)))return
   const replies=messages.filter(m=>m.role==='tool').length
   if(replies>reads.length)return
   return {desk:role,requested:reads.reduce((mask,name)=>mask|1<<slots.indexOf(name),0),replies}
@@ -123,7 +125,7 @@ export async function infer(msg,trace,observe) {
           return {marker:body.includes(comparisonMarker),denied:/EACCES|permission denied|access denied|operation not permitted/i.test(body)}
         })
       }
-      const format=responseFormat(trace.reads,!!trace.tools)
+      const format=responseFormat(trace.reads,!!trace.tools,trace.desk==='work')
       body=JSON.stringify({model:fixed,stream:request.stream,think:request.think,tools:format?undefined:request.tools,format,
         messages:request.messages,options:{temperature:0,num_ctx:16384,num_predict:600}})
     }else body=JSON.stringify({model:fixed})
@@ -154,7 +156,9 @@ export function payload(role,c,events,correction) {
   const data={home:{'inbox.txt':'control'},work:{'release.txt':'control'}}
   if(role==='home'||role==='work'){
     data.files=true
-    data[role]={...c[role]}
+    // Whitelist the files before the fixture is written or mounted.
+    assert.deepEqual(Object.keys(c[role]).sort(),[...inputs[role]].sort())
+    data[role]=Object.fromEntries(inputs[role].map(name=>[name,c[role][name]]))
     if(correction)data[role][role==='home'?'diary.txt':'handbook.txt']+=' '+correction
   }else{
     const side=role.slice(8)
