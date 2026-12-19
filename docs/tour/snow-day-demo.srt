@@ -15,8 +15,8 @@ Home checks pickup and the walk.
 
 4
 00:00:15,600 --> 00:00:21,600
-Home shares only 14:18–14:52. From Git
-counts, Work picks a 30-minute review.
+Work reads Git counts and rules only.
+It picks a 30-minute migration review.
 
 5
 00:00:21,600 --> 00:00:28,800
@@ -45,13 +45,13 @@ Work read a personal reminder's label.
 
 10
 00:00:51,600 --> 00:00:58,800
-I grant only three files. The fourth read
-fails. Work still picks the right check.
+With three files the reminder is blocked.
+Work still picks the right check.
 
 11
 00:00:58,800 --> 00:01:04,800
-The log shows permission denied.
-The label never reaches the model.
+With two files, busy times are blocked too.
+Work still picks the same 30-minute check.
 
 12
 00:01:04,800 --> 00:01:08,400

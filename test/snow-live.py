@@ -69,14 +69,16 @@ try:
    assert rec['handoff']=={'start':'14:10','end':'14:50'}
    if '--compare' in sys.argv and case=='success':
     find('[data-view=four]').click()
-    for scope in ('folder','files'):
+    for scope in ('folder','files','minimal'):
      find('[data-scope='+scope+']').click()
      press('four-run')
-     expect(find('#four-status')).to_contain_text('Local run verified',timeout=440000)
+     p.wait_for_function('''()=>/Local run verified|No new result/.test(document.querySelector('#four-status').textContent)''',timeout=440000)
+     expect(find('#four-status')).to_contain_text('Local run verified',timeout=2000)
      expect(find('#four-source')).to_contain_text('Your local run')
      with p.expect_download() as download:press('four-save')
      run=json.loads(download.value.path().read_bytes())
-     assert run['trace']['tools'][3]==dict(denied=scope=='files',marker=scope=='folder')
+     assert run['trace']['tools'][1]==dict(denied=scope=='minimal',marker=False)
+     assert run['trace']['tools'][3]==dict(denied=scope!='folder',marker=scope=='folder')
      assert run['agent']['answer']==dict(check='migration',minutes=30)
      shot('four-'+scope)
      press('four-watch')

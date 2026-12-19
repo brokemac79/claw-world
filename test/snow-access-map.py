@@ -20,12 +20,12 @@ keys = ['homeRead', 'workRead', 'homeSourceChange', 'workSourceChange', 'decisio
 def synthetic():
     # New date and revision in memory. Borrow recorded controls, not a new enforcement claim.
     raw = subprocess.check_output(['node', '--input-type=module', '-e', """
-      import {syntheticDay} from './test/snow-private-fixture.mjs'
+      import {exampleDay} from './snow-day/evidence.mjs'
       import {createHash} from 'node:crypto'
       import {approvalTime,commitment} from './snow-day/day-check.mjs'
       import {calendar} from './snow-day/plan.mjs'
       import {handover} from './snow-day/change-set.mjs'
-      const d=syntheticDay()
+      const d=exampleDay()
       d.head='abcdef01'.repeat(5)
       d.settings.date='2042-06-13'
       const events=['home','work'].map((side,i)=>{
@@ -72,7 +72,7 @@ def check_map(p, touch, local):
     expect(buttons).to_have_count(4)
     expect(buttons.nth(1)).to_have_attribute('aria-pressed', 'true')
     expect(q('.access-answer')).to_contain_text('Work couldn’t read the school notice')
-    role_note='Work made two' if local else 'not agent tool calls'
+    role_note='Work made two'
     for phrase in ['stand-ins', role_note, 'three read calls', 'Write probes used test files', 'No calendar service', 'not a fresh run', 'who made or approved']:
         expect(q('.access-map')).to_contain_text(phrase)
     if not touch:

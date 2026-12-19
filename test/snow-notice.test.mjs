@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {extractNotice,noticeLines,proposedTime,updateDesk} from '../snow-day/notice.mjs'
 import {session} from '../snow-day/private-day.mjs'
 import {payload} from '../snow-day/run-room.mjs'
-import {syntheticDay} from './snow-private-fixture.mjs'
+import {exampleDay} from '../snow-day/evidence.mjs'
 
 const raw='Hi Sample Name! Usual dismissal at 15:30. Due to snow, the office confirms early pickup at 2:35 p.m. Bus leaves at 14:10. Staff sample@example.invalid https://example.invalid/12:30'
 const lines=extractNotice(raw)
 const question={op:'notice',lines,walk:17}
-const r=syntheticDay()
+const r=exampleDay()
 const plan={op:'plan',input:{...r.settings,meetings:'',imported:[[823,840]]}}
 function fixture(change=()=>{}){
   const calls=[]

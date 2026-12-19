@@ -4,16 +4,19 @@ import {readFileSync} from 'node:fs'
 import {session} from '../snow-day/private-day.mjs'
 import {privateDesk,request,inspectPlan} from '../snow-day/day-plan.mjs'
 import {payload,readProgress} from '../snow-day/run-room.mjs'
-import {describe} from '../snow-day/evidence.mjs'
+import {describe,exampleDay} from '../snow-day/evidence.mjs'
 import {readBusy} from '../snow-day/busy.mjs'
 
-import {syntheticDay} from './snow-private-fixture.mjs'
-
-const r=syntheticDay()
+const r=exampleDay()
+test('older private receipts keep their original three-file Work policy',()=>{
+  const earlier=JSON.parse(readFileSync('snow-day/runs/first-planner.json','utf8'))
+  assert.match(describe(earlier),/two three-file readers/)
+  assert.throws(()=>describe({...earlier,version:3}))
+})
 const {settings,counts,head}=r
 test('the three filmed downloads still match the four-role receipt byte for byte',()=>{
   const r=JSON.parse(readFileSync('snow-day/runs/filmed/private-day.json','utf8'))
-  assert.match(describe(r),/two three-file readers/)
+  assert.match(describe(r),/Work reads two without pickup times/)
   const files={'home.ics':r.rooms[2].event,'work.ics':r.rooms[3].event,'release-review.md':inspectPlan(r).brief}
   for(const [file,value] of Object.entries(files))
     assert.deepEqual(readFileSync('snow-day/runs/filmed/'+file),Buffer.from(value))

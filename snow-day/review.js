@@ -156,6 +156,14 @@ let scope='files',recording=false,watching
 const localRun=()=>!recording&&repeated[scope]
 const scopeData=name=>name==='minimal'?SNOW_ASSETS.minimal:SNOW_ASSETS.comparison[name]
 const selectedRun=()=>localRun()||scopeData(scope)
+// These are JSON responses. A change of property order in OpenClaw's tool
+// summary should not invalidate a run, but extra fields or reordered reads do.
+function matchesSample(a,b){
+  if(a===b)return true
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+  const keys=Object.keys(b)
+  return keys.length===Object.keys(a).length&&keys.every(k=>Object.hasOwn(a,k)&&matchesSample(a[k],b[k]))
+}
 function showScope(){
   const data=selectedRun()
   const protectedNote=data.background==='EACCES'
@@ -184,6 +192,7 @@ function showScope(){
     'Test inside OpenShell · '+data.background+'\n'+
     data.trace.reads.map((name,i)=>'read '+name+' · '+(data.trace.tools[i].denied?'permission denied':'read')).join('\n')+'\n'+
     'Tool calls · '+data.agent.tools.calls+'   Failures · '+data.agent.tools.failures+'\n'+
+    (data.agent.tools.unresolvedError?'OpenClaw also flagged an unresolved read. See the denials above.\n':'')+
     'Marker in tool result · '+(test.marker?'yes':'no')+'\n'+JSON.stringify(answer)+'\n\n'+data.linesOfProof.join('\n')+'\nPolicy SHA-256 · '+data.policy)
 }
 for(const b of all('[data-scope]'))b.onclick=()=>{scope=b.dataset.scope;set('four-status','');showScope()}
@@ -195,21 +204,38 @@ if(SNOW_ASSETS.live){
   $('four-run').onclick=async()=>{
     if(trialPending)return
     const choice=scope
+    const unchanged=localRun()?'Still showing your previous local run.':'Still showing the recorded example.'
+    let reason='Check the original link and the local server.'
     lockTrial(true)
     set('four-status','Running a separate fictional test. OpenClaw will attempt four reads. The previous evidence stays visible while you wait.')
     try{
       const response=await fetch('/drill',{method:'POST',headers:{'x-snow-key':secret,'content-type':'application/json'},
         body:JSON.stringify({op:'compare',scope:choice}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(420000)})
-      if(!response.ok)throw Error('Local test unavailable')
+      if(!response.ok){
+        reason=({
+          409:'Finish the active rehearsal before starting another test.',
+          422:'The run failed a verification check. No new evidence was accepted.',
+          503:'The runner stopped. Check Docker, OpenShell and local Ollama.'
+        })[response.status]||reason
+        return set('four-status','No new result. '+reason+' '+unchanged)
+      }
+      reason='The returned evidence didn’t match this test.'
       const result=await response.json(), recorded=scopeData(choice)
+      const expectedAgent=structuredClone(recorded.agent)
+      delete expectedAgent.tools.unresolvedError
+      if(choice!=='folder'&&Object.hasOwn(result.agent.tools,'unresolvedError'))expectedAgent.tools.unresolvedError={toolName:'read'}
       if(result.policy!==recorded.policy||result.background!==recorded.background||
-         raw(result.trace.tools)!==raw(recorded.trace.tools))throw Error('Different result')
+         result.backgroundControl!==recorded.backgroundControl||
+         !matchesSample(result.agent,expectedAgent)||!matchesSample(result.trace.reads,recorded.trace.reads)||
+         !matchesSample(result.trace.tools,recorded.trace.tools)||typeof result.linesOfProof?.[0]!=='string'||
+         !result.linesOfProof[0].includes('T'))throw Error('Different result')
       repeated[choice]=result
       recording=false
       showScope()
       set('four-status','Local run verified · '+result.linesOfProof[0].split(' ')[0])
-    }catch{
-      set('four-status','No new result. Finish any active rehearsal and check the original link, Docker and Ollama. Previous evidence is unchanged.')
+    }catch(error){
+      if(error?.name==='TimeoutError')reason='The wait timed out. Let the current test finish before trying again.'
+      set('four-status','No new result. '+reason+' '+unchanged)
     }finally{lockTrial(false)}
   }
 }

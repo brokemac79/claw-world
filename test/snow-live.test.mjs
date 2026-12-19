@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {setTimeout as wait} from 'node:timers/promises'
+import {readFileSync} from 'node:fs'
+import {verifyFourth} from '../snow-day/evidence.mjs'
 import {serve,control} from '../snow-day/live.mjs'
 import {getEvidence} from '../scripts/snow.mjs'
 import {verifySweep} from '../snow-day/keys.mjs'
@@ -108,11 +110,43 @@ test('comparison admits only three fixture names and serialises other operations
   assert.deepEqual(calls,['files','folder','minimal'])
 })
 
+test('failed comparisons release the lock, distinguish rejection from runner failure and hide guest output',async t=>{
+  const {server,url,token}=await serve({page:'demo',demonstrate:async scope=>{
+    if(scope==='files')assert.fail('private tool trace')
+    if(scope==='minimal')throw Error('private guest output')
+    return {scope}
+  }})
+  t.after(()=>server.close())
+  const post=scope=>fetch(url+'/drill',{method:'POST',headers:{origin:url,'x-snow-key':token,'content-type':'application/json'},body:JSON.stringify({op:'compare',scope})})
+  for(const [scope,status] of [['files',422],['minimal',503]]){
+    const response=await post(scope)
+    assert.equal(response.status,status)
+    assert.equal(await response.text(),'')
+  }
+  assert.deepEqual(await (await post('folder')).json(),{scope:'folder'})
+})
+
+test('all three takes in the 72-second film are independent verified runs of the same task',()=>{
+  const trials=['folder','files','minimal'].map(scope=>verifyFourth(scope,
+    JSON.parse(readFileSync('snow-day/runs/film-trials/'+scope+'.json','utf8'))))
+  assert.equal(new Set(trials.map(t=>t.linesOfProof[0].split(' ')[0])).size,3)
+  assert.deepEqual(trials.map(t=>t.agent.tools.failures),[0,1,2])
+  for(const trial of trials)assert.deepEqual(trial.agent.answer,{check:'migration',minutes:30})
+})
+
 test('a blocked process probe alone cannot establish that OpenClaw tried a fourth read',async()=>{
   const {comparison,minimal}=await getEvidence()
   const {checkComparison}=await import('../snow-day/compare.mjs')
   for(const scope of ['files','folder','minimal']){
     const r=scope==='minimal'?minimal:comparison[scope]
+    const flagged=structuredClone(r)
+    flagged.agent.tools.unresolvedError={toolName:'read'}
+    if(scope==='folder')assert.throws(()=>verifyFourth(scope,flagged))
+    else assert.deepEqual(verifyFourth(scope,flagged).agent.tools.unresolvedError,{toolName:'read'})
+    for(const invalid of [null,{},'read',{toolName:'write'},{toolName:'read',body:'private'}]){
+      flagged.agent.tools.unresolvedError=invalid
+      assert.throws(()=>verifyFourth(scope,flagged))
+    }
     for(const edit of [
       e=>e.trace.reads.pop(),e=>e.trace.tools[3].denied=!e.trace.tools[3].denied,
       e=>e.trace.tools[3].marker=!e.trace.tools[3].marker,e=>e.agent.tools.calls--,

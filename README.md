@@ -8,7 +8,7 @@ Your OpenClaw’s jobs become rooms in a miniature city. A red window leads to t
 
 ## Try Snow Day
 
-School closes early. You have 18 minutes before leaving for pickup and 20 minutes after you get back. Can you fit a 30-minute release check around it? Home can see the school update. In the film, Work gets two times and counts of the types of changes in Git. In the private planner, Work only needs the counts and the review rules. The scheduler handles the times locally. You decide whether to approve the plan.
+School closes early. You have 18 minutes before leaving for pickup and 20 minutes after you get back. Can you fit a 30-minute release check around it? Home can see the school update. In the filmed planner, Work gets just two files. One contains counts of the types of changes in Git. The other contains review rules. The local planner combines both answers without giving Work your pickup times. You decide whether to approve the plan.
 
 Give your OpenClaw one request.
 
@@ -18,7 +18,7 @@ Already have the source, Node 24+ and npm? Run `node scripts/snow-launch.mjs`. O
 
 ### Can Work read the note?
 
-A fictional personal reminder sits beside three Work files. Grant access to the folder, then give the same agent just the three files. NVIDIA OpenShell blocks the fourth read. In a third run we also withhold the busy interval. Work still chooses the same 30-minute review. [Watch the first two runs](snow-day/lab.mp4) · [Run the experiment and 32 writer policies](snow-day/README.md#generate-a-permission-report)
+A fictional personal reminder sits beside three Work files. Grant access to the folder, then give the same agent just the three files. NVIDIA OpenShell blocks the fourth read. In a third run we also withhold the busy interval. Work still chooses the same 30-minute review. [Inspect the three filmed runs](snow-day/CAPTURE.md#check-the-filmed-plan) · [Run the experiment and 32 writer policies](snow-day/README.md#generate-a-permission-report)
 
 ### Use your own day
 

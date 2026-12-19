@@ -4,16 +4,18 @@
 
 ## Check the filmed plan
 
-The planner recording follows a real local run with fictional inputs on 19 December 2026. The recording uses a temporary Git project with one database change and one documentation change, a manually entered meeting and an imported calendar. The browser test clicks approve. No calendar service, deployment or live repository was involved. We shortened waits, cropped the browser and added text and music. The small **HQ replay** inset during the two permission tests shows the fourth item on the recorded route. We sampled the in-app animation at 30 frames per second. The larger view beside it is the separate local OpenShell browser capture. On this computer the proposal took about 99 seconds and the two writers finished in about three seconds.
+The planner recording follows a real local run with fictional inputs on 19 December 2026. The recording uses a temporary Git project with one database change and one documentation change, a manually entered meeting and an imported calendar. The browser test clicks approve. No calendar service, deployment or live repository was involved. We shortened waits, cropped the browser and added text and music. The small **HQ replay** inset shows file four in the first two trials, then files two to four in the last trial. We sampled the in-app animation at 30 frames per second. The larger view beside it is the separate local OpenShell browser capture. On this computer the proposal took about 93 seconds and the two writers finished in about four seconds.
 
 | Film | See for yourself |
 | --- | --- |
 | 0:00 | Pickup is at 14:35. Walking takes 17 minutes each way. The review is due by 15:12. |
-| 0:11 | Home checks the pickup. Only 14:18–14:52 travels to Work. Work reads Git category counts and picks a 30-minute migration check. |
+| 0:11 | Home checks the pickup. Work reads Git category counts and a handbook. It picks a 30-minute migration check without receiving pickup times. Only the local planner combines the answers. |
 | 0:22 | After the meeting there are 18 minutes before leaving, then 20 after returning. The local planner finds a continuous half hour before the meeting at 13:43. |
 | 0:29 | Approval opens two writers. Compare [Home](runs/filmed/home.ics), [Work](runs/filmed/work.ics), the [checklist](runs/filmed/release-review.md) and the [private receipt](runs/filmed/private-day.json). These four example files are safe to inspect. Keep your own receipt private. |
-| 0:40 | The 36 permission checks are deliberate probes. Each succeeded in the control. Under OpenShell six were allowed. |
-| 0:44 | A **separate** experiment uses a [whole folder](runs/four-folder.json) and then [three named files](runs/four-files.json). See the fourth real read fail at 0:59. Both runs still select the same check. |
+| 0:40 | The 36 permission checks are deliberate probes. Each succeeded in the control. Under OpenShell six were allowed. The five OpenClaw reads (three by Home, two by Work) are counted separately. |
+| 0:44 | A **separate** experiment gives Work a [whole folder](runs/film-trials/folder.json). The model sees a fictional reminder. |
+| 0:52 | [Three named files](runs/film-trials/files.json) block the reminder. |
+| 0:59 | [Two named files](runs/film-trials/minimal.json) also block the busy interval. All three runs select the same check. Compare the second and fourth entries in `trace.tools`. |
 | 1:05 | Back in the offline planner, a copy of the Work file is one minute off. The check rejects it, then accepts all four original files. |
 
 In the [full tour](../README.md), open **Start Here → Demo**. Jump to **Fourth read** or **One minute off**. The two links under the film open the recorded permission checks and the exact four-file example. The separate **Play Snow Day** story uses a different day with a 14:30 pickup.
@@ -48,7 +50,7 @@ The camera followed one local session on 19 December 2026. The animated school r
 
 ## Check the fourth read
 
-The two linked comparison receipts were saved directly from the filmed session. Compare the start times in `linesOfProof` to the verification times on screen. The `backgroundControl` field reports what the same account could do before OpenShell. The `background` field reports the fixed probe inside the supervised process. In `trace.tools` each entry summarises a read tool result returned to the model. The last entry tells you whether it contained the reminder’s marker or a permission error. Only the restricted run should show a failed tool call. Compare `agent.answer` between runs.
+The two receipts for **A minute inside the lab** and the three for **the private planner** are from separate local sessions. Compare the start times in `linesOfProof` to the verification times on screen. The `backgroundControl` field reports what the same account could do before OpenShell. The `background` field reports the fixed probe inside the supervised process. In `trace.tools` each entry summarises a read tool result returned to the model. The last entry tells you whether it contained the reminder’s marker or a permission error. Only the restricted run should show a failed tool call. Compare `agent.answer` between runs.
 
 The main story and the writer puzzle also have repeatable tests. Their bundled recordings were made separately. Run `npm run snow:proof` for consistency checks and follow the [local lab instructions](README.md#run-it-here) to repeat the experiment. A JSON file alone cannot attest what happened on another computer.
 

@@ -128,6 +128,11 @@ export async function serve({page,run,preview=false,keysOnly=false,experiment=ve
           const row=a.op==='keys'?await experiment(a.mask):await demonstrate(a.scope)
           res.writeHead(200,{'content-type':'application/json'})
           return res.end(JSON.stringify(row))
+        }catch(error){
+          // Keep guest output, paths and raw diagnostics off the HTTP response.
+          // A rejected result must never look like an occupied desk.
+          if(a.op==='compare')return stop(error?.code==='ERR_ASSERTION'?422:503)
+          return stop(409)
         }finally{trialBusy=false}
       }
       if(keysOnly)return stop(403)

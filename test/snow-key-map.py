@@ -222,6 +222,39 @@ def pending(browser, mode):
         q('[data-trial="31"]').click()
         recorded(p, 31)
         assert len(calls) == 1
+        q('[data-view=four]').click()
+        for again in [False, True]:
+            if again:
+                q('[data-scope=minimal]').click()
+            source = 'Recorded test' if again else 'Your local run'
+            previous = 'recorded example' if again else 'previous local run'
+            scope = 'minimal' if again else 'files'
+            original = json.loads(Path('snow-day/runs/four-'+scope+'.json').read_bytes())
+            bad = json.loads(json.dumps(original))
+            bad['agent']['answer']['minutes'] = 10
+            with p.expect_request('**/drill'):
+                q('#four-run').click()
+            calls[-1].fulfill(json=bad)
+            expect(q('#four-status')).to_contain_text('No new result')
+            expect(q('#four-status')).to_contain_text(previous)
+            expect(q('#four-source')).to_contain_text(source)
+            expect(q('#four-run')).to_be_enabled()
+            with p.expect_download() as saved:
+                q('#four-save').click()
+            assert json.loads(saved.value.path().read_bytes()) == original
+            with p.expect_request('**/drill'):
+                q('#four-run').click()
+            if again:
+                original['agent']['tools'] = {'unresolvedError': {'toolName': 'read'}, **original['agent']['tools']}
+            calls[-1].fulfill(json=original)
+            expect(q('#four-status')).to_contain_text('Local run verified')
+            expect(q('#four-source')).to_contain_text('Your local run')
+            if again:
+                expect(q('#four-proof')).to_contain_text('unresolved read')
+                with p.expect_download() as saved:
+                    q('#four-save').click()
+                assert json.loads(saved.value.path().read_bytes()) == original
+        assert len(calls) == 5
     expect(q('#key-windows button:disabled')).to_have_count(0)
     p.close()
     assert not errors, errors

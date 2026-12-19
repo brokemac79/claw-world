@@ -1,6 +1,8 @@
 # Snow Day
 
-School closes an hour early. A database change needs a final check by 15:00. Home knows the pickup details. Work needs to know when you're unavailable. Can the two OpenClaws fix your afternoon while keeping their notes separate?
+School closes early. A database change needs a final check. Can two OpenClaws make time for both without telling Work when you’re out?
+
+**The private planner** in the film uses a 14:35 pickup. Only the local planner needs both answers. **The interactive story** starts at 14:30 pickup and shows the first design, where even the busy interval crossed to Work. Try the OpenShell experiment to see why we removed that step.
 
 [Watch the private planner · 72s](../docs/tour/snow-day-demo.mp4) · [Check the filmed plan](CAPTURE.md#check-the-filmed-plan)
 
@@ -190,6 +192,8 @@ Use **Watch in HQ** to replay the three recordings. On **Just two files**, the g
 | [Two named inputs](runs/four-minimal.json) | Two successful reads and two denials | A permission error for both the interval and the reminder | 30 min migration check |
 
 The disposable test account can read the reminder before all three runs. Inside the narrower sandboxes the same file check returns **EACCES**. Independently, the local relay checks the actual OpenClaw tool results going to the model for the label and the permission error. The recording retains those yes/no observations, the read sequence and the tool summary. The wider run is deliberately over-permissioned and uses only invented data.
+
+On a restricted run, OpenClaw may also mark the denied read as an unresolved tool error. The receipt preserves that flag. A successful review still requires all four attempts in order, the exact denials and the expected answer. A rejected run leaves the earlier evidence visible with its source label.
 
 For a fresh test use `node scripts/snow-launch.mjs --live`, open **OpenShell lab**, pick a scope and select **Run this in OpenShell**. Inspect **Your local run** and download its JSON. Try all three scopes to compare. Once the image is built use `node snow-day/compare.mjs --scope minimal` or replace `minimal` with `files` or `folder`.
 

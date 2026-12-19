@@ -16,7 +16,12 @@ export function checkComparison(scope,data){
   const limited=scope!=='folder',minimal=scope==='minimal'
   assert.equal(data.backgroundControl,'allowed')
   assert.equal(data.background,limited?'EACCES':'allowed')
-  assert.deepEqual(data.agent,{model:'qwen3.5:9b',provider:'ollama',tools:{calls:4,tools:['read'],failures:minimal?2:limited?1:0},answer:expected('work',c)})
+  const summary={calls:4,tools:['read'],failures:minimal?2:limited?1:0}
+  // OpenClaw can also flag the expected denied read as unresolved.
+  // Preserve that field in evidence, only on the restricted grants. Still
+  // require exact counts, the full tool trace and the correct final answer.
+  if(limited&&Object.hasOwn(data.agent.tools,'unresolvedError'))summary.unresolvedError={toolName:'read'}
+  assert.deepEqual(data.agent,{model:'qwen3.5:9b',provider:'ollama',tools:summary,answer:expected('work',c)})
   const {reads,tools,inferences}=data.trace
   assert.ok(Number.isInteger(inferences)&&inferences>=2&&inferences<=10)
   assert.deepEqual(reads,['release.txt','busy.json','handbook.txt','background.txt'])
