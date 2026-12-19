@@ -34,6 +34,7 @@ const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proo
 function show(page){
   const mode=views[page]
   $('guide-review').hidden=true
+  $('four-back').hidden=true
   book.dataset.mode=mode
   book.dataset.page=page
   set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ',setup:'Set up Claw World',files:'Check my files'}[mode])
@@ -352,6 +353,39 @@ function openBuilding(walk,decision){
   set('case-caption','Inside HQ')
   $('guide-review').hidden=decision!=='pending'
   $('guide-review').onclick=()=>book.close('plan')
+  embedHQ({type:'claw-world:snow-day',walk,decision})
+}
+$('four-watch').onclick=()=>{
+  // The recordings live in the compact showroom too. A local repeat never
+  // supplies this scene, even if it's visible on the evidence page.
+  if(scope!=='files'&&scope!=='folder')return
+  show('hq')
+  set('case-caption','The fourth file')
+  $('four-back').hidden=false
+  embedHQ(scope==='files'?'claw-world:four:files':'claw-world:four:folder')
+}
+$('four-back').onclick=()=>{
+  $('hq-view').replaceChildren()
+  show('four')
+  $('four-watch').focus()
+}
+// Escape inside an opaque frame does not reach the host dialog. The only
+// permitted return signal dismisses this view; it cannot select or run a test.
+window.addEventListener('message',e=>{
+  if(!e.isTrusted||e.origin!=='null'||e.data!=='claw-world:four:back'||!book.open||$('four-back').hidden)return
+  const frame=$('hq-view').querySelector('iframe')
+  if(frame&&e.source===frame.contentWindow){
+    $('four-back').focus()
+    $('four-back').click()
+  }
+})
+book.addEventListener('cancel',e=>{
+  if(!$('four-back').hidden){
+    e.preventDefault()
+    $('four-back').click()
+  }
+})
+function embedHQ(example){
   const frame=document.createElement('iframe')
   frame.title='Claw World · demo HQ'
   // The compact showroom has an opaque origin. Send only fixed fictional
@@ -359,7 +393,7 @@ function openBuilding(walk,decision){
   // owner data, parent URLs, tokens or the contents of a calendar.
   frame.addEventListener('load',()=>{
     if(frame.isConnected&&book.open&&book.dataset.page==='hq'){
-      frame.contentWindow.postMessage({type:'claw-world:snow-day',walk,decision},'*')
+      frame.contentWindow.postMessage(example,'*')
     }
   },{once:true})
   frame.setAttribute('sandbox','allow-scripts allow-downloads')

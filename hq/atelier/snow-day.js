@@ -2,6 +2,7 @@
 // that point the fonts and the 17 models may still be loading.
 import { installGuestDirector } from './london.js'
 import { schedule, walks } from '../../snow-day/plan.mjs'
+import { delivery } from './snow-delivery.js'
 import { cutaway } from './snow-cutaway.js'
 
 const decisions = ['pending', 'approved', 'declined', 'conflict']
@@ -17,7 +18,15 @@ if (window !== parent && location.href === 'about:srcdoc' && window.origin === '
   // the direct embedder by WindowProxy, not by an origin string like "null".
   let current, update, exploring = false, stop = 0
   window.addEventListener('message', event => {
-    if (event.source !== parent || !event.isTrusted || !valid(event.data)) return
+    if (event.source !== parent || !event.isTrusted) return
+    // One kind of show per frame. Only the original walk accepts updates.
+    if (current?.delivery) return
+    if (!current && (event.data === 'claw-world:four:files' || event.data === 'claw-world:four:folder')) {
+      current = { delivery: event.data === 'claw-world:four:files' ? 'files' : 'folder' }
+      update?.()
+      return
+    }
+    if (!valid(event.data)) return
     const { walk, decision } = event.data
     if (current?.walk === walk && current.decision === decision) return
     if (!current || current.walk !== walk || [decision, current.decision].includes('conflict')) stop = 0
@@ -27,10 +36,15 @@ if (window !== parent && location.href === 'about:srcdoc' && window.origin === '
   installGuestDirector(context => {
     let tour
     const { rooms, signal } = context
-    const pair = ['home', 'engineering'].map(type => rooms.find(r => r.type === type && !r.hidden))
-    if (pair.includes(undefined)) return
+    const room = type => rooms.find(r => r.type === type && !r.hidden)
     function refresh() {
       if (!current) return
+      const pair = [room(current.delivery ? 'library' : 'home'), room('engineering')]
+      if (pair.includes(undefined)) return
+      if (current.delivery) {
+        tour ??= delivery(context, pair, current.delivery)
+        return
+      }
       tour ??= guide(context, pair, {
         save(i, away) { stop = i; exploring = away },
       })

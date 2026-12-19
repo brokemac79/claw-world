@@ -51,6 +51,11 @@
 #view-four{--gate:var(--mint);--halo:#44e5af26}
 #view-four[data-result=exposed]{--gate:#ffc18e;--halo:#ff6e422c}
 #view-four .plan-type{max-width:495px}
+.four-choices{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.four-choices .plan-type{flex:1 1 280px;margin:0}
+#casebook #four-watch{flex:1 0 auto;min-height:49px}
+#casebook #four-back{margin-left:auto;color:var(--ice);padding:0 8px;font-size:15px}
+@media(max-width:380px){#casebook #four-back{font-size:13px}}
 .four-stage{display:grid;grid-template-columns:1.15fr 1fr;background:#061625;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
 .four-files{padding:10px 18px;margin:0;list-style:none;counter-reset:read}
 .four-files li{display:flex;align-items:center;gap:10px;font-size:15px;padding:9px 0;counter-increment:read}

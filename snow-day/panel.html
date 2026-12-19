@@ -1,5 +1,5 @@
 <dialog id="casebook" aria-labelledby="case-caption">
-  <div class="book-bar"><h2 id="case-caption"></h2><button id="guide-review" hidden>Review plan →</button><button aria-label="Close window" class="case-close" autofocus>✕</button></div>
+  <div class="book-bar"><h2 id="case-caption"></h2><button id="four-back" hidden>← Evidence</button><button id="guide-review" hidden>Review plan →</button><button aria-label="Close window" class="case-close" autofocus>✕</button></div>
   <div class="book-scroll">
     <div id="proof-view" hidden>
       <nav class="chapters" aria-label="Security desk">
@@ -28,9 +28,12 @@
       <div class="leaf" id="view-four" hidden>
         <div class="tiny" id="four-source"></div>
         <h3>Does Work need the fourth file?</h3>
-        <p>OpenClaw tried to read a personal reminder alongside three work files. Compare two OpenShell policies to see what reached the model.</p>
-        <div class="plan-type" role="group" aria-label="Work documents">
-          <button data-scope="folder">Whole folder</button><button data-scope="files">Just three files</button>
+        <p>OpenClaw tried to read a personal reminder alongside three work files. Change access to see what reached the model.</p>
+        <div class="four-choices">
+          <div class="plan-type" role="group" aria-label="Work documents">
+            <button data-scope="folder">Whole folder</button><button data-scope="files">Just three files</button>
+          </div>
+          <button class="gold" id="four-watch">▶ Watch in HQ · Recorded</button>
         </div>
         <div class="four-stage">
           <ol class="four-files" aria-label="OpenClaw read calls"></ol>
