@@ -51,6 +51,7 @@ h3{font-size:clamp(21px,1.7vw,30px);margin:17px 0 11px;letter-spacing:-.04em}
 #status{font-size:14px;color:var(--mint);margin-left:12px}
 footer{font-size:14px;flex-wrap:wrap;padding-block:28px}
 dialog{padding:12px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--ink);width:min(1120px,96vw,max(360px,calc(177.778dvh - 350px)));max-width:96vw;max-height:97dvh;color:inherit}
+dialog [hidden]{display:none!important}
 dialog::backdrop{background:#01060df2}
 dialog .row{margin-bottom:12px}
 video{display:block;width:100%;background:#000;aspect-ratio:16/9;cursor:pointer}
@@ -64,6 +65,28 @@ dialog button{min-height:40px}
 dialog p{margin:14px 0 0;color:var(--muted)}
 body:has(dialog[open]){overflow:hidden}
 #caption{display:none}
+#reel{font-size:15px;margin-top:10px}
+#reel:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:2px 18px}
+#reel .top{display:inline-flex;align-items:center;min-height:40px}
+#reel button{color:var(--gold);font-variant-numeric:tabular-nums}
+#reel button:hover{text-decoration:underline}
+#reel :focus-visible{outline-offset:0;border-radius:5px}
+@media(min-width:721px){#reel:not([hidden]){justify-content:space-between;gap:0 12px}}
+@media(max-width:355px){dialog[data-demo] #short-title{font-size:14px}}
+#film-error{margin:8px auto}
+dialog[data-demo] #caption{display:block;min-height:2.8em;color:var(--txt);font-weight:550;margin-top:8px}
+dialog[data-demo]{width:min(1080px,95vw,max(435px,calc(177.778dvh - 428px)))}
+@media(max-width:720px){
+ #reel{font-size:14px}
+ #reel:not([hidden]){gap:1px 14px}
+ #reel button{min-height:36px}
+ dialog[data-demo] #caption{min-height:4.4em}
+}
+@media(max-height:550px) and (orientation:landscape){
+ dialog[data-demo]{width:min(96vw,max(380px,calc(177.778dvh - 350px)))}
+ dialog[data-demo] #caption{min-height:2.8em}
+}
+@media(max-width:365px){dialog .row{gap:6px}dialog #close{flex:none}}
 @media(max-width:600px) and (orientation:portrait){
  dialog{padding:10px;width:96vw;font-size:15px}
  #caption{display:block;min-height:4.4em;color:var(--txt);font-size:16px}
@@ -292,7 +315,7 @@ h1 span{color:#aae4ff}
 <p>School closes early. A release is due. <br>Can two OpenClaws make time for both?</p>
 <div class="actions">
 <a class="play-snow" href="Claw-World-Snow-Day.html">Play Snow Day <span aria-hidden="true">→</span></a>
-<a class="film-link" href="Claw-World-OpenShell.mp4" aria-label="Watch OpenShell in action · 60-second film"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>OpenShell · 60s</a>
+<a id="demo" class="film-link" href="Claw-World-Demo.mp4" aria-haspopup="dialog" aria-label="Watch demo · 72-second film of a real run with sample data"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>Demo · 72s</a>
 </div>
 <a id="hq" href="Claw-World-Overnight.html">
 <svg class="glyph" viewBox="0 0 36 36" aria-hidden="true"><path d="m3 14 14 5 16-5m-30 0v14l14 5 16-5V14L19 9M17 19v14M3 14l13-4M8 15V9l9-3 10 3v7M8 9l9 3 10-3M17 12v6M17 6V2M8 20v4m5-2v4m9-4v4m5-6v4"/></svg>
@@ -392,6 +415,7 @@ h1 span{color:#aae4ff}
 <p id="prompt">Build my private Claw World HQ from https://github.com/brokemac79/claw-world using my OpenClaw setup and existing GitHub access.</p>
 <button id="copy" class="cta main">Copy prompt</button><span id="status" role="status"></span></div>
 <div class="requirements"><p>Your first visit applies the plan automatically. Saved rooms stay as you left them.</p>
+<p>Want to plan your own day? <a class="top" href="Claw-World-Snow-Day.html#setup">Get the Snow Day prompts →</a></p>
 <details><summary>Can two OpenClaws share my GitHub account?</summary><p>Yes. Send this prompt to each OpenClaw. On a shared machine, name its existing profile in the message. Each gets its own local link and rooms. The GitHub counts cover the same account, so count them once.</p></details>
 <details><summary>What does my agent need?</summary>
 <p>Use a trusted single-user computer with Node 24+, npm, OpenClaw and access to this repository or the source ZIP. A GitHub account needs permission to read this private repo. With GitHub CLI access, HQ can refresh merged PR and review counts while you use it. Ask for local-only setup to skip those searches. Never paste a token into chat.</p>
@@ -409,7 +433,16 @@ h1 span{color:#aae4ff}
 <button id="sound">Mute</button>
 <button id="full">Full screen</button>
 </div>
-<p id="caption"></p><p>Try it yourself. <a class="top" href="Claw-World-Overnight.html#example">Rewind the three runs →</a> · <a class="top" href="Claw-World-Overnight.html#neighbours">Visit the festival →</a></p></dialog>
+<p id="caption"></p>
+<p role="alert" id="film-error" hidden>Film unavailable. Extract the entire tour and keep the MP4s beside Start Here. The interactive examples still work.</p>
+<div id="reel" hidden>
+  <button data-seek="22">0:22 Why 13:13?</button>
+  <button data-seek="45">0:45 Fourth read</button>
+  <button data-seek="65.2">1:05 One minute off</button>
+  <a class="top" href="Claw-World-Snow-Day.html#fourth-read">Try both permissions →</a>
+  <a class="top" href="Claw-World-Snow-Day.html#check-example">Test the four files →</a>
+</div>
+<p id="city-links">Try it yourself. <a class="top" href="Claw-World-Overnight.html#example">Rewind the three runs →</a> · <a class="top" href="Claw-World-Overnight.html#neighbours">Visit the festival →</a></p></dialog>
 <script>
 const get=id=>document.getElementById(id),dialog=document.querySelector('dialog'),video=document.querySelector('video')
 const steps = [...document.querySelectorAll('.case-grid button')]
@@ -428,7 +461,7 @@ steps.forEach((button,i)=>button.onclick=()=>{
   link.textContent=label
   link.href=href
 })
-const shortCues=TOUR_CAPTIONS,longCues=LONG_CAPTIONS
+const shortCues=TOUR_CAPTIONS,longCues=LONG_CAPTIONS,demoCues=DEMO_CAPTIONS
 let captions=shortCues
 function caption(){
   const cue=captions.find(item=>video.currentTime<item.end)
@@ -461,22 +494,55 @@ get('full').onclick=async()=>{
   video.controls=true
   try{await video.requestFullscreen()}catch{video.controls=false}
 }
-document.addEventListener('fullscreenchange',()=>{video.controls=document.fullscreenElement===video})
+// Captions sit outside the picture except in native fullscreen.
+const english=video.addTextTrack('captions','English','en')
+function nativeCaptions(on){
+  video.controls=on
+  english.mode=on?'showing':'hidden'
+}
+document.addEventListener('fullscreenchange',()=>nativeCaptions(document.fullscreenElement===video))
+video.addEventListener('webkitbeginfullscreen',()=>nativeCaptions(true))
+video.addEventListener('webkitendfullscreen',()=>nativeCaptions(false))
 video.controls=false
-get('play').onclick=()=>watch(false)
-get('long-film').onclick=event=>{
+get('play').onclick=()=>watch(shortCues)
+for(const [id,cues] of [['demo',demoCues],['long-film',longCues]])get(id).onclick=event=>{
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
   event.preventDefault()
-  watch(true)
+  watch(cues)
 }
-function watch(long){
-  const cues=long?longCues:shortCues
-  if(captions!==cues){
+video.onerror=()=>{
+  get('film-error').hidden=false
+  get('caption').hidden=true
+  video.hidden=true
+  for(const b of dialog.querySelectorAll('[data-seek],.player'))b.hidden=true
+}
+for(const b of dialog.querySelectorAll('[data-seek]'))b.onclick=()=>{
+  video.currentTime=Number(b.dataset.seek)
+  video.play().catch(()=>{})
+}
+function watch(cues){
+  const demo=cues===demoCues,long=cues===longCues
+  dialog.toggleAttribute('data-demo',demo)
+  get('reel').hidden=!demo
+  get('city-links').hidden=demo
+  if(captions!==cues||video.error){
     captions=cues
-    get('short-title').textContent=long?'A Night in the City · 1:36':'Room by room · 0:48'
-    video.src=long?'Claw-World-Overnight.mp4':'Claw-World-Press-Rewind.mp4'
+    get('short-title').textContent=demo?'Real runs · Sample data':long?'A Night in the City · 1:36':'Room by room · 0:48'
+    get('film-error').hidden=true
+    for(const b of dialog.querySelectorAll('[data-seek],.player,video,#caption'))b.hidden=false
+    video.src=demo?'Claw-World-Demo.mp4':long?'Claw-World-Overnight.mp4':'Claw-World-Press-Rewind.mp4'
+  }
+  if(window.VTTCue){
+    english.mode='hidden'
+    for(const cue of Array.from(english.cues))english.removeCue(cue)
+    let start=0
+    for(const {end,text} of cues){
+      english.addCue(new VTTCue(start,end,text))
+      start=end
+    }
   }
   dialog.showModal()
+  dialog.scrollTop=0
   if(video.ended)video.currentTime=0
   updatePlayer()
   video.play().catch(()=>{})

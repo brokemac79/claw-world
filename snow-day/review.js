@@ -488,3 +488,16 @@ if(!local){
 for(const id of ['save-plan','watch-film','explore-hq']) $(id).setAttribute('aria-haspopup','dialog')
 if(!film) $('watch-film').style.display='none'
 if(SNOW_ASSETS.release)planner.click()
+// Direct links from the offline film only open recorded examples. The live
+// server reserves the URL fragment for the single-session key.
+if(full&&!local){
+  if(location.hash==='#fourth-read'){
+    inspect()
+    show('four')
+    document.querySelector('[data-scope=folder]').click()
+  }else if(location.hash==='#check-example'){
+    inspect()
+    document.querySelector('[data-files=audit]').click()
+    document.querySelector('[data-alter=clean]').click()
+  }else if(location.hash==='#setup')fromWeek.click()
+}

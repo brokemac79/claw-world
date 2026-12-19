@@ -15,6 +15,8 @@ const folder = 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'
 await mkdir(folder, { recursive: true })
 const assets = {
+  'Demo.mp4': 'docs/tour/snow-day-demo.mp4',
+  'Demo.srt': 'docs/tour/snow-day-demo.srt',
   'OpenShell.mp4': 'snow-day/lab.mp4',
   'OpenShell.srt': 'snow-day/lab.srt',
   'Snow-Day.mp4': 'snow-day/snow.mp4',
@@ -95,6 +97,9 @@ const { outputFiles } = await build({
 const visitor = outputFiles[0].text
 if (/<\/script|localStorage|sessionStorage|fetch\(/i.test(visitor)) throw Error('Unexpected visitor dependency')
 page = page.replace('TOUR_VISITOR', () => visitor)
+const demo = await filmCues('snow-day-demo')
+if (JSON.parse(demo).at(-1)?.end !== 72) throw Error('Check the Snow Day demo captions')
+page = page.replace('DEMO_CAPTIONS', () => demo)
 const short = await filmCues('short'), long = await filmCues('long')
 page = page.replace('TOUR_CAPTIONS', () => short).replace('LONG_CAPTIONS', () => long)
 const mark = await read('hq/loft/mark.svg')
@@ -116,6 +121,6 @@ await writeFile(prefix + 'Start-Here.html', page + '\n<!--' + notices + '-->\n')
 await writeFile(folder + 'OPEN FIRST.txt',
   'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
   'Keep these files together. The tour is fictional and runs offline.\n' +
-  'Play Snow Day for the two-agent rescue, or open all 17 rooms in the HQ.\n' +
+  'Watch Demo for a real run with sample data. Try the checks, play Snow Day or visit all 17 rooms.\n' +
   'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
 console.log('Open ' + prefix + 'Start-Here.html')

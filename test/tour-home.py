@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         expect(find('#hq')).to_have_attribute('href', 'Claw-World-Overnight.html')
         expect(find('#hq')).to_contain_text('17 rooms')
         expect(find('#hq')).to_be_in_viewport(ratio=1)
-        for section, film, duration in [('.welcome', 'OpenShell', 60), ('#safe', 'Safe-Delivery', 65)]:
+        for section, film, duration in [('.welcome', 'Demo', 72), ('#safe', 'Safe-Delivery', 65)]:
             link = find(section + ' .film-link')
             expect(link).to_have_attribute('href', 'Claw-World-' + film + '.mp4')
             expect(link).to_contain_text(str(duration))

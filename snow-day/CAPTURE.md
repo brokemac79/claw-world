@@ -16,7 +16,9 @@ The planner recording follows a real local run with fictional inputs on 19 Decem
 | 0:44 | A **separate** experiment uses a [whole folder](runs/four-folder.json) and then [three named files](runs/four-files.json). See the fourth real read fail at 0:59. Both runs still select the same check. |
 | 1:05 | Back in the offline planner, a copy of the Work file is one minute off. The check rejects it, then accepts all four original files. |
 
-Choose **Plan my week → Check my day files** in the offline copy. Try **Change start by 1 min**, then **Original run**. Or choose all four files from [the filmed download folder](runs/filmed) in a local checkout. You can also check from the repository root with Node 24+ and no package install.
+In the [full tour](../README.md), open **Start Here → Demo**. Jump to **Fourth read** or **One minute off**. The two links under the film open the recorded permission checks and the exact four-file example. The separate **Play Snow Day** story uses a different day with a 14:30 pickup.
+
+In the single-file version choose **Plan my week → Check my day files** in the offline copy. Try **Change start by 1 min**, then **Original run**. Or choose all four files from [the filmed download folder](runs/filmed) in a local checkout. You can also check from the repository root with Node 24+ and no package install.
 
 ```sh
 node scripts/verify-snow.mjs snow-day/runs/filmed
