@@ -152,6 +152,12 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
                 d.save_as(downloads/d.suggested_filename)
             check = ['node','scripts/verify-snow.mjs',str(downloads)]
             subprocess.run(check, check=True)
+            with p.expect_download() as event:q('#work-save').click()
+            sheet=event.value.path().read_text('utf8')
+            assert ('15:02–15:12' if change else '13:13–13:43') in sheet
+            assert all(s not in sheet for s in [head,'14:35','14:52','HIDDEN-','10:10','10:45','private-example','SECRET-DEMO'])
+            assert ('"check":"copy"' if change else '"check":"migration"') in sheet
+            print('PASS saved a separate review sheet for the approved revision, no Home inputs',flush=True)
             receipt = (downloads/'private-day.json').read_text()
             assert json.loads(receipt)['head'] == head
             if change:

@@ -47,6 +47,8 @@ test('private day, single-date import, exact scheduling and four isolated output
   const b=await approve(a.id)
   assert.equal(b.status,'approved')
   assert.equal(b.files.length,4)
+  assert.deepEqual(b.sheet,{counts,work:r.work,date:settings.date})
+  assert.equal(a.sheet,undefined)
   assert.deepEqual(b.proof.slice(0,2),a.proof)
   assert.deepEqual(b.proof.slice(2).map(row=>[row.role,row.reads,row.allowed,row.blocked]),
     [['publish-home',0,2,7],['publish-work',0,2,7]])

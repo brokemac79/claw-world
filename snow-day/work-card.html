@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; font-src data:; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-WORK_HASH'">
+<title>Claw World · Work review</title>
+<style>
+@font-face{font-family:Snow;src:url(data:font/woff2;base64,WORK_FONT);font-weight:100 1000}
+:root{--ink:#102942;--muted:#405e70;--rule:#c6d7df;--green:#007255;--amber:#994117;--mint:#93f0cc;font:16px/1.48 Snow,system-ui;color:var(--ink);background:#edf3f6;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,ol{margin:0}
+[hidden]{display:none!important}
+header{background:radial-gradient(ellipse at 70% 28%,#1c415c,transparent 47%),#0b2034;color:#fff}
+.wrap{width:min(1120px,91%);margin:auto}
+nav,.line,.buttons,.key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav{padding:14px 0;border-bottom:1px solid #375269}
+nav strong{font-size:21px;letter-spacing:-.06em}
+nav span{color:#bcd3e5;font-size:15px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:4%;padding:26px 0 32px}
+img{width:100%;height:206px;object-fit:contain}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:820;color:#416275}
+header .eyebrow{color:var(--mint)}
+h1{font-size:clamp(40px,5vw,69px);letter-spacing:-.06em;line-height:1.04;margin:7px 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.045em}
+#slot{font-size:clamp(17px,2vw,21px);font-weight:700;color:#ffdc9e}
+#changed{color:#d7e7f4;margin-top:5px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,34%);align-items:start;gap:24px;padding:26px 0}
+.intro{padding:2px 2px 22px}
+p{color:var(--muted)}
+.intro p{margin-top:7px}
+#steps{list-style:none;padding:0;display:grid;gap:13px}
+article,aside{padding:22px 24px;background:white;border:1px solid var(--rule);border-radius:21px}
+article{border-left:5px solid #95aebe}
+article[data-status=checked]{border-left-color:var(--green)}
+article[data-status=flagged]{border-left-color:var(--amber)}
+.key{font-size:14px;font-weight:700;color:var(--muted)}
+.key span{padding:4px 8px;border-radius:7px;background:#ebf3f7;color:#123e5a}
+h3{font-size:24px;line-height:1.1;letter-spacing:-.035em;margin:12px 0 8px}
+article p:first-of-type{color:var(--ink)}
+article p+p{font-size:15px;margin-top:7px}
+.buttons{justify-content:start;margin-top:15px;gap:7px}
+button,summary{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;font-weight:730}
+button{min-height:44px;background:#fff;border:1px solid #9bb3c0;border-radius:12px;padding:8px 14px}
+button:hover{background:#edf7fe}
+button[aria-pressed=true]{background:var(--ink);border-color:transparent;color:white}
+button[value=checked][aria-pressed=true]{background:var(--green)}
+button[value=flagged][aria-pressed=true]{background:var(--amber)}
+:focus-visible{outline:3px solid #c14f0d;outline-offset:3px}
+aside{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+aside .eyebrow{margin-bottom:9px}
+#headline{font-size:27px}
+#headline[data-tone=flagged]{color:var(--amber)}
+#headline[data-tone=checked]{color:var(--green)}
+#progress{display:flex;gap:5px;margin:17px 0 9px}
+#progress span{flex:1;height:12px;border-radius:5px;background:#cedfe6}
+#progress span[data-status=checked]{background:var(--green)}
+#progress span[data-status=flagged]{background:var(--amber)}
+#next{margin-top:8px;color:var(--ink);font-weight:680}
+#complete{margin-bottom:22px}
+aside button{width:100%;margin-top:9px}
+#save{background:#0b3855;color:white;border-color:transparent}
+#save:hover{background:#0b547c}
+small{display:block;color:var(--muted);font-size:14px;margin:12px 0 5px}
+#message{margin-top:10px;font-weight:650;color:#13516b}
+details{margin-top:12px;border-top:1px solid var(--rule)}
+summary{padding:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Snow,system-ui;margin:4px 0}
+footer{font-size:15px;padding:16px 0 32px;border-top:1px solid var(--rule)}
+#jump{display:none}
+@media(max-width:850px){
+  main{grid-template-columns:minmax(0,1fr);gap:17px;padding-top:19px}
+  aside{position:static;max-height:none}
+  article,aside{padding:17px}
+  .lead{grid-template-columns:minmax(0,1fr) 25%;padding:19px 0}
+  img{height:auto}
+  #jump{display:inline-block;margin-top:9px;color:#104e70;font-weight:700;padding-block:7px}
+  .intro{padding-bottom:13px}
+}
+@media(max-width:580px){
+  nav strong{font-size:18px}
+  .lead{display:block}
+  img{display:none}
+  #changed{font-size:15px}
+  .buttons button{padding:7px 11px;font-size:15px;flex:auto}
+  .key{gap:5px}
+  .eyebrow{font-size:11px;letter-spacing:.11em}
+}
+@media print{main{display:block}article{break-inside:avoid}aside{position:static;overflow:visible;max-height:none}button[aria-pressed=false],aside button,summary,#jump,aside small{display:none}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav aria-label="Work"><strong>Claw World</strong><span id="badge">Work only · Offline</span></nav>
+    <div class="lead">
+      <div><div class="eyebrow" id="kicker">Release review</div><h1 id="title">Your review</h1><p id="slot"></p><p id="changed"></p></div>
+      <img alt="" src="data:image/webp;base64,WORK_IMAGE">
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section aria-labelledby="heading">
+    <div class="intro">
+      <h2 id="heading">Work through the changes</h2>
+      <p id="budget"></p>
+      <a href="#update" id="jump">See your update ↓</a>
+      <noscript>This offline file needs JavaScript to build your review.</noscript>
+    </div>
+    <ol id="steps"></ol>
+  </section>
+  <aside id="update" aria-label="Review progress" tabindex="-1">
+    <div class="eyebrow">Work update</div>
+    <div id="complete" aria-live="polite" aria-atomic="true">
+      <h2 id="headline"></h2>
+      <div id="progress" aria-hidden="true"></div>
+      <p id="totals"></p>
+      <p id="next"></p>
+    </div>
+    <button id="save">Save work update ↓</button>
+    <button id="resume">Resume from update</button>
+    <input type="file" id="pick" accept=".md,text/markdown" hidden>
+    <p role="status" id="message"></p>
+    <button id="restore" hidden>Restore these marks</button>
+    <small>Save before closing. Bring the Markdown file back here to restore your marks. Nothing is sent or stored automatically.</small>
+    <details><summary>Preview the update</summary><pre id="preview"></pre></details>
+  </aside>
+</main>
+<footer class="wrap"><p>These are your own marks on a snapshot of changed path counts. Check the revision before you begin. This file cannot see later commits, run tests or authorise a release. Keep the update with the matching project.</p></footer>
+<script id="input" type="application/json">WORK_INPUT</script>
+<script>WORK_SCRIPT</script>
+</body>
+</html>

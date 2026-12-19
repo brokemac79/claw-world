@@ -1,4 +1,5 @@
 import {inspectDay,commitment} from './day-check.mjs'
+import {saveReview} from './work-review.mjs'
 
 const names=['private-day.json','home.ics','work.ics','release-review.md']
 const titles=['Private receipt','Home calendar','Work calendar','Work checklist']
@@ -18,9 +19,17 @@ async function receipt(source,rules){
 }
 // No owner content or chosen filename is displayed, logged, persisted, copied,
 // or sent to another frame. Forget references on every navigation.
-export function installFileCheck({example,rules},show){
+export function installFileCheck({example,rules,template},show){
   const el=id=>document.getElementById(id)
   const input=el('file-pick'),box=el('file-inspect')
+  // Only the fixed demonstration can produce a sheet in this view. The
+  // private file picker continues to discard the owner's four inputs.
+  const sheet=document.createElement('button')
+  sheet.className='under'
+  sheet.hidden=true
+  sheet.textContent='Save the example’s interactive Work review ↓'
+  sheet.onclick=()=>saveReview(template,{counts:example.counts,date:example.settings.date,work:example.work},true)
+  el('file-note').parentNode.after(sheet)
   let seq=0,back='week'
   const rows=names.map((name,i)=>{
     const card=document.createElement('li')
@@ -41,6 +50,7 @@ export function installFileCheck({example,rules},show){
   }
   function clear(){
     seq++
+    sheet.hidden=true
     input.value=''
     for(const row of rows)row('pending','Waiting')
     result('pending','Choose four files','Or try the controls below with a recorded release.')
@@ -87,6 +97,7 @@ export function installFileCheck({example,rules},show){
     if(kind==='access')copy.rooms[1].checks.homeRead='allowed'
     await check([JSON.stringify(copy),...files].map(s=>encoder.encode(s)),n)
     if(n!==seq)return
+    sheet.hidden=kind!=='clean'||box.dataset.result!=='ok'
     if(kind==='time'&&box.dataset.result==='bad')el('file-note').textContent='Work’s calendar starts at 13:14. The approved start was 13:13. The check would lose a minute.'
     if(kind==='access'&&box.dataset.result==='bad')el('file-note').textContent='The edited receipt says Work could read the Home notice. The policy requires that read to be denied. The original run is untouched.'
   }

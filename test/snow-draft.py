@@ -84,6 +84,7 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
             q('#find').click()
             expect(q('#timeline')).to_contain_text('13:13')
             expect(q('#review h2')).to_have_text('Proposed plan')
+            expect(q('#work-card')).to_be_hidden()
             expect(q('#limit')).to_be_hidden()
             expect(q('#links a')).to_have_count(0)
             check_screen('review')
@@ -106,7 +107,12 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
             for name,body in files.items():
                 assert b'Z-PRIVATE-' not in body and b'10:10' not in body
                 if name!='home.ics':assert b'pickup' not in body.lower() and b'14:35' not in body
+            with p.expect_download() as event:q('#work-save').click()
+            sheet=event.value.path().read_text('utf8')
+            assert '12:58–13:43' in sheet and '"duration":45' in sheet
+            assert all(s not in sheet for s in [head,'14:35','14:52','Z-PRIVATE-','10:10','10:45'])
             q('#restart').click()
+            expect(q('#work-card')).to_be_hidden()
             expect(q('#links a')).to_have_count(0)
             p.reload()
             expect(q('#length')).to_have_value('30')

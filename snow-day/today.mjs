@@ -4,12 +4,13 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {session,key} from './private-day.mjs'
+import {workTemplate} from '../scripts/work-review.mjs'
 
 export async function dayPage(draft=null){
   const bundle=async (name,define={})=>(await build({entryPoints:['snow-day/'+name+'.js'],define,
     format:'iife',target:'es2021',minify:true,write:false,bundle:true})).outputFiles[0].text
   const worker=await bundle('import-worker')
-  const script=await bundle(draft?'draft-api':'today-api',{DAY_WORKER:JSON.stringify(worker),
+  const script=await bundle(draft?'draft-api':'today-api',{DAY_WORKER:JSON.stringify(worker),WORK_REVIEW:JSON.stringify(await workTemplate()),
     ...(draft?{DRAFT_INPUT:JSON.stringify({counts:draft.counts,settings:draft.settings})}:{})})
   let html=(await readFile('snow-day/today.html','utf8')).replaceAll('\r\n','\n')
     .replace('<!--DAY_API-->',()=>'<script>'+script+'</script>')

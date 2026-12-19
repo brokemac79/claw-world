@@ -53,6 +53,14 @@ Open the resulting **Claw-World-Draft-….html** on your computer. Its only proj
 
 Adjust the estimated review time to 1–240 minutes, add meetings or import a calendar and inspect the plan. Decline to keep editing. Approval prepares two .ics files and a work-only checklist in your browser. Review them before importing. Rebuild after a commit change.
 
+### Use the review slot
+
+After approving either a draft or a live day, choose **Save interactive review**. The optional Work sheet is a separate offline HTML file. Keep it outside the four-file evidence folder. To try the filmed example in Snow Day, use **Plan my week → Check My day files → Original run** and save its interactive review.
+
+The sheet uses only the Work date and slot and the six change counts. The suggested minutes add up to the chosen slot. A migration gets time for a rollback rehearsal. If the change list has code and no test paths, look for existing coverage. No test or deployment runs automatically.
+
+Mark each step **Checked** or **Follow up** as you go. **Save work update** downloads Markdown with the review status, suggested checks and a random sheet identifier. Use **Resume from update** in that same HTML file and confirm before replacing your marks. Keep the saved Markdown unedited for this. The random identifier prevents accidentally mixing up similar reviews. It cannot authenticate the author. Neither file includes the personal schedule, file names or Git ID. Check the revision yourself before relying on an earlier review.
+
 ### Plan my day
 
 Ask your OpenClaw in a private local chat from the project you want to review.

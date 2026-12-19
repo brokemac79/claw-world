@@ -163,6 +163,11 @@ details p+p{margin-top:7px}
 #links a:before{content:"";position:absolute;inset:0}
 #links small{display:block;margin-top:4px;font-weight:500;font-size:14px}
 #restart{margin-top:14px;width:100%}
+#work-card{margin:18px 0 12px;background:#0d2d45;color:white;border-radius:16px;padding:18px}
+#work-card h3{color:#98f4ce;margin:0}
+#work-card p{margin:7px 0 12px;color:#e0f0ff;font-size:15px}
+#work-card button{width:100%}
+#work-card button:focus-visible{outline-color:var(--amber)}
 .proof{padding:14px 17px;background:#e0f3f1;color:#124d49;font-size:14px;border-radius:14px;margin-top:16px}
 .proof>b{display:block;font-size:16px;margin:4px 0}
 .proof details{border:0;margin:0;padding:0;color:#153f43}
@@ -475,6 +480,12 @@ details p+p{margin-top:7px}
     <section id="fileProof" class="proof" hidden></section>
     <div id="links"></div>
     <p class="hint">No calendars changed. No tests or deployments ran.</p>
+    <section id="work-card" hidden>
+      <h3>Ready to do the review?</h3>
+      <p>Get a timed checklist for your Work slot. Mark each check and save a team update. The offline sheet includes the Work time and change counts. It leaves out personal plans and file names.</p>
+      <button id="work-save">Save interactive review ↓</button>
+      <div id="work-error" role="status"></div>
+    </section>
     <button id="restart">Plan again</button>
     <p class="hint">Save the files you want first. Starting over clears these links but keeps your times.</p>
   </section>
@@ -1168,7 +1179,7 @@ details p+p{margin-top:7px}
     box.hidden = false
   }
 
-  function downloads({files, proof: evidence}) {
+  function downloads({files, proof: evidence, sheet}) {
     const descriptions = {
       'home.ics':'Pickup and both walks. Import into your personal calendar only.',
       'work.ics':'Release check only. No pickup details in this calendar.',
@@ -1197,6 +1208,11 @@ details p+p{margin-top:7px}
     $('links').replaceChildren(...links)
     show('approved', $('day').textContent + ' · Approved')
     proof('fileProof', evidence, 4)
+    $('work-card').hidden = !sheet || typeof desk.saveReview !== 'function'
+    $('work-save').onclick = () => {
+      try { desk.saveReview(sheet) }
+      catch { show('work-error','Cannot prepare the interactive sheet. The Work checklist is available above.') }
+    }
     screen('done')
   }
 
@@ -1237,6 +1253,9 @@ details p+p{margin-top:7px}
   $('restart').addEventListener('click', () => {
     if (state !== 'done') return
     desk?.clear?.()
+    $('work-card').hidden = true
+    $('work-save').onclick = null
+    show('work-error','')
     for (const id of ['links','reviewProof','fileProof','timeline','items']) $(id).replaceChildren()
     preview()
     screen('edit')

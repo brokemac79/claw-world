@@ -6,6 +6,7 @@ import {fit} from './week.mjs'
 import {calendar} from './plan.mjs'
 import {preferences,approvalTime} from './day-check.mjs'
 import {estimate,handover} from './change-set.mjs'
+import {saveReview} from './work-review.mjs'
 
 const {settings,counts}=DRAFT_INPUT
 const budget=estimate(counts)
@@ -23,6 +24,7 @@ function download(label,name,body,type){
   return {label,download:name,href}
 }
 window.dayDesk=Object.freeze({
+  saveReview:sheet=>saveReview(WORK_REVIEW,sheet),
   offline:true,importBusy,clear,
   open:()=>({...preferences(settings),summary:budget.summary,minutes:budget.minutes,check:budget.check}),
   plan(input){
@@ -46,7 +48,7 @@ window.dayDesk=Object.freeze({
     if(reason)return {status:'blocked',reason}
     const stamp=approvalTime(new Date().toISOString())
     const day=date.replaceAll('-','')
-    return {status:'approved',files:[
+    return {status:'approved',sheet:{date,work,counts},files:[
       download('Home calendar','home.ics',calendar(day,home,'home',stamp),'text/calendar'),
       download('Work calendar','work.ics',calendar(day,work,'work',stamp),'text/calendar'),
       download('Work checklist','release-review.md',handover(counts,date,work,length),'text/markdown')

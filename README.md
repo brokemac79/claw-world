@@ -14,6 +14,8 @@
 
 **No Docker or local model?** Ask for an [offline draft](snow-day/README.md#offline-draft) for your checkout. You still get a suggested review length, two calendars and a checklist. Only live runs produce new OpenShell evidence.
 
+**When the slot arrives**, open the [interactive Work review](snow-day/README.md#use-the-review-slot). Follow a timed checklist, flag gaps and save a Markdown update that leaves your personal plans out.
+
 [Watch the story · 72s](snow-day/snow.mp4) · [Watch the live lab capture · 60s](snow-day/lab.mp4) · [Try it and check the evidence](snow-day/README.md)
 
 ![Claw HQ in the snow with Home and Work at the gate](docs/tour/winter.webp)

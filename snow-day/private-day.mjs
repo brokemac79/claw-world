@@ -185,7 +185,8 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       fresh(snapshot)
       upcoming(plan)
       const file=(label,download,body)=>({label,download,body})
-      return {status:'approved',proof:proof(plan.rooms),files:[
+      const sheet={date:plan.settings.date,work:plan.work,counts:plan.counts}
+      return {status:'approved',proof:proof(plan.rooms),sheet,files:[
         file('Home calendar','home.ics',plan.rooms[2].event),
         file('Work calendar','work.ics',plan.rooms[3].event),
         file('Work checklist','release-review.md',inspectPlan(plan).brief),

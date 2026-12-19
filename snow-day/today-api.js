@@ -1,5 +1,6 @@
 import {importBusy} from './read-day.js'
 import {extractNotice} from './notice.mjs'
+import {saveReview} from './work-review.mjs'
 // This script is bundled into the private loopback page. Keep the token in
 // memory, remove it from history and never put it in a request URL.
 const token=location.hash.slice(1)
@@ -45,6 +46,7 @@ async function call(message,onPhase){
   }catch{throw error}
 }
 window.dayDesk=Object.freeze({
+  saveReview:sheet=>saveReview(WORK_REVIEW,sheet),
   open:()=>call({op:'open'}),
   importBusy,
   extractNotice,
