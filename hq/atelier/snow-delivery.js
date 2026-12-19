@@ -129,7 +129,7 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
     const answer = minutes + '-minute ' + check + ' check'
     title.textContent = ended ? (denied ? 'Reminder blocked.' : 'Reminder exposed.') :
       (i + 1) + ' / 4  ·  ' + captions[reads[i]][0]
-    detail.textContent = ended ? 'Work chose the same ' + answer + ' with or without the reminder.' :
+    detail.textContent = ended ? (denied ? 'Same ' + answer + '. The reminder stayed private.' : 'Work chose a ' + answer + '. Try “Just three files”.') :
       i < 3 ? 'Both policies let Work read this file.' :
       arrived ? (denied ? 'Work received a permission error instead.' : 'The reminder reached the model.') :
       'Will the fourth file reach the model?'

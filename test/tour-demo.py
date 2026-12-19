@@ -43,7 +43,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         for key in ['fourth-read','check-example','setup']:
             if key!='setup':
                 find('#demo').click()
-            find(f'a[href$="#{key}"]').click()
+            find(('#owner ' if key=='setup' else '#reel ')+f'a[href$="#{key}"]').click()
             expect(find('#casebook')).to_be_visible()
             if key=='fourth-read':
                 expect(find('#four-verdict')).to_contain_text('exposed')

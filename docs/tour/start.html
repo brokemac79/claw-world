@@ -223,6 +223,22 @@ h1 span{color:#aae4ff}
 #hq small{display:block;font-size:clamp(14px,1.12vw,19px);font-weight:500;color:#d6e5f5;margin-top:4px}
 #hq .glyph{width:38px;height:38px;color:#a1e7ff;stroke-width:1.55}
 #hq em{font-style:normal;color:#ace6ff;margin-left:5px}
+#try-snow{display:grid;grid-template-columns:repeat(3,1fr);padding:22px var(--gutter);gap:1.8vw;background:linear-gradient(106deg,#152c42,#0b1c2e);border-block:1px solid var(--line)}
+#try-snow a{display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);min-height:56px;color:#fff7e7;font-size:clamp(17px,1.42vw,23px);font-weight:810;letter-spacing:-.025em}
+#try-snow a+a{border-left:1px solid #405669;padding-left:2.4vw}
+#try-snow .glyph{width:clamp(25px,2.4vw,39px);height:auto;color:var(--gold)}
+#try-snow a:nth-child(2) .glyph{color:var(--mint)}
+#try-snow a:nth-child(3) .glyph{color:#acddff}
+#try-snow small{display:block;font-weight:510;font-size:clamp(14px,1.14vw,18px);letter-spacing:0;line-height:1.35;color:#c4d7e8;margin-top:3px}
+#try-snow b{color:var(--mint);font-weight:650;display:inline-block}
+#try-snow a:hover span{color:var(--mint)}
+@media(max-width:920px){
+ #try-snow{padding:6px var(--gutter);grid-template-columns:auto;gap:0}
+ #try-snow a,#try-snow a+a{padding:14px 0;border-left:0;gap:14px}
+ #try-snow a+a{border-top:1px solid #354c60}
+ #try-snow .glyph{width:28px}
+ #try-snow a{font-size:18px}
+}
 #safe{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:24px var(--gutter);background:linear-gradient(100deg,#14293c,#0c1b2c);border-block:1px solid var(--line)}
 #safe .brief{display:flex;align-items:center;gap:20px}
 #safe .brief .glyph{width:42px;height:42px;color:var(--gold);stroke-width:1.55}
@@ -314,7 +330,7 @@ h1 span{color:#aae4ff}
 <h1 id="winter-title">Snow <span>Day</span></h1>
 <p>School closes early. A release is due. <br>Can two OpenClaws make time for both?</p>
 <div class="actions">
-<a class="play-snow" href="Claw-World-Snow-Day.html">Play Snow Day <span aria-hidden="true">→</span></a>
+<a class="play-snow" href="Claw-World-Snow-Day.html#play">Play Snow Day <span aria-hidden="true">→</span></a>
 <a id="demo" class="film-link" href="Claw-World-Demo.mp4" aria-haspopup="dialog" aria-label="Watch demo · 72-second film of a real run with sample data"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>Demo · 72s</a>
 </div>
 <a id="hq" href="Claw-World-Overnight.html">
@@ -323,17 +339,17 @@ h1 span{color:#aae4ff}
 </a>
 </div>
 </section>
-<section id="safe" aria-labelledby="safe-title">
-<div class="brief">
-<svg class="glyph" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="17" width="28" height="20" rx="5"/><path d="M11 17v-5a9 9 0 0 1 18 0v5M20 26v4"/><circle cx="20" cy="25" r="1.5"/></svg>
-<div><h2 id="safe-title">Safe Delivery</h2>
-<p>Work and Home share a fictional GitHub account. Can a report reach just one inbox?</p></div>
-</div>
-<div class="actions">
-<a class="replay main" aria-label="Replay the Safe Delivery case" href="Claw-World-Safe-Delivery.html">Replay the case →</a>
-<a class="film-link" href="Claw-World-Safe-Delivery.mp4" aria-label="Watch Safe Delivery · 65-second film"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>65-second film</a>
-</div>
-</section>
+<nav id="try-snow" aria-label="Things to try in Snow Day">
+<a href="Claw-World-Snow-Day.html#gate">
+<svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="13" width="20" height="16" rx="4"/><path d="M10 13V9a6 6 0 1 1 12 0v4M16 21v3"/><circle cx="16" cy="20" r="1"/></svg>
+<span>Can Work read the note? <b>→</b><small>Replay NVIDIA OpenShell in HQ.</small></span></a>
+<a href="Claw-World-Snow-Day.html#week">
+<svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="4"/><path d="M10 3v6M22 3v6M4 13h24M11 21l3 3 7-7"/></svg>
+<span>Plan my week <b>→</b><small>Find a gap across two calendars.</small></span></a>
+<a href="Claw-World-Snow-Day.html#setup">
+<svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H15l-7 5Z"/><path d="m10 11 3 3-3 3m7 0h5"/></svg>
+<span>Try my own project <b>→</b><small>Get a prompt for my OpenClaw.</small></span></a>
+</nav>
 </div>
 <section class="strip" id="explore">
 <div class="row"><h2>Around Claw World</h2><a class="top" href="Claw-World-Overnight.html#world">Open the 54-city atlas →</a></div>
@@ -346,6 +362,17 @@ h1 span{color:#aae4ff}
 <h3>Walk inside a draft ↗</h3><p>Try the <b>London · 17 rooms</b> sample and choose <b>Walk inside</b>. Look around before you decide which schedules belong where.</p></a>
 <a class="stop" href="Claw-World-Overnight.html#gift/home/Honey/Reading%20bench/Ant"><div class="kicker ticket">04 &nbsp; The gift shop</div><div class="pic"><img class="globe" src="Claw-World-Winter-Cabin.png" alt="A fireside reading room in a snow globe"></div>
 <h3>Give someone a room ↗</h3><p>Save a postcard. Open the original PNG in another HQ’s room editor and your friend can step inside the gift.</p></a>
+</div>
+</section>
+<section id="safe" aria-labelledby="safe-title">
+<div class="brief">
+<svg class="glyph" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="17" width="28" height="20" rx="5"/><path d="M11 17v-5a9 9 0 0 1 18 0v5M20 26v4"/><circle cx="20" cy="25" r="1.5"/></svg>
+<div><h2 id="safe-title">Safe Delivery</h2>
+<p>Work and Home share a fictional GitHub account. Can a report reach just one inbox?</p></div>
+</div>
+<div class="actions">
+<a class="replay main" aria-label="Replay the Safe Delivery case" href="Claw-World-Safe-Delivery.html">Replay the case →</a>
+<a class="film-link" href="Claw-World-Safe-Delivery.mp4" aria-label="Watch Safe Delivery · 65-second film"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>65-second film</a>
 </div>
 </section>
 <section id="case" class="case-file" aria-labelledby="case-title">

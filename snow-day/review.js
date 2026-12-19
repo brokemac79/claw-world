@@ -538,10 +538,13 @@ if(SNOW_ASSETS.release)planner.click()
 // Direct links from the offline film only open recorded examples. The live
 // server reserves the URL fragment for the single-session key.
 if(full&&!local){
-  if(location.hash==='#fourth-read'){
+  if(location.hash==='#play')$('trigger').click()
+  else if(location.hash==='#week')planner.click()
+  else if(location.hash==='#fourth-read'||location.hash==='#gate'){
     inspect()
     show('four')
     document.querySelector('[data-scope=folder]').click()
+    if(location.hash==='#gate')$('four-watch').click()
   }else if(location.hash==='#check-example'){
     inspect()
     document.querySelector('[data-files=audit]').click()
