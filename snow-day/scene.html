@@ -117,28 +117,51 @@ h1:focus,h2:focus{outline:none}
 @keyframes stride{to{transform:translateX(-100%)}}
 @keyframes cross{0%,15%{left:0;opacity:0}24%,85%{opacity:1}90%,100%{left:100%;opacity:0}}
 @keyframes arrive{from{transform:translate(var(--from),30%) scale(.22);opacity:0}to{opacity:1}}
-@keyframes read{30%{transform:translateY(-4%) rotate(-9deg)}70%{transform:rotate(6deg)}}
+/* The notice and the terminal stay in their own rooms. */
+.room .notice{position:absolute;left:45%;bottom:11%;width:13%;height:auto;stroke-width:2.6;transform:rotate(11deg);filter:drop-shadow(0 2px 4px #0007);color:#124752}
+.notice .seal{transform-origin:36px 42px}
+.home:before{content:"";position:absolute;bottom:22%;left:55%;width:18%;height:13%;background:radial-gradient(ellipse,#ffda66dc,transparent 69%);mix-blend-mode:screen}
+.work .builder{left:38%;width:35%;bottom:2%;overflow:hidden}
+.work .builder img{width:1000%;animation:none}
+.work .scan{position:absolute;left:40.5%;bottom:8%;width:6%;height:6%;background:repeating-linear-gradient(transparent 0 23%,#9afae8 23% 33%);transform:skewY(5deg);mix-blend-mode:screen;overflow:hidden}
+.work .scan:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#88fce4);opacity:.55}
+.room .actor{transform-origin:bottom center}
+@keyframes read{35%{transform:translate(2%,-2%) rotate(9deg)}65%{transform:translate(4%,2%) rotate(4deg)}}
+@keyframes notice{0%{opacity:0;transform:translate(78%,-111%) rotate(30deg) scale(.65)}65%{transform:translate(8%,-24%) rotate(-12deg)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2)}60%{opacity:1;transform:scale(.82)}}
+@keyframes scan{from{transform:translateY(-50%);opacity:0}50%{opacity:.8}to{transform:translateY(55%);opacity:0}}
+@keyframes glow{from{opacity:.18;transform:scale(.72)}to{opacity:1;transform:scale(1.16)}}
 [data-step=clash] .home{--from:60%;animation:arrive .82s cubic-bezier(.2,.55,.2,1) both}
 [data-step=clash] .work{--from:-60%;animation:arrive .82s .12s cubic-bezier(.2,.55,.2,1) both}
-[data-step=clash] .home .actor{animation:read .88s .76s}
-[data-step=clash] .work .actor{animation:read .88s 2.35s}
-[data-step=clash] .bridge{animation:reveal .45s .95s both}
+[data-step=clash] .home .actor{animation:read 1.3s .82s}
+[data-step=clash] .home .notice{animation:notice .87s .76s both}
+[data-step=clash] .home .seal{animation:stamp .36s 1.68s both}
+.home:before{animation:glow 1.65s infinite alternate}
+.work .builder img{animation:stride 1.05s steps(10) infinite}
+.work .scan:after{animation:scan 1.65s infinite}
+[data-step=clash] .bridge{animation:reveal .45s .78s both}
 @keyframes reveal{from{opacity:0;transform:translate(-50%,-30%)}}
-.sending .carrier{animation:cross 2.35s .08s both}
-.speech{position:absolute;bottom:43%;left:35%;background:#fff2d7;color:#241a11;box-shadow:0 6px 18px #0006;font-size:clamp(14px,1.25vw,20px);padding:.49em .86em;border-radius:14px;font-weight:780;opacity:0;z-index:2}
-.speech:after{content:"";position:absolute;left:13%;top:96%;border:9px solid transparent;border-top-color:#fff2d7;border-left-color:#fff2d7}
-.work .speech{left:auto;right:38%;background:#d7f5ff}
-.work .speech:after{left:auto;right:6%;border-color:#d7f5ff #d7f5ff transparent transparent}
-[data-step=clash] .speech{animation:say 2.25s .63s both}
-[data-step=clash] .work .speech{animation-delay:2.28s}
+.link:after{content:"";position:absolute;right:0;bottom:1px;border:solid var(--mint);border-width:0 3px 3px 0;width:8px;height:8px;transform:rotate(-45deg)}
+.carrier{opacity:0}
+.sending .carrier{animation:cross 2.5s linear var(--send,.1s) both}
+.sending .carrier img{animation:stride .5s steps(10) var(--send,.1s) 5}
+.sending #shared{animation:handoff 2.5s ease-in-out var(--send,.1s) both}
+@keyframes handoff{0%,15%{transform:translateX(-34%)}80%{transform:translateX(34%);text-shadow:0 0 15px #78ffd3a8}100%{transform:none}}
+[data-step=clash] .first-pass{--send:1.48s}
+.speech{position:absolute;bottom:47%;left:23%;background:#fff2d7;color:#241a11;box-shadow:0 6px 18px #0006;font-size:clamp(14px,1.25vw,20px);padding:.47em .78em;border-radius:14px;font-weight:780;opacity:0;z-index:2}
+.speech:after{content:"";position:absolute;left:30%;top:96%;border:8px solid transparent;border-top-color:#fff2d7;border-left-color:#fff2d7}
+.work .speech{left:auto;right:29%;background:#d7f5ff}
+.work .speech:after{left:auto;right:24%;border-color:#d7f5ff #d7f5ff transparent transparent}
+[data-step=clash] .speech{animation:say 1.95s .83s both}
+[data-step=clash] .work .speech{animation-delay:3.16s;animation-duration:2.35s}
 @keyframes say{0%,100%{opacity:0;transform:translateY(7px) scale(.92)}14%,85%{opacity:1;transform:none}}
-@media(max-width:760px),(max-aspect-ratio:1/1){
- .speech{left:14%;padding:.42em .51em;font-size:clamp(12px,3.35vw,16px);bottom:37%}
- .work .speech{right:23%}
+@media(max-width:619px),(max-aspect-ratio:1/1){
+ .speech{left:8%;padding:.42em .52em;font-size:clamp(12px,3.35vw,16px);bottom:42%;border-radius:9px}
+ .work .speech{right:11%}
+ .link:after{bottom:-2px;width:7px;height:7px}
+ .sending #shared{animation-name:deliver}
+ @keyframes deliver{50%{text-shadow:0 0 9px #78ffd3b0;color:#d9fff6}}
 }
-.sending .carrier img{animation:stride .46s steps(10) .18s 5}
-[data-step=clash] .sending .carrier{animation-delay:.93s}
-[data-step=clash] .sending .carrier img{animation-delay:.98s}
 #desk{position:relative;z-index:2;background:linear-gradient(180deg,#132942,#09182a 62%,#071527);border-top:1px solid #79b3d466}
 .sheet{margin:auto;width:min(90%,1160px);padding:clamp(14px,2.3vh,34px) 0 9px}
 .dock,.rail,.decision{justify-content:space-between;gap:16px}
@@ -193,7 +216,7 @@ h1:focus,h2:focus{outline:none}
  .decision{gap:9px}
  .decision .primary{padding-inline:16px}
 }
-@media(max-width:760px),(max-aspect-ratio:1/1){
+@media(max-width:619px),(max-aspect-ratio:1/1){
  #snow{min-height:100svh}
  header{min-height:64px}
  .tools,.logo{gap:6px}
@@ -282,7 +305,7 @@ h1:focus,h2:focus{outline:none}
  .logo{font-size:17px}
  .logo svg{width:24px}
 }
-@media(max-width:760px) and (max-height:710px){
+@media(max-width:619px) and (max-height:710px){
  header{min-height:54px}
  .act{padding-block:2px 13px}
  .clock{margin:3px 0 5px}
@@ -308,7 +331,7 @@ h1:focus,h2:focus{outline:none}
  .boundary svg{width:16px}
  .credits{padding-bottom:3px}
 }
-@media(min-width:761px) and (min-aspect-ratio:1/1) and (max-width:940px){
+@media(min-width:620px) and (min-aspect-ratio:1/1) and (max-width:940px){
  .pitch{font-size:1.96vw}
  .copy{width:46%}
  h1{font-size:7.7vw}
@@ -321,21 +344,237 @@ h1:focus,h2:focus{outline:none}
 @media(max-width:365px) and (max-height:640px){
  #cutaway{min-height:0;padding-bottom:34px}
  .inside .sheet{padding-top:5px}
- .inside .dock p{font-size:13px}
+ .inside .dock p{font-size:13px;margin-block:3px 5px}
  .inside .badge{font-size:13px}
  .inside .badge span{font-size:12px}
  .inside .bridge{bottom:0}
  .inside .link{height:30px}
  .inside .lane{min-height:29px;margin-bottom:4px}
- .inside .chart{margin-block:5px}
+ .inside .chart{margin-block:3px}
  .inside .band{height:26px}
  .inside .overlap{bottom:-36px}
- .inside .rail{padding-top:4px;gap:0}
- .inside .choices button{min-height:42px}
+ .inside .rail{padding-top:2px;gap:0}
+ .inside .choices button{min-height:44px}
+ .inside .credits{padding-block:0}
  .inside .decision{padding-bottom:2px}
  .inside .dock h2{font-size:21px}
 }
 
+/* The verge turns into a little travelling stage. The foreground is anchored
+   to the street, not to a full-screen overlay: the controls stay usable. */
+[data-step=approved]{--span:min(52vw,94svh,1050px);--ground:max(56px,7svh)}
+[data-step=approved] .verge>.actor{display:none}
+[data-step=approved] .verge{width:calc(var(--span)*1.65);bottom:calc(var(--ground) - var(--span)*.074)}
+[data-step=approved] .dusk{background:linear-gradient(90deg,#041125 0%,#06152aee 27%,#06152a88 41%,transparent 56%),linear-gradient(#031124aa,transparent 21% 53%,#00102950 76%,#06173391 calc(100% - 65px),#061733ed)}
+[data-step=approved]:not([data-beat=home]) .city{filter:saturate(.78) brightness(.74)}
+[data-step=approved]:not([data-beat=home]) .shine{opacity:0}
+#trip{position:absolute;z-index:1;width:var(--span);bottom:var(--ground);left:68%;transform:translateX(-50%);aspect-ratio:2.7;pointer-events:none}
+#trip img{display:block;width:100%}
+#trip>div{animation:settle .88s cubic-bezier(.25,.65,.3,1) both;position:absolute;inset:0}
+@keyframes settle{0%{opacity:0;transform:translateY(40%)}}
+.checked{display:none;position:absolute;top:10%;left:76%;width:32%;height:32%;padding:4%;background:var(--mint);color:var(--ink);stroke-width:3;border-radius:50%;box-shadow:0 2px 12px #0a231b88}
+#trip[data-beat=done] .checked{display:block;animation:stamp .32s ease-out;transform-origin:center}
+.landmark,.wave,.traveller,.technician,.welcome,.companion,.trail,.glints{position:absolute;bottom:0}
+.landmark{width:32%;bottom:5%}
+.chalet{left:-2%}
+.schoolhouse{right:-2%}
+.chalet img+img{position:absolute;inset:0;opacity:0;transition:opacity .7s}
+.chalet:before{content:"";position:absolute;inset:4% -33% -27%;background:radial-gradient(ellipse,#ffbe4dbd,transparent 68%);opacity:0;transition:opacity 1.3s}
+[data-beat=home] .chalet img+img,[data-beat=home] .chalet:before{opacity:1}
+.trail{left:17%;width:66%;bottom:9%;height:5%;mask-image:linear-gradient(90deg,transparent,#000 11% 88%,transparent);opacity:.78;
+background:radial-gradient(ellipse 14% 22% at 25% 68%,#3c577c 85%,transparent),radial-gradient(ellipse 14% 22% at 75% 32%,#3c577c 85%,transparent);background-size:7% 100%;clip-path:inset(0 var(--unwalked,100%) 0 0)}
+.wave,.traveller,.companion,.technician,.welcome{aspect-ratio:1;bottom:-4%;transform:translateX(-50%);width:21%;left:50%}
+.traveller,.companion{left:var(--position);will-change:left}
+.companion{width:14%;margin-left:13%;bottom:-3%;transform:translateX(-50%) scaleX(-1)}
+.technician{width:26%}
+#trip .strip{overflow:hidden}
+#trip .strip img{width:1000%}
+#trip .welcome,#trip .traveller,#trip .companion{display:none}
+[data-beat=check] #trip .technician img{animation:stride .85s steps(10) infinite}
+#trip:not([data-beat=check]) .technician{display:none}
+#trip:is([data-beat=done],[data-beat=home]) .welcome{display:block;animation:salute .53s ease-out}
+#trip:is([data-beat=out],[data-beat=back],[data-beat=pickup]) .traveller{display:block}
+#trip:is([data-beat=out],[data-beat=back]) .traveller img,#trip[data-beat=back] .companion img{animation:stride var(--stride) steps(10) infinite}
+#trip[data-beat=back] .traveller{transform:translateX(-50%) scaleX(-1)}
+#trip:is([data-beat=pickup],[data-beat=back],[data-beat=home]) .companion{display:block}
+#trip[data-beat=home] .welcome{left:64%;width:20%}
+#trip .wave{display:none}
+#trip[data-beat=home] .wave{display:block;left:35%;width:20%;animation:salute .54s ease-out}
+@keyframes salute{0%{transform:translateX(-50%) scale(.78)}65%{transform:translate(-50%,-7%) scale(1.04)}}
+#trip .companion img{transform-origin:5% 88%}
+@keyframes greet{50%{transform:translateY(-12%) rotate(-4deg)}}
+#trip:is([data-beat=pickup],[data-beat=home]) .companion img{animation:greet .58s ease-out}
+.glints{inset:-28% 18% 0;display:none}
+[data-beat=home] .glints{display:block}
+.glints i{position:absolute;width:4%;aspect-ratio:1.3;opacity:0;background:#fff8c2;clip-path:polygon(50% 0,60% 36%,100% 50%,60% 64%,50% 100%,40% 64%,0 50%,40% 36%);animation:twinkle 1.3s ease-out both}
+@keyframes twinkle{0%{opacity:0;transform:translateY(150%) scale(.2)}34%{opacity:1}100%{transform:translateY(-140%) scale(.55) rotate(72deg);opacity:0}}
+#moment{position:absolute;bottom:90%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:auto;background:#06152bf5;border:1px solid #b4daff8c;box-shadow:0 5px 20px #0006;border-radius:40px;font-size:clamp(16px,1.48vw,28px);letter-spacing:-.023em;line-height:1;gap:.65em;padding:0 1em;height:2.8em;overflow:hidden}
+#moment:enabled:hover{background:#163455}
+#moment:disabled{cursor:default;pointer-events:none}
+#moment:before{content:"";position:absolute;bottom:0;left:0;width:100%;height:4px;transform-origin:left;transform:scaleX(var(--progress));background:var(--mint)}
+#moment b{color:var(--mint);font-weight:850}
+#moment svg{width:1em;height:1em}
+#moment:disabled svg,#trip:not([data-beat=home]) .rerun,#trip[data-beat=home] .finish{display:none}
+#route{font-size:clamp(17px,1.44vw,29px);gap:0}
+#route li{padding:.34em 0 .34em 1.4em;position:relative}
+#route li:before,#route li:after{content:"";position:absolute;background:#7493ac;left:.34em;top:50%;width:2px;height:100%}
+#route li:last-child:before{display:none}
+#route li:after{height:.53em;width:.53em;transform:translate(calc(-50% + 1px),-50%);border-radius:50%;box-shadow:0 0 0 4px #0a1b30}
+#route li.past:before,#route li.past:after{background:var(--mint)}
+#route li.current:after{background:var(--gold);box-shadow:0 0 0 4px #553c23,0 0 13px #ffb656cb}
+#route li.current b{color:var(--gold)}
+@media(max-width:1100px){
+ [data-step=approved] .actions{gap:10px}
+ [data-step=approved] .actions button{font-size:15px;padding-inline:12px}
+}
+@media(max-width:619px),(max-aspect-ratio:1/1){
+ [data-step=approved]{--span:min(88vw,58svh);--ground:5px}
+ [data-step=approved] .street-space{min-height:clamp(190px,58vw,397px)}
+ [data-step=approved] .scene{mask-image:linear-gradient(transparent,black 16% 94%,transparent)}
+ [data-step=approved] .verge{bottom:calc(var(--ground) - var(--span)*.074 + 12px)}
+ [data-step=approved] .dusk{background:linear-gradient(#071527b0,transparent 35% 66%,#07152720)}
+ [data-step=approved] .city{top:40%;width:max(152vw,172cqh)}
+ #trip{left:50%}
+ #moment{font-size:clamp(14px,3.55vw,20px);bottom:86%;gap:.55em}
+ #route{margin:7px auto}
+ #route li{padding-block:.18em}
+}
+@media(max-width:480px){
+ [data-step=approved] .street-space{min-height:clamp(162px,51vw,230px)}
+ [data-step=approved] .actions{gap:8px}
+ [data-step=approved] .actions button{font-size:clamp(14px,3.8vw,16px);padding-inline:9px;min-height:44px;gap:5px}
+ #route{font-size:16px}
+}
+@media(max-width:365px){
+ #save-plan svg{display:none}
+ #route{font-size:14px}
+ [data-step=approved] .actions button{padding-inline:7px}
+}
+@media(max-width:619px) and (max-height:710px){
+ #route{margin-block:4px}
+ #route li{padding-block:.09em}
+ [data-step=approved] .act{padding-bottom:3px}
+}
+
+/* Short landscapes keep the journey in view alongside the times. */
+@media(min-width:620px) and (min-aspect-ratio:1/1){
+ [data-step=approved] .verge:after{content:"";position:absolute;inset:auto 0 0;height:81px;background:linear-gradient(#879db8,#375775 95%)}
+ [data-step=approved] .verge{padding-bottom:80px;bottom:calc(var(--ground) - var(--span)*.074 - 80px)}
+ [data-step=approved] .act{padding-block:18px}
+ [data-step=approved] .sub{max-width:35ch;text-wrap:balance}
+ .inside .room{width:min(40vw,52svh,720px)}
+}
+@media(min-width:620px) and (min-aspect-ratio:1/1) and (max-width:1190px){
+ [data-step=approved] .actions{gap:8px}
+ [data-step=approved] .actions button{font-size:15px;min-height:48px;padding-inline:10px;gap:6px}
+}
+@media(min-width:620px) and (min-aspect-ratio:1/1) and (max-width:940px){
+ [data-step=approved]{--span:48vw}
+ [data-step=approved] .copy{width:43%}
+ [data-step=approved] .actions button{font-size:14px;min-height:44px;padding-inline:7px}
+ [data-step=approved] .actions svg{display:none}
+ #route{font-size:15px}
+ #snow:not(.inside) #privacy{font-size:12px;gap:4px}
+ [data-step=approved] #trip,[data-step=approved] .verge{left:71%}
+ .inside .sheet{padding-top:9px}
+ .inside .chart{margin-top:10px}
+ .inside .room{width:min(37vw,49svh)}
+}
+@media(min-width:620px) and (min-aspect-ratio:1/1) and (max-height:685px){
+ .inside .sheet{padding:8px 0 0}
+ .inside .chart{margin:8px 0}
+ .inside .rail{padding-top:6px}
+ .inside .credits{padding-bottom:4px}
+}
+@media(min-width:620px) and (min-aspect-ratio:1/1) and (max-width:760px){
+ .logo small,.tools span{display:none}
+ .tools button{padding:0;width:44px}
+ .credits{font-size:12px}
+ .decision{gap:6px}
+ .decision button,.decision .primary{padding-inline:8px}
+ .boundary{gap:4px;font-size:12px}
+ .link{width:16vw}
+ .bridge small{font-size:11px}
+ .bridge strong{font-size:16px}
+ .actions{gap:6px}
+ .actions button{font-size:14px;padding-inline:10px;gap:5px}
+ .copy{width:47%}
+ [data-step=approved] .copy{width:46%}
+ [data-step=approved] .actions button{padding-inline:5px;font-size:13px}
+}
+@media(min-width:620px) and (min-aspect-ratio:1/1) and (max-height:620px){
+ #snow{min-height:100svh}
+ header{min-height:50px}
+ .credits,.inside .credits{min-height:44px;padding-block:0}
+ .act,[data-step=approved] .act{padding-block:2px}
+ .clock{margin:0 0 4px}
+ #snow:not([data-step=city]) h1{font-size:clamp(30px,8svh,47px)}
+ [data-step=city] h1{font-size:min(7vw,13svh)}
+ .pitch{font-size:17px;margin-block:10px}
+ .sub{font-size:14px;line-height:1.32}
+ .actions{margin-top:10px;gap:8px}
+ .primary,.actions button{min-height:44px;font-size:15px;padding-inline:12px}
+ .city{top:49%}
+ [data-step=approved]{--span:min(50vw,97svh);--ground:46px}
+ [data-step=approved] .copy{width:45%}
+ [data-step=approved] .actions button{font-size:14px;padding-inline:7px;min-height:44px;gap:4px}
+ #snow:not(.inside) #privacy{margin:3px 0;gap:5px;font-size:12px}
+ #route{font-size:14px;margin:6px 0}
+ [data-step=approved] .actions button{min-height:44px}
+ #route li{padding-block:1px}
+ #moment{font-size:14px;bottom:85%}
+ #cutaway{min-height:124px;gap:21vw}
+ .inside .room{width:min(34vw,44svh)}
+ .badge{gap:3px}
+ .badge span{padding-left:4px}
+ .speech{left:13%;font-size:12px;bottom:43%}
+ .work .speech{left:auto;right:14%}
+ .inside .sheet{padding:4px 0 0}
+ .dock h2{font-size:21px}
+ .dock p{font-size:13px;margin-top:2px}
+ .setting{flex-direction:row;gap:6px}
+ .setting>span{font-size:13px;max-width:96px}
+ .choices{padding:2px}
+ .choices button{min-width:44px;padding:0}
+ .inside .chart{margin:5px 0;--key:182px}
+ .lane{min-height:24px;margin-bottom:4px}
+ .lane>span{font-size:14px;padding-right:15px}
+ .band{height:24px}
+ .overlap{bottom:-28px}
+ .ticks,.boundary{font-size:12px}
+ .boundary{max-width:none}
+ .inside .rail{padding-top:3px}
+ .decision button{min-height:44px;font-size:14px}
+}
+@media(min-width:620px) and (min-aspect-ratio:1/1) and (max-height:435px){
+ .inside .badge{font-size:13px}
+ .inside .badge span{font-size:11px}
+ .inside .sheet{padding-top:3px}
+ .inside .sheet .dock h2{font-size:19px}
+ .inside .rail{padding-top:2px}
+ .inside .credits{padding:0}
+ .inside .room{width:min(29vw,40svh)}
+ .inside .speech{font-size:11px;bottom:42%;padding:.38em .45em}
+ #route{margin-block:4px}
+ .inside .chart{margin-block:3px}
+ .inside .setting{gap:4px}
+ [data-step=approved] .clock{font-size:11px}
+ [data-step=approved] .actions{gap:5px}
+ [data-step=approved] .sub{max-width:100%;font-size:13px}
+ [data-step=approved] .actions button{padding-inline:5px;font-size:13px}
+ #route li{padding-block:0}
+ .actions{margin-top:6px}
+ #snow:not(.inside) #privacy{margin-top:0}
+}
+@media(min-width:620px) and (max-width:700px) and (min-aspect-ratio:1/1){
+ [data-step=approved] .actions button{padding-inline:4px;font-size:13px}
+ [data-step=approved] .copy{width:47%}
+ [data-step=approved]{--span:46vw}
+ #snow:not(.inside) #privacy{gap:2px}
+ [data-step=approved] .boundary span{max-width:15ch}
+ [data-step=approved] .dusk{background:linear-gradient(90deg,#051224 0%,#08172cde 32%,transparent 60%),linear-gradient(transparent 74%,#061733ef)}
+ #snow:not(.inside) #privacy svg{width:14px}
+}
 @media(prefers-reduced-motion:reduce){#snow *,#snow *:before,#snow *:after{animation:none!important;transition:none!important}}
 #snow.still *,#snow.still *:before,#snow.still *:after{animation:none!important;transition:none!important}
 </style>
@@ -358,12 +597,12 @@ h1:focus,h2:focus{outline:none}
     <div class="tools">
       <button id="watch-film" hidden aria-label="Watch film" title="Watch film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z" fill="currentColor"/></svg><span>Watch film</span></button>
       <button id="restart" hidden aria-label="Restart Snow Day" title="Restart Snow Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></svg><span>Restart</span></button>
-      <button id="motion" aria-label="Still mode" aria-pressed="false" title="Pause motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14" stroke-width="4"/><path class="resume" d="M6 4v16l13-8z" fill="currentColor"/></svg></button>
+      <button id="motion" aria-label="Still mode" aria-pressed="false" title="Use still mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14" stroke-width="4"/><path class="resume" d="M6 4v16l13-8z" fill="currentColor"/></svg></button>
     </div>
   </header>
   <main>
-    <div class="street-space" aria-hidden="true">
-      <div class="scene">
+    <div class="street-space">
+      <div class="scene" aria-hidden="true">
         <div class="city">
           <img src="art/city.webp" fetchpriority="high" alt="">
           <div class="alarm"></div><div class="shine"></div>
@@ -376,6 +615,24 @@ h1:focus,h2:focus{outline:none}
         <div class="dusk"></div>
         <canvas class="blizzard"></canvas>
       </div>
+      <div id="trip" hidden>
+        <div aria-hidden="true">
+          <div class="chalet landmark"><img src="art/cottage.webp" alt=""><img src="art/lit.webp" alt=""></div>
+          <div class="schoolhouse landmark"><img src="art/school.webp" alt=""></div>
+          <div class="trail"></div>
+          <div class="technician strip"><img src="art/check.webp" alt=""></div>
+          <div class="traveller strip"><img src="art/stride.webp" alt=""></div>
+          <div class="companion strip"><img src="art/friend.webp" alt=""></div>
+          <div class="welcome"><img src="art/hardhat.webp" alt=""><svg class="checked"><use href="#sd-tick"/></svg></div>
+          <div class="wave"><img src="art/boots.webp" alt=""></div>
+          <div class="glints"></div>
+        </div>
+        <button id="moment">
+          <b id="cue-time"></b><span id="cue-label"></span>
+          <svg class="finish" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M19 5v14" stroke-width="3"/></svg>
+          <svg class="rerun" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></svg>
+        </button>
+      </div>
     </div>
     <section id="street" class="act" aria-labelledby="title-snow">
       <div class="copy">
@@ -385,8 +642,9 @@ h1:focus,h2:focus{outline:none}
         <div id="pickup" hidden><s>15:30</s><svg aria-label="moves to" role="img"><use href="#sd-next"/></svg>14:30</div>
         <ol id="route" hidden>
           <li><b id="first-check"></b>Start the 30-minute check.</li>
-          <li><b id="depart"></b>Leave for school.</li>
+          <li><b id="depart"></b>Check done. Leave for school.</li>
           <li><b>14:30</b>Pick up, then walk home.</li>
+          <li><b id="arrive"></b>Home together.</li>
         </ol>
         <p id="narrative" class="sub">One person. Two OpenClaws.</p>
         <div class="actions">
@@ -402,20 +660,26 @@ h1:focus,h2:focus{outline:none}
     <section id="rooms" hidden aria-labelledby="headline-snow">
       <div id="cutaway">
         <div class="room home">
-          <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>Home <span>14:30 pickup</span></div>
+          <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>Home <span>School confirms 14:30</span></div>
           <img src="art/home.webp" alt="A firelit room with a model house.">
           <div class="actor"><img src="art/boots.webp" alt=""></div>
-          <div class="speech" aria-hidden="true">Both walks count.</div>
+          <svg class="notice" aria-hidden="true" viewBox="0 0 48 56">
+            <rect x="3" y="2" width="38" height="48" rx="4" fill="#fff6de" stroke="#ffc465"/>
+            <path d="M10 22h22M13 22v-9l8-5 8 5v9m-8 0v-5M10 30h21m-21 6h12"/>
+            <g class="seal"><circle cx="36" cy="42" r="11" fill="#19a77b" stroke="#fff6de"/><path d="m31 42 4 4 6-8" stroke="white"/></g>
+          </svg>
+          <div class="speech" aria-hidden="true">20 min each way.</div>
         </div>
         <div class="bridge">
           <small>Only busy time</small><strong id="shared"></strong>
           <div class="link" aria-hidden="true"><div class="carrier"><div><img src="art/courier.webp" alt=""></div></div></div>
         </div>
         <div class="room work">
-          <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4h8v3M2 12l10 2 10-2m-10 1v3"/></svg>Work <span>15:00 release</span></div>
+          <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4h8v3M2 12l10 2 10-2m-10 1v3"/></svg>Work <span>Release due 15:00</span></div>
           <img src="art/work.webp" alt="A workshop with a robotic arm.">
-          <div class="actor builder"><img src="art/hardhat.webp" alt=""></div>
-          <div class="speech" aria-hidden="true">I need 30 min.</div>
+          <div class="actor builder"><img src="art/check.webp" alt=""></div>
+          <div class="scan" aria-hidden="true"></div>
+          <div class="speech" aria-hidden="true">30 min. No breaks.</div>
         </div>
       </div>
       <div id="desk">
@@ -499,6 +763,14 @@ h1:focus,h2:focus{outline:none}
     display('pickup',step==='alert')
     display('investigate',step==='alert')
     display('route',approved)
+    display('trip',approved)
+    if(approved){
+      by('arrive').textContent=fmt(back)
+      prepareTrip(start,leave,back)
+    }else{
+      delete root.dataset.beat
+      delete trip.dataset.beat
+    }
     display('save-plan',approved&&integrated)
     display('again',approved)
     display('revise',declined)
@@ -517,8 +789,9 @@ h1:focus,h2:focus{outline:none}
     if(inside){
       by('headline-snow').textContent=plan?'Check first. Then walk.':conflict+' minutes overlap'
       by('reason').textContent=plan
-        ? 'Move the full check earlier and block both walks. This copy only.'
-        : 'Work needs 30 minutes in one go. It sees only your busy time.'
+        ? 'Move the full check earlier. This copy only.'
+        : 'The database check needs 30 min in one go.'
+      root.querySelector('.home .speech').textContent=walk+' min each way.'
       by('shared').textContent=by('busy-range').textContent=busy
       by('work-range').textContent=interval
       for(const button of root.querySelectorAll('[data-walk]'))
@@ -535,7 +808,7 @@ h1:focus,h2:focus{outline:none}
       const [date,title,body]={
         city:['21 Dec 2026 · 13:00 local','Snow <span>Day</span>','One person. Two OpenClaws.'],
         alert:['School alert · 13:00','Early pickup.','Snow closes school an hour early. Your final release check starts at 14:30 and is due at 15:00.'],
-        approved:['Approved in this copy','Time for both.','Back by '+fmt(back)+'. The release is due at 15:00. Your calendars are unchanged.'],
+        approved:['Approved in this copy','Time for both.','Back by '+fmt(back)+'. Release due at 15:00. No calendar changed.'],
         declined:['No changes made','The clash stays.','Pickup is still at 14:30. The original 14:30–15:00 check overlaps your walk by '+conflict+' minutes. You’ll need another plan.']
       }[step]
       by('dateline').textContent=date
@@ -557,7 +830,9 @@ h1:focus,h2:focus{outline:none}
     // A double tap on Find a gap must not also approve the proposal.
     by('approve').disabled=next==='plan'
     if(next==='plan')guard=setTimeout(()=>{by('approve').disabled=false},450)
-    root.querySelector('.bridge').classList.toggle('sending',step==='clash')
+    const bridge=root.querySelector('.bridge')
+    bridge.classList.toggle('first-pass',step==='clash')
+    bridge.classList.toggle('sending',step==='clash')
     render()
   }
   by('trigger').onclick=()=>go('alert')
@@ -576,10 +851,68 @@ h1:focus,h2:focus{outline:none}
       render(false)
       // Re-play only the busy-time crossing, never an approval.
       const bridge=root.querySelector('.bridge')
-      bridge.classList.remove('sending')
+      bridge.classList.remove('sending','first-pass')
       void bridge.offsetWidth
       bridge.classList.add('sending')
     }
+  }
+
+  // Only illustrate an already approved plan. In a rehearsal this point is
+  // reached via the original approval handler *after* the writers verify.
+  // No timer here makes decisions, invokes hooks or changes the story state.
+  const trip=by('trip'), moment=by('moment'), stops=[...by('route').children]
+  for(let i=0;i<14;i++){
+    const star=document.createElement('i')
+    star.style.cssText='left:'+((i*37)%100)+'%;top:'+(25+i%4*11)+'%;animation-delay:'+i*.068+'s'
+    trip.querySelector('.glints').append(star)
+  }
+  let journey, elapsed=0
+  function prepareTrip(start,leave,back){
+    const leg=950+walk*44
+    trip.style.setProperty('--stride',leg/4+'ms')
+    journey=[
+      ['check',start,leave,2400,'Release check',0],
+      ['done',leave,leave,900,'Check complete',0],
+      ['out',leave,pickup,leg,'Walk to school',1],
+      ['pickup',pickup,pickup,1100,'Pickup',2],
+      ['back',pickup,back,leg,'Walk home',2],
+      ['home',back,back,Infinity,'Home together',3]
+    ]
+    elapsed=0
+    drawTrip(0)
+  }
+  function drawTrip(dt){
+    elapsed+=dt
+    let t=elapsed, index=0
+    while(t>=journey[index][3]) t-=journey[index++][3]
+    const [beat,from,to,ms,label,row]=journey[index]
+    const progress=t/ms
+    if(trip.dataset.beat!==beat){
+      trip.dataset.beat=root.dataset.beat=beat
+      by('cue-label').textContent=label
+      moment.title=beat==='home'?'Replay the afternoon':'Skip to home'
+      moment.setAttribute('aria-label',moment.title)
+      stops.forEach((li,i)=>{
+        li.classList.toggle('past',i<row||beat==='home')
+        li.classList.toggle('current',beat!=='home'&&i===row)
+      })
+    }
+    const clock=fmt(Math.floor(from+(to-from)*progress))
+    if(by('cue-time').textContent!==clock) by('cue-time').textContent=clock
+    trip.style.setProperty('--progress',from===to?1:progress)
+    // The smaller Claw joins at school. Leave a gap for both at the door.
+    const x=beat==='out'?19+48*progress:beat==='back'?67-34*progress:beat==='home'?34:67
+    trip.style.setProperty('--position',x+'%')
+    trip.style.setProperty('--unwalked',(beat==='out'?100-progress*100:index<2?100:0)+'%')
+  }
+  function finishTrip(){
+    elapsed=journey.slice(0,-1).reduce((sum,cue)=>sum+cue[3],0)
+    drawTrip(0)
+  }
+  moment.onclick=()=>{
+    if(step!=='approved'||paused||media.matches)return
+    if(trip.dataset.beat==='home'){elapsed=0;drawTrip(0)}
+    else finishTrip()
   }
 
   // Snow in three depth planes. Draw once for still mode; no network, storage
@@ -610,10 +943,13 @@ h1:focus,h2:focus{outline:none}
   function weather(){
     cancelAnimationFrame(frame)
     const still=paused||media.matches
+    moment.disabled=still
+    moment.setAttribute('aria-hidden',String(still))
+    if(still&&step==='approved')finishTrip()
     root.classList.toggle('still',still)
     by('motion').hidden=media.matches
     by('motion').setAttribute('aria-pressed',still)
-    by('motion').title=still?'Resume motion':'Pause motion'
+    by('motion').title=still?'Enable motion':'Use still mode'
     const d=Math.min(2,devicePixelRatio)
     canvas.width=Math.round(canvas.clientWidth*d)
     canvas.height=Math.round(canvas.clientHeight*d)
@@ -623,7 +959,10 @@ h1:focus,h2:focus{outline:none}
     if(!still&&!document.hidden)frame=requestAnimationFrame(drift)
   }
   function drift(now){
-    if(now-last>=32)paint(now)
+    if(now-last>=32){
+      if(step==='approved'&&trip.dataset.beat!=='home')drawTrip(Math.min(150,now-last))
+      paint(now)
+    }
     frame=requestAnimationFrame(drift)
   }
   by('motion').onclick=()=>{paused=!paused;weather()}
