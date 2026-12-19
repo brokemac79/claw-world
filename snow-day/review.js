@@ -315,7 +315,7 @@ $('save-plan').onclick=()=>{
 function watch(lab=false){
   if(!film)return
   show('film')
-  set('case-caption',lab?'OpenShell · 50 seconds':'Snow Day · 72 seconds')
+  set('case-caption',lab?'OpenShell · 60 seconds':'Snow Day · 72 seconds')
   $('lab-film').setAttribute('aria-pressed',lab)
   $('story-film').setAttribute('aria-pressed',!lab)
   movie.pause()

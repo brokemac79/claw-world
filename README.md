@@ -4,7 +4,7 @@
 
 **Use it on Monday.** [Import busy times](snow-day/README.md#bring-a-calendar) from your calendar in the browser. Or [plan a review for a Git change](snow-day/README.md#plan-one-release) with a local OpenClaw. Choose a slot and take away a work-only event and checklist. No access to a live calendar is needed.
 
-[Watch the story · 72s](snow-day/snow.mp4) · [Watch the live lab capture · 50s](snow-day/lab.mp4) · [Try it and check the evidence](snow-day/README.md)
+[Watch the story · 72s](snow-day/snow.mp4) · [Watch the live lab capture · 60s](snow-day/lab.mp4) · [Try it and check the evidence](snow-day/README.md)
 
 ![Claw HQ in the snow with Home and Work at the gate](docs/tour/winter.webp)
 

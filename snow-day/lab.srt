@@ -1,39 +1,54 @@
 1
-00:00:00,000 --> 00:00:06,000
-Two agents use NVIDIA OpenShell.
-School closes early. A release is due.
+00:00:00,000 --> 00:00:04,800
+School closes at 14:30, just as my
+release check starts. Fictional example.
 
 2
-00:00:06,000 --> 00:00:12,000
-Home sends Work only a busy window.
-Work checks the release handbook.
+00:00:04,800 --> 00:00:09,600
+Home and Work run in separate
+NVIDIA OpenShell sandboxes.
 
 3
-00:00:12,000 --> 00:00:18,000
-The test approves an earlier check.
-No calendar connects.
+00:00:09,600 --> 00:00:16,800
+Only 14:10–14:50 crosses to Work.
+The planner moves the check to 13:40.
 
 4
-00:00:18,000 --> 00:00:23,000
-Each writer makes one event.
-The app verifies both files.
+00:00:16,800 --> 00:00:20,400
+The test approves a plan. Two writers
+make separate calendar files.
 
 5
-00:00:23,000 --> 00:00:29,000
-Same user. A control reads both desks.
-OpenShell blocks the other desk.
+00:00:20,400 --> 00:00:26,400
+Both files pass verification. The animation
+shows the plan. No live calendar changes.
 
 6
-00:00:29,000 --> 00:00:36,000
-A fresh trial with just the Work time.
-The write is denied.
+00:00:26,400 --> 00:00:31,200
+Before OpenShell, the account could read
+both desks. Here Home can read only one.
 
 7
-00:00:36,000 --> 00:00:43,000
-Add the Work outbox. The file is saved.
-Other permissions stay off.
+00:00:31,200 --> 00:00:38,400
+A separate OpenClaw reads four files.
+Folder access exposes the reminder’s label.
 
 8
-00:00:43,000 --> 00:00:50,000
-All keys also work but expose both desks.
-Only one combination used just enough.
+00:00:38,400 --> 00:00:45,600
+With three files allowed, the fourth read
+fails. Work still picks the correct review.
+
+9
+00:00:45,600 --> 00:00:50,400
+The tool trace shows one failed read.
+The label stays out of the model input.
+
+10
+00:00:50,400 --> 00:00:56,400
+In a writer test, the approved time alone
+is insufficient. Adding the outbox works.
+
+11
+00:00:56,400 --> 00:01:00,000
+Try Snow Day. Choose Inspect proof,
+then 4th read.

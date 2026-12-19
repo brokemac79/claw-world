@@ -1,7 +1,8 @@
-// Original Snow Day score. Render 72 seconds of stereo signed 16 bit PCM at 48 kHz.
-// 30 bars at 100 bpm. A music-box figure passes from Home to Work.
+// Original Snow Day scores. Render stereo signed 16 bit PCM at 48 kHz.
+// A music-box figure passes from Home to Work. --lab scores the 60-second capture.
 import {writeFileSync} from 'node:fs'
-const rate=48000, frames=72*rate, beat=.6, tau=2*Math.PI
+const lab=process.argv.includes('--lab')
+const rate=48000, frames=(lab?60:72)*rate, beat=.6, tau=2*Math.PI
 const left=new Float32Array(frames),right=new Float32Array(frames)
 let seed=21
 const noise=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2147483648-1)
@@ -50,8 +51,15 @@ const chords={
  D:[38,54,57,62,66],G:[31,55,59,62,69],A:[33,52,57,61,64],
  B:[35,54,57,62,66],E:[40,55,59,64,66],F:[42,54,57,61,64],S:[33,52,57,62,64]
 }
-const bars='D G B A E G D F B G E A D G B F E S A D G D B E G S A G A D'.split(' ')
-const tune=[
+const bars=(lab?'B G D A B E G A D G B F E B F G S A B G E S A G D':'D G B A E G D F B G E A D G B F E S A D G D B E G S A G A D').split(' ')
+const tune=lab?[
+ [71,74,78],[79,null,74,71],[69,74,76,78],[76,null,73],
+ [71,null,74,78],[76,74,71],[67,71,74,79],[76,null,73,76],
+ [78,74,null,69],[71,74,79],[78,74,71],[69,73,76],
+ [67,null,71,74],[71,74,null,78],[73,null,69,73],[74,null,71],
+ [69,74,76],[73,76,81],[78,null,74,71],[67,71,79],
+ [76,74,71],[69,74,76],[73,null,76,81],[79,74,71,69],[74]
+]:[
  [78,null,76,74],[71,74,null,69],[71,null,73,74],[76,null,null,null],
  [71,null,67,69],[71,74,null,76],[78,null,81,78],[76,73,null,null],
  [74,null,73,71],[67,null,69,71],[76,null,74,71],[73,null,null,null],
@@ -63,7 +71,7 @@ const tune=[
 ]
 bars.forEach((name,n)=>{
   const t=n*beat*4,[bass,...chord]=chords[name]
-  const tension=n>=14&&n<=18,quiet=n===24||n===25,final=n===29
+  const tension=lab?n>=11&&n<16:n>=14&&n<=18,quiet=lab?n===13||n===19:n===24||n===25,final=n===bars.length-1
   chord.forEach((key,i)=>string(t+i*.042,key,final?2.34:3.03,quiet?.028:.048,(i-1.5)*.38))
   low(t,bass,quiet?.065:.185)
   if(!quiet&&!final)low(t+beat*2,bass+7,.083)
@@ -77,11 +85,11 @@ bars.forEach((name,n)=>{
   }
   tune[n].forEach((m,i)=>{if(m)box(t+i*beat+(i%2?.025:0),m,tension?.118:.146,n<10?-.24:.22,true)})
 })
-for(const t of [5,10.4,22.6,35.4,43.6,47.1,52.3,58.7,66.2]){
+for(const t of lab?[4.8,12,18,23.4,28.8,36,43.2,48,55.2]:[5,10.4,22.6,35.4,43.6,47.1,52.3,58.7,66.2]){
   let z=0
   place(t-.48,.88,.085,.06,x=>{z=.92*z+.08*noise();return z*sin(x/.88*Math.PI)**2})
 }
-for(const [at,notes] of [[5,[86,81]],[22.8,[76,78,81]],[47.1,[74,78,81]],[55.5,[83,86]],[66.2,[78,81,86]],[69.6,[74,81,86]]])
+for(const [at,notes] of lab?[[2.4,[86,83]],[12,[76,79,83]],[19.2,[74,78,81]],[36,[74,79]],[43.2,[78,81,83]],[55.2,[79,83,86]],[57.6,[74,81,86]]]:[[5,[86,81]],[22.8,[76,78,81]],[47.1,[74,78,81]],[55.5,[83,86]],[66.2,[78,81,86]],[69.6,[74,81,86]]])
   notes.forEach((n,j)=>box(at+j*.134,n,.12,j*.42-.42,true))
 for(let n=0;n<4;n++) {
   const lag=Math.floor(rate*[.191,.293,.417,.530][n])

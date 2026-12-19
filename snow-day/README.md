@@ -2,7 +2,7 @@
 
 School closes an hour early. A database change needs a final check by 15:00. Home knows the pickup details. Work needs to know when you're unavailable. Can the two OpenClaws fix your afternoon while keeping their notes separate?
 
-[Watch the story · 72s](snow.mp4) · [Story captions](film.srt) · [Watch OpenShell run · 50s](lab.mp4) · [Lab captions](lab.srt) · [Recorded evidence](runs/20.json)
+[Watch the story · 72s](snow.mp4) · [Story captions](film.srt) · [Watch OpenShell run · 60s](lab.mp4) · [Lab captions](lab.srt) · [Recorded evidence](runs/20.json)
 
 ## Give your OpenClaw one message
 
@@ -85,6 +85,6 @@ Run `python test/snow-live.py --compare` with the full lab prerequisites, Python
 - [10](runs/10.json), [20](runs/20.json) and [30](runs/30.json) minute approved rehearsals, [decline](runs/20-decline.json), [conflicting notices](runs/20-conflict.json) and [32 writer policies](runs/sweep.json).
 - From the root, `npm run snow:proof` checks the stored records, scheduling, approval state and failure paths. `npm test` runs the wider suite. Tests with doubles are separate from the recorded local runs. Policy digests are checked when the recordings are loaded.
 - Once the live image is built, `node snow-day/drill.mjs --walk 20` runs a fresh terminal rehearsal. Approve only the fictional events at its prompt. Use `--decline` or `--conflict` to see a stop. New results go in a unique ignored snow-result folder. `node snow-day/sweep.mjs` prints the full independent matrix as JSON. It needs the image, with no model calls.
-- Python with Playwright and Chromium can run `test/snow-browser.py` on the standalone build. Set CHROMIUM to the browser executable. Use `test/snow-keys.py` after the image build and `test/snow-live.py` with the model for real browser runs. These two scripts can capture the page with `--record`. The 50-second lab film edits real screen captures for time and includes editorial labels. The 72-second film is an animated account of a recorded rehearsal. To render it, run `python scripts/render-snow.py` with FFmpeg available as ffmpeg or set FF. The output goes to screens/snow. Run `python test/snow-film.py --full` for the full frame check.
+- Python with Playwright and Chromium can run `test/snow-browser.py` on the standalone build. Set CHROMIUM to the browser executable. Use `test/snow-keys.py` after the image build and `test/snow-live.py` with the model for real browser runs. These two scripts can capture the page with `--record`. The [60-second lab film](lab.mp4) condenses one local browser capture. Read the [shot list and run receipts](CAPTURE.md) to check the OpenClaw tool outcomes shown on screen. The 72-second film is an animated account of a recorded rehearsal. To render it, run `python scripts/render-snow.py` with FFmpeg available as ffmpeg or set FF. The output goes to screens/snow. Run `python test/snow-film.py --full` for the full frame check.
 
 The full city, original 17-room visual language and agent-led private HQ come from [Claw World](../README.md). The winter story, sandbox workflow, weekly planner, experiments and films were developed for the December challenge. The UI uses DM Sans under the [OFL](art/OFL.txt). No recording contains an owner's private feed.

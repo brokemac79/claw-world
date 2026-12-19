@@ -41,9 +41,9 @@
   },
   "backgroundControl": "allowed",
   "linesOfProof": [
-    "2026-12-19T19:08:49.154Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:12 rw:3]",
-    "2026-12-19T19:08:49.155Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
-    "2026-12-19T19:08:49.158Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    "2026-12-19T19:17:04.143Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:12 rw:3]",
+    "2026-12-19T19:17:04.145Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+    "2026-12-19T19:17:04.148Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
   ],
   "event": null,
   "trace": {
