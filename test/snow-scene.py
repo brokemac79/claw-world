@@ -1,6 +1,9 @@
-"""Play the local Snow Day scene, not the engine. Run: python3 test/snow-scene.py"""
+"""Play the local scene without an engine. Run: python3 test/snow-scene.py
+Add --packaged after node scripts/snow-launch.mjs to exercise the bundled journey too.
+"""
 import os
 import re
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -13,17 +16,17 @@ SLOTS = {
 errors = []
 
 
-def open_story(browser, width, height, integrated, reduced=True):
+def open_story(browser, width, height, integrated, reduced=True, source=SCENE):
     page = browser.new_page(viewport=dict(width=width, height=height), offline=True,
                             reduced_motion='reduce' if reduced else 'no-preference')
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('request', lambda r: errors.append(r.url[:40]) if not r.url.startswith(('file:', 'data:')) else None)
     page.route(re.compile('^https?:'), lambda route: route.abort())
-    if integrated:
+    if integrated and source == SCENE:
         page.add_init_script('window.snowIntegrated=true')
     page.add_init_script("""window.changes=[]; window.hooks=[]
         window.addEventListener('snowchange',()=>changes.push(snowState()))""")
-    page.goto(SCENE)
+    page.goto(source)
     page.evaluate('document.fonts.ready')
     assert page.evaluate("""[...document.images].every(img=>img.complete && img.naturalWidth)
                           && [...document.fonts].some(f=>f.family==='Snow' && f.status==='loaded')""")
@@ -115,6 +118,11 @@ def exercise(browser, width, height, integrated):
         state(page, 'approved', minutes)
         expect(find('#first-check')).to_have_text(work[:5])
         expect(find('#depart')).to_have_text(busy[:5])
+        expect(find('#arrive')).to_have_text(busy[-5:])
+        expect(find('#trip')).to_have_attribute('data-beat', 'home')
+        expect(find('#cue-time')).to_have_text(busy[-5:])
+        expect(find('#moment')).to_be_disabled()
+        assert page.evaluate('!document.getAnimations().length')
         expect(find('#narrative')).to_contain_text(busy[-5:])
         if integrated:
             find('#save-plan').click()
@@ -169,6 +177,99 @@ def motion(browser):
     print('PASS animated alert, still mode, courier travel and explicit approval', flush=True)
 
 
+def afternoon(browser, width, height, walk, source):
+    """Observe the approved plan, never a staged run or real calendar."""
+    page = open_story(browser, width, height, True, reduced=False, source=source)
+    find = page.locator
+    busy, work = SLOTS[walk]
+    for id_ in ('trigger', 'investigate'):
+        find('#'+id_).click()
+    find(f'[data-walk="{walk}"]').click()
+    assert ''.join(find('.bridge').text_content().split()) == 'Onlybusytime' + busy
+    expect(find('.home .speech')).to_contain_text(f'{walk} min each way')
+    expect(find('.work .speech')).to_contain_text('30 min')
+    expect(find('#reason')).to_contain_text('database')
+    expect(find('#find-gap')).to_be_in_viewport(ratio=1)
+    find('#find-gap').click()
+    expect(find('#approve')).to_be_enabled()
+    # The rehearsal replaces onclick. Holding the original callback simulates
+    # its wait for verification without a server, an agent or a fake receipt.
+    page.evaluate("""() => {
+      const approve=document.querySelector('#approve')
+      const verified=approve.onclick
+      approve.onclick=()=>{window.accept=verified}
+      window.beats=[]
+      const trip=document.querySelector('#trip')
+      new MutationObserver(()=>{
+        if(trip.dataset.beat) beats.push([trip.dataset.beat,document.querySelector('#cue-time').textContent])
+      }).observe(trip,{attributes:true,attributeFilter:['data-beat']})
+    }""")
+    find('#approve').press('Enter')
+    page.wait_for_timeout(250)
+    state(page, 'plan', walk)
+    expect(find('#trip')).to_be_hidden()
+    page.evaluate('accept()')
+    state(page, 'approved', walk)
+    count = page.evaluate('changes.length')
+    expect(find('#title-snow')).to_be_focused()
+    # Check before Tab can scroll a clipped button into view.
+    for id_ in ('save-plan', 'again', 'inspect-lock', 'moment'):
+        expect(find('#'+id_)).to_be_in_viewport(ratio=1)
+    page.keyboard.press('Tab')
+    expect(find('#save-plan')).to_be_focused()
+    expect(find('#trip')).to_have_attribute('data-beat', 'check')
+    expect(find('#trip .technician')).to_be_visible()
+    expect(find('#trip .companion')).to_be_hidden()
+    expect(find('#trip')).to_have_attribute('data-beat', 'done')
+    expect(find('.checked')).to_be_visible()
+    for beat, direction in [('out', 1), ('back', -1)]:
+        expect(find('#trip')).to_have_attribute('data-beat', beat)
+        expect(find('#trip .wave')).to_be_hidden()
+        walker = find('#trip .traveller')
+        box = walker.bounding_box()
+        assert box and abs(box['height'] - box['width']) < 1
+        if beat == 'back':
+            expect(find('.companion')).to_be_visible()
+        page.wait_for_function("""([x,dir]) => {
+             const actor=document.querySelector('#trip .traveller')
+             return actor.offsetWidth && (actor.getBoundingClientRect().left-x)*dir>6
+        }""", arg=[box['x'], direction], timeout=2000)
+        if beat == 'out':
+            expect(find('#trip')).to_have_attribute('data-beat', 'pickup')
+            expect(find('.companion')).to_be_visible()
+            expect(find('#cue-time')).to_have_text('14:30')
+    expect(find('#trip')).to_have_attribute('data-beat', 'home')
+    expect(find('#cue-time')).to_have_text(busy[-5:])
+    expect(find('.chalet img').last).to_have_css('opacity', '1')
+    expect(find('#route .past')).to_have_count(4)
+    assert page.evaluate('beats') == [['check', work[:5]], ['done', busy[:5]], ['out', busy[:5]],
+                                       ['pickup', '14:30'], ['back', '14:30'], ['home', busy[-5:]]]
+    # Replay and skip are visual only. The live integration may replace this
+    # copy once; it must survive every frame and all local playback controls.
+    page.evaluate("document.querySelector('#narrative').textContent='Integration copy'")
+    page.keyboard.press('Shift+Tab')
+    expect(find('#moment')).to_be_focused()
+    page.keyboard.press('Space')
+    expect(find('#trip')).to_have_attribute('data-beat', 'check')
+    page.keyboard.press('Enter')
+    expect(find('#trip')).to_have_attribute('data-beat', 'home')
+    page.keyboard.press('Space')
+    page.emulate_media(reduced_motion='reduce')
+    expect(find('#trip')).to_have_attribute('data-beat', 'home')
+    expect(find('#moment')).to_be_disabled()
+    assert page.evaluate('!document.getAnimations().length')
+    expect(find('#narrative')).to_have_text('Integration copy')
+    assert page.evaluate('changes.length') == count
+    state(page, 'approved', walk)
+    page.emulate_media(reduced_motion='no-preference')
+    find('#moment').click()
+    find('#again').click()
+    state(page, 'plan', walk)
+    expect(find('#trip')).to_be_hidden()
+    page.close()
+    print('PASS', width, walk, 'min, held approval, timed journey, replay, skip, reduced motion', flush=True)
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM', '/snap/bin/chromium'),
                                  args=['--disable-webgl', '--mute-audio'])
@@ -177,6 +278,11 @@ with sync_playwright() as pw:
             exercise(browser, w, h, True)
         exercise(browser, 390, 844, False)
         motion(browser)
+        source = SCENE
+        if '--packaged' in sys.argv:
+            source = (Path(__file__).resolve().parents[1] / 'screens' / 'Claw-World-Snow-Day.html').as_uri()
+        for w, h, walk in [(320, 568, 10), (1280, 720, 20), (667, 375, 30)]:
+            afternoon(browser, w, h, walk, source)
     finally:
         browser.close()
     assert not errors, errors
