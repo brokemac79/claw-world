@@ -27,6 +27,8 @@ Try **Breathing room** to protect up to two extra hours before leaving. This mov
 
 It handles floating, UTC and supported IANA times, all-day and overnight events, and daily and weekly repeats, common monthly meetings and yearly holidays. For example, a monthly review can fall on the first Monday, last weekday, or 31st (skipping shorter months). A yearly rule can choose one month. Exceptions can move or remove an occurrence. Cancelled events and events marked free do not block time. Hourly repeats, complex yearly rules, problematic clock changes and unreadable files pause export. If the dates change, choose the file again. Clearing the import discards those constraints. Add travel buffers, check holidays and review the selected days yourself. This is a snapshot with no ongoing calendar connection.
 
+**Prefer an export without meeting titles?** You can use a published [iCalendar free/busy snapshot](https://www.rfc-editor.org/rfc/rfc5545#section-3.6.4). Import one VFREEBUSY component per file, with UTC start and end bounds covering every selected local day and at least one busy period. Tentative and unavailable times count as busy. Partial snapshots, requests, free-only lists and mixed snapshots and events pause planning. Only minute ranges leave the browser worker. Always check the date range and the computer’s time zone.
+
 ### A smaller file for sharing
 
 The Snow Day launcher installs the locked build packages and the HQ libraries. It skips the development server and deployment tools. Use `npm ci --ignore-scripts` in a clean developer checkout if you also need Wrangler or Miniflare for the wider package tests.

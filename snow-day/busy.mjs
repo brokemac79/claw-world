@@ -69,12 +69,55 @@ function row(event,local){
   if(!Number.isSafeInteger(len)||len<=0||len>366*DAY||begin.date&&len%DAY)incomplete()
   return {begin,len}
 }
+// A published VFREEBUSY snapshot can carry times without event titles.
+// Never treat missing coverage, a free-only list or a request as availability.
+function availability(component,days,local,instant,project){
+  const utc=value=>{
+    if(typeof value!=='string'||!value.endsWith('Z'))incomplete()
+    return wall(value)
+  }
+  function endpoint(key){
+    const p=one(component,key)
+    if(!p||p[1].tzid||p[2]!=='date-time'||p.length!==4)incomplete()
+    return utc(p[3])
+  }
+  if(component[2].length||['rrule','rdate','exdate','exrule'].some(k=>props(component,k).length))unsupported()
+  const from=endpoint('dtstart'),until=endpoint('dtend')
+  if(from>instant(days[0].t,local)||until<instant(days.at(-1).t+DAY,local))
+    stop('This free/busy export misses part of the selected dates. Choose an export covering each full day.')
+  let count=0
+  for(const entry of props(component,'freebusy')){
+    const type=(entry[1].fbtype||'BUSY').toUpperCase()
+    if(entry[1].tzid||entry[2]!=='period'||entry.length<4||!['BUSY','BUSY-UNAVAILABLE','BUSY-TENTATIVE','FREE'].includes(type))incomplete()
+    for(const pair of entry.slice(3)){
+      if(!Array.isArray(pair)||pair.length!==2)incomplete()
+      const a=utc(pair[0])
+      const b=pair[1].startsWith('P')?a+ICAL.Duration.fromString(pair[1]).toSeconds()*1000:utc(pair[1])
+      if(!Number.isSafeInteger(b)||b<=a||a<from||b>until)incomplete()
+      if(type==='FREE')continue
+      if(++count>2000)big()
+      project(a,b)
+    }
+  }
+  if(!count)stop('No busy periods found in this snapshot. Check the export or enter the times by hand.')
+}
 function parseBusy(source,dates,local){
   if(typeof source!=='string'||source.length>maxBytes)big()
   if(!Array.isArray(dates)||![1,5].includes(dates.length)||new Set(dates).size!==dates.length)incomplete()
   const {instant,offset}=clock()
   const days=dates.map(date=>({date,t:wall(date),blocks:[]}))
   const lower=days[0].t-2*DAY,upper=days.at(-1).t+3*DAY
+  function project(a,b,allDay=false){
+    if(b<lower||a>upper)return
+    const start=allDay?a:a+offset(a,local)
+    const finish=allDay?b:b+offset(b,local)
+    if(!allDay&&(finish-start!==b-a||instant(start,local)!==a||instant(finish,local)!==b))
+      stop('A meeting spans a local clock change. Enter it by hand for this week.')
+    for(const day of days){
+      const from=Math.max(0,Math.floor((start-day.t)/MIN)),to=Math.min(1440,Math.ceil((finish-day.t)/MIN))
+      if(from<to)day.blocks.push([from,to])
+    }
+  }
   const raw=source.replace(/^\uFEFF/,'').trim()
   if(!/^BEGIN:VCALENDAR\r?\n/i.test(raw)||!/\r?\nEND:VCALENDAR$/i.test(raw)
     ||raw.match(/^BEGIN:VCALENDAR/igm)?.length!==1)incomplete()
@@ -97,10 +140,15 @@ function parseBusy(source,dates,local){
     }
   }
   const cal=ICAL.parse(raw)
-  if(cal[0]!=='vcalendar'||one(cal,'version')?.[3]!=='2.0'||cal[2].some(c=>!['vevent','vtimezone','vtodo','vjournal'].includes(c[0])))incomplete()
+  if(cal[0]!=='vcalendar'||one(cal,'version')?.[3]!=='2.0'||cal[2].some(c=>!['vevent','vtimezone','vtodo','vjournal','vfreebusy'].includes(c[0])))incomplete()
   if(!['','PUBLISH'].includes(String(one(cal,'method')?.[3]||'').toUpperCase()))stop('Choose a calendar export rather than an invitation.')
   const events=cal[2].filter(e=>e[0]==='vevent')
-  if(!events.length||events.length!==(raw.match(/^BEGIN:VEVENT/igm)||[]).length)incomplete()
+  const snapshots=cal[2].filter(e=>e[0]==='vfreebusy')
+  if(events.length!==(raw.match(/^BEGIN:VEVENT/igm)||[]).length||snapshots.length!==(raw.match(/^BEGIN:VFREEBUSY/igm)||[]).length)incomplete()
+  if(snapshots.length){
+    if(events.length||snapshots.length!==1)stop('Import one free/busy snapshot at a time, separate from events.')
+    availability(snapshots[0],days,local,instant,project)
+  }else if(!events.length)incomplete()
   const replaced=new Map(),masters=new Set()
   let remaining=60000
   for(const event of events){
@@ -130,18 +178,10 @@ function parseBusy(source,dates,local){
     if(!one(event,'recurrence-id'))for(const ex of replaced.get(one(event,'uid')[3])||[])omit(ex)
     function add(time){
       if(time>upper||time+len<lower||excluded.has(time))return
-      let start=time,finish=time+len
-      if(!begin.date){
-        const a=instant(time,begin.zone),b=instant(finish,begin.zone)
-        if(b<=a||b-a!==len)stop('A meeting spans a clock change. Enter it by hand for this week.')
-        start=a+offset(a,local)
-        finish=b+offset(b,local)
-        if(finish-start!==b-a)stop('A meeting spans a local clock change. Enter it by hand for this week.')
-      }
-      for(const day of days){
-        const from=Math.max(0,Math.floor((start-day.t)/MIN)),to=Math.min(1440,Math.ceil((finish-day.t)/MIN))
-        if(from<to)day.blocks.push([from,to])
-      }
+      if(begin.date)return project(time,time+len,true)
+      const a=instant(time,begin.zone),b=instant(time+len,begin.zone)
+      if(b<=a||b-a!==len)stop('A meeting spans a clock change. Enter it by hand for this week.')
+      project(a,b)
     }
     if(!rule){add(begin.time);continue}
     if(rule.count!==undefined&&(!Number.isInteger(rule.count)||rule.count<1||rule.until))unsupported()

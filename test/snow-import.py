@@ -26,6 +26,16 @@ with sync_playwright() as pw:
             with p.expect_file_chooser() as fc:click('week-load')
             fc.value.set_files(value)
         click('enter-week')
+        available='\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','METHOD:PUBLISH','BEGIN:VFREEBUSY',
+           'UID:'+marker,'DTSTAMP:20261218T141000Z','DTSTART:20261221T000000Z','DTEND:20261226T000000Z',
+           'ORGANIZER:mailto:private@example.invalid','FREEBUSY:20261221T140000Z/PT10M',
+           'END:VFREEBUSY','END:VCALENDAR',''])
+        choose(dict(name=marker+'.ifb',mimeType='text/calendar',buffer=available.encode()))
+        expect(q('#work-brief')).to_contain_text('2026-12-21   13:30–14:00')
+        assert marker not in q('#casebook').inner_html()
+        choose(dict(name=marker+'.ifb',mimeType='text/calendar',buffer=available.replace('20261226','20261224').encode()))
+        expect(q('#week-feedback')).to_contain_text('misses part')
+        expect(q('#week-downloads a')).to_have_count(0)
         choose(invite(['DTSTART;TZID=Europe/London:20261221T140000','DTEND;TZID=Europe/London:20261221T141000','RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR']))
         expect(q('#week-feedback')).to_contain_text('5 busy blocks')
         expect(q('#work-brief')).to_contain_text('2026-12-21   13:30–14:00')

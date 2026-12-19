@@ -424,7 +424,7 @@ details p+p{margin-top:7px}
           <div class="meet">
             <input id="meetings" placeholder="HH:MM-HH:MM, …" spellcheck="false" aria-describedby="format">
             <button type="button" id="choose">+ Add .ics</button>
-            <input id="calendar" type="file" accept=".ics,text/calendar" hidden>
+            <input id="calendar" type="file" accept=".ics,.ifb,text/calendar" hidden>
           </div>
           <small id="format">Separate ranges with commas. The file stays in your browser.</small>
           <div id="busyNote" role="status"></div>
@@ -484,7 +484,7 @@ details p+p{margin-top:7px}
   <details>
     <summary>What stays private?</summary>
     <p>Two OpenClaws use local Ollama under NVIDIA OpenShell. Home sees pickup and walk time. Work gets only the busy start and end, plus Git category counts.</p>
-    <p>Your .ics file stays in this browser. Meeting ranges stay in the local scheduler. Only after you approve can two restricted writers create separate Home and Work calendar files.</p>
+    <p>Your calendar stays in this browser. You can use a free/busy export (.ifb) covering the entire day. Meeting ranges stay in the local scheduler. Only after you approve can two restricted writers create separate Home and Work calendar files.</p>
   </details>
 </main>
 <!--DAY_API-->

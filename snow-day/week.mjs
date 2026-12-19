@@ -179,6 +179,8 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   function calendarInput(prefix,name){
     const get=part=>by(prefix+'-'+part)
     const input=get('ics'),load=get('load'),remove=get('remove'),feedback=get('feedback')
+    input.accept='.ics,.ifb,text/calendar'
+    load.title='Calendar events or a published free/busy file with full day coverage'
     let active=null,ranges=null,start='',paused=false
     function reset(){
       active?.cancel()

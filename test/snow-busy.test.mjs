@@ -58,6 +58,28 @@ test('ambiguous or unrecognised recurrence filters hold exports',()=>{
     assert.throws(()=>sample(event('DTSTART:20260105T100000\nDURATION:PT30M\nRRULE:FREQ='+pattern)),BusyError,pattern)
   }
 })
+const published=extra=>['BEGIN:VFREEBUSY','UID:Calendar-Private-Example','DTSTAMP:20261018T173012Z',
+  'DTSTART:20261220T000000Z','DTEND:20261227T000000Z','ORGANIZER:mailto:private@example.invalid',
+  extra,'END:VFREEBUSY'].join('\r\n')
+test('project published busy periods across local dates and merge overlaps without any identity fields',()=>{
+  const file=published(['FREEBUSY:20261221T140000Z/20261221T150000Z,20261221T153000Z/PT30M',
+    'FREEBUSY;FBTYPE=BUSY-TENTATIVE:20261221T145000Z/PT40M',
+    'FREEBUSY;FBTYPE=BUSY-UNAVAILABLE:20261222T044500Z/PT1H',
+    'FREEBUSY;FBTYPE=FREE:20261224T100000Z/PT2H'].join('\n'))
+  assert.deepEqual(sample(file,dates,'America/New_York'),[[[540,660],[1425,1440]],[[0,45]],[],[],[]])
+  assert.deepEqual(sample(file,['2026-12-21']),[[[840,960]]])
+  assert.deepEqual(sample(file,['2026-12-24']),[[]])
+})
+test('partial, free-only, mixed, floating and ambiguous local free/busy times never silently clear conflicts',()=>{
+  const ok=published('FREEBUSY:20261221T140000Z/PT30M')
+  for(const file of [ok.replace('20261227','20261225'),ok.replace('20261220','20261222'),
+    ok.replace('FREEBUSY:','FREEBUSY;FBTYPE=FREE:'),ok.replace('140000Z','140000'),
+    ok.replace('PT30M','PT0S'),ok+'\n'+ok,ok+'\n'+event('DTSTART;VALUE=DATE:20261221'),
+    ok.replace('PT30M','PT30M\nRRULE:FREQ=DAILY'),ok.replace('140000Z','130000Z\nPRIVATE:')]){
+    assert.throws(()=>sample(file),e=>e instanceof BusyError&&!/private|example/i.test(e.message))
+  }
+  assert.throws(()=>sample(event('DTSTART:20261025T003000Z\nDURATION:PT5M'),['2026-10-25']),BusyError)
+})
 test('malformed and unsupported files hold a plan without exposing calendar names or parser errors',()=>{
   for(const bad of ['DTSTART:20261221T130000\nDTEND:20261221T123000','DTSTART;VALUE=DATE:20261233','DTSTART:20261221T130000','DTSTART;TZID=Not/Real:20261221T120000\nDURATION:PT30M','DTSTART:20261221T120000\nDURATION:PT30M\nRRULE:FREQ=HOURLY','DTSTART:20261221T120000\nDURATION:PT30M\nRRULE:FREQ=WEEKLY;BYMONTH=1','DTSTART:20261221T120000\nDURATION:PT30M\nRDATE:20261222T140000','DTSTART:20261221T123000\nDURATION:PT0M','DTSTART:never returned']){
     assert.throws(()=>sample(event(bad)),e=>e instanceof BusyError&&!/never returned|private|Not\/Real/.test(e.message),bad)
