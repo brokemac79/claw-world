@@ -23,7 +23,7 @@ export function ask(ticket) {
     ].join(' ')
     const args = ['agent','exec',task,'--isolated','--cwd',home,'--model',model,
       '--local-model-lean','--code-mode','direct','--config-override',
-      JSON.stringify({agents:{defaults:{thinkingDefault:'off',timeoutSeconds:540}},tools:{ allow:['read'], fs:{workspaceOnly:true} }}), '--json']
+      JSON.stringify({agents:{defaults:{thinkingDefault:'off',timeoutSeconds:540,models:{[model]:{params:{temperature:0}}}}},tools:{ allow:['read'], fs:{workspaceOnly:true} }}), '--json']
     // Never pass GitHub, gateway or model credentials from the parent environment.
     const env = { HOME: home, USERPROFILE: home, OPENCLAW_HOME: home,
       OLLAMA_API_KEY: 'ollama-local', OLLAMA_HOST: 'http://127.0.0.1:11434' }

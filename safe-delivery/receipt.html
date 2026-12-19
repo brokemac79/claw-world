@@ -32,7 +32,7 @@ h1{font-size:clamp(29px,3.35vw,48px)}
 h1::before{content:"";display:inline-block;width:.34em;height:.34em;border-radius:50%;margin:0 .4em .1em .08em;background:#ff4831;box-shadow:0 0 0 4px #ff49312a,0 0 22px 3px #ff291d99}
 p,footer{color:var(--mid)}
 .intro{padding:clamp(16px,2.4vh,32px) 0}
-.intro p{margin-top:6px;font-size:clamp(15px,1.3vw,19px)}
+.intro p{text-wrap:balance;margin-top:6px;font-size:clamp(15px,1.3vw,19px)}
 .intro p{min-height:1.45em}
 .small{font:800 12px DM;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
 .switch{gap:15px}
@@ -342,7 +342,7 @@ summary{font-weight:700;cursor:pointer;color:var(--mint);padding:14px 0}
     <p id="investigation"></p>
     <p id="agent"></p>
     <h3>What NVIDIA OpenShell blocked</h3>
-    <p>The host chose the inputs for OpenClaw and checked its answer. Only the delivery worker ran inside OpenShell. The worker deliberately tested the limits below.</p>
+    <p>OpenClaw received files for the selected HQ. The host checked the answer. OpenShell confined the delivery worker, which deliberately tested the limits below.</p>
     <table>
       <thead><tr><th>Worker test</th><th>No policy</th><th>With policy</th></tr></thead>
       <tbody id="checks"></tbody>
@@ -405,7 +405,7 @@ function draw(){
   stage.dataset.step=step
   get('fault').textContent=capital(task)+' failed'
   const finding=step>0 && r.investigation ? r.investigation.reason : names[key]+' HQ'
-  get('context').textContent='Merge #'+pr+' · '+finding+(step>=2?' · Report only, no retry':'')
+  get('context').textContent='PR #'+pr+' · '+finding+(step>=2?' · No retry':'')
   get('pr').textContent='#'+pr
   for(const id of Object.keys(names)){
     const selected=key===id, room=get(id+'-room')

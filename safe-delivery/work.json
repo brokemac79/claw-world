@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-18T23:50:24.391Z",
+  "at": "2026-12-19T04:22:37.048Z",
   "agent": {
     "model": "qwen3.5:9b",
     "provider": "ollama",
@@ -35,8 +35,8 @@
   "engine": "OpenShell v0.0.116",
   "policy": "9c09725679da8f982e27cc59590191d78d1c1b40c31c1ec90eafe3d1f3c7ab31",
   "evidence": [
-    "2026-12-18T23:50:24.091Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:3]",
-    "2026-12-18T23:50:24.091Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:11 skipped:0]",
-    "2026-12-18T23:50:24.094Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
+    "2026-12-19T04:22:36.917Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:3]",
+    "2026-12-19T04:22:36.917Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:11 skipped:0]",
+    "2026-12-19T04:22:36.920Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(40)"
   ]
 }

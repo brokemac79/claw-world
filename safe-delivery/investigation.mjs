@@ -15,9 +15,11 @@ export function activity(hq, ambiguous = false) {
 
 export function documents({requestedHQ:hq,task,runs,changes}) {
   const {id,status,reason} = runs.at(-1)
-  // Group the activity by run as the UI does. Keep open and merged PRs separate.
+  // The incident needs run history, but unrelated change records from older
+  // runs should stay outside the model workspace. Keep all current candidates.
   const byRun = Object.create(null)
   for (const {run,pr,state} of changes) {
+    if (run !== id) continue
     assert.ok(state==='merged' || state==='open')
     const row = byRun[run] ??= {merged:[],open:[]}
     row[state].push(pr)

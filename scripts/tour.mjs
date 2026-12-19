@@ -33,15 +33,17 @@ if (tour === standalone) throw Error('Missing tour entry point')
 await writeFile(prefix + 'Overnight.html', tour)
 let page = await read('docs/tour/start.html')
 let proof = await read('safe-delivery/receipt.html')
-// The previous cut shipped with a 42-second caption track.
-const subtitles = await read('safe-delivery/handover.srt')
-if (subtitles.includes('--> 00:00:42,000') && !subtitles.includes('00:01:'))
-  page = page.replace('65-second film', 'Watch the film')
+// The film and the illustrated case use the same frozen receipts.
+if (!(await read('safe-delivery/handover.srt')).includes('--> 00:01:05,000'))
+  throw Error('Unexpected duration for the Safe Delivery caption track')
 const receipts = {}
 for (const dest of ['work','home']) {
   const r = JSON.parse(await read('safe-delivery/' + dest + '.json'))
   if (r.plan.hq !== dest || r.sibling !== (dest === 'work' ? 'home' : 'work') ||
-      !r.agent || r.control !== 'writable' || r.other !== 'EACCES' || r.ticket !== 'EACCES')
+      r.agent?.calls < 3 || !Number.isInteger(r.agent?.calls) ||
+      !Array.isArray(r.agent.tools) || !r.agent.tools.length || r.agent.tools.some(t=>t!=='read') ||
+      r.controlRead !== 'readable' || r.otherRead !== 'EACCES' ||
+      r.control !== 'writable' || r.other !== 'EACCES' || r.ticket !== 'EACCES')
     throw Error('Missing recorded delivery checks')
   if (typeof r.text !== 'string' || Buffer.byteLength(r.text) !== r.bytes ||
       createHash('sha256').update(r.text).digest('hex') !== r.sha256)
@@ -57,7 +59,7 @@ const fork = await read('safe-delivery/ambiguous.json').catch(error => {
 })
 if (fork !== undefined) {
   const r = JSON.parse(fork)
-  if (r?.hq !== 'work' || r.action !== 'clarify' || r.delivered !== false ||
+  if ('policy' in r || 'evidence' in r || 'text' in r || r?.hq !== 'work' || r.action !== 'clarify' || r.delivered !== false ||
       !r.at || r.agent?.calls !== 3 || !Array.isArray(r.agent.tools) ||
       !r.agent.tools.length || !r.agent.tools.every(tool => tool === 'read'))
     throw Error('Unexpected Work clarification receipt')

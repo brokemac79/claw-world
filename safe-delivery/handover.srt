@@ -1,34 +1,50 @@
 1
-00:00:00,000 --> 00:00:06,000
-One login. Two separate inboxes.
-My two OpenClaws share a GitHub account. Only Work should get the morning report.
+00:00:00,000 --> 00:00:05,000
+[Instrumental music]
+Two HQs share one sample GitHub account. Can OpenClaw
+keep the report at Work?
 
 2
-00:00:06,000 --> 00:00:12,000
-Which change needs attention?
-OpenClaw reads four sample changes. For Work, it needs a merged PR with a failed follow-up.
+00:00:05,000 --> 00:00:11,000
+OpenClaw reads the incident, the run history and the
+changes for Work.
 
 3
-00:00:12,000 --> 00:00:18,000
-First, prove the risk.
-In a disposable container the worker can change the other inbox and the original ticket. We reset both test files before applying the policy.
+00:00:11,000 --> 00:00:18,000
+OpenClaw finds the last good run and the merged change
+linked to the failure.
 
 4
 00:00:18,000 --> 00:00:24,000
-Only Work can receive this file.
-OpenShell applies a filesystem policy to the delivery worker. It can read the source ticket but cannot change it.
+OpenClaw asks which change to report. The verifier
+allows no delivery.
 
 5
 00:00:24,000 --> 00:00:30,000
-One handover. Two denied writes.
-A separate verifier reads the file back and checks every byte. Both protected files remain untouched.
+We try it with disposable files. The same worker can
+read and change the other inbox.
 
 6
-00:00:30,000 --> 00:00:36,000
-Now let Home receive the report.
-A second OpenClaw run selects a different failure. The same delivery worker is now blocked from writing to Work.
+00:00:30,000 --> 00:00:37,000
+OpenShell lets the worker write to Work. The Home inbox
+is off limits.
 
 7
-00:00:36,000 --> 00:00:42,000
-The account stayed the same.
-The owner chose the inbox. OpenClaw chose the work. OpenShell enforced the boundary. Inspect both receipts in the offline tour.
+00:00:37,000 --> 00:00:44,000
+The worker cannot read or write Home’s test file or
+change the source marker.
+
+8
+00:00:44,000 --> 00:00:51,000
+We read the report back and check every byte. The
+backup still needs attention.
+
+9
+00:00:51,000 --> 00:00:59,000
+OpenClaw finds a different incident. The same test now
+protects the Work inbox.
+
+10
+00:00:59,000 --> 00:01:05,000
+Switch between Work and Home. Open the lock to see
+exactly what happened.

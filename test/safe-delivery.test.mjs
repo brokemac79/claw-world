@@ -19,6 +19,10 @@ test('one owner but only three selected-HQ documents visible per investigation',
     const docs=documents(t)
     assert.deepEqual(Object.keys(docs),['incident.json','runs.json','changes.json'])
     assert.doesNotMatch(JSON.stringify(docs),cross)
+    const scoped=docs['changes.json'].byRun
+    assert.deepEqual(Object.keys(scoped),[failed])
+    assert.equal(scoped[failed].merged[0],pr)
+    assert.equal(scoped[failed].open.length,1)
     const plan=answer(t)
     assert.equal(plan.pr,pr)
     assert.equal(plan.previous,previous)

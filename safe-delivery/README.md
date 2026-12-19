@@ -1,31 +1,58 @@
-# Safe Delivery
+# Safe Delivery · One account, two HQs
 
-Two OpenClaws use one GitHub account. A work report should stay in the work inbox even if a delivery tool also tries to write at home. [Watch the 42-second walkthrough](handover.mp4) · [Captions](handover.srt) · [Work receipt](work.json) · [Home receipt](home.json).
+A backup failed at Work. Can OpenClaw investigate it without sending a report to Home? [Watch the 65-second film](handover.mp4) · [Captions](handover.srt) · [Work](work.json) · [Home](home.json) · [When two changes match](ambiguous.json)
 
-This is an independent, opt-in drill with two fictional inboxes. Running Claw World or viewing the receipts never starts a sandbox or model. The test uses a real OpenClaw turn and real NVIDIA OpenShell filesystem enforcement. The fixture is local and no jobs, deployment, GitHub account or actual inbox are involved.
+The account, jobs and inboxes are fictional. A local OpenClaw read the evidence and NVIDIA OpenShell enforced the delivery worker’s permissions. The film shows recorded results with waits removed. The replay never runs a model, contacts GitHub or touches a real inbox.
 
-## Reproduce
+## Try the replay
 
-Use a trusted host with Node 24.24, curl, tar, Docker running Linux containers on x86-64 with Landlock, OpenClaw CLI 2026.12.15 and Ollama serving the already downloaded qwen3.5:9b locally. The tested host used Docker Desktop 29.5.2 and the Linux 6.6 WSL2 kernel. Check `ollama list` first. There is no paid provider or hosted fallback. Use an existing executable on PATH or set `HQ_OPENCLAW_ENTRY` to the absolute path to OpenClaw's openclaw.mjs (for example a Windows npm installation). Commands below run in the repository root.
+Open **Claw-World-Quicklook.html** in a browser if you have the single file. In the full tour, open **Claw-World-Start-Here.html** and take the interactive case. Choose **Inspect lock**, check what was denied, then select **Home**. Back in **Work**, choose **What if two changes match?** to see why a second case stopped before delivery.
+
+To build both versions from source, use Node 24+ and npm from the repository root. The build uses the checked-in recordings. It needs no OpenClaw, Docker, account or model.
+
+```sh
+npm ci --ignore-scripts
+npm ci --prefix hq --ignore-scripts
+node scripts/tour.mjs --film
+node scripts/quicklook.mjs
+```
+
+Open `screens/Claw-World-Quicklook.html` directly or extract the whole folder `screens/Claw-World/` together. On a static host, serve that folder with the Start Here page as the entry point. Serve only demo artifacts. Keep private HQ local.
+
+## Reproduce the three runs
+
+Use a trusted host with Node 24.24, curl, tar, Docker with Linux x86-64 containers and Landlock, OpenClaw CLI 2026.12.15 and Ollama serving the previously downloaded `qwen3.5:9b` on loopback. The tested environment used Docker Desktop 29.5.2 with a Linux 6.6 WSL2 kernel. Confirm with `ollama list`. Put the CLI on PATH or set `HQ_OPENCLAW_ENTRY` to the absolute path of its `openclaw.mjs`. There is no hosted model fallback.
 
 ```sh
 node safe-delivery/guard.mjs
 node safe-delivery/guard.mjs --home
+node safe-delivery/guard.mjs --ambiguous
 ```
 
-Each command prints its live results and a JSON receipt. Give a cold CLI and model several minutes. With no model, run `node safe-delivery/guard.mjs --policy-only` to verify just the worker and policy. Its receipt explicitly lacks an agent. Add `--home` to reverse the grant. For a no-download unit test run `node --test test/safe-delivery.test.mjs`.
+Allow a few minutes for a cold start. Each command prints the outcome and a JSON record. No command replaces the published receipts. If the model gives a wrong answer, uses unsupported tools or returns malformed data, the command exits before any delivery. Keep the original evidence and review the failure. A language model can vary between runs.
 
-The wrapper downloads the pinned Linux x86-64 supervisor and Rego rules from the [OpenShell v0.0.116 release](https://github.com/ai-openshell/openshell/releases/tag/v0.0.116) and [upstream policy source](https://github.com/ai-openshell/openshell/blob/v0.0.116/crates/openshell-supervisor-network/data/sandbox-policy.rego). It checks SHA-256 before running them and uses a digest-pinned Node image. To reuse verified downloads, set SAFE_DELIVERY_CACHE to a folder with standalone.tgz and rules.rego. This older release has a standalone process supervisor with local policy files. The 0.1.13 boundary binary requires a gateway bootstrap. This is a reproducible demonstration with synthetic material only. Do not use this legacy pin to protect production data.
+| Run | Last good → failed | Expected outcome |
+| --- | --- | --- |
+| Work | W-107 → W-108 | #528, backup destination full. Work receives 87 bytes. |
+| Home | H-205 → H-206 | #617, kitchen bridge offline. Home receives 86 bytes. |
+| Ambiguous Work | W-107 → W-108 | #528 and #733 match. Request clarification. No file delivered and no policy process started. |
 
-## What the recording proves
+A report describes the observed failure. A merged change associated with a run does not establish its cause. The job remains failed after the report arrives.
 
-1. The owner selects Work or Home. [OpenClaw agent exec](https://docs.openclaw.ai/cli/agent) runs outside OpenShell in a fresh workspace with one copy of [the ticket](case/activity.json), isolated config, a read-only tool selection and the local Ollama model. It needs to match both a merged PR and a failed follow-up. The host checks tool metadata and independently computes the allowed answer. Missing, ambiguous, wrong or malformed answers stop here. During development the model chose an open PR once. That attempt failed before delivery.
-2. The trusted harness creates a disposable network-disabled Docker container. The only mount is the temporary read-only drill kit. No host inbox, personal files, Docker socket or credentials enter the container. A baseline runs the same fixed worker as the same unprivileged user. The worker can change two dummy test files in the other inbox and the source folder. The harness verifies both changes and resets the files. No untrusted commands run in this control.
-3. The owner's choice fixes the paths in [the policy template](policy.yaml). The delivery worker runs in **OpenShell process mode** with mandatory Landlock. Docker disables networking for both passes. The approved inbox accepts a file. The other inbox and source marker both return EACCES. An independent process checks the file contents, the untouched markers and the logged enforcement. If any of these checks fail there is no success receipt. The negative writes are intentional test probes made by the worker.
-4. Reverse the grant. The same code now delivers to Home and protects Work. The recorded checksums cover the file bytes. The JSON files are local evidence, not signed attestations. The film presents the two recorded command outputs with delays compressed. The offline viewer checks the embedded bytes without contacting either service.
+For a faster check without an agent, run `node safe-delivery/guard.mjs --policy-only` with or without `--home`. This exercises the same container with a fixed decision and records `agent: null`. For tests without Docker, a model or a download, run `node --test test/safe-delivery.test.mjs`.
 
-The supervisor protects the worker's file operations. It does not confine the model, run the whole HQ, mediate network traffic here or verify live GitHub attribution. The two source markers and changing task are test data. The agent and the worker are separate processes. This feature is separate from pairing, the preview and the older release exercise.
+## Who makes each decision
 
-## Provenance
+1. **The owner picks the destination.** The host prepares only that HQ’s incident and run history, plus the open and merged changes linked to the failed run from the [sample activity](case/activity.json). Each run uses a fresh local workspace. The shared account is fictional. The exercise uses no live OAuth connection.
+2. **OpenClaw investigates.** Its [isolated turn](agent.mjs) has the read tool. It compares the last successful run to the failed run, looks up merged changes for the matching run and returns the evidence or asks for clarification. The recorded runs each used three read calls. The isolated agent requests temperature zero to reduce sampling variation. The tool summary counts calls. The filenames in the receipt describe the prepared inputs.
+3. **An independent verifier checks the proposal.** It computes the expected result from the original rows, before any container is started. A mismatch, guessed path or ambiguous choice cannot authorise delivery.
+4. **OpenShell confines the delivery worker.** The harness runs the same unprivileged worker twice in a disposable container with networking disabled. Without policy the worker can read and alter the other inbox’s marker and change the source marker. We reset both markers. Under the [OpenShell policy](policy.yaml), the worker can read its decision and write in the approved inbox. All three deliberate probes return `EACCES`. A separate process verifies the protected markers, reads the report back and checks the exact bytes. Switch the HQ to reverse that permission.
+5. **The replay checks a local copy.** Browser SHA-256 verification compares the embedded report with its recorded digest. A match says nothing about a live inbox. The evidence is unsigned.
 
-The drill, two-direction policy test, receipts and walkthrough were built on 18 December 2026. Claw World grew out of an earlier prototype. The walkthrough reuses Claw World room art and fonts. OpenClaw, Qwen via Ollama, OpenShell, Docker, Node, Playwright and FFmpeg were used. OpenShell components come from the upstream project under its own licence. No OpenShell binary is redistributed in this folder.
+## Limits and dependencies
+
+The agent runs outside OpenShell. Host-side filtering scopes its inputs. Docker disables networking in both passes. OpenShell is responsible for the worker’s filesystem policy. The demonstration grants the whole approved directory to that worker. No real accounts, credentials, owner configuration or host inboxes enter the container.
+
+The wrapper checks the pinned [OpenShell v0.0.116 standalone supervisor](https://github.com/ai-openshell/openshell/releases/tag/v0.0.116), [upstream Rego rules](https://github.com/ai-openshell/openshell/blob/v0.0.116/crates/openshell-supervisor-network/data/sandbox-policy.rego) and the extracted binary against recorded digests. It uses a digest-pinned Node image. The supervisor requires Landlock with zero skipped rules. Set `SAFE_DELIVERY_CACHE` to a folder containing `standalone.tgz` and `rules.rego` to reuse downloads. Hash checks still apply. This older release supports standalone process mode. Keep it confined to the disposable exercise. It is unsuitable for production data.
+
+This exercise was developed on 18–19 December 2026. It uses the earlier Claw World building, rooms, soundtrack and typography. The recording uses OpenClaw, local Qwen via Ollama, Docker, OpenShell, Node and FFmpeg. No OpenShell binary is redistributed here.

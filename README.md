@@ -2,9 +2,11 @@
 
 **What did my OpenClaw do overnight?** Each room in your private HQ shows a different part of your agent’s work. Follow a red window to the job that failed. Rewind to the last good run. See which tasks still need a decision.
 
-**Trying the demo?** Four red rooms all track the same failed release. Start with the building, then try the missing file case. London and Tokyo are labels for two fictional inboxes on one computer. Your location has nothing to do with the failure.
+**Try Safe Delivery.** One fictional GitHub account has two HQs. Work’s backup failed. Can OpenClaw investigate it and keep the report out of Home? [Watch the 65-second film](safe-delivery/handover.mp4) · [Captions](safe-delivery/handover.srt) · [Build the offline replay or reproduce the three runs](safe-delivery/README.md)
 
-**[Safe Delivery · Watch the two OpenShell runs](safe-delivery/handover.mp4)** · [Captions](safe-delivery/handover.srt) · [Reproduce the drill](safe-delivery/README.md). With a single fictional GitHub owner, a local OpenClaw reads a ticket for Work or Home. NVIDIA OpenShell constrains the delivery worker. The offline tour lets you compare both receipts.
+Open **Claw-World-Quicklook.html** if you have the single file. In the full offline tour, open **Claw-World-Start-Here.html**. Inspect the lock, switch to Home, then try the case where two changes match. The replay uses results from real OpenClaw and NVIDIA OpenShell runs on fictional data. OpenShell confines the delivery worker. No login or live agent is needed to view the evidence.
+
+**Explore the whole building.** The separate London example traces four warning lights to one failed release. London and Tokyo are labels for fictional folders on one computer. The sample is independent of your location.
 
 ### Give your OpenClaw one request
 
