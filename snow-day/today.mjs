@@ -33,8 +33,11 @@ function valid(a){
   const keys=Object.keys(a).sort().join(' ')
   if(a.op==='open')return keys==='op'
   if(a.op==='notice')return keys==='lines op walk'
-  if(a.op==='plan')return keys==='input op'||(keys==='input op source'&&typeof a.source==='string'&&/^[a-f0-9]{64}$/.test(a.source))
-  return a.op==='decide'&&keys==='approve id op'&&typeof a.approve==='boolean'&&typeof a.id==='string'&&/^[a-f0-9]{64}$/.test(a.id)
+  const handle=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
+  if(a.op==='adopt')return keys==='id op'&&handle(a.id)
+  if(a.op==='plan')return Object.hasOwn(a,'input')&&Object.keys(a).every(k=>
+    k==='input'||k==='op'||((k==='revision'||k==='source')&&handle(a[k])))
+  return a.op==='decide'&&keys==='approve id op'&&typeof a.approve==='boolean'&&handle(a.id)
 }
 export async function serveDay(options){
   const {html,policy}=await dayPage()

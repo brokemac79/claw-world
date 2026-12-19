@@ -122,6 +122,17 @@ details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 summary{padding:10px 0;color:#34516f;font-weight:700}
 details p+p{margin-top:7px}
 #error.info{background:#def2ef;color:#17554a;border-color:#157766}
+#revision{margin:12px 0 18px;padding:16px;background:#fff2d8;border:1px solid #f5c473;border-radius:16px;color:#572f0e}
+#revision h3{font-size:21px;margin:0 0 5px}
+#revision p{margin:0;font-size:15px;color:inherit}
+#revision .compare{margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#revision .compare div{min-width:0;padding:10px;border-radius:10px;background:#fff;color:#624929;font-size:14px}
+#revision .compare div+div{color:#0c5144;background:#d7f6e9}
+#revision .compare strong,#revision .compare b{display:block;line-height:1.22}
+#revision .compare strong{font-size:18px;margin:4px 0}
+#revision button{margin-top:10px}
+#revision #old{background:none;border:none;min-height:38px;text-decoration:underline;color:#57371b}
+@media(max-width:370px){#revision .compare{grid-template-columns:auto}#revision{padding:12px}}
 .alert{padding:13px 16px;border-left:4px solid #b52d25;background:#ffede9;color:#83171c;margin:14px 0;border-radius:6px;font-weight:650}
 #progress{margin:22px 0 12px;font-size:18px;font-weight:700;color:var(--blue)}
 #progress:not(:empty):before{content:"";display:inline-block;border-radius:100%;width:11px;height:11px;margin-right:10px;background:currentColor;box-shadow:0 0 0 4px #d2e6fb}
@@ -359,7 +370,18 @@ details p+p{margin-top:7px}
   <div id="draftNote" hidden><b>Offline draft · Git snapshot</b>No agents or OpenShell ran. Rebuild after changing the commit.</div>
   <section id="edit" hidden>
     <h2 tabindex="-1">Plan around pickup</h2>
-    <p class="sub">Git changes: <strong id="changes"></strong></p>
+    <p class="sub">Git changes: <strong id="changes"></strong><span id="updated" role="status"></span></p>
+    <section hidden id="revision" aria-labelledby="changedTitle">
+      <h3 id="changedTitle" tabindex="-1">The commit changed</h3>
+      <p>No files released. Your times and calendar are still here.</p>
+      <div class="compare">
+        <div><b>Previous</b><strong id="beforeCost"></strong><span id="beforeScope"></span></div>
+        <div><b>Latest</b><strong id="afterCost"></strong><span id="afterScope"></span></div>
+      </div>
+      <p id="range"></p>
+      <button type="button" class="primary" id="adopt">Use latest commit</button>
+      <button type="button" id="old">Keep previous selection</button>
+    </section>
     <form autocomplete="off" novalidate>
       <fieldset>
         <label class="wide"><span class="split">Date <small>Local time · 24-hour</small></span>
@@ -495,8 +517,8 @@ details p+p{margin-top:7px}
   }
 
   function controls() {
-    fields.disabled = state !== 'edit'
-    $('find').disabled = state !== 'edit' || !!(calendar && !calendar.ranges) || !$('schoolBody').hidden
+    fields.disabled = state !== 'edit' || !$('revision').hidden
+    $('find').disabled = fields.disabled || !!(calendar && !calendar.ranges) || !$('schoolBody').hidden
     $('approve').disabled = state !== 'review' || expired || uncertain
     $('decline').disabled = state !== 'review'
   }
@@ -990,14 +1012,14 @@ details p+p{margin-top:7px}
 
   form.addEventListener('submit', async event => {
     event.preventDefault()
-    if (state !== 'edit' || !$('schoolBody').hidden) return
+    if (state !== 'edit' || !$('schoolBody').hidden || !$('revision').hidden) return
     const request = inputs()
     if (!request) return
     const phase = begin('planning', 'Finding a slot…', away())
     $('schoolOpen').textContent = 'Ask Home to read a school update'
     try {
       const data = await desk.plan(request, phase)
-      if (data.status === 'blocked') return edit('No plan · ' + data.reason)
+      if (data.status === 'blocked') return stopped(data, 'No plan')
       if (data.status !== 'review') throw Error('No verified plan was returned.')
       expires = Date.now() + 300000
       started = performance.now()
@@ -1012,6 +1034,45 @@ details p+p{margin-top:7px}
     preview()
     screen('edit', false)
     notice(text)
+  }
+
+  function stopped(data, prefix) {
+    if (!data.change || draft) return edit(prefix + ' · ' + data.reason)
+    show('updated','')
+    const {before, after, range} = data.change
+    for (const [key, budget] of Object.entries({before, after})) {
+      show(key + 'Cost', budget.minutes + ' min · ' + budget.check)
+      show(key + 'Scope', budget.summary)
+    }
+    const scope = range === 'base' ? 'Changes from your chosen base.' : 'Only the latest commit counts. Earlier commits are excluded.'
+    show('range', scope + ' Find a fresh slot and review it before approving.')
+    $('revision').hidden = false
+    edit('')
+    $('changedTitle').focus()
+    $('revision').scrollIntoView({block:'center'})
+  }
+  $('old').onclick = () => {
+    $('revision').hidden = true
+    edit('Previous selection kept. The checkout must match before you can continue.')
+  }
+  $('adopt').onclick = async () => {
+    if (state !== 'edit' || $('revision').hidden) return
+    $('adopt').disabled = $('old').disabled = true
+    show('adopt','Checking latest commit…')
+    try {
+      const data = await desk.adopt()
+      $('revision').hidden = true
+      if (data.status !== 'updated') return stopped(data,'Selection unchanged')
+      show('changes',data.summary)
+      screen('edit')
+      show('updated', ' · Latest commit selected. Check your times and find a new slot.')
+    } catch(e) {
+      $('revision').hidden = true
+      edit(message(e))
+    } finally {
+      $('adopt').disabled = $('old').disabled = false
+      show('adopt','Use latest commit')
+    }
   }
 
   function tick() {
@@ -1126,7 +1187,7 @@ details p+p{margin-top:7px}
     try {
       data = await desk.decide(yes, phase)
       if (data.status === 'declined') return edit('Plan declined. Adjust your times and find a new slot.')
-      if (data.status === 'blocked') return edit('Decision blocked · ' + data.reason)
+      if (data.status === 'blocked') return stopped(data, 'Decision blocked')
       if (!yes || data.status !== 'approved') throw Error('Unexpected decision.')
     } catch (e) {
       uncertain = true

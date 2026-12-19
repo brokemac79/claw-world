@@ -9,7 +9,7 @@ import {updateDesk,proposedTime} from './notice.mjs'
 
 export const key=()=>randomBytes(32).toString('hex')
 const blocked=reason=>({status:'blocked',reason})
-const changed='The selected Git revision changed or is no longer readable. Restart with the revision you want to review.'
+const changed='The selected Git revision is unavailable. Check the checkout and try again.'
 const expired='The five-minute review has expired. Make a fresh plan.'
 class Stop extends Error {}
 // Only the verified access probes belong on the page. Model answers,
@@ -23,13 +23,31 @@ function proof(rooms){
 }
 const live=fn=>withKit(dir=>fn((...args)=>room(dir,...args)))
 export function session({dir,base,initial,settings,read=()=>revision(dir,base),run=live,now=Date.now}){
-  const {counts,head}=initial
-  const {summary,minutes,items,check}=estimate(counts)
-  const defaults={...preferences(settings),summary}
-  let pending,suggestion,busy=false,closed=false
-  const fresh=()=>{
-    try{if(isDeepStrictEqual(read(),initial))return}catch{}
-    throw new Stop(changed)
+  const defaults={...preferences(settings),summary:estimate(initial.counts).summary}
+  let pending,suggestion,offer,selection,busy=false,closed=false
+  const outline=({counts})=>{
+    const {summary,check,minutes}=estimate(counts)
+    return {summary,check,minutes}
+  }
+  const readable=()=>{
+    try{
+      const next=read()
+      outline(next)
+      return next
+    }catch{throw new Stop(changed)}
+  }
+  const offerChange=(snapshot,next)=>{
+    // The browser receives only categories and a one-use choice. Never
+    // accept a path, commit, estimate or ref name from a browser.
+    const error=new Stop('Git revision changed. No files released.')
+    const id=key()
+    offer={id,next,at:now(),before:snapshot}
+    error.change={id,before:outline(snapshot),after:outline(next),range:base?'base':'last'}
+    throw error
+  }
+  const fresh=snapshot=>{
+    const next=readable()
+    if(!isDeepStrictEqual(next,snapshot))offerChange(snapshot,next)
   }
   const discard=()=>{
     clearTimeout(pending?.timer)
@@ -50,10 +68,27 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       phase(message)
     }
     try{
+      if(a.op==='adopt'){
+        const current=offer
+        if(!current||a.id!==current.id)return blocked('Check for changes again. Another review has replaced this choice.')
+        offer=undefined
+        if(now()<current.at||now()-current.at>=300000)return blocked('Git preview expired. Check for changes again.')
+        report('Checking the selected Git revision…')
+        // If HEAD has moved again, compare the new value with what the
+        // user started from, even if it has returned to the original commit.
+        const next=readable()
+        if(!isDeepStrictEqual(next,current.next)){
+          if(isDeepStrictEqual(next,current.before))return blocked('Git returned to the original revision. Find a new slot.')
+          return offerChange(current.before,next)
+        }
+        selection={id:key(),snapshot:next}
+        return {status:'updated',revision:selection.id,...outline(next)}
+      }
       if(a.op==='notice'){
         // A different source invalidates any older review. Retain only the
         // verified time and role evidence, never the timing lines.
         discard()
+        offer=undefined
         forgetSuggestion()
         const {lines,walk}=a
         let input
@@ -73,11 +108,16 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         // One proposal at a time, including across multiple tabs. A new
         // plan invalidates the previous approval handle before any work.
         discard()
+        offer=undefined
+        const snapshot=a.revision===undefined?initial:a.revision===selection?.id?selection.snapshot:null
+        if(!snapshot)return blocked('Another tab changed the Git selection. Reopen the private link.')
+        const {counts,head}=snapshot
+        const {summary,minutes,items,check}=estimate(counts)
         let fit
         try{fit=request(a.input,counts)}catch(e){return blocked(e.message)}
         if(fit.reason)return blocked(fit.reason)
         report('Checking the selected Git revision…')
-        fresh()
+        fresh(snapshot)
         const plan={version:2,head,base:base??null,counts,...fit,rooms:[],attempts:[]}
         const expected=inspectPlan(plan)
         const selected=suggestion
@@ -107,18 +147,18 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
           }
         })
         report('Checking the two proposals against your available time…')
-        fresh()
+        fresh(snapshot)
         plan.reviewed=iso()
         const id=key()
-        pending={id,plan,timer:setTimeout(discard,300000).unref()}
+        pending={id,plan,snapshot,timer:setTimeout(discard,300000).unref()}
         return {status:'review',id,proof:proof(plan.rooms),home:plan.home,work:plan.work,check,minutes,summary,items,moved:plan.work.end!==plan.settings.deadline}
       }
       if(a.op!=='decide'||typeof a.approve!=='boolean'||!pending||a.id!==pending.id)return blocked(expired)
-      const {plan}=pending
+      const {plan,snapshot}=pending
       discard()
       if(!a.approve)return {status:'declined'}
       report('Confirming the Git revision and approval…')
-      fresh()
+      fresh(snapshot)
       plan.approved=iso()
       const elapsed=Date.parse(plan.approved)-Date.parse(plan.reviewed)
       if(elapsed<0||elapsed>=300000)return blocked(expired)
@@ -134,7 +174,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       })
       report('Verifying the calendars and permission checks…')
       verifyPrivateDay(plan)
-      fresh()
+      fresh(snapshot)
       const file=(label,download,body)=>({label,download,body})
       return {status:'approved',proof:proof(plan.rooms),files:[
         file('Home calendar','home.ics',plan.rooms[2].event),
@@ -143,7 +183,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         file('Private receipt','private-day.json',JSON.stringify(plan,null,2)+'\n')
       ]}
     }catch(e){
-      if(e instanceof Stop)return blocked(e.message)
+      if(e instanceof Stop)return e.change?{...blocked(e.message),change:e.change}:blocked(e.message)
       // Never let CLI stderr, model content, paths or unexpected input values escape.
       return blocked('Could not verify the local run. Check Docker, OpenShell and Ollama with qwen3.5:9b, then try again. No files released.')
     }finally{busy=false}

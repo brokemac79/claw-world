@@ -8,6 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 notice = '--notice' in sys.argv
+change = '--change' in sys.argv
 
 out = Path('screens/snow')
 out.mkdir(parents=True, exist_ok=True)
@@ -105,6 +106,34 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             p.set_viewport_size({'width':320,'height':640})
             p.screenshot(path=out/'today-phone.png',full_page=True)
             assert not p.evaluate('document.documentElement.scrollWidth>innerWidth')
+            if change:
+                # Simulate a new docs-only commit after Work has proposed a
+                # migration. Only the test fixture writes to this checkout.
+                (repo/'manual.md').write_text('HIDDEN-CHANGE', encoding='utf-8')
+                git('add','manual.md')
+                git('commit','-qm','HIDDEN-SECOND-TITLE')
+                head=git('rev-parse','HEAD')
+                q('#approve').click()
+                expect(q('#revision')).to_be_visible(timeout=30000)
+                expect(q('#beforeCost')).to_contain_text('30 min · migration')
+                expect(q('#afterCost')).to_contain_text('10 min · copy')
+                expect(q('#links a')).to_have_count(0)
+                expect(q('#find')).to_be_disabled()
+                p.screenshot(path=out/'today-update.png',full_page=True)
+                assert not p.evaluate('document.documentElement.scrollWidth>innerWidth')
+                q('#adopt').press('Enter')
+                expect(q('#revision')).to_be_hidden(timeout=30000)
+                expect(q('#changes')).to_have_text('1 × documentation')
+                expect(q('#meetings')).to_have_value('10:10-10:45')
+                expect(q('#busyNote')).to_contain_text('13:43')
+                expect(q('#links a')).to_have_count(0)
+                print('PASS approval stopped at changed HEAD, latest chosen, import retained',flush=True)
+                q('#find').click()
+                expect(q('#review')).to_be_visible(timeout=1550000)
+                expect(q('#timeline')).to_contain_text('15:02')
+                expect(q('#timeline')).to_contain_text('15:12')
+                expect(q('#links a')).to_have_count(0)
+                p.screenshot(path=out/'today-updated.png',full_page=True)
             q('#approve').click()
             expect(q('#links a')).to_have_count(4,timeout=220000)
             p.set_viewport_size({'width':1280,'height':800})
@@ -122,6 +151,11 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             subprocess.run(check, check=True)
             receipt = (downloads/'private-day.json').read_text()
             assert json.loads(receipt)['head'] == head
+            if change:
+                assert json.loads(receipt)['work']=={'start':'15:02','end':'15:12'}
+                assert [json.loads(body)['op'] for body in sent][-5:]==['plan','decide','adopt','plan','decide']
+                assert 'migration' not in (downloads/'release-review.md').read_text(encoding='utf-8')
+                assert json.loads(receipt)['counts']['storage']==0
             for marker in ['HIDDEN-', 'private-example', 'NO-FILE-CONTENT', 'SECRET-DEMO', 'private title']:
                 assert marker not in receipt and all(marker not in body for body in sent)
             # The UTC supervisor timestamps can contain the same digits as
@@ -132,7 +166,7 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             for key in ('approved','reviewed'):
                 nonclock.pop(key)
             assert '10:10' not in json.dumps(nonclock) and '10:45' not in json.dumps(nonclock)
-            if notice:
+            if notice and not change:
                 records = [json.loads(body) for body in sent]
                 assert [r['op'] for r in records] == ['open','notice','plan','decide']
                 assert set(records[1]) == {'op','lines','walk'}
@@ -143,7 +177,7 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             assert subprocess.run(check, capture_output=True).returncode==1
             assert not errors,errors
             browser.close()
-            print('PASS real 4-role run, 320px approval, all files, altered checklist rejected, Git unchanged')
+            print('PASS real 4-role run, 320px approval, all files, altered checklist rejected, no unexpected Git writes')
     finally:
         proc.terminate()
         proc.wait(timeout=20)

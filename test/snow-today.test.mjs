@@ -97,6 +97,63 @@ test('stop on revision changes before reading, review, approval and output',asyn
     assert.equal(calls.length,n)
   }
 })
+test('a newer commit requires an explicit selection, new review and one fresh decision',async()=>{
+  let current=initial
+  const {desk,calls,approve}=fixture(undefined,()=>current)
+  const {id}=await desk.action(plan)
+  current={head:'a'.repeat(40),counts:{...counts,storage:0}}
+  const stopped=await approve(id)
+  assert.equal(stopped.status,'blocked')
+  assert.deepEqual([stopped.change.before.minutes,stopped.change.after.minutes],[30,10])
+  assert.equal(stopped.change.range,'last')
+  assert.ok(!JSON.stringify(stopped).includes(current.head))
+  assert.equal(calls.length,2)
+  assert.equal((await approve(id)).status,'blocked')
+  const adopt={op:'adopt',id:stopped.change.id}
+  current={...initial,head:'b'.repeat(40)}
+  const second=await desk.action(adopt)
+  assert.equal(second.status,'blocked')
+  assert.equal(second.change.after.minutes,30)
+  assert.notEqual(second.change.id,adopt.id)
+  assert.equal((await desk.action(adopt)).status,'blocked')
+  const answer=await desk.action({op:'adopt',id:second.change.id})
+  assert.equal(answer.status,'updated')
+  assert.notEqual(answer.revision,current.head)
+  assert.equal((await desk.action({op:'adopt',id:second.change.id})).status,'blocked')
+  // A stale tab still targets the initial checkout. An identical category
+  // summary is never enough to replace the commit it saw.
+  assert.equal((await desk.action(plan)).status,'blocked')
+  assert.equal((await desk.action({...plan,revision:'1'.repeat(64)})).status,'blocked')
+  assert.equal(calls.length,2)
+  const fresh=await desk.action({...plan,revision:answer.revision})
+  assert.equal(fresh.status,'review')
+  assert.notEqual(fresh.id,id)
+  assert.equal(calls.length,4)
+  assert.equal((await approve(id)).status,'blocked')
+  const outcome=await desk.action(decide(fresh.id,false))
+  assert.deepEqual(outcome,{status:'declined'})
+  assert.equal(calls.length,4)
+  desk.close()
+})
+test('missing, stale or superseded Git comparisons never open a writer',async()=>{
+  let current={...initial,head:'b'.repeat(40)}
+  const {desk,advance,calls}=fixture(undefined,()=>current)
+  const offer=async()=>({op:'adopt',id:(await desk.action(plan)).change.id})
+  const first=await offer()
+  advance(300000)
+  assert.equal((await desk.action(first)).status,'blocked')
+  const second=await offer()
+  const third=await offer()
+  assert.equal((await desk.action(second)).status,'blocked')
+  current=initial
+  assert.match((await desk.action(third)).reason,/original revision/)
+  current={...initial,head:'c'.repeat(40)}
+  const fourth=await offer()
+  current=null
+  assert.equal((await desk.action(fourth)).status,'blocked')
+  assert.equal(calls.length,0)
+  desk.close()
+})
 test('retry only a rejected proposal, never retry a failed permission check',async()=>{
   for(const [modify,n,status] of [
     [(row,calls)=>{if(calls.length===1)row.agent.answer.walk++},3,'review'],

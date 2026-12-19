@@ -21,7 +21,9 @@ test('the owner page is a static shell, and only a same-origin keyed request can
   for(const h of [{'x-day-key':'invalid'},{origin:'null'},{origin:'http://localhost'},{'content-type':'text/plain'}]){
     assert.equal((await post(open,h)).status,403)
   }
-  for(const row of [null,[],{...open,path:'.'},{op:'approve'},{op:'decide',id:'bad',approve:true}]){
+  for(const row of [null,[],{...open,path:'.'},{op:'approve'},{op:'decide',id:'bad',approve:true},
+    {op:'adopt',id:'bad'},{op:'adopt',id:'1'.repeat(64),dir:'elsewhere'},
+    {op:'plan',input:{},revision:'HEAD'},{op:'plan',input:{},revision:'1'.repeat(64),head}]){
     assert.equal((await post(row)).status,400)
   }
   assert.equal((await post({op:'plan',input:'x'.repeat(33000)})).status,413)

@@ -4,16 +4,24 @@ import {extractNotice} from './notice.mjs'
 // memory, remove it from history and never put it in a request URL.
 const token=location.hash.slice(1)
 history.replaceState(null,'','/')
-let proposal,noticeId,noticeVersion=0
+let proposal,noticeId,noticeVersion=0,offer,revision
 const links=[]
 function clear(){
   proposal=undefined
+  offer=undefined
   noticeVersion++
   noticeId=undefined
   for(const url of links)URL.revokeObjectURL(url)
   links.length=0
 }
 addEventListener('pagehide',clear)
+function preview(result){
+  if(result.status==='blocked'&&result.change){
+    offer=result.change.id
+    delete result.change.id
+  }
+  return result
+}
 async function call(message,onPhase){
   const error=new Error('Reopen the original private link on this computer. If it expired, ask OpenClaw to start again.')
   try{
@@ -40,6 +48,14 @@ window.dayDesk=Object.freeze({
   open:()=>call({op:'open'}),
   importBusy,
   extractNotice,
+  async adopt(){
+    if(!offer)throw Error('Check the latest changes again.')
+    const id=offer
+    clear()
+    const {revision:next,...result}=await call({op:'adopt',id})
+    if(result.status==='updated')revision=next
+    return preview(result)
+  },
   forgetNotice(){noticeId=undefined;noticeVersion++},
   async askHome(lines,walk){
     clear()
@@ -51,9 +67,9 @@ window.dayDesk=Object.freeze({
   async plan(input,onPhase){
     const source=noticeId
     clear()
-    const {id,...result}=await call({op:'plan',input,source},onPhase)
+    const {id,...result}=await call({op:'plan',input,source,revision},onPhase)
     if(result.status==='review')proposal=id
-    return result
+    return preview(result)
   },
   async decide(approve,onPhase){
     if(!proposal||typeof approve!=='boolean')throw Error('Review a new plan first.')
@@ -66,6 +82,6 @@ window.dayDesk=Object.freeze({
       links.push(href)
       return {label,download,href}
     })
-    return result
+    return preview(result)
   }
 })
