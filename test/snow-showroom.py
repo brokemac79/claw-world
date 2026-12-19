@@ -150,6 +150,12 @@ def decisions(browser):
     p.locator('#revise').click()
     p.locator('#approve').click()
     enter('explore-hq', 'approved', 'explore-hq')
+    p.locator('#restart').click()
+    p.locator('#explore-hq').click()
+    p.locator('#guide-review').press('Enter')
+    expect(p.locator('#headline-snow')).to_be_focused()
+    expect(p.locator('#approve')).to_be_visible()
+    expect(p.locator('#save-plan')).to_be_hidden()
     p.close()
     print('PASS packaged host, 4 outcomes, Escape, focus return, no lingering frames', flush=True)
 

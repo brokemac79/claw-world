@@ -28,7 +28,32 @@ The Snow Day launcher installs the locked build packages and the HQ libraries. I
 
 Ask your agent to build **Snow Day light** or run `node scripts/snow-launch.mjs --light` from the repository. The standalone **screens/Claw-World-Play.html** keeps the rooms, planner, interactive story and recorded evidence and leaves out both films. For the full offline tour keep its directory together. The story there plays the two neighbouring MP4s on demand.
 
-In a standalone file, choose **Set up my HQ** to copy one request for a personal HQ, the local OpenShell lab or a Git review. The full tour has a **Start Here** link back to setup.
+In a standalone file, choose **Set up my HQ** to copy one request for a personal HQ, your day, the local OpenShell lab or a Git review. The full tour has a **Start Here** link back to setup.
+
+### Plan my day
+
+Ask your OpenClaw in a private local chat from the project you want to review.
+
+> Use Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for --today. Fit a review of this checkout’s latest commit around school pickup tomorrow at 14:30, 20 minutes each way. Finish by 15:00. Open the planner here. I’ll approve the files.
+
+The agent can fill in the times and start the page. Check every input before running the agents. Use a trusted single-user computer with Node 24+, npm, Git, Docker running Linux containers and local Ollama with **qwen3.5:9b** already available. Choose a trusted local checkout with history. Run from a separate copy of Claw World.
+
+```sh
+node scripts/snow-launch.mjs --today "/path/to/project" --check
+node scripts/snow-launch.mjs --today "/path/to/project"
+```
+
+Open the complete link on this computer. Use the original link again after a reload. It expires in an hour. Ctrl+C closes the server. The check tests the Git input, Node version, Docker and model availability. Launch installs missing build packages, builds the agent image and serves the page. A plan also needs the pinned OpenShell assets, Linux Landlock support and a working local model. Budget a few minutes for a cold run.
+
+* The page starts with today's local date, pickup at 14:30, a 20-minute walk each way and work between 09:00 and 15:00. To prefill it pass any of `--date YYYY-MM-DD`, `--pickup HH:MM`, `--walk 17`, `--earliest HH:MM` or `--deadline HH:MM`. Time arguments can appear in shell history and process listings. Use the page for private times.
+* The selected Git revision is HEAD against its first parent or a full local `--base` commit. Root commits use the whole tree. Working files are ignored. Only counts in six categories of paths can reach Work. Rename pairs can count twice. Confirm the estimated review budget. The planner does not assess code correctness.
+* Optional calendar parsing happens in a browser worker. Only numeric ranges on the selected day go to the local scheduler. Check the computer's timezone. Resolve a pickup conflict before trying again. Meeting ranges stay out of containers, model calls and receipts.
+* Home gets three files containing the pickup, walk and instructions. Only the start and end of the protected interval reach Work from Home. Work also gets counts and the review handbook. Each OpenClaw has an individual file policy. A local check rejects inconsistent proposals, with one retry for an incorrect answer. The scheduler uses the latest continuous slot that fits.
+* After review you have five minutes to approve. Declining, expiry or a new plan invalidates that decision. The host checks the revision before and after writing. Each writer gets its own event. Files are offered together only after successful verification. Nothing is imported, sent, tested or deployed for you.
+
+**Check the result.** Keep the private receipt to yourself. It includes the date, pickup, walk, working hours, Git commit IDs, category counts, both events and policy evidence. Work's calendar and checklist omit pickup information. Put only `home.ics`, `work.ics`, `release-review.md` and `private-day.json` in an empty folder and run `node scripts/verify-snow.mjs "/path/to/folder"`. This checks consistency, including exact bytes. It cannot establish who clicked, recheck excluded meetings or authenticate a Git checkout.
+
+[See a real run on a disposable Git fixture](runs/example-day.json). The test approved this synthetic case programmatically. A 14:35 pickup and 17-minute walks protected 14:18–14:52. The check needed 30 minutes, with just 20 minutes left after returning. A meeting at 13:43–14:00 moved the last available review to **13:13–13:43**. The meeting range was discarded.
 
 ### Plan one release
 

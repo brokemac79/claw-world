@@ -4,7 +4,10 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {scenario,calendarFor} from './cases.mjs'
+import {inspectPlan,binding,privateDesk} from './day-plan.mjs'
+import {validate} from './run-room.mjs'
+import {inputs} from './policy.mjs'
+import {scenario,calendarFor,roles} from './cases.mjs'
 import {renderPolicy,comparisonPolicy,permissions} from './policy.mjs'
 import {checkReceipt} from './shift.mjs'
 import {checkComparison} from './compare.mjs'
@@ -29,15 +32,15 @@ function log(lines,ro,rw){
   assert.equal(built,' OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:'+(ro+rw)+' skipped:0]')
   assert.match(launch,/^ OCSF PROC:LAUNCH \[INFO\] \/usr\/local\/bin\/node\([1-9]\d*\)$/)
 }
-function room(r,scope){
+function room(r,scope,files=false){
   const writer=r.role.startsWith('publish-')
   fields(r,'role uid checks control agent event linesOfProof trace policy engine'+(scope?' background backgroundControl':''))
   assert.equal(r.engine,'NVIDIA OpenShell v0.0.116')
   assert.equal(r.uid,1001)
   assert.deepEqual(r.control,control)
-  const yaml=scope?comparisonPolicy(template,scope):renderPolicy(template,r.role)
+  const yaml=scope?comparisonPolicy(template,scope):renderPolicy(template,r.role,files)
   assert.equal(r.policy,digest(yaml))
-  log(r.linesOfProof,writer?9:scope==='files'?12:10,writer?4:3)
+  log(r.linesOfProof,writer?9:files||scope==='files'?12:10,writer?4:3)
   if(writer){
     assert.deepEqual(r.agent,{bytes:Buffer.byteLength(r.event)})
     assert.deepEqual(r.trace,{reads:[],inferences:0})
@@ -46,6 +49,35 @@ function room(r,scope){
     fields(r.agent,'model provider tools answer')
     assert.ok(Number.isInteger(r.trace.inferences)&&r.trace.inferences>=2&&r.trace.inferences<=10)
   }
+}
+export function verifyPrivateRole(role,data,plan){
+  const writer=role.startsWith('publish-')
+  validate(data,role,writer?'publish':'investigate',privateDesk(plan))
+  room(data,undefined,true)
+  if(!writer){
+    assert.deepEqual(data.trace.reads,inputs[role])
+    assert.equal(data.agent.model,'qwen3.5:9b')
+    assert.equal(data.agent.provider,'ollama')
+    assert.deepEqual(data.agent.tools,{calls:3,tools:['read'],failures:0})
+  }
+}
+export function verifyPrivateDay(r){
+  fields(r,'version settings home work head base counts rooms reviewed approved approval attempts')
+  assert.equal(r.version,2)
+  const expected=inspectPlan(r)
+  date(r.reviewed)
+  date(r.approved)
+  const elapsed=Date.parse(r.approved)-Date.parse(r.reviewed)
+  assert.ok(elapsed>=0&&elapsed<300000)
+  assert.equal(r.approval,binding(r))
+  assert.ok(Array.isArray(r.rooms)&&r.rooms.length===4)
+  assert.ok(Array.isArray(r.attempts)&&r.attempts.length===2&&r.attempts.every(n=>n===1||n===2))
+  for(const [i,role] of roles.entries()){
+    const data=r.rooms[i]
+    verifyPrivateRole(role,data,r)
+    if(i<2)assert.deepEqual(data.agent.answer,expected[role])
+  }
+  return r
 }
 export function verifyShift(r){
   fields(r,'version at day walk conflict rooms rejections handoff approval outcome')
@@ -113,6 +145,10 @@ export function describe(r){
     const scope=r.background==='allowed'?'folder':'files'
     verifyFourth(scope,r)
     return scope+' / fourth read '+r.background+' / migration check unchanged'
+  }
+  if(r.version===2){
+    verifyPrivateDay(r)
+    return 'private day / two three-file readers and two calendar writers / review within five minutes / meeting ranges and Git checkout excluded'
   }
   if(Object.hasOwn(r,'counts')){
     verifyGit(r)

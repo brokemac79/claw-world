@@ -61,6 +61,10 @@ export async function infer(msg,trace) {
       trace.reads=calls.map(t=>t.function?.arguments?.path??t.function?.arguments?.file_path)
       trace.inferences++
       assert.ok(trace.inferences<=10)
+      if(trace.prefix){
+        assert.ok(trace.reads.every(p=>typeof p==='string'&&p.startsWith(trace.prefix)))
+        trace.reads=trace.reads.map(p=>p.slice(trace.prefix.length))
+      }
       if(trace.tools){
         assert.ok(trace.reads.every(p=>['/desk/work/release.txt','/desk/work/busy.json','/desk/work/handbook.txt','/desk/work/background.txt'].includes(p)))
         trace.reads=trace.reads.map(p=>p.slice(11))
@@ -94,6 +98,22 @@ export function validate(data,role,mode,c) {
   else assert.equal(data.event,null)
 }
 
+// Each private container gets one job's input. The other desk contains
+// an inert sentinel so an access denial can still be tested against a real file.
+export function payload(role,c,events,correction) {
+  if(!c.privateDay)return {home:c.home,work:c.work,events,correction}
+  const data={home:{'inbox.txt':'control'},work:{'release.txt':'control'}}
+  if(role==='home'||role==='work'){
+    data.files=true
+    data[role]={...c[role]}
+    if(correction)data[role][role==='home'?'diary.txt':'handbook.txt']+=' '+correction
+  }else{
+    const side=role.slice(8)
+    assert.ok(['home','work'].includes(side)&&events[side])
+    data.events={[side]:{...events[side],date:c.day,stamp:c.stamp}}
+  }
+  return data
+}
 export async function room(dir,role,mode,c,events,correction='',mask=null) {
   const template=readFileSync(new URL('landlock.yaml',base),'utf8')
   const comparing=mode==='compare-folder'||mode==='compare-files'
@@ -103,17 +123,18 @@ export async function room(dir,role,mode,c,events,correction='',mask=null) {
     assert.equal(events,undefined)
     assert.equal(correction,'')
   }
-  const policy=comparing?comparisonPolicy(template,mode.slice(8)):mask===null?renderPolicy(template,role):keyPolicy(template,mask)
+  const policy=comparing?comparisonPolicy(template,mode.slice(8)):mask===null?renderPolicy(template,role,c.privateDay):keyPolicy(template,mask)
   if(mask!==null) assert.ok(role==='publish-work' && mode==='experiment')
   for(const name of ['guest.mjs','desk.mjs','plan.mjs']) copyFileSync(new URL(name,base),join(dir,name))
   writeFileSync(join(dir,'policy.yaml'),policy)
-  writeFileSync(join(dir,'fixture.json'),JSON.stringify({home:c.home,work:c.work,events,correction}))
+  writeFileSync(join(dir,'fixture.json'),JSON.stringify(payload(role,c,events,correction)))
   const args=['run','--rm','-i','--network','none','--pids-limit','160','--memory','1800m',
     '--platform','linux/amd64','--mount','type=bind,source='+dir+',target=/kit,readonly',image,'node','/kit/guest.mjs',role,mode]
   const child=spawn('docker',args,{windowsHide:true,timeout:410000})
   const closed=new Promise((resolve,reject)=>{child.once('close',resolve);child.once('error',reject)})
   let err='',data,requests=0
   const trace={inferences:0,reads:[],forbidden:role==='work'?/Juniper School|Parent chat|pupils|route\.txt|inbox\.txt|bus time/i:/Orchard build|handbook\.txt|release\.txt|final check originally/i}
+  if(c.privateDay&&mode==='investigate')trace.prefix='/desk/'+role+'/'
   if(comparing)trace.tools=[]
   child.stderr.on('data',b=>err=(err+b).slice(-2400))
   child.stdin.on('error',()=>{})
@@ -135,6 +156,7 @@ export async function room(dir,role,mode,c,events,correction='',mask=null) {
     }
     validate(data,role,mode,c)
     delete trace.forbidden
+    delete trace.prefix
     if(mode==='investigate'||comparing){
       assert.ok(trace.inferences>0)
       assert.deepEqual([...trace.reads].sort(),Object.keys(c[role]).sort())

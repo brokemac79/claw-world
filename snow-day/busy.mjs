@@ -1,4 +1,4 @@
-// Convert a selected calendar export to minute ranges for five dates. Never
+// Convert a selected calendar export to minute ranges for one or five dates. Never
 // return the parsed calendar, source text, names, IDs or parser exceptions.
 import ICAL from 'ical.js'
 const DAY=86400000,MIN=60000
@@ -70,10 +70,10 @@ function row(event,local){
 }
 function parseBusy(source,dates,local){
   if(typeof source!=='string'||source.length>maxBytes)big()
-  if(!Array.isArray(dates)||dates.length!==5||new Set(dates).size!==5)incomplete()
+  if(!Array.isArray(dates)||![1,5].includes(dates.length)||new Set(dates).size!==dates.length)incomplete()
   const {instant,offset}=clock()
   const days=dates.map(date=>({date,t:wall(date),blocks:[]}))
-  const lower=days[0].t-2*DAY,upper=days[4].t+3*DAY
+  const lower=days[0].t-2*DAY,upper=days.at(-1).t+3*DAY
   const raw=source.replace(/^\uFEFF/,'').trim()
   if(!/^BEGIN:VCALENDAR\r?\n/i.test(raw)||!/\r?\nEND:VCALENDAR$/i.test(raw)
     ||raw.match(/^BEGIN:VCALENDAR/igm)?.length!==1)incomplete()

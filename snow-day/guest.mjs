@@ -67,7 +67,7 @@ if(!role.startsWith('publish-') && (mode==='investigate'||comparing)){
 }
 const proc=spawn(kit+'openshell-sandbox',['--mode','process','--workdir','/scratch',
   '--policy-data',kit+'policy.yaml','--policy-rules',kit+'rules.rego','--log-level','info',
-  '--timeout','365','--',...command,mode],{stdio:['ignore','pipe','pipe']})
+  '--timeout','365','--',...command,mode,...(house.files?['files']:[])],{stdio:['ignore','pipe','pipe']})
 let out='',log=''
 proc.stdout.on('data',buf=>out+=buf)
 proc.stderr.on('data',buf=>log+=buf)

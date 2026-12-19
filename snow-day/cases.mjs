@@ -46,5 +46,5 @@ export function verify(role,c,answer) {
 }
 export function calendarFor(role,c) {
   assert.ok(!c.conflict && ['home','work'].includes(role))
-  return calendar(day,role==='home'?c.plan.busy:c.plan.after,role)
+  return calendar(c.day??day,role==='home'?c.plan.busy:c.plan.after,role,c.stamp)
 }

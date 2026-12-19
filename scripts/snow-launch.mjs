@@ -7,6 +7,8 @@ import {parseArgs} from 'node:util'
 const cwd=process.cwd(),root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
 const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},check:{type:'boolean'},
+  today:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
+  earliest:{type:'string'},deadline:{type:'string'},
   release:{type:'string'},base:{type:'string'},light:{type:'boolean'}}})
 function command(cmd,args,opts={}) {
   const r=spawnSync(cmd,args,{stdio:'inherit',windowsHide:true,...opts})
@@ -32,10 +34,22 @@ function install(dir){
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
-  if([values.live,values.keys,values.release!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys or --release <folder>.')
-  if(values.light&&(values.live||values.keys||values.release))throw Error('Use --light by itself to build the smaller offline edition.')
-  if(values.release===''||(!values.release&&values.base!==undefined))throw Error('Use --release <folder> with an optional --base <full commit ID>.')
-  let counts
+  if([values.live,values.keys,values.release!==undefined,values.today!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder> or --release <folder>.')
+  if(values.light&&(values.live||values.keys||values.release||values.today))throw Error('Use --light by itself to build the smaller offline edition.')
+  if(values.release===''||values.today===''||(!values.release&&!values.today&&values.base!==undefined))throw Error('Use --release <folder> or --today <folder> with an optional --base <full commit ID>.')
+  let counts,owner
+  if(values.today){
+    const {revision}=await import('../snow-day/release.mjs')
+    const {preferences}=await import('../snow-day/day-plan.mjs')
+    const dir=resolve(cwd,values.today),base=values.base
+    const t=new Date()
+    const local=new Date(t.getTime()-60000*t.getTimezoneOffset()).toISOString().slice(0,10)
+    const settings=preferences({date:values.date??local,pickup:values.pickup??'14:30',walk:Number(values.walk??20),
+      earliest:values.earliest??'09:00',deadline:values.deadline??'15:00'})
+    owner={dir,base,initial:revision(dir,base),settings}
+    counts=owner.initial.counts
+    console.log('Planning from committed changes only. Review all times on the private page before continuing.')
+  }else if(['date','pickup','walk','earliest','deadline'].some(k=>values[k]!==undefined))throw Error('Day and time options require --today <folder>.')
   if(values.release){
     const {changes}=await import('../snow-day/release.mjs')
     counts=changes(resolve(cwd,values.release),values.base)
@@ -52,11 +66,20 @@ async function launch(){
   }
   if(values.check){console.log('Local prerequisite check passed.');return}
   install(root)
-  install(join(root,'hq'))
-  command(process.execPath,['scripts/showroom.mjs'])
+  if(!owner){
+    install(join(root,'hq'))
+    command(process.execPath,['scripts/showroom.mjs'])
+  }
   if(values.live||values.keys||counts) {
     const {image}=await import('../snow-day/run-room.mjs')
     command('docker',['build','--platform','linux/amd64','--tag',image,'snow-day/runtime'])
+    if(owner){
+      const {serveDay}=await import('../snow-day/today.mjs')
+      const {url,token}=await serveDay(owner)
+      console.log('Open on this computer only. Keep the complete temporary link private.\n'+url+'/#'+token)
+      console.log('No calendar connection or deployment. Ctrl+C stops the planner. The link expires in one hour.')
+      return
+    }
     if(counts){
       const {review}=await import('../snow-day/release.mjs')
       const {snowPage}=await import('./snow.mjs')

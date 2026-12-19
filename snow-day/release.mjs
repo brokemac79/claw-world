@@ -8,7 +8,8 @@ import {renderPolicy} from './policy.mjs'
 import {room,withKit,validate} from './run-room.mjs'
 
 const object=/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
-export function changes(dir,base){
+export function changes(dir,base){return revision(dir,base).counts}
+export function revision(dir,base){
   if(!dir||base!==undefined&&!object.test(base))throw Error('Supply a repository folder and optionally a full, lowercase base commit ID.')
   const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.toUpperCase().startsWith('GIT_')))
   Object.assign(env,{GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'})
@@ -31,7 +32,7 @@ export function changes(dir,base){
   if(!names)throw Error('No committed changes. Choose another base. Working files are ignored.')
   const counts=tally(names.slice(0,-1).split('\0'))
   estimate(counts)
-  return counts
+  return {head,counts}
 }
 export function desk(counts){
   const {summary}=estimate(counts)

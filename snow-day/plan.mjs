@@ -15,7 +15,8 @@ export function schedule(walk, pickup=870, deadline=900, duration=30, earliest=7
     clash, after:fits?slot(end-duration,end):null, earlier:fits?deadline-end:null}
 }
 
-export function calendar(date, interval, kind) {
+export function calendar(date, interval, kind, created='20261219T000000Z') {
+  if(typeof created!=='string'||!/^20\d{6}T\d{6}Z$/.test(created))throw Error('Invalid timestamp')
   const valid=x=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x)
   if(!['work','home'].includes(kind) || !/^20\d{6}$/.test(date) ||
     !valid(interval?.start) || !valid(interval?.end) || interval.start>=interval.end)
@@ -25,7 +26,7 @@ export function calendar(date, interval, kind) {
   const time=s=>date+'T'+s.replace(':','')+'00'
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Claw World//Snow Day//EN','BEGIN:VEVENT',
     'UID:snow-'+kind+'-'+time(interval.start)+'-'+interval.end.replace(':','')+'@claw.world.invalid',
-    'DTSTAMP:20261219T000000Z','DTSTART:'+time(interval.start),'DTEND:'+time(interval.end),
+    'DTSTAMP:'+created,'DTSTART:'+time(interval.start),'DTEND:'+time(interval.end),
     'SUMMARY:'+(kind==='home'?'School pickup and return':'Final release check'),
     'CLASS:PRIVATE','TRANSP:OPAQUE','END:VEVENT','END:VCALENDAR',''].join('\r\n')
 }

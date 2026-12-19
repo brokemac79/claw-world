@@ -1,10 +1,15 @@
 import { roles } from './cases.mjs'
 import assert from 'node:assert/strict'
-export function renderPolicy(template, role) {
+export const inputs={
+  home:['inbox.txt','route.txt','diary.txt'],
+  work:['release.txt','busy.json','handbook.txt']
+}
+export function renderPolicy(template, role, files=false) {
   assert.ok(roles.includes(role))
   const publishing=role.startsWith('publish-')
   const side=role.split('-').at(-1)
   const grants=publishing?['/approval/'+side+'/event.json']:['/opt/agent','/desk/'+side]
+  if(files&&!publishing)grants.splice(1,1,...inputs[side].map(name=>'/desk/'+side+'/'+name))
   return template.replaceAll('\r\n','\n').replace(', INPUT', ', '+grants.join(', '))
     .replace('OUTPUT',publishing?', /out/'+side:'')
 }

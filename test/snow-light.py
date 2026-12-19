@@ -24,7 +24,7 @@ def standalone(b,w,h):
     expect(q('#explore-hq')).to_be_in_viewport(ratio=1)
     assert q('#setup-open').bounding_box()['x']+q('#setup-open').bounding_box()['width']<q('#explore-hq').bounding_box()['x']
     click('setup-open')
-    for mode,fragment in [('hq','existing GitHub access'),('live','--live'),('release','latest commit')]:
+    for mode,fragment in [('hq','existing GitHub access'),('today','--today'),('live','--live'),('release','latest commit')]:
         q('[data-setup='+mode+']').click()
         expect(q('#setup-message')).to_contain_text(fragment)
         expect(q('#setup-message')).to_contain_text('https://github.com/brokemac79/claw-world')

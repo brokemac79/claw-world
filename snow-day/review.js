@@ -31,6 +31,7 @@ function save(name,content,type='application/json'){
 const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq',setup:'setup'}
 function show(page){
   const mode=views[page]
+  $('guide-review').hidden=true
   book.dataset.mode=mode
   book.dataset.page=page
   set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ',setup:'Set up Claw World'}[mode])
@@ -49,7 +50,10 @@ book.querySelector('.case-close').onclick=()=>book.close()
 book.addEventListener('close',()=>{
   movie.pause()
   $('hq-view').replaceChildren()
-  returnFocus?.focus({preventScroll:true})
+  if(book.returnValue==='plan'){
+    book.returnValue=''
+    window.reviewSnowPlan()
+  }else returnFocus?.focus({preventScroll:true})
 })
 for(const button of all('[data-view],[data-goto]')) button.onclick=()=>show(button.dataset.view||button.dataset.goto)
 
@@ -332,7 +336,9 @@ if(!film)$('see-lab').hidden=true
 function openBuilding(walk,decision){
   if(![10,20,30].includes(walk)||!['pending','approved','declined','conflict'].includes(decision))return
   show('hq')
-  set('case-caption','Snow Day · Inside HQ')
+  set('case-caption','Inside HQ')
+  $('guide-review').hidden=decision!=='pending'
+  $('guide-review').onclick=()=>book.close('plan')
   const frame=document.createElement('iframe')
   frame.title='Claw World · demo HQ'
   // The compact showroom has an opaque origin. Send only fixed fictional
@@ -367,20 +373,25 @@ if(full){
     brand.replaceWith(link)
     link.append(brand)
   }
-}else if(!local){
+}
+const fromWeek=$('ask-day')
+fromWeek.hidden=local
+if(!local){
   const note=document.querySelector('#snow footer .note')
   const open=document.createElement('button')
   open.id='setup-open'
   open.setAttribute('aria-haspopup','dialog')
   open.textContent='Set up my HQ'
-  note.textContent='Offline'
-  note.append(open)
+  if(!full){note.textContent='Offline';note.append(open)}
   const needs='Use a trusted single-user computer with access to the repo, Node 24+ and npm. '
   const lab='Needs Linux containers in Docker and qwen3.5:9b already available through local Ollama.'
   const options={
     hq:['Turn your own schedules and agents into rooms. Your OpenClaw chooses a layout, checks the private HQ and brings back a link.',
       'Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md. Choose rooms for this OpenClaw, use existing GitHub access if available, verify the result and bring me the local link and attention items. No publishing, permission or job changes.',
       'The local server reads your OpenClaw status, recent activity, schedule and host readings. Other processes on this computer may reach it.'],
+    today:['Plan around a pickup using a real Git revision. Add your own date, times and one-way walk to the message, or edit them on the private page.',
+      'Use Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for --today. Fit a check of this checkout’s latest commit around school pickup. Open the private planner on this computer. Leave approval and downloads to me. No changes to jobs, calendars or this checkout.',
+      'Requires Git and local commit history. '+lab],
     live:['Run both agents with fictional files. You decide whether to make the calendar files. The lab can also repeat the blocked read.',
       'Get https://github.com/brokemac79/claw-world from main. Follow AGENTS.md for Snow Day --live. Check prerequisites first and bring me the private link on this computer. Only fictional inputs. Leave all decisions to me. No model downloads, calendar changes or publishing.',
       lab],
@@ -397,7 +408,14 @@ if(full){
     for(const b of all('[data-setup]'))b.setAttribute('aria-pressed',b.dataset.setup===key)
   }
   for(const b of all('[data-setup]'))b.onclick=()=>select(b.dataset.setup)
-  open.onclick=()=>{select('hq');show('setup')}
+  open.onclick=()=>{$('back-to-week').hidden=true;select('hq');show('setup')}
+  fromWeek.onclick=()=>{
+    $('back-to-week').hidden=false
+    select('today')
+    show('setup')
+    $('setup-copy').focus({preventScroll:true})
+  }
+  $('back-to-week').onclick=()=>{show('week');fromWeek.focus()}
   $('setup-copy').onclick=async()=>{
     const node=$('setup-message'),request=node.textContent
     try{

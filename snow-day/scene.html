@@ -835,6 +835,7 @@ background:radial-gradient(ellipse 14% 22% at 25% 68%,#3c577c 85%,transparent),r
     bridge.classList.toggle('sending',step==='clash')
     render()
   }
+  if(integrated)window.reviewSnowPlan=()=>go('plan')
   by('trigger').onclick=()=>go('alert')
   by('investigate').onclick=()=>go('clash')
   by('find-gap').onclick=()=>go('plan')

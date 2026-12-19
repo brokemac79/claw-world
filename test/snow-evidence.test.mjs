@@ -77,7 +77,7 @@ test('CLI checks fresh folder contents and never prints rejected input',t=>{
     assert.equal(p.stdout,'')
     assert.doesNotMatch(p.stderr,/PRIVATE_INPUT/)
   }
-  assert.equal(JSON.parse(cmd().stdout).checks.length,11)
+  assert.equal(JSON.parse(cmd().stdout).checks.length,12)
   const r=runs[20]
   save('receipt.json',JSON.stringify(r))
   assert.equal(cmd(join(folder,'receipt.json')).status,0)

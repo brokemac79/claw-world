@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,lstatSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {parseArgs} from 'node:util'
+import {inspectPlan} from '../snow-day/day-plan.mjs'
 import {recordings,describe} from '../snow-day/evidence.mjs'
 
 function bounded(file,limit){
@@ -15,12 +16,18 @@ function bounded(file,limit){
 }
 function inspect(path){
   const dir=lstatSync(path).isDirectory()
-  const data=bounded(dir?join(path,'receipt.json'):path,256*1024)
+  const privateDay=dir&&readdirSync(path).includes('private-day.json')
+  const name=privateDay?'private-day.json':'receipt.json'
+  const data=bounded(dir?join(path,name):path,256*1024)
   const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data))
   const label=describe(r)
   if(!dir)return [label]
-  assert.equal(r.version,1)
-  const files=['receipt.json']
+  assert.equal(r.version,privateDay?2:1)
+  const files=[name]
+  if(privateDay){
+    assert.ok(Buffer.from(inspectPlan(r).brief).equals(bounded(join(path,'release-review.md'),8192)))
+    files.push('release-review.md')
+  }
   for(const room of r.rooms){
     if(!room.event)continue
     // Never resolve a filename taken from a receipt.
@@ -29,13 +36,14 @@ function inspect(path){
     files.push(file)
   }
   assert.deepEqual(readdirSync(path).sort(),files.sort())
-  return [label,'folder contains exactly the expected files and calendar bytes']
+  return [label,privateDay?'both calendars and the Work checklist match the private receipt':'folder contains exactly the expected files and calendar bytes']
 }
 function all(){
   const {runs,sweep,comparison,reviews}=recordings()
   return [
     ...Object.values(runs).map(r=>r.walk+' min each way / '+describe(r)),
-    describe(sweep),...Object.values(comparison).map(describe),...reviews.map(describe)
+    describe(sweep),...Object.values(comparison).map(describe),...reviews.map(describe),
+    describe(JSON.parse(readFileSync(new URL('../snow-day/runs/example-day.json',import.meta.url),'utf8')))
   ]
 }
 try{

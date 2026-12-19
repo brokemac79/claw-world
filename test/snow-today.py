@@ -1,0 +1,104 @@
+"""Opt-in live end-to-end check with a temporary repository and fictional calendar."""
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+out = Path('screens/snow')
+out.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
+    repo = Path(temp) / 'Private project'
+    repo.mkdir()
+
+    def git(*args):
+        return subprocess.check_output(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+            '-c', 'commit.gpgSign=false', *args], cwd=repo).decode().strip()
+
+    git('init', '-q', '-b', 'main')
+    (repo / 'private-example.sql').write_text('SECRET-DEMO', encoding='utf-8')
+    (repo / 'manual.md').write_text('NO-FILE-CONTENT', encoding='utf-8')
+    git('add', '.')
+    git('commit', '-qm', 'private title')
+    head = git('rev-parse', 'HEAD')
+    args = ['node', 'scripts/snow-launch.mjs', '--today', str(repo), '--pickup', '14:35', '--walk', '17',
+            '--earliest', '09:00', '--deadline', '15:12', '--date', '2026-12-23']
+    subprocess.run(args + ['--check'], check=True)
+    proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, encoding='utf-8')
+    try:
+        url = next(s.strip() for s in proc.stdout if s.startswith('http://127.0.0.1:'))
+        origin = url.split('/#')[0]
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
+            p = browser.new_page(viewport={'width':1280,'height':800}, accept_downloads=True)
+            errors = []
+            sent = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:150]))
+            p.on('console', lambda m: errors.append(m.text[:140]) if m.type=='error' and '404' not in m.text else None)
+
+            def guard(route):
+                req = route.request
+                if req.url not in [origin+'/',origin+'/today'] and not req.url.startswith(('data:','blob:')):
+                    errors.append('Unexpected connection')
+                    return route.abort()
+                if req.method == 'POST':
+                    sent.append(req.post_data)
+                route.continue_()
+
+            p.route('**/*', guard)
+            p.goto(url)
+            q = p.locator
+            expect(q('#edit')).to_be_visible()
+            assert '#' not in p.url
+            expect(q('#walk')).to_have_value('17')
+            expect(q('#changes')).to_contain_text('database')
+            q('#meetings').fill('14:20-14:45')
+            q('#find').click()
+            expect(q('#error')).to_contain_text('overlaps')
+            expect(q('#links a')).to_have_count(0)
+            q('#meetings').fill('10:10-10:45')
+            ics = '\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:HIDDEN-ID',
+                'SUMMARY:HIDDEN-TITLE','DTSTART:20261223T134300','DTEND:20261223T140000','END:VEVENT','END:VCALENDAR',''])
+            q('#calendar').set_input_files(dict(name='HIDDEN-FILE.ics',mimeType='text/calendar',buffer=ics.encode()))
+            expect(q('#busyNote')).to_contain_text('13:43')
+            p.screenshot(path=out/'today-times.png',full_page=True)
+            q('#find').click()
+            expect(q('#progress')).to_contain_text('Home',timeout=30000)
+            print('PASS real page, conflict blocked before inference, import, Home started',flush=True)
+            expect(q('#review')).to_be_visible(timeout=1550000)
+            expect(q('#timeline')).to_contain_text('13:13')
+            expect(q('#timeline')).to_contain_text('14:52')
+            expect(q('#links a')).to_have_count(0)
+            p.screenshot(path=out/'today-review.png',full_page=True)
+            p.set_viewport_size({'width':320,'height':640})
+            p.screenshot(path=out/'today-phone.png',full_page=True)
+            assert not p.evaluate('document.documentElement.scrollWidth>innerWidth')
+            q('#approve').click()
+            expect(q('#links a')).to_have_count(4,timeout=220000)
+            p.set_viewport_size({'width':1280,'height':800})
+            p.screenshot(path=out/'today-complete.png',full_page=True)
+            downloads = Path(temp) / 'downloads'
+            downloads.mkdir()
+            for link in q('#links a').all():
+                with p.expect_download() as item:
+                    link.click()
+                d = item.value
+                assert d.suggested_filename in ['home.ics','work.ics','private-day.json','release-review.md']
+                d.save_as(downloads/d.suggested_filename)
+            check = ['node','scripts/verify-snow.mjs',str(downloads)]
+            subprocess.run(check, check=True)
+            receipt = (downloads/'private-day.json').read_text()
+            assert json.loads(receipt)['head'] == head
+            for marker in ['HIDDEN-', 'private-example', 'NO-FILE-CONTENT', 'SECRET-DEMO', 'private title']:
+                assert marker not in receipt and all(marker not in body for body in sent)
+            assert '10:10' not in receipt and '10:45' not in receipt
+            assert git('rev-parse','HEAD')==head and not git('status','--porcelain')
+            (downloads/'release-review.md').write_text('changed', encoding='utf-8')
+            assert subprocess.run(check, capture_output=True).returncode==1
+            assert not errors,errors
+            browser.close()
+            print('PASS real 4-role run, 320px approval, all files, altered checklist rejected, Git unchanged')
+    finally:
+        proc.terminate()
+        proc.wait(timeout=20)
