@@ -1,4 +1,5 @@
 import {installFileCheck} from './file-check.js'
+import {installKeyMap} from './key-map.js'
 import {installWeek} from './week.mjs'
 import {installLive} from './live-ui.js'
 import {calendar,schedule,day} from './plan.mjs'
@@ -105,8 +106,8 @@ function inspect(){
   }
   roleAt(0)
   if(!trialPending){
-    mask=0
-    drawKeys()
+    keyMap.reset()
+    chooseKeys(0)
   }
   if(SNOW_ASSETS.live) $('key-run').hidden=!fresh
   $('show-checks').setAttribute('aria-expanded','false')
@@ -134,14 +135,20 @@ for(const [bit,label,kind] of keyInfo){
   button.dataset.bit=bit
   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="5"/><path d="m10.5 11.5 10 10m-3-3 3-3m-6 0 3-3"/></svg>'
   button.append(text(label),Object.assign(document.createElement('span'),{textContent:kind}))
-  button.onclick=()=>{mask^=bit;drawKeys()}
+  button.onclick=()=>chooseKeys(mask^bit)
   $('grants').append(button)
 }
 const trialNote='Disposable test with a fictional Work time. Your plan stays separate.'
 let trialPending=false
+function chooseKeys(choice){
+  if(trialPending)return
+  mask=choice
+  drawKeys()
+}
+const keyMap=installKeyMap(sweep,keyInfo,chooseKeys)
 function lockTrial(waiting){
   trialPending=waiting
-  for(const b of all('#grants button,#full-keys,#reset-keys,#try-local,#investigate,#four-run,[data-scope]'))b.disabled=waiting
+  for(const b of all('#grants button,#key-windows button,#key-fix,#key-jump,#key-back,#full-keys,#reset-keys,#try-local,#investigate,#four-run,[data-scope]'))b.disabled=waiting
 }
 const repeated={}
 let scope='files'
@@ -202,20 +209,24 @@ if(SNOW_ASSETS.live){
 function drawKeys(verified){
   const row=verified||sweep[mask], extra=keyInfo.filter(([bit])=>bit>2&&(mask&bit)).map(([,label])=>label)
   const pass=row.result==='written', ideal=pass&&!extra.length
+  keyMap.sync(row,!!verified)
   for(const b of all('#grants button')) b.setAttribute('aria-pressed',!!(Number(b.dataset.bit)&mask))
   book.querySelector('.verdict').dataset.kind=ideal?'ideal':pass?'excess':'blocked'
   set('achieved',ideal?'Just enough access':pass?'File saved, too much access':'No file created')
   set('because',ideal?'The Work file was verified. The other three doors stayed locked.':
-    pass?'Take back the extra keys for '+extra.join(', ').toLowerCase()+'.':
+    pass?'Not needed: '+extra.join(', ')+'.':
     row.result==='read denied'?'The writer couldn’t read the approved time.':'It knew the time but couldn’t save to Work.')
   set('trial-info',verified?'Tested here · '+row.result+' · '+row.linesOfProof[0].split(' ')[0]+' · See the run below.':trialNote)
-  set('key-log',(verified?'Local OpenShell test · ':'Recorded trial ')+(mask+1)+' of 32 · '+row.result+'\n'+row.linesOfProof.join('\n')+'\n'+raw(row.checks)+(row.sha256?'\nWork .ics SHA-256 · '+row.sha256:''))
+  const origin=verified?'Local OpenShell test · choice '+(mask+1):'Recorded trial '+(mask+1)+' of '+sweep.length
+  set('key-log',origin+' · '+row.result+'\n'+row.linesOfProof.join('\n')+'\n'+raw(row.checks)+(row.sha256?'\nWork .ics SHA-256 · '+row.sha256:''))
 }
 if(local){
   $('key-run').hidden=false
   $('try-local').onclick=async()=>{
     if(trialPending)return
     const chosen=mask
+    // Until a new result verifies, even a repeat shows the recording.
+    drawKeys()
     lockTrial(true)
     $('key-log').hidden=true
     $('show-checks').setAttribute('aria-expanded','false')
@@ -251,8 +262,8 @@ $('show-checks').onclick=()=>{
   $('show-checks').setAttribute('aria-expanded',!$('key-log').hidden)
   if(!$('key-log').hidden) $('key-log').scrollIntoView({block:'nearest'})
 }
-$('reset-keys').onclick=()=>{mask=0;drawKeys()}
-$('full-keys').onclick=()=>{mask=31;drawKeys()}
+$('reset-keys').onclick=()=>chooseKeys(0)
+$('full-keys').onclick=()=>chooseKeys(31)
 for(const b of all('[data-guess]')){
   b.onclick=()=>{
     set('what-result',(b.dataset.guess==='ask'?'Yes. ':'That assumes one notice wins. ')+

@@ -43,7 +43,7 @@
         <div class="four-actions">
           <button class="gold" id="four-run" hidden>Run this in OpenShell</button>
           <button class="under" id="four-save">Save run · JSON ↓</button>
-          <button class="under" data-goto="keys">Try the writer’s keys →</button>
+          <button class="under" data-goto="keys">Next: limit the writer’s keys →</button>
         </div>
         <div id="four-status" role="status"></div>
         <details id="four-details"><summary>Read the tool results and OpenShell log</summary>
@@ -52,17 +52,45 @@
         </details>
       </div>
       <div class="leaf" id="view-keys" hidden>
-        <div class="tiny">Security desk · 32 recorded OpenShell policies</div>
-        <h3>How few keys will do?</h3>
-        <p>Give the Work calendar writer just enough access to make its file. Each choice shows the result of a separate test with the 20-minute walk.</p>
-        <div class="puzzle">
+        <div class="key-heading">
+          <div>
+            <div class="tiny">NVIDIA OpenShell · Work writer</div>
+            <h3>How few keys will do?</h3>
+          </div>
+          <button id="reveal-keys" aria-expanded="false" aria-controls="key-map">Reveal all 32 trials</button>
+        </div>
+        <p id="key-task">Give the writer just enough access to save the Work calendar. Each choice replays a recorded OpenShell test for the 20-minute walk.</p>
+        <div class="key-layout">
+          <section id="key-map" aria-label="Recorded policy trials" hidden>
+            <div class="key-counts">
+              <span><b id="key-failed"></b> No file</span>
+              <span><b id="key-broad"></b> Too broad</span>
+              <span><b id="key-right"></b> Just right</span>
+            </div>
+            <div class="key-town">
+              <div class="key-roof" aria-hidden="true"><i></i><span>Work outbox</span><i></i></div>
+              <div id="key-windows" role="toolbar" aria-label="Recorded trials" aria-describedby="key-directions"></div>
+              <div class="key-street" aria-hidden="true"><i></i></div>
+            </div>
+            <div class="key-receipt">
+              <div role="status" aria-atomic="true"><strong id="key-window-result"></strong><span id="key-delta"></span></div>
+              <button id="key-jump" class="under">Keys ↓</button>
+            </div>
+            <p id="key-directions">Pick a window or use arrow keys · Each step changes one key.</p>
+          </section>
+          <div class="key-controls">
+          <button id="key-back" class="under">↑ Back to selected window</button>
+          <div class="puzzle">
           <div id="grants" role="group" aria-label="Permissions"></div>
           <div class="verdict">
             <img id="guard" alt="" src="art/security.webp">
-            <div role="status" aria-live="polite"><h4 id="achieved"></h4><p id="because"></p></div>
+            <div role="status" aria-live="polite"><div class="tiny" id="key-source"></div><h4 id="achieved"></h4><p id="because"></p></div>
           </div>
         </div>
-        <div class="underrow"><button class="under" id="reset-keys">Remove all</button><button class="under" id="full-keys">Give all five</button><button class="under" id="show-checks" aria-expanded="false">Show run</button></div>
+          <button id="key-fix" hidden></button>
+          <div class="underrow"><button class="under" id="reset-keys">Remove all</button><button class="under" id="full-keys">Give all five</button><button class="under" id="show-checks" aria-expanded="false" aria-controls="key-log">Show run</button></div>
+          </div>
+        </div>
         <div id="key-run" hidden>
           <button class="gold" id="try-local">Test these keys in OpenShell</button>
           <p class="small" id="trial-info" role="status"></p>
