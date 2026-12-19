@@ -132,3 +132,68 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
  #hq-view iframe{height:calc(100dvh - 53px)}
 }
 @media(max-width:375px){#casebook .time-inputs{grid-template-columns:1fr}}
+#casebook[data-page=week]{width:min(1150px,97vw)}
+.week-layout{display:grid;grid-template-columns:0.92fr 1.08fr;gap:clamp(18px,3vw,40px);align-items:start}
+.week-layout>div{min-width:0}
+.week-result{position:sticky;top:20px}
+#week-fields{border-left:1px solid var(--rule);padding-left:clamp(16px,2.2vw,30px)}
+#week-fields .time-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#week-fields .time-inputs label:first-child{grid-column:1/-1}
+#week-fields .underrow{justify-content:space-between}
+#week-fields .small{margin:14px 0}
+#week-grid .fit small{display:block;color:var(--mist);margin-top:5px;font-size:13px}
+#week-grid .fit .under{display:block;color:var(--ice);padding:0;text-align:left}
+#week-grid .wd{grid-template-columns:1fr minmax(125px,1fr) 1.4fr}
+.week-import{border:1px solid #3c5a71;background:#07192c;border-radius:14px;padding:10px 14px;margin-top:16px}
+#casebook .week-import summary{font-size:14px;padding:10px 0;min-height:40px}
+#casebook .week-import details{border:0;margin:0}
+#casebook #week-load{border:1px solid #6fb0c7;color:var(--ice);font-size:15px;border-radius:11px;background:#103047}
+#week-feedback,#week-copied{font-size:14px;line-height:1.4;color:var(--mint);margin-top:6px}
+#week-feedback[data-problem=true]{color:#ffc396}
+#week-copied{display:block}
+#week-return{display:none}
+.week-board{border:1px solid var(--rule);border-radius:18px;background:#061727;padding:17px 19px 12px}
+.week-legend,.week-axis{display:flex;align-items:center;font-size:13px;color:var(--mist);font-weight:650}
+.week-legend{gap:16px;flex-wrap:wrap}
+.week-legend span:before{content:'';display:inline-block;width:10px;height:10px;background:var(--mint);border-radius:3px;margin-right:7px}
+.week-legend span:nth-child(2):before,.week-band .week-school{background:var(--gold)}
+.week-legend span:last-child:before,.week-band .week-busy{background:repeating-linear-gradient(120deg,#7ba7db,#7ba7db 4px,#597fb1 4px,#597fb1 8px)}
+.week-axis{position:relative;margin:16px 55px 4px 54px;justify-content:space-between;font-size:12px;font-weight:500}
+.week-axis strong{position:absolute;right:-51px;color:var(--mint)}
+.week-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#week-edit{display:none}
+#casebook .week-line{display:grid;grid-template-columns:40px minmax(0,1fr) 46px;gap:9px;width:100%;font-size:14px;color:var(--mist);font-variant-numeric:tabular-nums;text-align:left;padding:0 4px;border-radius:9px;background:none}
+#casebook .week-line:is(:hover,:focus-visible){background:#20334b}
+.week-line>span:last-child{text-align:right;color:var(--mint)}
+.week-line[data-state=off]{opacity:.7}
+.week-line[data-state=conflict]>span:last-child{color:#ffae82;font-size:13px}
+.week-band{display:block;position:relative;height:20px;background:#132f47;border-radius:5px;overflow:hidden}
+.week-band i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--mint);border-radius:3px}
+.week-line[data-state=conflict] .week-school{background:#ff8e70;top:6px}
+#casebook #week-out{font-size:15px;line-height:1.5;color:#d4eaff;border-top:1px solid var(--rule);padding-top:12px;margin:6px 0 0}
+#casebook #week-downloads .action-file{font-size:15px}
+@media(max-height:825px){.week-result{position:static}}
+@media(max-width:930px){
+ #casebook #week-edit{display:block;flex-shrink:0;font-size:14px;padding:0 2px}
+ .week-layout{grid-template-columns:1fr}
+ .week-result{position:static}
+ #week-fields{border:0;padding-left:0}
+ #week-return{display:inline-flex}
+ #casebook[data-page=week]{width:min(680px,97vw)}
+}
+@media(max-width:550px){
+ #week-grid .wd{grid-template-columns:1fr 1fr}
+ .week-board{padding:14px 10px 12px}
+ .week-legend{gap:10px;font-size:12px}
+ #casebook #week-downloads .action-file{font-size:14px;padding:0 10px;margin-top:8px}
+ .week-axis{font-size:10px}
+ #casebook .week-line{font-size:13px}
+}
+@media(max-width:380px){#week-fields .time-inputs{grid-template-columns:1fr}}
+@media(min-width:931px) and (max-height:825px){
+ #casebook #view-week{padding:16px 24px}
+ #casebook #view-week h3{font-size:31px}
+ .week-board{padding:12px 14px 8px}
+ #casebook .week-line{min-height:38px}
+ #casebook #week-downloads .action-file{margin-top:10px}
+}

@@ -1,0 +1,172 @@
+// Convert a selected calendar export to minute ranges for five dates. Never
+// return the parsed calendar, source text, names, IDs or parser exceptions.
+import ICAL from 'ical.js'
+const DAY=86400000,MIN=60000
+export const maxBytes=2*1024*1024
+export class BusyError extends Error {}
+const stop=why=>{throw new BusyError(why)}
+const incomplete=()=>stop('This calendar has an event I can’t place. Export a simpler week or enter the busy times by hand.')
+const unsupported=()=>stop('One repeat pattern needs review. Export individual occurrences or enter those times by hand.')
+const big=()=>stop('Choose a shorter export, up to 2 MB and 2,000 events.')
+function wall(value){
+  const raw=value.replace(/Z$/,'')
+  const civil=raw.length===10?raw+'T00:00:00':raw
+  const n=Date.parse(civil+'Z')
+  if(!Number.isFinite(n)||new Date(n).toISOString().slice(0,19)!==civil)incomplete()
+  return n
+}
+function clock(){
+  const formatters=new Map()
+  function offset(time,zone){
+    if(zone==='UTC')return 0
+    if(!formatters.has(zone)){
+      if(formatters.size>40)big()
+      try{
+        formatters.set(zone,new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
+          hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}))
+      }catch{stop('An event uses an unknown time zone. Export this week in UTC or type the busy times.')}
+    }
+    const parts={}
+    for(const p of formatters.get(zone).formatToParts(time))parts[p.type]=+p.value
+    return Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute,parts.second)-time
+  }
+  function instant(time,zone){
+    if(zone==='UTC')return time
+    // At a clock change there may be two answers, or no answer. Don't guess.
+    const offsets=new Set([offset(time-DAY,zone),offset(time+DAY,zone)])
+    const matches=[...offsets].filter(o=>offset(time-o,zone)===o)
+    if(matches.length!==1)stop('A time falls on a clock change. Check the local times and enter that week by hand.')
+    return time-matches[0]
+  }
+  return {instant,offset}
+}
+const props=(event,name)=>event[1].filter(([k])=>k===name)
+function one(event,name){
+  const values=props(event,name)
+  if(values.length>1)incomplete()
+  return values[0]
+}
+function point(prop,local){
+  if(!prop||prop.length!==4||!['date-time','date'].includes(prop[2]))incomplete()
+  const date=prop[2]==='date',v=prop[3]
+  if(!v||date!==(v.length===10)||prop[1].tzid&&(date||v.endsWith('Z')))incomplete()
+  const zone=v.endsWith('Z')?'UTC':prop[1].tzid||local
+  if(typeof zone!=='string')incomplete()
+  return {time:wall(v),zone,date}
+}
+function row(event,local){
+  const begin=point(one(event,'dtstart'),local)
+  const end=one(event,'dtend'),duration=one(event,'duration')
+  let len
+  if(end){
+    const to=point(end,local)
+    if(duration||to.zone!==begin.zone||to.date!==begin.date)incomplete()
+    len=to.time-begin.time
+  }else if(duration){
+    len=ICAL.Duration.fromString(duration[3]).toSeconds()*1000
+  }else if(begin.date)len=DAY
+  if(!Number.isSafeInteger(len)||len<=0||len>366*DAY||begin.date&&len%DAY)incomplete()
+  return {begin,len}
+}
+function parseBusy(source,dates,local){
+  if(typeof source!=='string'||source.length>maxBytes)big()
+  if(!Array.isArray(dates)||dates.length!==5||new Set(dates).size!==5)incomplete()
+  const {instant,offset}=clock()
+  const days=dates.map(date=>({date,t:wall(date),blocks:[]}))
+  const lower=days[0].t-2*DAY,upper=days[4].t+3*DAY
+  const raw=source.replace(/^\uFEFF/,'').trim()
+  if(!/^BEGIN:VCALENDAR\r?\n/i.test(raw)||!/\r?\nEND:VCALENDAR$/i.test(raw)
+    ||raw.match(/^BEGIN:VCALENDAR/igm)?.length!==1)incomplete()
+  if((raw.match(/^BEGIN:VEVENT/igm)||[]).length>2000)big()
+  const cal=ICAL.parse(raw)
+  if(cal[0]!=='vcalendar'||one(cal,'version')?.[3]!=='2.0'||cal[2].some(c=>!['vevent','vtimezone','vtodo','vjournal'].includes(c[0])))incomplete()
+  if(!['','PUBLISH'].includes(String(one(cal,'method')?.[3]||'').toUpperCase()))stop('Choose a calendar export rather than an invitation.')
+  const events=cal[2].filter(e=>e[0]==='vevent')
+  if(!events.length||events.length!==(raw.match(/^BEGIN:VEVENT/igm)||[]).length)incomplete()
+  const replaced=new Map(),masters=new Set()
+  let remaining=60000
+  for(const event of events){
+    const id=one(event,'uid')?.[3],exception=one(event,'recurrence-id')
+    if(!id)incomplete()
+    if(exception){
+      if(exception[1].range||one(event,'rrule'))unsupported()
+      const p=point(exception,local)
+      if(!replaced.has(id))replaced.set(id,[])
+      replaced.get(id).push(p)
+    }else{
+      if(masters.has(id))stop('There are multiple versions of a meeting. Export a single calendar or enter the times manually.')
+      masters.add(id)
+    }
+  }
+  for(const event of events){
+    if(one(event,'status')?.[3]?.toUpperCase()==='CANCELLED'||one(event,'transp')?.[3]?.toUpperCase()==='TRANSPARENT')continue
+    const {begin,len}=row(event,local)
+    const rule=one(event,'rrule')?.[3]
+    if(props(event,'exrule').length||props(event,'rdate').length)unsupported()
+    const excluded=new Set()
+    function omit(item){
+      if(item.date!==begin.date||item.zone!==begin.zone)unsupported()
+      excluded.add(item.time)
+    }
+    for(const ex of props(event,'exdate'))for(const value of ex.slice(3))omit(point([...ex.slice(0,3),value],local))
+    if(!one(event,'recurrence-id'))for(const ex of replaced.get(one(event,'uid')[3])||[])omit(ex)
+    function add(time){
+      if(time>upper||time+len<lower||excluded.has(time))return
+      let start=time,finish=time+len
+      if(!begin.date){
+        const a=instant(time,begin.zone),b=instant(finish,begin.zone)
+        if(b<=a||b-a!==len)stop('A meeting spans a clock change. Enter it by hand for this week.')
+        start=a+offset(a,local)
+        finish=b+offset(b,local)
+        if(finish-start!==b-a)stop('A meeting spans a local clock change. Enter it by hand for this week.')
+      }
+      for(const day of days){
+        const from=Math.max(0,Math.floor((start-day.t)/MIN)),to=Math.min(1440,Math.ceil((finish-day.t)/MIN))
+        if(from<to)day.blocks.push([from,to])
+      }
+    }
+    if(!rule){add(begin.time);continue}
+    if(!['DAILY','WEEKLY'].includes(rule.freq)||Object.keys(rule).some(k=>!['freq','count','until','interval','byday','wkst'].includes(k)))unsupported()
+    if(rule.count!==undefined&&(!Number.isInteger(rule.count)||rule.count<1||rule.until))unsupported()
+    if(rule.interval!==undefined&&(!Number.isInteger(rule.interval)||rule.interval<1||rule.interval>365))unsupported()
+    if(rule.byday){
+      if(rule.freq==='DAILY' && (rule.interval||1)>1)unsupported()
+      const list=[rule.byday].flat()
+      if(!list.includes(['SU','MO','TU','WE','TH','FR','SA'][new Date(begin.time).getUTCDay()]))unsupported()
+      if(list.length>7||list.some(day=>!/^MO$|^TU$|^WE$|^TH$|^FR$|^SA$|^SU$/.test(day))||new Set(list).size!==list.length)unsupported()
+    }
+    const {until,...repeat}=rule
+    const limit=until&&wall(until)
+    if(until&&begin.date!==(until.length===10))unsupported()
+    const first=ICAL.Time.fromString(new Date(begin.time).toISOString().slice(0,begin.date?10:19))
+    const iterator=ICAL.Recur.fromData(repeat).iterator(first)
+    let previous=-Infinity
+    for(let next=iterator.next();next;next=iterator.next()){
+      if(--remaining<0)big()
+      const time=wall(next.toString())
+      if(time<=previous||previous===-Infinity&&time!==begin.time)unsupported()
+      previous=time
+      if(time>upper)break
+      if(time+len<lower)continue
+      if(until&&(until.endsWith('Z')?instant(time,begin.zone):time)>limit)break
+      add(time)
+    }
+  }
+  return days.map(({date,blocks})=>{
+    const merged=[]
+    for(const [start,end] of blocks.sort((a,b)=>a[0]-b[0])){
+      const last=merged.at(-1)
+      if(last&&last[1]>=start)last[1]=Math.max(last[1],end)
+      else merged.push([start,end])
+    }
+    return {date,blocks:merged}
+  })
+}
+
+export function readBusy(source,dates,zone=Intl.DateTimeFormat().resolvedOptions().timeZone){
+  try{return parseBusy(source,dates,zone)}
+  catch(e){
+    if(e instanceof BusyError)throw e
+    incomplete()
+  }
+}

@@ -33,7 +33,7 @@ async function launch(){
     if(!res?.ok || !(await res.json()).models?.some(m=>m.name==='qwen3.5:9b'))throw Error('Need an existing local Ollama with qwen3.5:9b. No model download attempted.')
   }
   if(values.check){console.log('Local prerequisite check passed.');return}
-  install(root,['esbuild'])
+  install(root,['esbuild','ical.js'])
   install(join(root,'hq'),['three','@fontsource-variable/dm-sans','@fontsource-variable/space-grotesk'])
   command(process.execPath,['scripts/showroom.mjs'])
   if(values.live||values.keys) {

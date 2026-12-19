@@ -75,11 +75,27 @@
         <button class="under" data-goto="mine">Adapt this plan to your day →</button>
       </div>
       <div class="leaf" id="view-week" hidden>
-        <div class="tiny">Private planner · On this page only</div>
-        <h3>One week. Two calendars.</h3>
-        <p>Find the latest uninterrupted slot each day. Start with the example or enter your own week. Times stay in this tab. No agent reads them.</p>
-        <div id="week-fields" autocomplete="off">
-          <div class="underrow"><button class="under" id="week-reset">Reset to today</button><button class="under" id="week-example">Load example</button></div>
+        <div class="week-layout">
+        <div class="week-result">
+          <div class="week-top"><div class="tiny" id="week-kind">Example week · private planner</div><button class="under" id="week-edit">Edit week ↓</button></div>
+          <h3>One week. Two calendars.</h3>
+          <p>Keep pickup clear. Pick a day to edit it, or import your meetings. Only this tab sees your times.</p>
+          <div class="week-board">
+            <div class="week-legend"><span>Work</span><span>School run</span><span>Busy</span></div>
+            <div id="week-bars"></div>
+            <p role="status" id="week-out"></p>
+          </div>
+          <div id="week-share">
+            <div id="week-downloads"></div>
+            <p class="small">Adds new events if you import them. Check the local times first. Nothing is sent or rescheduled.</p>
+            <details><summary>Preview the work-only update</summary>
+              <pre id="work-brief"></pre>
+              <button class="under" id="week-copy">Copy work update</button><span id="week-copied" role="status"></span>
+            </details>
+          </div>
+        </div>
+        <div id="week-fields">
+          <div class="underrow"><button class="under" id="week-reset">Start from today</button><button class="under" id="week-example">Load example</button></div>
           <div class="time-inputs">
             <label>Start date<input type="date" id="week-start" min="2000-01-01" max="2099-12-31"></label>
             <label>Earliest work<input type="time" id="week-first"></label>
@@ -87,15 +103,17 @@
             <label>Walk each way (min)<input type="number" min="1" max="120" id="week-walk"></label>
             <label>Check length (min)<input type="number" min="1" max="240" id="week-size"></label>
           </div>
-          <p class="small">Five weekdays from the start date. Untick days off. Enter any fixed meetings in 24-hour time, like 10:00-11:00, 13:00-13:30. Include buffers if needed.</p>
+          <div class="week-import">
+            <input type="file" id="week-ics" accept=".ics,text/calendar" hidden>
+            <button type="button" id="week-load">Import busy times · .ics</button>
+            <button class="under" id="week-remove" hidden>Clear import</button>
+            <div id="week-feedback" role="status"></div>
+            <details><summary>What stays private?</summary><p class="small">Choose a calendar export of up to 2 MB. The planner keeps just the busy ranges for these dates, in your browser’s time zone. Event names, attendees and locations stay out of the plan. Some repeats need manual review. No uploads, storage or model calls.</p></details>
+          </div>
+          <p class="small">Untick days off. Add other meetings like 10:00-11:00, 13:00-13:30. Include any time you need between commitments.</p>
           <div id="week-grid"></div>
+          <button class="under" id="week-return">↑ See my week</button>
         </div>
-        <p role="status" id="week-out"></p>
-        <div id="week-share">
-          <h4>Work update</h4>
-          <pre id="work-brief"></pre>
-          <div id="week-downloads"></div>
-          <p class="small">Check these new events before importing. Local times only. The planner sees only the commitments you entered. It never moves existing events or sends a message.</p>
         </div>
       </div>
       <div class="leaf" id="view-mine" hidden>

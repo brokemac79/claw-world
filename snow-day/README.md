@@ -14,7 +14,13 @@ Use a fresh checkout or an extracted source ZIP. From its root, with Node 24+ an
 2. Try **Inspect proof**. Open the role table in **Evidence**, compare each control and save the JSON. In **What if?** the office issues two conflicting notices. Find out what Home actually did.
 3. **Try the keys** uses 32 recorded OpenShell runs for the Work writer. Try the approved time alone, then add the Work outbox, then give all five keys. Read the operating system results under **Show run**.
 4. Choose **Keep original**, or **Find a gap** and **Approve both**. The replay can download the recorded calendar files. Neither option touches a calendar service.
-5. Choose **Plan my week** on the front page for a separate, private calculator. Change the example dates, remove days off and enter your meetings as local times. It chooses the latest uninterrupted slot each weekday. A collision with pickup or an impossible day stops export. Check the separate Home and Work calendars and the work-only update before using them. Inputs stay in memory. This tool has no model and sees only what you enter. It does not check holidays, time zones or your existing calendar. Importing an .ics adds events and can create duplicates.
+5. Choose **Plan my week** on the front page. Select **Start from today**, choose days off and enter your meetings or import busy times. Each bar shows the latest uninterrupted work slot, school run and meetings. Select a weekday to edit it. A collision with pickup or an impossible day stops export. Check the separate Home and Work calendars and the work-only update before using them. Importing the new events into a calendar can create duplicates.
+
+### Bring a calendar
+
+Choose the start date first. **Import busy times** reads one local UTF-8 .ics calendar export of up to 2 MB and 2,000 events in a disposable browser worker. It returns only five days of merged busy ranges in the browser’s time zone. No event text, file name, location or attendee information goes to the model, the application server or the Work update. The tab holds only the times until reset, removal or refresh. This reader uses [ical.js 2.2.1](https://github.com/kewisch/ical.js/tree/v2.2.1) under the MPL 2.0. The built HTML includes the licence and a link to the exact source.
+
+It handles floating, UTC and supported IANA times, all-day and overnight events, and simple daily and weekly repeats with exceptions. Cancelled events and events marked free do not block time. Unsupported patterns such as monthly recurrence, problematic clock changes and unreadable files pause export. If the dates change, choose the file again. Clearing the import discards those constraints. Add travel buffers, check holidays and review the selected days yourself. This is a snapshot with no ongoing calendar connection.
 
 ## Run it here
 

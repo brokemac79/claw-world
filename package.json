@@ -4,8 +4,9 @@
   "type": "module",
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "wrangler": "^4.175.0",
-    "miniflare": "5.20261210.1"
+    "ical.js": "2.2.1",
+    "miniflare": "5.20261210.1",
+    "wrangler": "^4.175.0"
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",

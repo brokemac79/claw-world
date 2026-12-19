@@ -39,7 +39,9 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const captions=await subtitles('film'),labCaptions=await subtitles('lab')
   const hq=full?'':(await readFile('screens/Claw-HQ.html')).toString('base64')
   const {outputFiles}=await build({entryPoints:['snow-day/review.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
-  const data=JSON.stringify({...dataset,live,keysOnly,full,film:clip,captions,lab,labCaptions,hq}).replaceAll('<','\\u003c')
+  const worker=await build({entryPoints:['snow-day/import-worker.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
+  const calendarWorker=worker.outputFiles[0].text
+  const data=JSON.stringify({...dataset,live,keysOnly,full,film:clip,captions,lab,labCaptions,hq,calendarWorker}).replaceAll('<','\\u003c')
   const js='const SNOW_ASSETS='+data+';\n'+outputFiles[0].text
   html=html.replace('</head>',()=>'<style>'+style+'</style></head>')
     .replace('<script>',()=>panel+'\n<script>window.snowIntegrated=true;\n')
@@ -52,10 +54,11 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const verify=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'")
   assert.equal(verify.length,2)
   if(hq)verify.push(...Buffer.from(hq,'base64').toString().match(/'sha256-[A-Za-z0-9+/=]+'/g))
-  const csp="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src "+((live||keysOnly)?"'self'":"'none'")+"; img-src data:; font-src data:; media-src data:; frame-src 'self' about:; style-src 'unsafe-inline'; script-src "+verify.join(' ')
+  const csp="default-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; connect-src "+((live||keysOnly)?"'self'":"'none'")+"; img-src data:; font-src data:; media-src data:; frame-src 'self' about:; style-src 'unsafe-inline'; script-src "+verify.join(' ')
   html=html.replace('<head>',()=>'<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">')
   assert.ok(!html.includes('src="art/'))
-  return html+'\n<!--'+(await read('art/OFL.txt')).replaceAll('-->','--&gt;')+'-->\n'
+  const notices=[await read('art/OFL.txt'),'ical.js 2.2.1, copyright Philipp Kewisch and contributors. Unmodified source at https://registry.npmjs.org/ical.js/-/ical.js-2.2.1.tgz',await text('node_modules/ical.js/LICENSE')]
+  return html+'\n<!--'+notices.join('\n').replaceAll('-->','--&gt;')+'-->\n'
 }
 if(import.meta.main){
   const preview=process.argv.includes('--preview')

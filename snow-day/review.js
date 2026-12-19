@@ -17,6 +17,7 @@ let current,mask=0,returnFocus
 const urls=new Map()
 function file(id,content,type){
   if(urls.has(id)) URL.revokeObjectURL(urls.get(id))
+  if(content===null){urls.delete(id);return}
   const href=URL.createObjectURL(new Blob([content],{type}))
   urls.set(id,href)
   return href
@@ -31,6 +32,7 @@ const views={path:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'sa
 function show(page){
   const mode=views[page]
   book.dataset.mode=mode
+  book.dataset.page=page
   set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ'}[mode])
   for(const name of ['proof','save','film','hq']) $(name+'-view').hidden=mode!==name
   for(const el of all('#casebook .leaf')) el.hidden=el.id!=='view-'+page
@@ -211,7 +213,7 @@ function downloads(place,date,p,r) {
     target.append(card)
   }
 }
-installWeek(file)
+installWeek(file,SNOW_ASSETS.calendarWorker)
 const planner=document.createElement('button')
 planner.textContent='Plan my week'
 planner.id='enter-week'
