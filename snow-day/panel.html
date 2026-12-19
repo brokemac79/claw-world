@@ -111,27 +111,31 @@
       <div class="leaf" id="view-week" hidden>
         <div class="week-layout">
         <div class="week-result">
-          <div class="week-top"><div class="tiny" id="week-kind">Example week · private planner</div><button class="under" id="week-edit">Edit week ↓</button></div>
+          <div class="week-top"><div class="tiny" id="week-kind">Example week · private planner</div><button class="under" id="week-edit">Edit &amp; import ↓</button></div>
           <div class="plan-type" role="group" aria-label="Purpose of this plan">
             <button id="plan-regular" aria-pressed="true">Daily routine</button><button id="plan-release" aria-pressed="false">One release</button>
           </div>
-          <h3 id="week-title">One week. Two calendars.</h3>
-          <p id="week-intro">Keep pickup clear. Pick a day to edit it, or import your meetings. Only this tab sees your times.</p>
-          <div class="my-tools"><button class="under" id="ask-day">Plan with OpenClaw →</button><button class="under" data-files="week">Check My day files</button></div>
+          <div class="week-heading">
+            <div><h3 id="week-title" tabindex="-1"></h3><p id="week-intro"></p></div>
+            <img src="art/lit.webp" alt="">
+          </div>
           <div class="week-board">
-            <div class="week-legend"><span>Work</span><span>School run</span><span>Busy</span></div>
+            <div id="week-totals"></div>
+            <div class="week-legend"><span>Work</span><span>Pickup</span><span>Busy</span><span>Open</span></div>
             <div id="week-bars"></div>
             <p role="status" id="week-out"></p>
+            <div id="week-scope">Totals within work hours · Open is unplanned, not saved.</div>
           </div>
           <p id="release-pick" class="small" hidden>Choose an underlined time for one review. Use your own hours and busy times to adjust the options.</p>
           <div id="week-share">
             <div id="week-downloads"></div>
-            <p class="small">Adds new events if you import them. Check the local times first. Nothing is sent or rescheduled.</p>
+            <p class="small">Importing adds events. Check local times first. Nothing is sent or moved.</p>
             <details id="week-details"><summary id="week-summary">Preview the work-only update</summary>
               <pre id="work-brief"></pre>
               <button class="under" id="week-copy">Copy work update</button><span id="week-copied" role="status"></span>
             </details>
           </div>
+          <div class="my-tools"><button class="under" id="ask-day">Plan with OpenClaw →</button><button class="under" data-files="week">Check My day files</button></div>
         </div>
         <div id="week-fields">
           <section id="release-panel" hidden>
@@ -156,15 +160,28 @@
             <label>Work deadline<input type="time" id="week-by"></label>
             <label>Walk each way (min)<input type="number" min="1" max="120" id="week-walk"></label>
             <label>Check length (min)<input type="number" min="1" max="240" id="week-size"></label>
+            <label id="buffer-label">Breathing room (min)<input type="number" min="0" max="120" id="week-buffer" value="0" aria-describedby="buffer-help"></label>
           </div>
+          <p class="small" id="buffer-help">Optional · Reserve 0–120 min before leaving for pickup. The Home event starts earlier.</p>
           <div class="week-import">
-            <input type="file" id="week-ics" accept=".ics,text/calendar" hidden>
-            <button type="button" id="week-load">Import busy times · .ics</button>
-            <button class="under" id="week-remove" hidden>Clear import</button>
-            <div id="week-feedback" role="status"></div>
-            <details><summary>What stays private?</summary><p class="small">Choose a calendar export of up to 2 MB. The planner keeps just the busy ranges for these dates, in your browser’s time zone. Event names, attendees and locations stay out of the plan. Some repeats need manual review. No uploads, storage or model calls.</p></details>
+            <div class="calendar-pair">
+              <div>
+                <input type="file" id="week-ics" accept=".ics,text/calendar" hidden>
+                <button type="button" id="week-load" aria-describedby="week-feedback">Work · Import busy times · .ics</button>
+                <div id="week-feedback" role="status"></div>
+                <button class="under" id="week-remove" hidden>Clear Work</button>
+              </div>
+              <div>
+                <input type="file" id="home-ics" accept=".ics,text/calendar" hidden>
+                <button type="button" id="home-load" aria-describedby="home-feedback">Home · Import busy times · .ics</button>
+                <div id="home-feedback" role="status"></div>
+                <button class="under" id="home-remove" hidden>Clear Home</button>
+              </div>
+            </div>
+            <div id="week-overlap" role="status"></div>
+            <details><summary>Both optional · What stays private?</summary><p class="small">Up to 2 MB per file. Only busy ranges for these five dates stay in this tab. No names, attendees, locations or files kept. No uploads, storage or model calls. Cancelled and transparent events are ignored. Some repeats need manual review.</p></details>
           </div>
-          <p class="small">Untick days off. Add other meetings like 10:00-11:00, 13:00-13:30. Include any time you need between commitments.</p>
+          <p class="small">Untick days off. Add meetings as 10:00-11:00, 13:00-13:30. Overlaps count once.</p>
           <div id="week-grid"></div>
           <button class="under" id="week-return">↑ See my week</button>
         </div>

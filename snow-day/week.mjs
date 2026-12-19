@@ -63,14 +63,82 @@ export function workBrief(rows,deadline) {
     'Please confirm these slots before changing any meetings.'].join('\n')
 }
 
+function validDays(rows,dates){
+  return Array.isArray(rows)&&rows.length===dates.length&&dates.every((date,i)=>{
+    const row=rows[i]
+    return row?.date===date&&Array.isArray(row.blocks)&&row.blocks.every(pair=>
+      Array.isArray(pair)&&pair.length===2&&pair.every(Number.isInteger)&&
+      pair[0]>=0&&pair[0]<pair[1]&&pair[1]<=1440)
+  })
+}
+function union(blocks){
+  const result=[]
+  for(const [a,b] of blocks.slice().sort((x,y)=>x[0]-y[0])){
+    const last=result.at(-1)
+    if(last&&last[1]>=a)last[1]=Math.max(last[1],b)
+    else result.push([a,b])
+  }
+  return result
+}
+const span=([a,b])=>stamp(a)+'–'+stamp(b)
+const duration=(blocks,from=0,to=1440)=>blocks.reduce((n,[a,b])=>n+Math.max(0,Math.min(to,b)-Math.max(from,a)),0)
+const elapsed=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')
+const intersects=([a,b],start,end)=>a<end&&b>start
+
+// A weekly reservation starts before departure; it doesn't lengthen either
+// walk. Pass the extra interval to the shared solver like any other block.
+function weeklyFit(options,buffer){
+  if(!Number.isInteger(buffer)||buffer<0||buffer>120)throw Error('Use 0–120 whole minutes of breathing room.')
+  if(options.meetings.length>4096)throw Error('Too many typed times. Import a calendar or combine ranges.')
+  const busy=union([...existing(options.meetings),...options.imported])
+  const imported=busy.slice()
+  if(buffer){
+    const leave=minutes(options.pickup)-options.walk
+    if(leave<buffer)throw Error('Keep breathing room and both walks on this day.')
+    imported.push([leave-buffer,leave])
+  }
+  const item=fit({...options,meetings:'',imported})
+  const leave=item.out,out=leave-buffer
+  const clash=buffer&&busy.find(block=>intersects(block,out,leave))
+  if(clash){
+    return {busy,out,leave,back:item.back,first:item.first,deadline:item.deadline,error:'Breathing room overlaps '+span(clash)+'. Check the meeting or reduce the buffer.',earlier:null}
+  }
+  if(item.home)item.home=slot(out,item.back)
+  return {...item,busy,out,leave}
+}
+
+// All gaps after the chosen check must be shorter than the requested length.
+// Measure the actual gaps, not the sum of scattered free minutes.
+function explanation({work,deadline,busy,out,leave,back,moved}){
+  if(!moved)return {short:'',detail:'Ends at the '+stamp(deadline)+' deadline.'}
+  const end=minutes(work.end),length=end-minutes(work.start)
+  const later=busy.filter(block=>intersects(block,end,deadline))
+  const causes=[]
+  if(later.length)causes.push('Busy')
+  if(out<back&&out<deadline&&back>end){
+    causes.push(out<leave?'Pickup + buffer':'Pickup')
+    later.push([out,back])
+  }
+  let cursor=end,longest=0
+  for(const [a,b] of union(later)){
+    longest=Math.max(longest,a-cursor)
+    cursor=Math.max(cursor,b)
+  }
+  longest=Math.max(longest,deadline-cursor)
+  const why=causes.join(' + ').toLowerCase()
+  return {short:elapsed(deadline-end)+' earlier · '+why,
+    detail:'Moved from '+stamp(deadline-length)+' because of '+why.replace('busy','busy time').replaceAll(' + ',' and ')+'. '+(longest?
+      'Longest gap from '+work.end+' to '+stamp(deadline)+': '+longest+' min. Need '+length+' min.':
+      'No gap from '+work.end+' to the '+stamp(deadline)+' deadline.')}
+}
+
 export function installWeek(file,workerSource,recordings,personal,save) {
   const by=id=>document.getElementById(id)
   const fields=by('week-fields')
   const output=by('week-out')
   const days=[]
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
-  const notice=by('week-feedback')
-  let imported=null,hold='',active=null,example=true
+  let example=true
   let releasing=!!personal,selection='',routineSize='30'
   const source=by('release-case')
   const runs=personal?[personal,...recordings]:recordings
@@ -88,8 +156,6 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     by('plan-release').setAttribute('aria-pressed',single)
     by('release-panel').hidden=by('release-pick').hidden=!single
     by('view-week').classList.toggle('single-release',single)
-    by('week-title').textContent=single?'Choose a review slot.':'One week. Two calendars.'
-    by('week-intro').textContent=single?'Pick one available day. Your schedule stays in this tab.':'Keep pickup clear. Pick a day to edit it, or import your meetings. Only this tab sees your times.'
     by('week-summary').textContent=single?'Preview the review checklist':'Preview the work-only update'
     by('week-details').open=false
     by('week-size').disabled=single
@@ -108,57 +174,103 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     by('week-title').textContent=minutes+' min · '+check+' check'
     by('week-size').value=minutes
   }
-  function clearImport(){
-    selection=''
-    active?.cancel()
-    active=null
-    imported=null
-    hold=''
-    by('week-remove').hidden=true
-    notice.textContent=''
-    by('week-ics').value=''
-  }
-  function importCalendar(input){
-    clearImport()
-    if(!input){update();return}
-    for(const d of days){
-      if(d.meetings.dataset.sample){d.meetings.value='';delete d.meetings.dataset.sample}
-      if(d.use.dataset.sample){d.use.checked=true;delete d.use.dataset.sample}
-    }
-    example=false
-    by('week-remove').hidden=false
-    let dates
-    try{dates=weekdays(by('week-start').value)}
-    catch{hold='Choose a date before importing.';update();return}
-    hold='Reading busy times on this device…'
-    update()
-    const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
-    let worker,timer
-    const request=active={cancel(){
-      clearTimeout(timer)
-      worker?.terminate()
-      URL.revokeObjectURL(url)
-    }}
-    function finish(data){
-      if(request!==active)return
-      request.cancel()
+  // Each reader owns one short-lived worker. Replacing one calendar never
+  // cancels the other or falls back to its own previous successful reading.
+  function calendarInput(prefix,name){
+    const get=part=>by(prefix+'-'+part)
+    const input=get('ics'),load=get('load'),remove=get('remove'),feedback=get('feedback')
+    let active=null,ranges=null,start='',paused=false
+    function reset(){
+      active?.cancel()
       active=null
-      imported=data.days||null
-      hold=data.error||''
-      update()
+      ranges=null
+      start=''
+      paused=false
+      selection=''
+      input.value=''
+      remove.hidden=true
+      load.textContent=name+' · Import busy times · .ics'
+      feedback.textContent=''
+      feedback.dataset.problem=false
     }
-    try{
-      worker=new Worker(url)
-      timer=setTimeout(()=>finish({error:'The file took too long. Try a shorter calendar export.'}),8000)
-      worker.onerror=e=>{e.preventDefault();finish({error:'Your browser could not open this file locally. Enter the times by hand.'})}
-      worker.onmessage=e=>finish(e.data)
-      worker.postMessage({file:input,dates,zone})
-    }catch{finish({error:'The calendar reader could not start. Try a different browser.'})}
+    function pause(message){
+      paused=true
+      remove.hidden=false
+      load.textContent='Replace '+name+' · .ics'
+      feedback.textContent=message
+      feedback.dataset.problem=!active
+    }
+    function checkDate(){
+      if(start&&start!==by('week-start').value){
+        reset()
+        pause('Dates changed. Choose '+name+' again or clear it.')
+      }
+    }
+    function read(blob){
+      const replacing=!!ranges||!!active
+      reset()
+      example=false
+      for(const d of days){
+        if(d.meetings.dataset.sample){d.meetings.value='';delete d.meetings.dataset.sample}
+        if(d.use.dataset.sample){d.use.checked=true;delete d.use.dataset.sample}
+      }
+      start=by('week-start').value
+      let dates
+      try{dates=weekdays(start)}
+      catch{pause('Choose a valid date and import again.');update();return}
+
+      let url,worker,timer
+      const request=active={cancel(){
+        clearTimeout(timer)
+        worker?.terminate()
+        if(url)URL.revokeObjectURL(url)
+      }}
+      pause('Reading '+name+' locally…')
+      update()
+      function finish(data){
+        if(request!==active)return
+        request.cancel()
+        active=null
+        if(data?.error||!validDays(data?.days,dates)){
+          pause((replacing?'Previous times removed. ':'')+(data?.error||'Incomplete calendar. Try again or clear it.'))
+        }else{
+          ranges=data.days.map(d=>d.blocks)
+          paused=false
+          const count=ranges.reduce((n,blocks)=>n+blocks.length,0)
+          feedback.textContent=(replacing?'Replaced · ':'')+(count?count+' busy block'+(count===1?'':'s'):'No busy blocks on these dates')
+        }
+        update()
+      }
+      try{
+        url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
+        worker=new Worker(url)
+        timer=setTimeout(()=>finish({error:'Reading timed out. Try a shorter export.'}),8000)
+        worker.onerror=e=>{e.preventDefault();finish({error:'Cannot read locally. Try again or clear it.'})}
+        worker.onmessageerror=()=>finish(null)
+        worker.onmessage=e=>finish(e.data)
+        worker.postMessage({file:blob,dates,zone})
+      }catch{finish({error:'Cannot start the local reader. Try another browser.'})}
+    }
+    load.onclick=()=>input.click()
+    input.onchange=()=>{
+      const blob=input.files[0]
+      input.value=''
+      if(blob)read(blob.slice())
+    }
+    remove.onclick=()=>{
+      reset()
+      feedback.textContent=name+' cleared.'
+      update()
+      load.focus()
+    }
+    reset()
+    return {name,reset,checkDate,get paused(){return paused},get ranges(){return ranges}}
   }
-  by('week-load').onclick=()=>by('week-ics').click()
-  by('week-ics').onchange=e=>importCalendar(e.target.files[0])
-  by('week-remove').onclick=()=>{clearImport();update()}
-  by('week-return').onclick=()=>by('week-kind').scrollIntoView({block:'start'})
+  const calendars=[calendarInput('week','Work'),calendarInput('home','Home')]
+  by('week-return').onclick=()=>{
+    by('week-title').focus({preventScroll:true})
+    by('week-kind').scrollIntoView({block:'start'})
+  }
   by('week-edit').onclick=()=>{
     by('week-start').focus({preventScroll:true})
     fields.scrollIntoView({block:'start'})
@@ -181,12 +293,27 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   for(let i=0;i<5;i++){
     const div=document.createElement('div')
     div.className='wd'
-    div.innerHTML='<label class="wd-on"><input type="checkbox" checked><span></span></label><label>Pickup<input type="time" value="15:30"></label><label>Meetings<input type="text" maxlength="120" placeholder="None" spellcheck="false"></label><div class="fit"></div>'
+    div.innerHTML='<label class="wd-on"><input type="checkbox" checked><span></span></label><label>Pickup<input type="time" value="15:30"></label><label>Meetings<input type="text" placeholder="None" spellcheck="false"></label><div class="fit"></div>'
     const [use,pickup,meetings]=div.querySelectorAll('input')
     const caption=div.querySelector('span'),result=div.querySelector('.fit')
     for(const el of [use,pickup,meetings])el.autocomplete='off'
     by('week-grid').append(div)
     days.push({use,pickup,meetings,caption,result})
+  }
+  function totals(rows){
+    const first=rows[0].first,deadline=rows[0].deadline
+    const checked=(deadline-first)*rows.length
+    const busy=rows.reduce((n,r)=>n+duration(r.busy,first,deadline),0)
+    const pickup=rows.reduce((n,r)=>n+duration([[r.out,r.back]],first,deadline),0)
+    const work=rows.length*by('week-size').valueAsNumber
+    const times=[work,pickup,busy,checked-busy-pickup-work]
+    by('week-scope').hidden=false
+    by('week-totals').textContent=elapsed(checked)+' checked · '+span([first,deadline])+' × '+rows.length+(rows.length===1?' day':' days')
+    by('view-week').querySelectorAll('.week-legend span').forEach((el,i)=>{
+      const value=document.createElement('strong')
+      value.textContent=elapsed(times[i])
+      el.append(value)
+    })
   }
   function draw(){
     const chart=by('week-bars')
@@ -209,7 +336,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       const line=document.createElement('button'),lbl=document.createElement('span')
       const item=d.preview
       line.className='week-line'
-      lbl.textContent=d.caption.textContent.split(' ')[0]
+      lbl.textContent=d.caption.textContent.split(' ').slice(0,2).join(' ')
       const band=document.createElement('span'),note=document.createElement('span')
       band.className='week-band'
       function bar(from,to,type){
@@ -223,17 +350,20 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       }
       if(item?.busy){
         for(const [s,e] of item.busy)bar(s,e,'busy')
-        bar(item.out,item.back,'school')
+        bar(item.out,item.leave,'buffer')
+        bar(item.leave,item.back,'school')
+        band.style.setProperty('--first',(item.first-lo)*100/(hi-lo)+'%')
+        band.style.setProperty('--deadline',(item.deadline-lo)*100/(hi-lo)+'%')
         if(item.work)bar(minutes(item.work.start),minutes(item.work.end),'job')
       }
       line.dataset.state=!item?'off':item.error?'conflict':'fits'
       note.textContent=!item?'Off':item.error?'Review':item.work.start
-      line.setAttribute('aria-label',d.caption.textContent+' · '+d.result.textContent+' · Edit')
-      line.title=d.result.textContent
-      line.onclick=()=>{const el=d.use.checked?d.pickup:d.use;el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}
+      line.title=d.result.firstChild.textContent+(item?.reason?' · '+item.reason.detail:'')
+      line.setAttribute('aria-label',d.caption.textContent+' · '+line.title+' · Edit day')
+      line.onclick=()=>{const el=d.use.checked?(d.pickup.disabled?d.meetings:d.pickup):d.use;el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}
       if(releasing&&item?.work){
         line.setAttribute('aria-pressed',selection===d.date)
-        line.setAttribute('aria-label',d.caption.textContent+' · '+item.work.start+'–'+item.work.end+' · Choose for review')
+        line.setAttribute('aria-label',d.caption.textContent+' · '+line.title+' · Choose for review')
         line.onclick=()=>{
           selection=d.date
           update()
@@ -241,6 +371,11 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         }
       }
       line.append(lbl,band,note)
+      if(item?.moved||item?.error){
+        const why=document.createElement('small')
+        why.textContent=item.error?(item.error.split('.')[0]):item.reason.short
+        line.append(why)
+      }
       chart.append(line)
     }
   }
@@ -248,9 +383,18 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     if(releasing)releaseInfo()
     const protect=reserves()
     by('view-week').classList.toggle('work-only',!protect)
-    by('week-walk').disabled=!protect
+    by('week-walk').disabled=by('week-buffer').disabled=!protect
+    by('buffer-label').hidden=by('buffer-help').hidden=!protect
+    const extra=by('week-buffer')
+    const buffer=protect&&(extra.value||extra.validity.badInput)?extra.valueAsNumber:0
+    if(!releasing)by('week-title').textContent='Plan my week'
+    by('week-overlap').textContent=''
+    by('week-totals').textContent=''
+    by('week-scope').hidden=true
+    for(const el of by('view-week').querySelectorAll('.week-legend strong'))el.remove()
     by('week-downloads').replaceChildren()
-    by('week-kind').textContent=(example?'Example week':'Your week')+' · Local time'
+    by('week-kind').textContent=(example?'Example':'Your week')+' · Local time'
+    by('week-intro').textContent=releasing?'Choose one Work slot.':'Select a day to edit.'
     by('week-copied').textContent=''
     file('week-home',null)
     file('week-work',null)
@@ -258,24 +402,30 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     by('week-bars').replaceChildren()
     by('work-brief').textContent=''
     by('week-share').hidden=true
-    by('release-pick').hidden=!releasing
-    notice.textContent=hold
-    notice.dataset.problem=!!hold
+    by('release-pick').hidden=true
+    for(const c of calendars)c.checkDate()
     const rows=[]
     let blocked=0
-    for(const d of days){d.preview=null;d.result.textContent='';d.result.dataset.error=false;d.caption.textContent='Day'}
+    for(const d of days){
+      d.preview=null
+      d.result.textContent=''
+      d.result.dataset.error=false
+      d.caption.textContent='Day'
+      d.pickup.disabled=!protect||!d.use.checked
+      d.meetings.disabled=!d.use.checked
+    }
     try{
       const dates=weekdays(by('week-start').value)
-      if(hold){output.textContent='Export paused until the calendar is checked or cleared.';return}
-      if(imported){
-        if(imported.some((item,i)=>item.date!==dates[i])){
-          notice.textContent='Dates changed. Choose the file again or clear the import.'
-          notice.dataset.problem=true
-          output.textContent='Check the new dates before exporting.'
-          return
-        }
-        const count=imported.reduce((n,d)=>n+d.blocks.length,0)
-        notice.textContent=(count?count+' busy block'+(count===1?'':'s')+' found.':'No busy blocks found on these dates.')+' '+zone+' · Times only.'
+      const labelDate=date=>new Date(date+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
+      if(!releasing)by('week-title').textContent=labelDate(dates[0])+' – '+labelDate(dates[4])+' '+dates[4].slice(0,4)
+      const paused=calendars.filter(c=>c.paused)
+      const imports=calendars.filter(c=>c.ranges)
+      if(imports.length)by('week-intro').textContent=imports.map(c=>c.name).join(' + ')+' · Imported locally'
+      const imported=dates.map((_,i)=>union(imports.flatMap(c=>c.ranges[i])))
+      if(imports.length){
+        const overlap=imports.reduce((n,c)=>n+c.ranges.reduce((m,b)=>m+duration(b),0),0)-
+          imported.reduce((n,b)=>n+duration(b),0)
+        by('week-overlap').textContent=zone+(imports.length===2?' · '+(overlap?elapsed(overlap)+' on both across five dates, counted once.':'No overlap between calendars.'):' · Times only.')
       }
       for(const [i,d] of days.entries()){
         const date=dates[i]
@@ -284,14 +434,13 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         d.date=date
         d.meetings.setAttribute('aria-label','Meetings on '+label)
         d.pickup.setAttribute('aria-label','Pickup on '+label)
-        d.pickup.disabled=!protect||!d.use.checked
-        d.meetings.disabled=!d.use.checked
+        if(paused.length){d.result.textContent='Waiting for calendar review';continue}
         if(!d.use.checked){d.result.textContent='Skipped';continue}
         let candidate
         try{
-          candidate=fit({walk:by('week-walk').valueAsNumber,earliest:by('week-first').value,
+          candidate=weeklyFit({walk:by('week-walk').valueAsNumber,earliest:by('week-first').value,
             length:by('week-size').valueAsNumber,deadline:by('week-by').value,pickup:d.pickup.value,meetings:d.meetings.value,
-            imported:imported?.[i].blocks,protect})
+            imported:imported[i],protect},buffer)
         }catch(e){candidate={error:e.message}}
         d.preview=candidate
         d.result.dataset.error=!!candidate.error
@@ -307,20 +456,42 @@ export function installWeek(file,workerSource,recordings,personal,save) {
               selection=''
               by('week-first').value=stamp(candidate.earlier)
               update()
-              d.pickup.focus()
+              const target=protect?d.pickup:d.meetings
+              target.focus()
             }
             d.result.append(earlier)
           }
-          continue
-        }
-        rows.push({...candidate,date})
-        const {work,home}=candidate
-        d.result.textContent='Work '+work.start+'–'+work.end+(home?'  ·  Out '+home.start+'–'+home.end:'')
-        if(imported?.[i].blocks.length){
+        }else{
+          candidate.reason=explanation(candidate)
+          rows.push({...candidate,date})
+          const {work,home,leave,reason}=candidate
+          d.result.textContent='Work '+work.start+'–'+work.end+(home?'  ·  Home '+home.start+'–'+home.end:'')
           const detail=document.createElement('small')
-          detail.textContent='Imported busy times · '+imported[i].blocks.map(([a,b])=>stamp(a)+'–'+stamp(b)).join(', ')
+          detail.textContent=(buffer?'Leave at '+stamp(leave)+' after '+buffer+' min buffer. ':'')+reason.detail
           d.result.append(detail)
         }
+        if(imported[i].length){
+          const detail=document.createElement('details'),summary=document.createElement('summary')
+          summary.textContent='Imported busy times · '+elapsed(duration(imported[i]))
+          detail.append(summary)
+          for(const c of imports){
+            const times=c.ranges[i]
+            if(!times.length)continue
+            const line=document.createElement('small')
+            line.textContent=c.name+' · '+times.map(span).join(', ')
+            detail.append(line)
+          }
+          d.result.append(detail)
+        }
+      }
+      if(paused.length){
+        output.textContent='Export paused. Check or clear '+paused.map(c=>c.name).join(' and ')+'.'
+        return
+      }
+      const selected=days.filter(d=>d.use.checked)
+      if(blocked&&selected.every(d=>!d.preview.busy&&d.preview.error===selected[0].preview.error)){
+        output.textContent=selected[0].preview.error
+        return
       }
       draw()
       if(releasing){
@@ -328,6 +499,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         const options=rows.length+(rows.length===1?' day fits':' days fit')
         if(!row){
           selection=''
+          by('release-pick').hidden=!rows.length
           output.textContent=rows.length?options+' · Choose one start time above.':'No available days. Check the dates, commitments and hours.'
           return
         }
@@ -345,8 +517,9 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       }else{
         if(blocked){output.textContent='Review '+blocked+(blocked===1?' day':' days')+'. Resolve or untick before exporting.';return}
         if(!rows.length){output.textContent='Choose at least one day.';return}
+        totals(rows)
         const n=rows.filter(r=>r.moved).length
-        output.textContent=rows.length+(rows.length===1?' day fits':' days fit')+' · '+n+' moved earlier · '+(rows.length*by('week-size').valueAsNumber)+' minutes of work scheduled.'
+        output.textContent=rows.length+(rows.length===1?' day fits':' days fit')+' · '+n+' moved earlier.'
         by('work-brief').textContent=workBrief(rows,by('week-by').value)
       }
       for(const side of releasing?['work']:['home','work']){
@@ -361,14 +534,16 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     }catch(e){output.textContent=e.message}
   }
   fields.oninput=e=>{
-    if(e.target===by('week-ics'))return
+    if(e.target.type==='file')return
     delete e.target.dataset.sample
     selection=''
     if(![source,by('release-protect')].includes(e.target))example=false
     update()
   }
   function reset(sample) {
-    clearImport()
+    const cleared=calendars.filter(c=>c.ranges||c.paused)
+    for(const c of calendars)c.reset()
+    by('week-buffer').value=0
     selection=''
     routineSize='30'
     example=sample
@@ -388,6 +563,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       d.pickup.value=sample&&!(i%2)?'14:30':'15:30'
     }
     update()
+    if(cleared.length)by('week-overlap').textContent=cleared.map(c=>c.name).join(' and ')+' cleared.'
   }
   by('week-reset').onclick=()=>reset(false)
   by('week-example').onclick=()=>reset(true)
