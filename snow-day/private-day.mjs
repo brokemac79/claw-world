@@ -11,6 +11,15 @@ const blocked=reason=>({status:'blocked',reason})
 const changed='The selected Git revision changed or is no longer readable. Restart with the revision you want to review.'
 const expired='The five-minute review has expired. Make a fresh plan.'
 class Stop extends Error {}
+// Only the verified access probes belong on the page. Model answers,
+// calendar bodies and timestamps remain in the explicit owner download.
+function proof(rooms){
+  return rooms.map(({role,trace,checks,policy,engine})=>{
+    const results=Object.values(checks)
+    return {role,reads:trace.reads.length,allowed:results.filter(x=>x==='allowed').length,
+      blocked:results.filter(x=>x==='EACCES').length,engine,policy,checks}
+  })
+}
 const live=fn=>withKit(dir=>fn((...args)=>room(dir,...args)))
 export function session({dir,base,initial,settings,read=()=>revision(dir,base),run=live,now=Date.now}){
   const {counts,head}=initial
@@ -69,7 +78,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         plan.reviewed=iso()
         const id=key()
         pending={id,plan,timer:setTimeout(discard,300000).unref()}
-        return {status:'review',id,home:plan.home,work:plan.work,check,minutes,summary,items,moved:plan.work.end!==plan.settings.deadline}
+        return {status:'review',id,proof:proof(plan.rooms),home:plan.home,work:plan.work,check,minutes,summary,items,moved:plan.work.end!==plan.settings.deadline}
       }
       if(a.op!=='decide'||typeof a.approve!=='boolean'||!pending||a.id!==pending.id)return blocked(expired)
       const {plan}=pending
@@ -94,7 +103,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       verifyPrivateDay(plan)
       fresh()
       const file=(label,download,body)=>({label,download,body})
-      return {status:'approved',files:[
+      return {status:'approved',proof:proof(plan.rooms),files:[
         file('Home calendar','home.ics',plan.rooms[2].event),
         file('Work calendar','work.ics',plan.rooms[3].event),
         file('Work checklist','release-review.md',inspectPlan(plan).brief),

@@ -1,0 +1,131 @@
+import {inspectDay,commitment} from './day-check.mjs'
+
+const names=['private-day.json','home.ics','work.ics','release-review.md']
+const titles=['Private receipt','Home calendar','Work calendar','Work checklist']
+const encoder=new TextEncoder()
+const equal=(b,s)=>{
+  const expected=encoder.encode(s)
+  return b.length===expected.length&&expected.every((v,i)=>b[i]===v)
+}
+async function receipt(source,rules){
+  if(!globalThis.crypto?.subtle)throw Error('No local digest')
+  const data=JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(source))
+  const files=inspectDay(data,rules)
+  const digest=await crypto.subtle.digest('SHA-256',encoder.encode(commitment(data)))
+  const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
+  if(hex!==data.approval)throw Error('Approval mismatch')
+  return files
+}
+// No owner content or chosen filename is displayed, logged, persisted, copied,
+// or sent to another frame. Forget references on every navigation.
+export function installFileCheck({example,rules},show){
+  const el=id=>document.getElementById(id)
+  const input=el('file-pick'),box=el('file-inspect')
+  let seq=0,back='week'
+  const rows=names.map((name,i)=>{
+    const card=document.createElement('li')
+    const inner=document.createElement('div'),title=document.createElement('strong'),small=document.createElement('small')
+    title.textContent=titles[i]
+    small.textContent=name
+    inner.append(title,small)
+    const label=document.createElement('span')
+    card.append(inner,label)
+    el('file-list').append(card)
+    return (state,text)=>{card.dataset.check=state;label.textContent=text}
+  })
+  function result(state,heading,body){
+    box.dataset.result=state
+    el('file-status').textContent=heading
+    el('file-note').textContent=body
+    if(state!=='pending')el('file-status').parentNode.scrollIntoView({block:'nearest'})
+  }
+  function clear(){
+    seq++
+    input.value=''
+    for(const row of rows)row('pending','Waiting')
+    result('pending','Choose four files','Or try the controls below with a recorded release.')
+    el('file-kind').textContent='On this device'
+    for(const b of box.querySelectorAll('[data-alter]'))b.setAttribute('aria-pressed','false')
+  }
+  async function check(buffers,request){
+    if(request!==seq)return
+    if(!globalThis.crypto?.subtle){
+      result('bad','Open a local copy','This browser needs a local file or a secure origin to check receipts.')
+      return
+    }
+    let expected
+    try{expected=await receipt(buffers[0],rules)}
+    catch{
+      if(request!==seq)return
+      rows[0]('bad','Rejected')
+      for(const row of rows.slice(1))row('pending','Unchecked')
+      result('bad','Stop here','The receipt did not pass the checks. Review its format, timing, approval and OpenShell evidence before using any file.')
+      return
+    }
+    if(request!==seq)return
+    rows[0]('ok','Consistent')
+    const failed=[]
+    expected.forEach((text,i)=>{
+      const ok=equal(buffers[i+1],text)
+      rows[i+1](ok?'ok':'bad',ok?'Matches':'Changed')
+      if(!ok)failed.push(titles[i+1])
+    })
+    if(failed.length){
+      result('bad','Check before importing',failed.join(', ')+' · The file differs from the approved version. Get a clean copy from the same run.')
+    }else{
+      result('ok','All four agree','Both calendars and the checklist match exactly. The receipt records four role policies and 36 permission checks.')
+    }
+  }
+  async function demo(kind){
+    clear()
+    const n=seq
+    el('file-kind').textContent=kind==='clean'?'Recorded example · disposable Git project':'Edited example · in this tab only'
+    box.querySelector('[data-alter='+kind+']').setAttribute('aria-pressed','true')
+    const copy=structuredClone(example)
+    const files=inspectDay(copy,rules)
+    if(kind==='time')files[1]=files[1].replace('DTSTART:20261223T131300','DTSTART:20261223T131400')
+    if(kind==='access')copy.rooms[1].checks.homeRead='allowed'
+    await check([JSON.stringify(copy),...files].map(s=>encoder.encode(s)),n)
+    if(n!==seq)return
+    if(kind==='time'&&box.dataset.result==='bad')el('file-note').textContent='Work’s calendar starts at 13:14. The approved start was 13:13. The check would lose a minute.'
+    if(kind==='access'&&box.dataset.result==='bad')el('file-note').textContent='The edited receipt says Work could read the Home notice. The policy requires that read to be denied. The original run is untouched.'
+  }
+  for(const b of box.querySelectorAll('[data-alter]'))b.onclick=()=>demo(b.dataset.alter)
+  const pick=el('file-choose')
+  const local=location.protocol==='file:'||['127.0.0.1','localhost','[::1]'].includes(location.hostname)
+  pick.hidden=!local
+  if(!local)el('file-where').textContent='To check your own files, open a trusted offline copy on your computer.'
+  pick.onclick=()=>{clear();input.click()}
+  input.onchange=async()=>{
+    const files=[...input.files]
+    clear()
+    if(!files.length||!local)return
+    el('file-kind').textContent='Your files · private check'
+    const n=seq
+    try{
+      // Browser downloads may be suffixed with " (1)".
+      const sorted=names.map(name=>files.filter(f=>f.name.replace(/ \(\d+\)(?=\.[^.]+$)/,'')===name))
+      if(files.length!==4||sorted.some((list,i)=>list.length!==1||list[0].size>(i?8192:262144)))throw Error()
+      const buffers=await Promise.all(sorted.map(async([f])=>new Uint8Array(await f.arrayBuffer())))
+      await check(buffers,n)
+    }catch{
+      if(n===seq)result('bad','Select one complete set','Use the four original My day files from one run, with the names shown. Choose all four at once.')
+    }
+  }
+  el('file-clear').onclick=clear
+  for(const b of document.querySelectorAll('[data-files]')){
+    b.onclick=()=>{
+      back=b.dataset.files
+      clear()
+      show('files')
+      el('file-heading').focus({preventScroll:true})
+      el('file-back').textContent=back==='week'?'← Back to planner':'← Back to evidence'
+    }
+  }
+  el('file-back').onclick=()=>{
+    clear()
+    show(back)
+    document.querySelector('[data-files='+back+']').focus()
+  }
+  el('casebook').addEventListener('close',clear)
+}

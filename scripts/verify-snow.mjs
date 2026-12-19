@@ -5,7 +5,7 @@ import {readFileSync,lstatSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {parseArgs} from 'node:util'
 import {inspectPlan} from '../snow-day/day-plan.mjs'
-import {recordings,describe} from '../snow-day/evidence.mjs'
+import {recordings,describe,exampleDay} from '../snow-day/evidence.mjs'
 
 function bounded(file,limit){
   const stat=lstatSync(file)
@@ -43,7 +43,7 @@ function all(){
   return [
     ...Object.values(runs).map(r=>r.walk+' min each way / '+describe(r)),
     describe(sweep),...Object.values(comparison).map(describe),...reviews.map(describe),
-    describe(JSON.parse(readFileSync(new URL('../snow-day/runs/example-day.json',import.meta.url),'utf8')))
+    describe(exampleDay())
   ]
 }
 try{

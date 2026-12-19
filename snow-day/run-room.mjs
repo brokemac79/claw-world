@@ -13,7 +13,16 @@ const base=new URL('./',import.meta.url)
 const hash=v=>createHash('sha256').update(v).digest('hex')
 export const image='claw-world-snow:oc-2026.12.15'
 const tag='v0.0.116'
+// Hold only the two verified public runtime assets for this process.
+// Never cache a policy, approval, request, owner fixture, or inference.
+let runtime
 export function installSupervisor(dir) {
+  const exe=join(dir,'openshell-sandbox')
+  if(runtime){
+    writeFileSync(exe,runtime.bin,{mode:0o755,flag:'wx'})
+    writeFileSync(join(dir,'rules.rego'),runtime.rego,{flag:'wx'})
+    return
+  }
   function get(file,url,digest) {
     const path=join(dir,file)
     if(process.env.SAFE_DELIVERY_CACHE) copyFileSync(join(process.env.SAFE_DELIVERY_CACHE,file),path)
@@ -29,6 +38,7 @@ export function installSupervisor(dir) {
   const bin=join(dir,'openshell-sandbox')
   assert.equal(hash(readFileSync(bin)),'326ee26df8f8575ba761470757a12fe5c1cdc904ba064b81946692dd0328dd40')
   chmodSync(bin,0o755)
+  runtime={bin:readFileSync(bin),rego:readFileSync(join(dir,'rules.rego'))}
 }
 // Tool selection stays with OpenClaw. Constrain the final model message only
 // after three read calls. The host still verifies content and access separately.

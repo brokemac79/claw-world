@@ -1,3 +1,4 @@
+import {installFileCheck} from './file-check.js'
 import {installWeek} from './week.mjs'
 import {installLive} from './live-ui.js'
 import {calendar,schedule,day} from './plan.mjs'
@@ -28,16 +29,16 @@ function save(name,content,type='application/json'){
   a.download=name
   a.click()
 }
-const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq',setup:'setup'}
+const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq',setup:'setup',files:'files'}
 function show(page){
   const mode=views[page]
   $('guide-review').hidden=true
   book.dataset.mode=mode
   book.dataset.page=page
-  set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ',setup:'Set up Claw World'}[mode])
+  set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ',setup:'Set up Claw World',files:'Check my files'}[mode])
   if(page==='week')set('case-caption','Private planner')
   $('save-view').querySelector('.chapters').hidden=page==='week'&&book.querySelector('[data-view=export]').hidden
-  for(const name of ['proof','save','film','hq','setup']) $(name+'-view').hidden=mode!==name
+  for(const name of ['proof','save','film','hq','setup','files']) $(name+'-view').hidden=mode!==name
   for(const el of all('#casebook .leaf')) el.hidden=el.id!=='view-'+page
   for(const tab of all('[data-view]')) tab.setAttribute('aria-pressed',tab.dataset.view===page)
   if(!book.open){
@@ -46,6 +47,7 @@ function show(page){
   } else book.querySelector('[data-view="'+page+'"]')?.focus({preventScroll:true})
   scroll.scrollTop=0
 }
+installFileCheck(SNOW_ASSETS.checker,show)
 book.querySelector('.case-close').onclick=()=>book.close()
 book.addEventListener('close',()=>{
   movie.pause()

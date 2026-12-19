@@ -57,6 +57,11 @@ async function launch(){
     console.log('Committed paths only. Uncommitted files are ignored.\n'+estimate(counts).summary)
   }
   if(values.live||values.keys||counts) {
+    const tools=process.env.SAFE_DELIVERY_CACHE?['tar']:['curl','tar']
+    for(const tool of tools){
+      const found=spawnSync(tool,['--version'],{stdio:'ignore',windowsHide:true})
+      if(found.status!==0)throw Error('Need '+tool+' to prepare the verified NVIDIA OpenShell runtime.')
+    }
     const info=spawnSync('docker',['info','--format','{{.OSType}}'],{encoding:'utf8',windowsHide:true})
     if(info.status!==0 || info.stdout.trim()!=='linux')throw Error('Snow Day live needs Docker running Linux containers.')
   }
@@ -71,8 +76,20 @@ async function launch(){
     command(process.execPath,['scripts/showroom.mjs'])
   }
   if(values.live||values.keys||counts) {
-    const {image}=await import('../snow-day/run-room.mjs')
+    const {image,trial}=await import('../snow-day/run-room.mjs')
     command('docker',['build','--platform','linux/amd64','--tag',image,'snow-day/runtime'])
+    // Test enforcement before offering any page or sending data to a model.
+    // Mask zero cannot read a decision or write an output under OpenShell.
+    console.log('Verifying NVIDIA OpenShell with an isolated permission test…')
+    try{
+      const {verifyTrial}=await import('../snow-day/evidence.mjs')
+      verifyTrial(await trial(0))
+    }catch(e){
+      if(e.code==='ENOENT'||/checksum|Command failed: (curl|tar)\b/.test(e.message))
+        throw Error('Cannot load the pinned OpenShell runtime. Check the download or the two files in SAFE_DELIVERY_CACHE.')
+      throw Error('The OpenShell permission test failed. Check Docker file sharing and Linux Landlock support. No model run started.')
+    }
+    console.log('OpenShell ready. All nine access probes denied as expected with no desk permissions.')
     if(owner){
       const {serveDay}=await import('../snow-day/today.mjs')
       const {url,token}=await serveDay(owner)

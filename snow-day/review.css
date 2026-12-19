@@ -146,6 +146,40 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 #casebook .gold{background:var(--gold);color:var(--night);padding:0 18px}
 #casebook .gold:hover,#casebook .action-file:hover{filter:brightness(1.1)}
 #casebook .under{color:var(--ice);text-decoration:underline;text-underline-offset:3px;text-align:center}
+#file-inspect .file-hero{display:grid;grid-template-columns:1fr min(110px,20vw);align-items:center;gap:10px}
+#file-inspect .file-hero h3{margin:4px 0 10px}
+#file-inspect .file-mascot{width:100%;aspect-ratio:1;overflow:hidden}
+#file-inspect .file-mascot img{height:100%;display:block;max-width:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(:has(#snow.still)) #file-inspect[data-result=ok] img{animation:stride .6s steps(10) 2}
+}
+#casebook button[aria-pressed]{transition:none}
+#casebook #file-where{margin:14px 0}
+#casebook #file-inspect .choices button{flex:1 0 auto}
+#file-inspect{--check:var(--ice)}
+#file-inspect[data-result=ok]{--check:var(--mint)}
+#file-inspect[data-result=bad]{--check:#ffac8c}
+#file-inspect .file-verdict{background:#061627;border-left:4px solid var(--check);padding:14px 18px;border-radius:0 12px 12px 0;display:grid;gap:4px;line-height:1.4}
+#file-status{color:var(--check);font-size:20px}
+#file-note{color:#d2e3ee;font-size:15px}
+#file-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0;padding:0}
+#file-list li{display:flex;align-items:center;gap:4px;border:1px solid var(--rule);background:#102137;border-radius:12px;padding:11px 15px}
+#file-list small{display:block;color:var(--mist)}
+#file-list span{margin-left:auto;color:var(--mist);font-size:14px;font-weight:750}
+#file-list [data-check=ok] span{color:var(--mint)}
+#file-list [data-check=bad]{border-color:#fd966d;background:#391f20}
+#file-list [data-check=bad] span{color:#ffba91}
+#casebook #file-inspect .choices [aria-pressed=true]{background:var(--ice);color:var(--night)}
+#file-clear{margin-left:12px}
+#casebook .my-tools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#casebook .my-tools .under{font-size:14px;min-height:36px}
+@media(max-width:735px){
+ #file-list{grid-template-columns:1fr;gap:5px}
+ #file-list li{padding:7px 9px;font-size:15px}
+ #file-inspect .choices{display:flex;flex-wrap:wrap}
+ #file-inspect .choices button{font-size:14px}
+ #casebook .my-tools{gap:2px}
+}
 #casebook .duo{display:grid;grid-template-columns:1.65fr 1fr;align-items:center}
 #casebook .duo img{width:100%;height:auto;filter:drop-shadow(0 8px 16px #02071377)}
 #casebook .payload{font:650 15px/1.5 ui-monospace,Consolas,monospace;color:var(--mint);overflow-wrap:anywhere}

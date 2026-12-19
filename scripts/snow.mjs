@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
-import {recordings,verifyGit} from '../snow-day/evidence.mjs'
+import {recordings,verifyGit,dayRules,exampleDay} from '../snow-day/evidence.mjs'
 export {recordings as getEvidence}
 const text=async p=>(await readFile(p,'utf8')).replaceAll('\r\n','\n')
 const read=p=>text('snow-day/'+p)
@@ -23,7 +23,7 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const {outputFiles}=await build({entryPoints:['snow-day/review.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const worker=await build({entryPoints:['snow-day/import-worker.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const calendarWorker=worker.outputFiles[0].text
-  const data=JSON.stringify({...dataset,live,keysOnly,full,film:clip,captions,lab,labCaptions,hq,calendarWorker,release}).replaceAll('<','\\u003c')
+  const data=JSON.stringify({...dataset,checker:{example:exampleDay(),rules:dayRules},live,keysOnly,full,film:clip,captions,lab,labCaptions,hq,calendarWorker,release}).replaceAll('<','\\u003c')
   const js='const SNOW_ASSETS='+data+';\n'+outputFiles[0].text
   html=html.replace('</head>',()=>'<style>'+style+'</style></head>')
     .replace('<script>',()=>panel+'\n<script>window.snowIntegrated=true;\n')

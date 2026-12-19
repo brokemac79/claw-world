@@ -77,6 +77,7 @@
         <div id="action-title"></div>
         <table><thead><tr><th>Test file</th><th>Control</th><th>OpenShell</th></tr></thead><tbody id="grid"></tbody></table>
         <details id="raw"><summary>Process log and receipt</summary><pre id="proof-log"></pre></details>
+        <button class="under" data-files="audit">Check My day files →</button>
         <button id="proof-save" class="under">Save evidence · JSON ↓</button>
         <details><summary>Check a receipt on your computer</summary>
           <p class="small">From the Claw World folder, use Node 24 or newer. Replace the filename with your saved JSON. No install, account or network needed.</p>
@@ -116,7 +117,7 @@
           </div>
           <h3 id="week-title">One week. Two calendars.</h3>
           <p id="week-intro">Keep pickup clear. Pick a day to edit it, or import your meetings. Only this tab sees your times.</p>
-          <button class="under" id="ask-day">Plan with my own OpenClaw →</button>
+          <div class="my-tools"><button class="under" id="ask-day">Plan with OpenClaw →</button><button class="under" data-files="week">Check My day files</button></div>
           <div class="week-board">
             <div class="week-legend"><span>Work</span><span>School run</span><span>Busy</span></div>
             <div id="week-bars"></div>
@@ -185,6 +186,37 @@
         <div id="mine-files" class="case-pair"></div>
         <p class="small">New events only, in local time. Check travel, handover and any other commitments before using this calculation. Nothing is added to an existing calendar here.</p>
       </div>
+    </div>
+    <div id="files-view" hidden>
+      <section class="leaf" id="view-files">
+        <div id="file-inspect">
+          <div class="file-hero">
+            <div>
+              <div class="tiny" id="file-kind"></div>
+              <h3 id="file-heading" tabindex="-1">Still the plan you approved?</h3>
+            </div>
+            <div class="file-mascot"><img src="art/courier.webp" alt=""></div>
+          </div>
+          <div role="status" class="file-verdict">
+            <strong id="file-status"></strong>
+            <span id="file-note"></span>
+          </div>
+          <ul id="file-list"></ul>
+          <div class="choices" role="group" aria-label="Try an example">
+            <button data-alter="clean">Original run</button>
+            <button data-alter="time">Change start by 1 min</button>
+            <button data-alter="access">Alter a permission</button>
+          </div>
+          <p id="file-where" class="small">Select all four files from <b>My day</b> in one go. They stay in this tab. The weekly planner and story files use a different format.</p>
+          <input type="file" hidden multiple id="file-pick" accept=".ics,.md,.json" aria-label="Select four files from My day">
+          <button id="file-choose" class="gold">Choose my files</button>
+          <button id="file-clear" class="under">Clear</button>
+          <details><summary>What can this prove?</summary>
+            <p class="small">The check compares time windows, agent proposals, approval timing, policy hashes and the recorded permission tests. It recreates the calendars and checklist and compares every byte. A match cannot prove who made the files, who approved them or what meetings you had.</p>
+          </details>
+          <button id="file-back" class="under">← Back</button>
+        </div>
+      </section>
     </div>
     <div id="setup-view" hidden>
       <section class="leaf" id="view-setup">
