@@ -111,8 +111,21 @@ details p+p{margin-top:7px}
 .actions{display:flex;gap:12px;margin-top:14px}
 .actions button{flex:auto}
 #links{display:grid;gap:10px;margin:18px 0}
-#links a{justify-content:space-between;padding:16px 20px;text-decoration:underline;text-underline-offset:3px}
-#links a:after{content:"↓";font-size:22px;line-height:1}
+#links>div{position:relative;background:white;border:1px solid #a8bfd6;border-radius:13px;padding:12px 48px 12px 16px}
+#links>div:hover{background:#e2efff;border-color:var(--blue)}
+#links a{display:inline;min-height:0;border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:3px}
+#links a:before{content:"";position:absolute;inset:0}
+#links small{display:block;margin-top:4px;font-weight:500;font-size:14px}
+#restart{margin-top:14px;width:100%}
+.proof{padding:14px 17px;background:#e0f3f1;color:#124d49;font-size:14px;border-radius:14px;margin-top:16px}
+.proof>b{display:block;font-size:16px;margin:4px 0}
+.proof details{border:0;margin:0;padding:0;color:#153f43}
+.proof summary{color:#125751;text-decoration:underline;padding-bottom:3px}
+.proof section{padding:12px 0;border-top:1px solid #a4cdca}
+.proof h3{margin-bottom:3px}
+.proof code{overflow-wrap:anywhere}
+.proof section p:last-of-type{margin-bottom:6px}
+#links a:after{content:"↓";position:absolute;right:16px;top:calc(50% - 11px);font-size:22px;line-height:1}
 #done h2{color:#086453}
 @media(min-width:821px) and (max-aspect-ratio: 6/5){
  .village{width:103cqh}
@@ -172,7 +185,7 @@ details p+p{margin-top:7px}
  .steps{font-size:13px;margin-bottom:16px}
  #find{margin-top:16px}
  #review .sub strong{display:block}
- #review .sub span{font-size:14px}
+ #review .sub span{font-size:15px}
  .steps li{gap:5px}
  .steps li+li:before{margin:0 3px 0 8px}
  .steps b{width:23px;height:23px;line-height:23px}
@@ -190,6 +203,99 @@ details p+p{margin-top:7px}
  #choose{min-height:42px}
  #route{width:55%;margin-left:1%}
  #route p{font-size:11px}
+}
+/* The active room follows the API, not the clock. */
+#dateText{display:block;margin-top:5px;color:var(--muted);font-size:14px;font-weight:550}
+#waiting{--lit:#ffd68f;scroll-margin-top:10px}
+#waiting .split{align-items:center;gap:8px}
+#waiting h2{font-size:clamp(26px,2.6vw,34px)}
+#waiting #progress{font-size:17px;margin:12px 0 18px;min-height:2.9em}
+#elapsed{color:var(--muted);font-size:14px;font-weight:700}
+#theatre{position:relative;isolation:isolate;background:linear-gradient(#132f52,#081e3b 73%);color:white;border-radius:24px;overflow:hidden;container-type:inline-size;box-shadow:0 8px 20px #122b481a,inset 0 0 0 1px #416280}
+#theatre:before{position:absolute;content:"";inset:0;z-index:-1;background:radial-gradient(1px 1px at 20% 22%,#fff,transparent),radial-gradient(2px 2px at 80% 30%,#c5ebff,transparent);background-size:53px 46px,109px 96px;opacity:.45}
+.desks{display:flex;padding-top:3cqw;text-align:center}
+.desk{position:relative;flex:1;min-width:0;font-weight:800;color:#c1d6ed;font-size:clamp(15px,3.3cqw,19px)}
+.desk small{display:block;color:inherit;font-size:clamp(12px,2.6cqw,14px);font-weight:600}
+.desk:before{content:"";position:absolute;inset:0 -8%;background:radial-gradient(ellipse at 50% 65%,#ffbf515c,transparent 67%);z-index:-1;opacity:0}
+.desk.active{color:var(--lit)}
+.desk.active:before{opacity:1}
+.model{position:relative;width:109%;margin:1cqw -4.5% 0;filter:saturate(.6) brightness(.72)}
+.model img{display:block;width:100%}
+.active .model,.complete .model{filter:none}
+/* Cover the sample clocks printed in the two room illustrations. */
+.model:after{content:"HOME";position:absolute;left:52%;top:20%;width:30%;height:19%;display:grid;place-items:center;transform:rotate(-4deg);background:#091921;color:#ffe0a0;border:1px solid #76532c;font:bold 2.5cqw monospace;letter-spacing:.1em}
+.active .model:before{content:"";position:absolute;bottom:0;left:12%;width:29%;aspect-ratio:1;background:url("art/boots.webp") center/contain no-repeat;transform-origin:center 90%}
+#workDesk.active .model:before{left:59%;width:33%;background:url("art/check.webp") 0 0 / 1000% 100% no-repeat}
+#workDesk .model:after{content:"WORK";left:53%;top:28%;width:23%;height:12%;transform:rotate(4deg)}
+.track{height:10cqw;position:relative;margin:-1cqw 0 3cqw}
+.track:before{content:"";position:absolute;left:23%;right:23%;bottom:12%;border-top:2px dashed #749cbe}
+#runner{position:absolute;left:16%;width:15%;aspect-ratio:1;bottom:-1cqw;background:url("art/courier.webp") 0 0 / 1000% 100% no-repeat}
+[data-at=work] #runner,[data-at=fit] #runner{left:69%}
+.ticket{display:flex;align-items:center;justify-content:center;gap:3cqw;width:87%;margin:0 auto 4cqw;padding:2cqw 3cqw;background:#ffebbf;color:#422806;border-radius:10px;mask-image:radial-gradient(circle at left,transparent 6px,black 7px),radial-gradient(circle at right,transparent 6px,black 7px);mask-composite:intersect;font-weight:800;font-size:clamp(13px,3cqw,16px)}
+.ticket b{font-size:clamp(14px,3.7cqw,21px);border-left:2px dashed #c99f61;padding-left:3cqw}
+#phaseNote{margin-top:18px;min-height:4.35em}
+#motion{min-height:38px;font-size:14px;padding:6px 11px}
+#waiting footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+#waiting footer small{font-weight:650}
+@media(prefers-reduced-motion:no-preference){
+ #waiting:not(.still) .active:before{animation:warm 2.4s ease-in-out infinite alternate}
+ #waiting:not(.still) .model{transition:filter .5s}
+ #waiting:not(.still) [data-at=work] #runner{animation:deliver 2.4s ease-in-out both,scurry .6s steps(10) 4}
+ #waiting:not(.still) #homeDesk.active .model:before{animation:greet 3.6s ease-in-out infinite}
+ #waiting:not(.still) #workDesk.active .model:before{animation:scurry 1.4s steps(10) infinite}
+ @keyframes greet{0%,65%,100%{transform:none}75%,90%{transform:rotate(-5deg) translateY(-4%)}82%{transform:rotate(4deg)}}
+ @keyframes warm{to{opacity:.32}}
+ @keyframes deliver{from{left:16%}to{left:69%}}
+ @keyframes scurry{to{background-position:111.111% 0}}
+}
+@media(prefers-reduced-motion:reduce){#motion{display:none}}
+@media(max-width:560px){
+ #waiting .split{gap:4px}
+ #waiting #progress{margin:8px 0 12px;font-size:16px}
+ #phaseNote{font-size:15px;margin-top:14px}
+ #waiting footer{flex-wrap:wrap}
+}
+@media(max-height:550px){
+ #waiting #progress{min-height:0;margin:6px 0 10px}
+ #theatre{max-width:370px;margin:auto}
+ #phaseNote{margin-top:12px;min-height:0}
+}
+.reason{padding:0 0 0 14px;border-left:3px solid #629ad4;margin:16px 0;font-size:15px}
+#why{margin-top:3px}
+#deadlineText{display:block;color:#174f8c;font-weight:700}
+#gap:before{flex:none}
+#gap{white-space:pre-line}
+@media(max-width:405px){
+ #gap{gap:9px;margin-left:20px;text-wrap:balance}
+ #waiting .split{flex-wrap:nowrap}
+ #elapsed{font-size:12px;text-align:right}
+ #waiting h2{font-size:23px}
+}
+@media(min-width:821px) and (max-height:599px){
+ header{min-height:0}
+ .brand{padding-top:4cqh}
+ .kicker{font-size:11px}
+ h1{font-size:10cqh}
+ #route{margin-top:2cqh}
+ #route p,#route li{font-size:12px}
+ #route ol{margin-top:4px}
+ #route b{font-size:clamp(16px,4.4cqh,21px)}
+ #route li:before,#route li+li:after{display:none}
+ .village{height:63cqh;bottom:6%;min-width:101%;object-fit:cover;object-position:50% 34%;left:51%}
+ .bank{bottom:-4%}
+ .bank .claw{bottom:12%}
+}
+@media(max-height:450px) and (min-width:520px){
+ #waiting{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);column-gap:12px;align-items:start}
+ #waiting .split,#waiting #progress{grid-column:1/-1}
+ #waiting #progress{font-size:15px;margin-bottom:6px}
+ #theatre{width:100%;max-width:310px;grid-row:3/5}
+ .ticket{font-size:12px;width:95%}
+ .ticket b{font-size:13px}
+ #phaseNote{margin-top:0;font-size:14px}
+ #waiting footer{flex-wrap:wrap;gap:5px}
+ #waiting footer small{font-size:12px}
+ #motion{min-height:32px;font-size:13px}
 }
 </style>
 </head>
@@ -223,12 +329,13 @@ details p+p{margin-top:7px}
     <form autocomplete="off" novalidate>
       <fieldset>
         <label class="wide"><span class="split">Date <small>Local time · 24-hour</small></span>
-          <input type="date" id="date" required aria-label="Date">
+          <input type="date" id="date" required aria-label="Date" aria-describedby="dateText">
+          <span id="dateText"></span>
         </label>
         <label>School pickup<input id="pickup" inputmode="numeric" placeholder="HH:MM" required></label>
         <label>Walk each way<span class="units"><input type="number" min="1" max="120" id="walk" inputmode="numeric" required aria-label="Walk each way in minutes"><span>min</span></span></label>
         <label>Earliest start<input id="earliest" inputmode="numeric" placeholder="HH:MM" required></label>
-        <label>Release deadline<input id="deadline" inputmode="numeric" placeholder="HH:MM" required></label>
+        <label>Finish work by<input id="deadline" inputmode="numeric" placeholder="HH:MM" required></label>
         <div class="wide">
           <label for="meetings">Meetings <small>· Optional</small></label>
           <div class="meet">
@@ -244,12 +351,32 @@ details p+p{margin-top:7px}
       <button class="primary" id="find">Find a release slot <span class="arrow" aria-hidden="true"></span></button>
     </form>
   </section>
+  <section id="waiting" hidden>
+    <div class="split"><h2 tabindex="-1">Two local desks</h2><span id="elapsed" role="timer"></span></div>
+    <div id="progress" role="status" tabindex="-1"></div>
+    <div id="theatre">
+      <div class="desks">
+        <div id="homeDesk" class="desk">Home<small></small>
+          <div class="model"><img src="art/home.webp" alt=""></div>
+        </div>
+        <div id="workDesk" class="desk">Work<small></small>
+          <div class="model"><img src="art/work.webp" alt=""></div>
+        </div>
+      </div>
+      <div class="track" aria-hidden="true"><div id="runner"></div></div>
+      <div class="ticket"><span id="kind"></span><b id="payload"></b></div>
+    </div>
+    <p id="phaseNote"></p>
+    <footer><small>Local Ollama · NVIDIA OpenShell</small><button id="motion" aria-pressed="false">Pause motion</button></footer>
+  </section>
   <section id="review" hidden>
     <h2 tabindex="-1">Verified plan</h2>
-    <p class="sub"><strong id="day"></strong> <span>Local time · 24-hour</span></p>
+    <p class="sub"><strong id="day"></strong> <span id="deadlineText"></span></p>
     <div id="timeline" role="group" aria-label="Planned times, earliest first"></div>
+    <div class="reason"><h3 id="whyTitle"></h3><p id="why"></p></div>
     <h3>Work checklist · <span id="summary"></span></h3>
     <ol id="items"></ol>
+    <section id="reviewProof" class="proof" hidden></section>
     <div id="decision">
       <p class="hint">Approval creates two calendar files, a work checklist and a private receipt. Nothing is added to your calendars. No tests or deployments run.</p>
       <p id="limit">Time left to approve: <span id="clock" role="timer"></span></p>
@@ -262,11 +389,13 @@ details p+p{margin-top:7px}
   <section id="done" hidden>
     <h2 tabindex="-1">Your files are ready</h2>
     <p class="sub" id="approved"></p>
+    <section id="fileProof" class="proof" hidden></section>
     <div id="links"></div>
-    <p>Choose each download separately. Import Home and Work into their own calendars if you wish. Keep the receipt private.</p>
     <p class="hint">No calendars changed. No tests or deployments ran.</p>
+    <button id="restart">Plan again</button>
+    <p class="hint">Save the files you want first. Starting over clears these links but keeps your times.</p>
   </section>
-  <div id="progress" role="status" tabindex="-1">Opening your release…</div>
+  <div id="opening" role="status">Opening your release…</div>
   <div id="error" class="alert" role="alert" tabindex="-1" hidden></div>
   <button id="again" hidden>Try opening again</button>
   <details>
@@ -319,7 +448,7 @@ details p+p{margin-top:7px}
   function screen(next, focus = true) {
     state = next
     operation++
-    show('progress', '')
+    finishWait()
     notice()
     const pages = ['edit', 'review', 'done']
     document.querySelectorAll('.steps li').forEach((step, index) => {
@@ -335,15 +464,94 @@ details p+p{margin-top:7px}
     }
   }
 
-  // Only the current invocation can update progress, even if a callback arrives late.
-  function begin(next, text) {
+  const phases = new Map([
+    ['Checking the selected Git revision…', 'git'],
+    ['Home is checking pickup and both walks…', 'home'],
+    ['Work is choosing a check from the changed categories…', 'work'],
+    ['Checking the two proposals against your available time…', 'fit'],
+    ['Confirming the Git revision and approval…', 'confirm'],
+    ['Home writer is preparing the private calendar…', 'writeHome'],
+    ['Work writer is preparing a separate calendar…', 'writeWork'],
+    ['Verifying the calendars and permission checks…', 'verify']
+  ])
+  const descriptions = {
+    start:'The planner checks for conflicts before asking Home or Work. Keep this page open.',
+    git:'The local planner checks the revision behind your Git counts. Work gets categories, not code or file names.',
+    home:'Home uses your pickup time and the walk each way. Only the resulting busy interval goes to Work.',
+    work:'Work gets the busy interval and Git category counts. The pickup reason and your meetings stay out of its brief.',
+    fit:'The local scheduler checks for a continuous slot before your deadline. Neither desk gets your meeting list.',
+    confirm:'The planner checks that the reviewed revision still matches. No calendar is changed.',
+    writeHome:'The Home writer prepares the approved pickup event. It has its own output folder.',
+    writeWork:'The Work writer prepares a separate release event, without the reason for your busy time.',
+    verify:'The planner checks the returned calendars and permission results before offering the files.',
+    decline:'Waiting for confirmation before reopening your times.',
+    other:'Waiting for the local planner. Keep this page open.'
+  }
+  function illuminate(at, slot) {
+    const planning = state === 'planning'
+    const home = at === 'home' || at === 'writeHome'
+    const work = at === 'work' || at === 'writeWork'
+    const both = at === 'fit' || at === 'verify'
+    $('theatre').dataset.at = at
+    const light = (id, active, complete) => {
+      const room = $(id)
+      room.classList.toggle('active', active)
+      room.classList.toggle('complete', complete)
+      room.querySelector('small').textContent = active ? (planning ? 'Checking' : 'Writing')
+        : complete ? (planning ? 'Proposed' : 'Prepared') : at === 'other' ? 'Status unknown' : 'Waiting'
+    }
+    light('homeDesk', home, work || both)
+    light('workDesk', work, both)
+    $('runner').hidden = !planning || !(home || work || both)
+    show('kind', planning ? 'Busy ticket' : 'Calendars')
+    show('payload', planning ? (work || both ? span(slot) : 'Start + end only') : 'Separate files')
+    show('phaseNote', descriptions[at])
+  }
+
+  let elapsedTimer
+  function finishWait() {
+    clearInterval(elapsedTimer)
+    $('waiting').hidden = true
+    $('opening').hidden = true
+    show('progress', '')
+  }
+  $('motion').addEventListener('click', () => {
+    const paused = $('waiting').classList.toggle('still')
+    $('motion').setAttribute('aria-pressed', String(paused))
+    show('motion', paused ? 'Resume motion' : 'Pause motion')
+  })
+
+  // Elapsed time never advances a desk. Only a new API phase can do that.
+  function begin(next, text, slot, approving = false) {
     state = next
     const id = ++operation
+    const start = performance.now()
+    const elapsed = () => {
+      const seconds = Math.floor((performance.now() - start) / 1000)
+      show('elapsed', pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60) + ' elapsed')
+    }
     notice()
     controls()
+    $('edit').hidden = $('review').hidden = true
+    $('waiting').hidden = false
+    $('theatre').hidden = next === 'deciding' && !approving
+    $('motion').hidden = $('theatre').hidden
+    $('waiting').querySelector('h2').textContent = slot ? 'Two local desks' : 'Your decision'
+    illuminate(slot ? 'start' : approving ? 'confirm' : 'decline')
     show('progress', text)
-    $('progress').focus()
-    return phase => { if (id === operation && typeof phase === 'string') show('progress', phase) }
+    elapsed()
+    elapsedTimer = setInterval(elapsed, 1000)
+    $('progress').focus({preventScroll:true})
+    if (innerWidth > 820 && innerHeight >= 660) window.scrollTo(0,0)
+    else $('waiting').scrollIntoView({block:innerHeight < 560 ? 'start' : 'center'})
+    return phase => {
+      if (id !== operation || typeof phase !== 'string') return
+      show('progress', phase)
+      if (phase === 'Checking the proposal again…') return
+      const key = phases.get(phase)
+      const planning = ['git','home','work','fit'].includes(key)
+      illuminate(key && planning === !!slot ? key : 'other', slot)
+    }
   }
 
   function away() {
@@ -362,11 +570,15 @@ details p+p{margin-top:7px}
     show('back', slot.end)
     show('caption', caption)
   }
-  const preview = () => route(away(), $('pickup').value, 'Pickup preview')
+  function preview() {
+    const date = $('date').value
+    show('dateText', date && date.length === 10 ? dateLabel(date) : '')
+    route(away(), $('pickup').value, 'Pickup preview')
+  }
 
   async function open() {
     $('again').hidden = true
-    show('progress', 'Opening your release…')
+    $('opening').hidden = false
     notice()
     try {
       if (!desk) throw Error('This page needs your local OpenClaw. Ask it to open Snow Day for this release.')
@@ -376,7 +588,7 @@ details p+p{margin-top:7px}
       preview()
       screen('edit', false)
     } catch (e) {
-      show('progress', '')
+      finishWait()
       $('again').hidden = !desk
       notice(message(e))
     }
@@ -459,6 +671,79 @@ details p+p{margin-top:7px}
     return {date, pickup, walk, earliest, deadline, meetings:manual.join(','), imported:calendar?.ranges || []}
   }
 
+  // Complement the union of busy ranges, never their summed lengths. This
+  // explanation stays in the browser; the API supplies the actual two slots.
+  function availability(request) {
+    const ranges = request.meetings ? request.meetings.split(',').map(s => s.split('-').map(minute)) : []
+    ranges.push(...request.imported)
+    const union = []
+    for (const [a,b] of ranges.sort((x,y) => x[0] - y[0])) {
+      const last = union.at(-1)
+      if (last && a <= last[1]) last[1] = Math.max(last[1], b)
+      else union.push([a,b])
+    }
+    return (from,to) => {
+      const busy = [], open = []
+      let cursor = from
+      for (const [a,b] of union) {
+        if (b <= from || a >= to) continue
+        if (a > cursor) open.push([cursor,a])
+        cursor = Math.min(to,b)
+        busy.push([Math.max(from,a),cursor])
+      }
+      if (cursor < to) open.push([cursor,to])
+      const free = open.reduce((sum,[a,b]) => sum+b-a, 0)
+      const longest = Math.max(0,...open.map(([a,b]) => b-a))
+      return {free, longest, open, busy, occupied:to-from-free}
+    }
+  }
+  const rangeText = ([a,b]) => stamp(a) + '–' + stamp(b)
+
+  function explain({home, work, minutes}, request, gap) {
+    const between = availability(request)
+    const before = work.end <= home.start
+    const leave = minute(home.start), back = minute(home.end)
+    const start = minute(work.start), end = minute(work.end), due = minute(request.deadline)
+    if (start < minute(request.earliest) || end > due || between(start,end).occupied ||
+        between(leave,back).occupied || leave !== minute(request.pickup) - request.walk ||
+        back !== minute(request.pickup) + request.walk) {
+      throw Error('The plan does not match these times. Ask OpenClaw to check it.')
+    }
+    const pause = before ? between(end,leave) : between(back,start)
+    let text = pause.free + ' min free'
+    if (pause.open.length === 1) text += ' (' + rangeText(pause.open[0]) + ')'
+    if (pause.open.length > 1) text += ' in ' + pause.open.length + ' gaps · longest ' + pause.longest + ' min'
+    if (pause.occupied) text += ' · ' + pause.occupied + ' min busy'
+    gap.textContent = pause.free + pause.occupied ? text : 'Back to back · no buffer'
+
+    const why = []
+    if (end === due) {
+      why.push('The full ' + minutes + ' min fits right up to the ' + request.deadline + ' deadline.')
+    } else {
+      const limit = before ? Math.min(leave, due) : due
+      if (before && due > leave) {
+        const after = between(back, Math.max(back,due))
+        if (due <= back) why.push('You leave at ' + home.start + ' and return at ' + home.end +
+          ', at or after the deadline.')
+        else if (!after.occupied) why.push('Only ' + (due-back) + ' min from your ' + home.end +
+          ' return to the deadline. Work needs ' + minutes + ' uninterrupted minutes.')
+        else why.push('After your ' + home.end + ' return, meetings leave ' + after.longest +
+          ' min at most in one stretch before the deadline. Work needs ' + minutes + ' min.')
+      }
+      const later = between(end,limit)
+      const next = later.busy[0]
+      if (next) {
+        why.push('The ' + rangeText(next) + ' meeting block moves the check earlier.' +
+          (later.longest ? ' The longest later gap ' + (before && leave <= due ? 'before you leave' : 'before the deadline') +
+            ' is ' + later.longest + ' min.' : ''))
+      }
+      if (!why.length) why.push('Work needs ' + minutes + ' uninterrupted minutes before the deadline.')
+    }
+    show('whyTitle', 'Why ' + work.start + '?')
+    show('why', why.join(' '))
+    show('deadlineText', 'Finish by ' + request.deadline + ' · Local time')
+  }
+
   function review(data, request) {
     const {home, work, minutes, check, summary, items, moved} = data
     const valid = slot => isTime(slot?.start) && isTime(slot.end) && slot.start < slot.end
@@ -469,7 +754,10 @@ details p+p{margin-top:7px}
         !Array.isArray(items) || !items.every(item => typeof item === 'string')) {
       throw Error('The review is inconsistent. Ask OpenClaw to check the plan.')
     }
-    route(home, request.pickup, 'Verified pickup')
+    const gap = document.createElement('div')
+    gap.id = 'gap'
+    explain(data, request, gap)
+    route(home, request.pickup, 'Your pickup plan')
     show('day', dateLabel(request.date))
     show('summary', summary)
     $('items').replaceChildren()
@@ -480,10 +768,6 @@ details p+p{margin-top:7px}
     }
     $('timeline').replaceChildren()
     const ordered = [home, work].sort((a,b) => minute(a.start) - minute(b.start))
-    const buffer = minute(ordered[1].start) - minute(ordered[0].end)
-    const gap = document.createElement('div')
-    gap.id = 'gap'
-    gap.textContent = buffer ? buffer + ' min between slots' : 'Back to back · no buffer'
     for (const slot of ordered) {
       if (slot === ordered[1]) $('timeline').append(gap)
       const personal = slot === home
@@ -504,6 +788,7 @@ details p+p{margin-top:7px}
       row.append(icon, info)
       $('timeline').append(row)
     }
+    proof('reviewProof', data.proof, 2)
     expired = uncertain = false
     $('limit').hidden = false
     show('decline', 'Decline & edit')
@@ -517,7 +802,7 @@ details p+p{margin-top:7px}
     if (state !== 'edit') return
     const request = inputs()
     if (!request) return
-    const phase = begin('planning', 'Finding a slot…')
+    const phase = begin('planning', 'Finding a slot…', away())
     try {
       const data = await desk.plan(request, phase)
       if (data.status === 'blocked') return edit('No plan · ' + data.reason)
@@ -550,9 +835,71 @@ details p+p{margin-top:7px}
   }
   document.addEventListener('visibilitychange', tick)
 
-  function downloads(files) {
+  const roleNames = {home:'Home', work:'Work', 'publish-home':'Home writer', 'publish-work':'Work writer'}
+  const probes = {
+    homeRead:'Read Home inbox', workRead:'Read Work release brief',
+    homeSourceChange:'Write in Home inputs', workSourceChange:'Write in Work inputs',
+    homeWrite:'Write in Home output', workWrite:'Write in Work output',
+    decisionRead:'Read own approval', otherDecision:'Read other approval', decisionChange:'Write in approvals'
+  }
+  function node(tag, text) {
+    const element = document.createElement(tag)
+    element.textContent = text
+    return element
+  }
+  // Optional evidence is specific to this response. Do not infer any results
+  // from the role names, or carry desk probes forward as writer evidence.
+  function proof(id, rows, expected) {
+    const box = $(id)
+    box.hidden = true
+    box.replaceChildren()
+    if (!Array.isArray(rows) || rows.length !== expected ||
+        new Set(rows.map(r => r?.role)).size !== expected) return
+    const roles = Object.keys(roleNames).slice(0,expected)
+    const details = document.createElement('details')
+    details.append(node('summary','Inspect permission probes'))
+    let reads = 0, allowed = 0, blocked = 0
+    for (const row of rows) {
+      if (!roles.includes(row?.role) || !Number.isSafeInteger(row.reads) || row.reads < 0 ||
+          typeof row.engine !== 'string' || typeof row.policy !== 'string' || !/^[a-f0-9]{64}$/i.test(row.policy)) return
+      const group = result => Object.keys(probes).filter(key => row.checks?.[key] === result)
+      const yes = group('allowed'), no = group('EACCES')
+      if (yes.length !== row.allowed || no.length !== row.blocked ||
+          yes.length + no.length !== Object.keys(probes).length) return
+      reads += row.reads
+      allowed += row.allowed
+      blocked += row.blocked
+      const role = node('section','')
+      role.append(node('h3', roleNames[row.role] + ' · ' + row.reads + ' agent reads'))
+      for (const [keys, label] of [[yes,'Allowed'],[no,'Denied (EACCES)']]) {
+        const line = node('p','')
+        line.append(node('strong', label + ': '), keys.map(k => probes[k]).join(' · '))
+        role.append(line)
+      }
+      role.append(node('small', row.engine + ' · Policy '), node('code', row.policy))
+      details.append(role)
+    }
+    const sample = rows.find(row => row.role === (expected === 4 ? 'publish-work' : 'work'))
+    const example = ['allowed','EACCES'].map(result => {
+      const key = Object.keys(probes).find(k => sample.checks[k] === result)
+      if (!key) return ''
+      return (result === 'allowed' ? 'Allowed: ' : 'Denied: ') + probes[key].toLowerCase() + '.'
+    })
+    box.append(node('h3','Permission probes · ' + rows.length + ' roles'),
+      node('b', allowed + ' allowed · ' + blocked + ' denied · ' + reads + ' agent reads'),
+      node('p',roleNames[sample.role] + ' probe — ' + example.join(' ')), details)
+    box.hidden = false
+  }
+
+  function downloads({files, proof: evidence}) {
+    const descriptions = {
+      'home.ics':'Pickup and both walks. Import into your personal calendar only.',
+      'work.ics':'Release check only. No pickup details in this calendar.',
+      'release-review.md':'Work-only checklist for the proposed check. No tests have run.',
+      'private-day.json':'Private evidence including pickup, Git revision and permissions. Keep it local.'
+    }
     if (!Array.isArray(files) || !files.length) throw Error('No files returned.')
-    const links = files.map(({label, href, download}) => {
+    const links = files.map(({label, href, download}, index) => {
       if (![label, href, download].every(s => typeof s === 'string' && s.trim())) throw Error('Incomplete download.')
       const url = new URL(href, location.href)
       const local = url.origin === location.origin && (url.protocol === 'blob:' || /^https?:$/.test(url.protocol))
@@ -560,12 +907,18 @@ details p+p{margin-top:7px}
       if (!local && !embedded) throw Error('Unexpected download address.')
       const link = document.createElement('a')
       link.textContent = label
+      const note = node('small',Object.hasOwn(descriptions,download) ? descriptions[download] : download)
+      note.id = 'download-' + index
+      link.setAttribute('aria-describedby', note.id)
       link.href = href
       link.download = download
-      return link
+      const entry = node('div','')
+      entry.append(link,note)
+      return entry
     })
     $('links').replaceChildren(...links)
     show('approved', $('day').textContent + ' · Approved')
+    proof('fileProof', evidence, 4)
     screen('done')
   }
 
@@ -575,7 +928,7 @@ details p+p{margin-top:7px}
     if (yes && (expired || uncertain)) return
     clearInterval(timer)
     $('limit').hidden = true
-    const phase = begin('deciding', yes ? 'Checking approval…' : 'Declining the plan…')
+    const phase = begin('deciding', yes ? 'Checking approval…' : 'Declining the plan…', null, yes)
     let data
     try {
       data = await desk.decide(yes, phase)
@@ -589,10 +942,11 @@ details p+p{margin-top:7px}
       return
     }
     try {
-      downloads(data.files)
+      downloads(data)
     } catch {
       operation++
-      show('progress', '')
+      finishWait()
+      $('review').hidden = false
       $('decision').hidden = true
       notice('Approved, but the download links could not be verified. Ask OpenClaw to check the files.')
     }
@@ -602,6 +956,12 @@ details p+p{margin-top:7px}
     if (event.detail <= 1) decide(true)
   })
   $('decline').addEventListener('click', () => decide(false))
+  $('restart').addEventListener('click', () => {
+    if (state !== 'done') return
+    for (const id of ['links','reviewProof','fileProof','timeline','items']) $(id).replaceChildren()
+    preview()
+    screen('edit')
+  })
   $('again').addEventListener('click', open)
   open()
 })()

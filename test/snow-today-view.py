@@ -41,7 +41,7 @@ async function gate(key, phase) {
 }
 const files = ['Home calendar','Work calendar','Work checklist','Private receipt'].map((label,i) => ({
   label, href:URL.createObjectURL(new Blob(['Synthetic ' + i],{type:i<2?'text/calendar':'text/plain'})),
-  download:['home.ics','work.ics','checklist.txt','receipt.txt'][i]
+  download:['home.ics','work.ics','release-review.md','private-day.json'][i]
 }))
 window.dayDesk = {
   async open(){calls.push('open'); await gate('open'); return day},
@@ -53,7 +53,7 @@ window.dayDesk = {
     calls.push(input); return await gate('plan',phase) || review
   },
   async decide(yes,phase){
-    calls.push(yes); return await gate('decide',phase) || (yes ? {status:'approved',files} : {status:'declined'})
+    calls.push(yes); return await gate('decide',phase) || (yes ? {status:'approved',files,proof:flags.proof} : {status:'declined'})
   }
 }
 </script>"""
@@ -89,7 +89,7 @@ def render(p, name):
     p.evaluate('document.fonts.ready')
     p.evaluate('Promise.all([...document.images].map(i => i.decode()))')
     assert p.evaluate("document.fonts.check('700 16px Snow')")
-    for width, height in [(320, 640), (390, 844), (768, 1024), (1024, 768), (1440, 900), (1280, 720)]:
+    for width, height in [(320, 480), (390, 844), (740, 360), (896, 414), (768, 1024), (1024, 768), (1440, 900), (1280, 720)]:
         p.set_viewport_size(dict(width=width, height=height))
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, name)
         assert p.evaluate("""[...document.querySelectorAll('button,a,input,#timeline b')].every(
@@ -155,7 +155,7 @@ def journey(b):
     render(p, 'files')
     assert p.evaluate('!localStorage.length && !sessionStorage.length && !document.cookie')
     p.close()
-    print('PASS prefill, private inputs, delayed phases, keyboard, single approval, four downloads, six sizes')
+    print('PASS prefill, private inputs, delayed phases, keyboard, single approval, four downloads, eight sizes')
 
 
 calendar = dict(name='synthetic.ics', mimeType='text/calendar', buffer=b'not sent to the scheduler')
@@ -330,10 +330,146 @@ def failures(b):
     print('PASS missing API, retry, inconsistent review, inert text and rejected download links')
 
 
+def desks(b):
+    p = page(b, motion='no-preference')
+    p.evaluate("""() => {
+      Object.assign(flags,{hold:'plan',ranges:[[823,840],[825,839]]})
+      Object.assign(review,{home:{start:'14:18',end:'14:52'},work:{start:'13:13',end:'13:43'}})
+      const keys=['homeRead','workRead','homeWrite','workWrite','decisionRead','homeSourceChange',
+                  'workSourceChange','otherDecision','decisionChange']
+      flags.proof=['home','work','publish-home','publish-work'].map((role,i)=>{
+        const yes=i<2?[i]:[i,4]
+        return {role,reads:i<2?3:0,allowed:yes.length,blocked:9-yes.length,engine:'NVIDIA OpenShell v0.0.116',
+          policy:String(i).repeat(64),checks:Object.fromEntries(keys.map((k,j)=>[k,yes.includes(j)?'allowed':'EACCES']))}
+      })
+      review.proof=flags.proof.slice(0,2)
+    }""")
+    p.fill('#pickup','14:35')
+    p.fill('#walk','17')
+    p.fill('#deadline','15:12')
+    p.fill('#meetings','13:46-13:53,10:10-10:45')
+    p.set_input_files('#calendar',calendar)
+    p.click('#find')
+    expect(p.locator('#edit')).to_be_hidden()
+    expect(p.locator('#theatre')).to_have_attribute('data-at','other')
+    phases = (root / 'private-day.mjs').read_text(encoding='utf-8')
+
+    def phase(text, at):
+        assert text in phases, text
+        p.evaluate('s=>late(s)', text)
+        expect(p.locator('#progress')).to_have_text(text)
+        expect(p.locator('#theatre')).to_have_attribute('data-at',at)
+        assert not any(s in p.inner_text('#waiting') for s in ('13:46','10:10','synthetic.ics','14:35'))
+
+    phase('Checking the selected Git revision…','git')
+    phase('Home is checking pickup and both walks…','home')
+    expect(p.locator('#payload')).not_to_contain_text('14:18')
+    expect(p.locator('#elapsed')).not_to_have_text('00:00 elapsed')
+    phase('Checking the proposal again…','home')
+    expect(p.locator('#homeDesk')).to_contain_text('Checking')
+    start = p.locator('#runner').bounding_box()['x']
+    phase('Work is choosing a check from the changed categories…','work')
+    expect(p.locator('#payload')).to_have_text('14:18 – 14:52')
+    phase('Checking the proposal again…','work')
+    p.wait_for_function("x=>document.querySelector('#runner').getBoundingClientRect().x>x+150", arg=start)
+    p.press('#motion','Enter')
+    expect(p.locator('#motion')).to_have_text('Resume motion')
+    p.emulate_media(reduced_motion='reduce')
+    expect(p.locator('#motion')).to_be_hidden()
+    assert p.evaluate('document.getAnimations().length') == 0
+    phase('Work is choosing a check from the changed categories…','work')
+    render(p,'desks')
+    phase('Checking the two proposals against your available time…','fit')
+    p.evaluate("flags.hold='decide';resume()")
+    expect(p.locator('#review')).to_be_visible()
+    expect(p.locator('#caption')).not_to_contain_text('Verified pickup')
+    expect(p.locator('#timeline b')).to_have_text(['13:13 – 13:43','14:18 – 14:52'])
+    expect(p.locator('#deadlineText')).to_contain_text('15:12')
+    for text in ['20 min','14:52','30 uninterrupted','13:43–14:00']:
+        expect(p.locator('#why')).to_contain_text(text)
+    for text in ['18 min free','14:00–14:18','17 min busy']:
+        expect(p.locator('#gap')).to_contain_text(text)
+    expect(p.locator('#reviewProof')).to_contain_text('2 allowed · 16 denied · 6 agent reads')
+    expect(p.locator('#reviewProof section')).to_have_count(2)
+    expect(p.locator('#fileProof')).to_be_hidden()
+    render(p,'reason')
+    p.set_viewport_size(dict(width=320,height=480))
+    p.click('#approve')
+    phase('Confirming the Git revision and approval…','confirm')
+    phase('Home writer is preparing the private calendar…','writeHome')
+    phase('Work writer is preparing a separate calendar…','writeWork')
+    phase('Verifying the calendars and permission checks…','verify')
+    expect(p.locator('#links a')).to_have_count(0)
+    p.evaluate("flags.hold='';resume()")
+    expect(p.locator('#fileProof')).to_contain_text('6 allowed · 30 denied · 6 agent reads')
+    for text in ['personal calendar','No pickup','Work-only','Git revision']:
+        expect(p.locator('#links')).to_contain_text(text)
+    render(p,'proof')
+    p.set_viewport_size(dict(width=320,height=480))
+    p.press('#fileProof summary','Enter')
+    expect(p.locator('#fileProof section')).to_have_count(4)
+    writer = p.locator('#fileProof section').last
+    for text in ['Work writer','Allowed: Write in Work output','Read own approval','Denied (EACCES): Read Home',
+                 'Read other approval','NVIDIA OpenShell v0.0.116','3'*64]:
+        expect(writer).to_contain_text(text)
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    count = p.evaluate('calls.length')
+    p.press('#restart','Enter')
+    assert p.evaluate('calls.length') == count
+    expect(p.locator('#links a')).to_have_count(0)
+    expect(p.locator('#walk')).to_have_value('17')
+    expect(p.locator('#busyNote')).to_contain_text('13:43')
+    p.evaluate("flags.proof=undefined;review.proof=[{},{}]")
+    p.click('#find')
+    expect(p.locator('#review')).to_be_visible()
+    expect(p.locator('#reviewProof')).to_be_hidden()
+    p.click('#approve')
+    expect(p.locator('#links a')).to_have_count(4)
+    expect(p.locator('#fileProof')).to_be_hidden()
+    p.close()
+    print('PASS actual phase text, elapsed, retries, courier travel, merged owner example, proof, restart')
+
+
+def gaps(b):
+    p = page(b)
+    p.clock.install()
+    p.evaluate("flags.hold='plan'")
+    p.click('#find')
+    p.evaluate("late('Home is checking pickup and both walks…')")
+    p.clock.fast_forward(65000)
+    expect(p.locator('#elapsed')).to_have_text(re.compile(r'01:0\d elapsed'))
+    expect(p.locator('#theatre')).to_have_attribute('data-at','home')
+    expect(p.locator('#payload')).to_have_text('Start + end only')
+    assert p.evaluate('calls.length') == 2
+    assert p.evaluate('document.getAnimations().length') == 0
+    p.evaluate("late('Work is choosing a check from the changed categories…')")
+    assert p.evaluate('document.getAnimations().length') == 0
+    p.evaluate("flags.hold='';resume()")
+    expect(p.locator('#why')).to_contain_text('at or after the deadline')
+    p.click('#decline')
+    p.fill('#deadline','15:45')
+    p.fill('#meetings','13:43-13:50,13:50-14:00,14:05-14:10,15:20-15:30')
+    p.evaluate("review.work={start:'13:13',end:'13:43'}")
+    p.click('#find')
+    expect(p.locator('#gap')).to_contain_text('10 min free in 2 gaps · longest 5 min · 22 min busy')
+    expect(p.locator('#why')).to_contain_text('19 min at most')
+    expect(p.locator('#why')).to_contain_text('13:43–14:00')
+    p.click('#decline')
+    p.fill('#meetings','15:01-15:15')
+    p.evaluate("review.work={start:'15:15',end:'15:45'};review.moved=false")
+    p.click('#find')
+    expect(p.locator('#gap')).to_contain_text('0 min free · 14 min busy')
+    expect(p.locator('#why')).to_contain_text('15:45 deadline')
+    p.close()
+    print('PASS reduced motion, deadline inside walk, disjoint gaps, touching meetings, fully busy gap')
+
+
 def run():
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
         try:
+            desks(b)
+            gaps(b)
             journey(b)
             imports(b)
             validation(b)
