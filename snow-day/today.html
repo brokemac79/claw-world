@@ -283,8 +283,11 @@ details p+p{margin-top:7px}
 #workDesk .model:after{content:"WORK";left:53%;top:28%;width:23%;height:12%;transform:rotate(4deg)}
 .track{height:10cqw;position:relative;margin:-1cqw 0 3cqw}
 .track:before{content:"";position:absolute;left:23%;right:23%;bottom:12%;border-top:2px dashed #749cbe}
-#runner{position:absolute;left:16%;width:15%;aspect-ratio:1;bottom:-1cqw;background:url("art/courier.webp") 0 0 / 1000% 100% no-repeat}
-[data-at=work] #runner,[data-at=fit] #runner{left:69%}
+#runner,#reviewer{position:absolute;left:16%;width:15%;aspect-ratio:1;bottom:-1cqw;background:url("art/courier.webp") 0 0 / 1000% 100% no-repeat}
+#reviewer{transform:scaleX(-1);left:69%}
+[data-at=work] #runner,[data-at=fit] #runner{left:31%}
+[data-at=work] #reviewer,[data-at=fit] #reviewer{left:54%}
+.track:after{content:'';position:absolute;left:49.2%;width:1.6%;height:75%;bottom:3%;border:2px solid #ffe1a1;border-radius:1cqw;background:#f2bf61;box-shadow:0 0 12px #ffcf7180}
 .ticket{display:flex;align-items:center;justify-content:center;gap:3cqw;width:87%;margin:0 auto 4cqw;padding:2cqw 3cqw;background:#ffebbf;color:#422806;border-radius:10px;mask-image:radial-gradient(circle at left,transparent 6px,black 7px),radial-gradient(circle at right,transparent 6px,black 7px);mask-composite:intersect;font-weight:800;font-size:clamp(13px,3cqw,16px)}
 .ticket b{font-size:clamp(14px,3.7cqw,21px);border-left:2px dashed #c99f61;padding-left:3cqw}
 #phaseNote{margin-top:18px;min-height:4.35em}
@@ -294,12 +297,14 @@ details p+p{margin-top:7px}
 @media(prefers-reduced-motion:no-preference){
  #waiting:not(.still) .active:before{animation:warm 2.4s ease-in-out infinite alternate}
  #waiting:not(.still) .model{transition:filter .5s}
- #waiting:not(.still) [data-at=work] #runner{animation:deliver 2.4s ease-in-out both,scurry .6s steps(10) 4}
+ #waiting:not(.still) [data-at=work] #runner{animation:deliver 1.65s ease-in-out both,scurry .55s steps(10) 3}
+ #waiting:not(.still) [data-at=work] #reviewer{animation:collect 1.8s .35s ease-in-out both,scurry .6s .35s steps(10) 3}
  #waiting:not(.still) #homeDesk.active .model:before{animation:greet 3.6s ease-in-out infinite}
  #waiting:not(.still) #workDesk.active .model:before{animation:scurry 1.4s steps(10) infinite}
  @keyframes greet{0%,65%,100%{transform:none}75%,90%{transform:rotate(-5deg) translateY(-4%)}82%{transform:rotate(4deg)}}
  @keyframes warm{to{opacity:.32}}
- @keyframes deliver{from{left:16%}to{left:69%}}
+ @keyframes deliver{0%{left:16%}35%{left:20%;bottom:0}65%{left:28%;bottom:-1.3cqw}100%{left:31%}}
+ @keyframes collect{0%{left:69%}22%{left:67%;bottom:-1.3cqw}54%{left:59%;bottom:.2cqw}100%{left:54%}}
  @keyframes scurry{to{background-position:111.111% 0}}
 }
 @media(prefers-reduced-motion:reduce){#motion{display:none}}
@@ -454,7 +459,7 @@ details p+p{margin-top:7px}
           <div class="model"><img src="art/work.webp" alt=""></div>
         </div>
       </div>
-      <div class="track" aria-hidden="true"><div id="runner"></div></div>
+      <div class="track" aria-hidden="true"><div id="runner"></div><div id="reviewer" hidden></div></div>
       <div class="ticket"><span id="kind"></span><b id="payload"></b></div>
     </div>
     <p id="phaseNote"></p>
@@ -601,8 +606,10 @@ details p+p{margin-top:7px}
     light('homeDesk', home, work || both)
     light('workDesk', work, both)
     $('runner').hidden = !planning || !(home || work || both)
-    show('kind', planning ? 'Busy ticket' : 'Calendars')
-    show('payload', planning ? (work || both ? span(slot) : 'Start + end only') : 'Separate files')
+    $('reviewer').hidden = !planning || !(work || both)
+    show('kind', !planning ? 'Calendars' : both ? 'Reserved' : work ? 'Work' : home ? 'Home' : 'Local')
+    show('payload', !planning ? 'Separate files' : both ? span(slot) :
+      work ? 'Git totals + rules' : home ? 'Pickup + walk' : 'Checking inputs')
     show('phaseNote', descriptions[at])
   }
 

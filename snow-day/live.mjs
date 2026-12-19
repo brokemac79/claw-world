@@ -120,7 +120,7 @@ export async function serve({page,run,preview=false,keysOnly=false,experiment=ve
       if(a.op==='keys'||a.op==='compare'){
         if(a.op==='compare'){
           if(keysOnly)return stop(403)
-          if(!['folder','files'].includes(a.scope))return stop(400)
+          if(!['folder','files','minimal'].includes(a.scope))return stop(400)
         }else if(!Number.isInteger(a.mask)||a.mask<0||a.mask>31)return stop(400)
         if(trialBusy||desk.active())return stop(409)
         trialBusy=true

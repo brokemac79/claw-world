@@ -259,6 +259,11 @@
   .dispatch .frost-tag b { display:none }
   .frost-layer .dispatch-line { left:17%; width:66%; font-size:min(2.6cqw,6cqh) }
 }
+@media(max-width:450px) {
+  .dispatch-top div { flex:1; min-width:0 }
+  .dispatch-top div button { flex:1; line-height:1.18; padding:3px; font-size:13px }
+  .dispatch-top .dispatch-skip { min-width:4.25em; padding-inline:4px }
+}
 @media(max-width:360px) {
   .dispatch-top button { font-size:13px; padding:4px 7px }
   .dispatch-tray { padding:3px 6px 6px; font-size:13px }
@@ -279,6 +284,8 @@
   #panorama.dispatch .vista { min-height:100px }
   .dispatch-top { padding:4px 10px; font-size:13px }
   .dispatch-top span { width:auto; font-size:12px }
+  .dispatch-top div { min-width:0 }
+  .dispatch-top div button { line-height:1.14; padding-inline:5px }
   .dispatch-top button { min-height:34px; padding:4px 7px }
   .dispatch .frost-copy { padding:0 }
   .dispatch .frost-copy span { min-height:0 }

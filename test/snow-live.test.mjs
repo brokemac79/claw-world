@@ -85,7 +85,7 @@ test('keys-only mode runs a chosen fixed mask without opening an agent or approv
   assert.deepEqual(calls,[0,31])
 })
 
-test('comparison admits only two fixture names and serialises other operations',async t=>{
+test('comparison admits only three fixture names and serialises other operations',async t=>{
   const calls=[]
   const gate=Promise.withResolvers(),started=Promise.withResolvers()
   const {server,url,token}=await serve({page:'demo',demonstrate:async scope=>{
@@ -104,14 +104,15 @@ test('comparison admits only two fixture names and serialises other operations',
   gate.resolve()
   assert.deepEqual(await (await request).json(),{scope:'files'})
   assert.deepEqual(await (await post({op:'compare',scope:'folder'})).json(),{scope:'folder'})
-  assert.deepEqual(calls,['files','folder'])
+  assert.deepEqual(await (await post({op:'compare',scope:'minimal'})).json(),{scope:'minimal'})
+  assert.deepEqual(calls,['files','folder','minimal'])
 })
 
 test('a blocked process probe alone cannot establish that OpenClaw tried a fourth read',async()=>{
-  const {comparison}=await getEvidence()
+  const {comparison,minimal}=await getEvidence()
   const {checkComparison}=await import('../snow-day/compare.mjs')
-  for(const scope of ['files','folder']){
-    const r=comparison[scope]
+  for(const scope of ['files','folder','minimal']){
+    const r=scope==='minimal'?minimal:comparison[scope]
     for(const edit of [
       e=>e.trace.reads.pop(),e=>e.trace.tools[3].denied=!e.trace.tools[3].denied,
       e=>e.trace.tools[3].marker=!e.trace.tools[3].marker,e=>e.agent.tools.calls--,

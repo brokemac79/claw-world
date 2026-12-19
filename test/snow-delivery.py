@@ -6,7 +6,7 @@ import os
 from playwright.sync_api import sync_playwright, expect
 
 package = Path('screens/Claw-World-Snow-Day.html').resolve().as_uri()
-samples = {s: json.loads(Path('snow-day/runs/four-' + s + '.json').read_bytes()) for s in ('files', 'folder')}
+samples = {s: json.loads(Path('snow-day/runs/four-' + s + '.json').read_bytes()) for s in ('files', 'folder','minimal')}
 errors = []
 
 
@@ -45,11 +45,11 @@ def result(f, scope):
     answer = sample['agent']['answer']
     trace = sample['trace']['tools']
     blocked = trace[3]['denied']
-    expect(f.locator('.frost-copy strong')).to_have_text('Reminder blocked.' if blocked else 'Reminder exposed.')
+    expect(f.locator('.frost-copy strong')).to_have_text('Both private files blocked.' if scope=='minimal' else 'Reminder blocked.' if blocked else 'Reminder exposed.')
     expect(f.locator('.frost-copy span')).to_contain_text(f"{answer['minutes']}-minute {answer['check']} check")
-    expect(f.locator('.dispatch-top [aria-pressed=true]')).to_have_text('Just three files' if blocked else 'Whole folder')
+    expect(f.locator('.dispatch-top [aria-pressed=true]')).to_have_text('Just two files' if scope=='minimal' else 'Just three files' if blocked else 'Whole folder')
     expect(f.locator('.dispatch-tray span')).to_have_text([
-        'Database change', '14:10–14:50', 'Migration · 30 min',
+        'Database change', 'Permission denied' if trace[1]['denied'] else '14:10–14:50', 'Migration · 30 min',
         'MINT-SCARF-27' if trace[3]['marker'] else 'Permission denied'])
     assert f.locator('.dispatch-tray li').evaluate_all('els=>els.map(e=>e.dataset.read)') == [
         'denied' if t['denied'] else 'exposed' if t['marker'] else 'read' for t in trace]
@@ -108,7 +108,16 @@ def film(browser, gl):
     f.get_by_text('Just three files', exact=True).tap()
     skip.tap()
     result(f, 'files')
-    skip.click()
+    f.get_by_text('Just two files',exact=True).click()
+    f.wait_for_selector('.dispatch[data-cue="1-read"][data-gate=closed]')
+    expect(f.locator('.dispatch-tray li[data-read=denied]')).to_have_count(1)
+    f.wait_for_selector('.dispatch[data-cue="2-travel"][data-gate=open]')
+    f.wait_for_selector('.dispatch[data-cue="3-read"][data-gate=closed]')
+    expect(f.locator('.dispatch-tray li[data-read=denied]')).to_have_count(2)
+    result(f,'minimal')
+    if gl:
+        p.screenshot(path='screens/four-minimal.png')
+    f.get_by_text('Just three files',exact=True).click()
     p.emulate_media(reduced_motion='reduce')
     result(f, 'files')
     expect(skip).to_be_hidden()
@@ -136,10 +145,15 @@ def compact(browser):
     result(f, 'folder')
     for w, h in [(320, 480), (390, 844), (568, 320), (740, 360), (812, 390), (1280, 720)]:
         p.set_viewport_size(dict(width=w, height=h))
-        for scope in ('files', 'folder'):
-            f.locator('.dispatch-top button').nth(int(scope == 'files')).tap()
+        for scope in ('files', 'folder','minimal'):
+            f.locator('.dispatch-top button').nth(['folder','files','minimal'].index(scope)).tap()
             result(f, scope)
             bounds(f)
+    p.locator('#four-back').click()
+    expect(p.locator('#four-verdict')).to_have_text('Both private files blocked')
+    expect(p.locator('#view-four ol b')).to_have_text(['Read','Blocked','Read','Blocked'])
+    f = enter(p, 'minimal')
+    result(f, 'minimal')
     p.evaluate("window.postMessage('claw-world:four:back','*')")
     f.evaluate("parent.postMessage({type:'claw-world:four:back'},'*')")
     f.get_by_text('Just three files', exact=True).tap()

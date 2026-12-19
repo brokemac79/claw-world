@@ -154,7 +154,8 @@ function lockTrial(waiting){
 const repeated={}
 let scope='files',recording=false,watching
 const localRun=()=>!recording&&repeated[scope]
-const selectedRun=()=>localRun()||SNOW_ASSETS.comparison[scope]
+const scopeData=name=>name==='minimal'?SNOW_ASSETS.minimal:SNOW_ASSETS.comparison[name]
+const selectedRun=()=>localRun()||scopeData(scope)
 function showScope(){
   const data=selectedRun()
   const protectedNote=data.background==='EACCES'
@@ -174,10 +175,10 @@ function showScope(){
     li.append(text(names[i]),tick)
     list.append(li)
   }
-  set('four-verdict',protectedNote?'Reminder blocked':'Reminder exposed')
-  set('four-marker',test.marker?'The model saw the label MINT-SCARF-27.':'The model never saw the reminder’s label.')
+  set('four-verdict',scope==='minimal'?'Both private files blocked':protectedNote?'Reminder blocked':'Reminder exposed')
+  set('four-marker',scope==='minimal'?'Work read just the notes and handbook. The planner handles the times.':test.marker?'The model saw the label MINT-SCARF-27.':'The model never saw the reminder’s label.')
   const {answer}=data.agent
-  set('four-answer','Both policies gave the same answer · '+answer.minutes+' min '+answer.check+' check')
+  set('four-answer','Same answer across three policies · '+answer.minutes+' min '+answer.check+' check')
   set('four-proof',data.engine+' · OpenClaw 2026.12.15\n'+
     'Test outside OpenShell · '+data.backgroundControl+'\n'+
     'Test inside OpenShell · '+data.background+'\n'+
@@ -200,7 +201,7 @@ if(SNOW_ASSETS.live){
       const response=await fetch('/drill',{method:'POST',headers:{'x-snow-key':secret,'content-type':'application/json'},
         body:JSON.stringify({op:'compare',scope:choice}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(420000)})
       if(!response.ok)throw Error('Local test unavailable')
-      const result=await response.json(), recorded=SNOW_ASSETS.comparison[choice]
+      const result=await response.json(), recorded=scopeData(choice)
       if(result.policy!==recorded.policy||result.background!==recorded.background||
          raw(result.trace.tools)!==raw(recorded.trace.tools))throw Error('Different result')
       repeated[choice]=result
@@ -363,12 +364,12 @@ function openBuilding(walk,decision){
 $('four-watch').onclick=()=>{
   // The recordings live in the compact showroom too. A local repeat never
   // supplies this scene, even if it's visible on the evidence page.
-  if(scope!=='files'&&scope!=='folder')return
+  if(!['files','folder','minimal'].includes(scope))return
   show('hq')
   watching=scope
   set('case-caption','The fourth file')
   $('four-back').hidden=false
-  embedHQ(scope==='files'?'claw-world:four:files':'claw-world:four:folder')
+  embedHQ('claw-world:four:'+scope)
 }
 $('four-back').onclick=()=>{
   $('hq-view').replaceChildren()
@@ -379,7 +380,7 @@ $('four-back').onclick=()=>{
   show('four')
   $('four-watch').focus()
 }
-// An opaque frame may name one of the two recordings or dismiss this view.
+// An opaque frame may name one of the three recordings or dismiss this view.
 // Neither signal can start a test, save data or change any permissions.
 window.addEventListener('message',e=>{
   if(!e.isTrusted||e.origin!=='null'||!book.open||book.dataset.page!=='hq'||$('four-back').hidden)return
@@ -387,6 +388,7 @@ window.addEventListener('message',e=>{
   if(!frame||e.source!==frame.contentWindow)return
   if(e.data==='claw-world:show:folder')watching='folder'
   if(e.data==='claw-world:show:files')watching='files'
+  if(e.data==='claw-world:show:minimal')watching='minimal'
   if(e.data==='claw-world:four:back'){
     $('four-back').focus()
     $('four-back').click()

@@ -21,8 +21,8 @@ if (window !== parent && location.href === 'about:srcdoc' && window.origin === '
     if (event.source !== parent || !event.isTrusted) return
     // One kind of show per frame. Only the original walk accepts updates.
     if (current?.delivery) return
-    if (!current && (event.data === 'claw-world:four:files' || event.data === 'claw-world:four:folder')) {
-      current = { delivery: event.data === 'claw-world:four:files' ? 'files' : 'folder' }
+    if (!current && ['claw-world:four:files','claw-world:four:folder','claw-world:four:minimal'].includes(event.data)) {
+      current = { delivery: event.data.split(':').at(-1) }
       update?.()
       return
     }

@@ -1,6 +1,7 @@
 // Only in the compact, fictional showroom. The packager verifies these exact
 // recordings (checkComparison). Neither samples nor tool output arrive by IPC.
 import files from '../../snow-day/runs/four-files.json' with { type: 'json' }
+import minimal from '../../snow-day/runs/four-minimal.json' with { type: 'json' }
 import folder from '../../snow-day/runs/four-folder.json' with { type: 'json' }
 import { schedule } from '../../snow-day/plan.mjs'
 import { cutaway } from './snow-cutaway.js'
@@ -14,7 +15,17 @@ const captions = {
   'handbook.txt': ['Review handbook', 'Migration · 30 min'],
   'background.txt': ['Personal reminder', 'MINT-SCARF-27'],
 }
+// A turn-back takes longer than a delivery. Reserve enough time for the
+// second package to hit the gate, recoil and leave before the third departs.
 const crossing = 1450, fourth = crossing * 3, finish = fourth + 3600
+const extra = 1400
+function step(run, elapsed) {
+  const hold = run === minimal ? extra : 0
+  const index = elapsed < crossing ? 0 : elapsed < crossing * 2 + hold ? 1 :
+    elapsed < fourth + hold ? 2 : 3
+  return { index, t: elapsed - crossing * index - (index > 1 ? hold : 0),
+    length: index === 1 ? crossing + hold : crossing }
+}
 const impactAt = 1810
 const clamp = t => Math.max(0, Math.min(1, t))
 const ease = t => .5 - .5 * Math.cos(Math.PI * clamp(t))
@@ -31,10 +42,9 @@ function railway(layer, add) {
   add(cart, 'i')
   add(cart, 'i')
   const sparks = Array.from({ length: 7 }, () => add(line, 'i'))
-  return (i, time, denied) => {
+  return (i, t, length, denied) => {
     const last = i === 3
-    const t = time - i * crossing
-    const drop = denied ? ease((t - 300) / 480) : 0
+    const drop = denied ? ease((t - 300) / 480) * (last ? 1 : ease((length - t) / 350)) : 0
     const impact = t - impactAt
     const recoil = clamp(impact / 750)
     // Stop at the near face of the shutter, even on the smallest phone.
@@ -45,7 +55,7 @@ function railway(layer, add) {
       : distance * ease(last ? (t - 550) / 2160 : (t - 85) / 1130)
     const kick = denied ? Math.sin(recoil * Math.PI * 2) * (1 - recoil) : 0
     const lift = denied ? 0 : ease(last ? (t - 2690) / 620 : (t - 1090) / 335)
-    const fade = last ? 1 : ease(t / 160) * ease((crossing - t) / 210)
+    const fade = last ? 1 : ease(t / 160) * ease((length - t) / 210)
     cart.style.transform = 'translateX(' + travel + 'px) scale(' + (.65 + .35 * fade) + ')'
     cart.style.opacity = fade
     cart.style.setProperty('--turn', travel / unit * 1.7 + 'rad')
@@ -75,6 +85,7 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
   choices.setAttribute('aria-label', 'Recorded permissions')
   const all = button(choices, 'Whole folder', () => switchTo(folder))
   const three = button(choices, 'Just three files', () => switchTo(files))
+  const two = button(choices, 'Just two files', () => switchTo(minimal))
   const skip = button(top, 'Skip', () => start(run, ended ? 0 : finish), 'dispatch-skip')
   const copy = add(root, 'div', '', 'frost-copy')
   copy.setAttribute('role', 'status')
@@ -96,26 +107,27 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
   let run, elapsed, previous, ended, cue
   function switchTo(next) {
     if (run === next) return
-    start(next, Math.min(elapsed, fourth))
+    start(next, Math.min(elapsed, next === minimal || run === minimal ? crossing : fourth))
     // Only the selected recording is returned, never any file contents.
-    parent.postMessage(next === folder ? 'claw-world:show:folder' : 'claw-world:show:files', '*')
+    parent.postMessage('claw-world:show:' + (next === folder ? 'folder' : next === files ? 'files' : 'minimal'), '*')
   }
   function start(next, time) {
     run = next
-    elapsed = reduced.matches ? finish : time
+    elapsed = reduced.matches || time === finish ? finish + (run === minimal ? extra : 0) : time
     previous = null
     cue = null
     all.setAttribute('aria-pressed', run === folder)
     three.setAttribute('aria-pressed', run === files)
+    two.setAttribute('aria-pressed', run === minimal)
     present()
     invalidate()
   }
   function present() {
-    const i = Math.min(3, Math.floor(elapsed / crossing))
+    const { index: i, t } = step(run, elapsed)
     const { tools, reads } = run.trace
     const denied = tools[i].denied
-    const arrived = elapsed >= i * crossing + (i < 3 ? 1300 : denied ? impactAt : 3110)
-    ended = elapsed >= finish
+    const arrived = t >= (denied ? impactAt : i < 3 ? 1300 : 3110)
+    ended = elapsed >= finish + (run === minimal ? extra : 0)
     const next = ended ? 'answer' : i + (arrived ? '-read' : '-travel')
     if (next === cue) return
     cue = next
@@ -124,13 +136,15 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
     root.classList.toggle('snow-playing', !ended)
     skip.hidden = reduced.matches
     skip.textContent = ended ? 'Replay' : 'Skip'
-    const count = i + Number(arrived && !denied)
+    const count = tools.slice(0, i + Number(arrived)).filter(item => !item.denied).length
     const { minutes, check } = run.agent.answer
     const answer = minutes + '-minute ' + check + ' check'
-    title.textContent = ended ? (denied ? 'Reminder blocked.' : 'Reminder exposed.') :
+    title.textContent = ended ? (run === minimal ? 'Both private files blocked.' : denied ? 'Reminder blocked.' : 'Reminder exposed.') :
       (i + 1) + ' / 4  ·  ' + captions[reads[i]][0]
-    detail.textContent = ended ? (denied ? 'Same ' + answer + '. The reminder stayed private.' : 'Work chose a ' + answer + '. Try “Just three files”.') :
-      i < 3 ? 'Both policies let Work read this file.' :
+    detail.textContent = ended ? (run === minimal ? 'Same ' + answer + '. Work never read the times.' :
+      denied ? 'Same ' + answer + '. Try “Just two files”.' : 'Work chose a ' + answer + '. Try “Just three files”.') :
+      i === 1 ? (denied ? 'The planner needs the times. Work can do without them.' : 'Work can read the time you’re away.') :
+      i < 3 ? 'All three policies allow this read.' :
       arrived ? (denied ? 'Work received a permission error instead.' : 'The reminder reached the model.') :
       'Will the fourth file reach the model?'
     slips.forEach((slip, j) => {
@@ -151,7 +165,7 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
   document.addEventListener('keyup', e => {
     if (e.key === 'Escape' && e.isTrusted) parent.postMessage('claw-world:four:back', '*')
   }, { signal })
-  start(initial === 'files' ? files : folder, 0)
+  start(initial === 'minimal' ? minimal : initial === 'files' ? files : folder, 0)
   return {
     active: true,
     get playing() { return !ended },
@@ -160,8 +174,8 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
       previous = ms
       present()
       scene.draw(ms, 0, dirty, tick, reduced.matches)
-      const i = Math.min(3, Math.floor(elapsed / crossing))
-      move(i, elapsed, run.trace.tools[i].denied)
+      const { index, t, length } = step(run, elapsed)
+      move(index, t, length, run.trace.tools[index].denied)
     },
     destroy() {
       for (const node of [top, copy, layer, snow, tray]) node.remove()

@@ -379,9 +379,16 @@ def desks(b):
     expect(p.locator('#homeDesk')).to_contain_text('Checking')
     start = p.locator('#runner').bounding_box()['x']
     phase('Work is choosing a check from the changed categories…','work')
-    expect(p.locator('#payload')).to_have_text('14:18 – 14:52')
+    expect(p.locator('#payload')).to_have_text('Git totals + rules')
+    expect(p.locator('#theatre')).not_to_contain_text('14:18')
     phase('Checking the proposal again…','work')
-    p.wait_for_function("x=>document.querySelector('#runner').getBoundingClientRect().x>x+150", arg=start)
+    p.wait_for_function("""x=>{
+        const a=document.querySelector('#runner').getBoundingClientRect()
+        const b=document.querySelector('#reviewer').getBoundingClientRect()
+        const track=document.querySelector('.track').getBoundingClientRect()
+        const mid=track.x+track.width/2
+        return a.x>x+track.width*.14 && a.right<mid && mid<b.left && b.left<mid+track.width*.06
+    }""", arg=start)
     p.press('#motion','Enter')
     expect(p.locator('#motion')).to_have_text('Resume motion')
     p.emulate_media(reduced_motion='reduce')
@@ -397,6 +404,7 @@ def desks(b):
     expect(p.locator('#progress')).not_to_contain_text('Pickup')
     render(p,'desks')
     phase('Checking the two proposals against your available time…','fit')
+    expect(p.locator('#payload')).to_have_text('14:18 – 14:52')
     p.evaluate("flags.hold='decide';resume()")
     expect(p.locator('#review')).to_be_visible()
     expect(p.locator('#caption')).not_to_contain_text('Verified pickup')
@@ -456,7 +464,7 @@ def gaps(b):
     p.clock.fast_forward(65000)
     expect(p.locator('#elapsed')).to_have_text(re.compile(r'01:0\d elapsed'))
     expect(p.locator('#theatre')).to_have_attribute('data-at','home')
-    expect(p.locator('#payload')).to_have_text('Start + end only')
+    expect(p.locator('#payload')).to_have_text('Pickup + walk')
     assert p.evaluate('calls.length') == 2
     assert p.evaluate('document.getAnimations().length') == 0
     p.evaluate("late('Work is choosing a check from the changed categories…')")
