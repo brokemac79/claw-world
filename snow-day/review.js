@@ -28,7 +28,7 @@ function save(name,content,type='application/json'){
   a.download=name
   a.click()
 }
-const views={path:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq'}
+const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq'}
 function show(page){
   const mode=views[page]
   book.dataset.mode=mode
@@ -132,6 +132,66 @@ for(const [bit,label,kind] of keyInfo){
 }
 const trialNote='Disposable test with a fictional Work time. Your plan stays separate.'
 let trialPending=false
+function lockTrial(waiting){
+  trialPending=waiting
+  for(const b of all('#grants button,#full-keys,#reset-keys,#try-local,#investigate,#four-run,[data-scope]'))b.disabled=waiting
+}
+const repeated={}
+let scope='files'
+const selectedRun=()=>repeated[scope]??SNOW_ASSETS.comparison[scope]
+function showScope(){
+  const data=selectedRun()
+  const protectedNote=data.background==='EACCES'
+  const test=data.trace.tools[3]
+  for(const b of all('[data-scope]'))b.setAttribute('aria-pressed',b.dataset.scope===scope)
+  const section=$('view-four')
+  section.dataset.result=protectedNote?'blocked':'exposed'
+  set('four-source','NVIDIA OpenShell · '+(repeated[scope]?'Your local run':'Recorded test')+' · '+data.linesOfProof[0].split('T')[0])
+  const list=section.querySelector('ol')
+  list.replaceChildren()
+  const names=['Release notes','Busy interval','Review handbook','Personal reminder']
+  for(const [i,result] of data.trace.tools.entries()){
+    const li=document.createElement('li'),tick=document.createElement('b')
+    tick.textContent=result.denied?'Blocked':'Read'
+    li.append(text(names[i]),tick)
+    list.append(li)
+  }
+  set('four-verdict',protectedNote?'Reminder blocked':'Reminder exposed')
+  set('four-marker',test.marker?'The model saw the label MINT-SCARF-27.':'The model never saw the reminder’s label.')
+  const {answer}=data.agent
+  set('four-answer','Both policies gave the same answer · '+answer.minutes+' min '+answer.check+' check')
+  set('four-proof',data.engine+' · OpenClaw 2026.12.15\n'+
+    'Test outside OpenShell · '+data.backgroundControl+'\n'+
+    'Test inside OpenShell · '+data.background+'\n'+
+    data.trace.reads.map((name,i)=>'read '+name+' · '+(data.trace.tools[i].denied?'permission denied':'read')).join('\n')+'\n'+
+    'Tool calls · '+data.agent.tools.calls+'   Failures · '+data.agent.tools.failures+'\n'+
+    'Marker in tool result · '+(test.marker?'yes':'no')+'\n'+JSON.stringify(answer)+'\n\n'+data.linesOfProof.join('\n')+'\nPolicy SHA-256 · '+data.policy)
+}
+for(const b of all('[data-scope]'))b.onclick=()=>{scope=b.dataset.scope;set('four-status','');showScope()}
+$('four-save').onclick=()=>save('OpenShell-'+scope+(repeated[scope]?'-local':'-recorded')+'.json',raw(selectedRun()))
+showScope()
+if(SNOW_ASSETS.live){
+  $('four-run').hidden=false
+  $('four-run').onclick=async()=>{
+    if(trialPending)return
+    const choice=scope
+    lockTrial(true)
+    set('four-status','Running a separate fictional test. OpenClaw will attempt four reads. The previous evidence stays visible while you wait.')
+    try{
+      const response=await fetch('/drill',{method:'POST',headers:{'x-snow-key':secret,'content-type':'application/json'},
+        body:JSON.stringify({op:'compare',scope:choice}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(420000)})
+      if(!response.ok)throw Error('Local test unavailable')
+      const result=await response.json(), recorded=SNOW_ASSETS.comparison[choice]
+      if(result.policy!==recorded.policy||result.background!==recorded.background||
+         raw(result.trace.tools)!==raw(recorded.trace.tools))throw Error('Different result')
+      repeated[choice]=result
+      showScope()
+      set('four-status','Local run verified · '+result.linesOfProof[0].split(' ')[0])
+    }catch{
+      set('four-status','No new result. Finish any active rehearsal and check the original link, Docker and Ollama. Previous evidence is unchanged.')
+    }finally{lockTrial(false)}
+  }
+}
 function drawKeys(verified){
   const row=verified||sweep[mask], extra=keyInfo.filter(([bit])=>bit>2&&(mask&bit)).map(([,label])=>label)
   const pass=row.result==='written', ideal=pass&&!extra.length
@@ -149,8 +209,7 @@ if(local){
   $('try-local').onclick=async()=>{
     if(trialPending)return
     const chosen=mask
-    trialPending=true
-    for(const b of all('#grants button,#full-keys,#reset-keys,#try-local,#investigate'))b.disabled=true
+    lockTrial(true)
     $('key-log').hidden=true
     $('show-checks').setAttribute('aria-expanded','false')
     set('trial-info','Starting NVIDIA OpenShell in an isolated container…')
@@ -169,8 +228,7 @@ if(local){
     }catch{
       set('trial-info','No verified local test. Finish any active rehearsal, check Docker and use the original private link. Showing the recorded result.')
     }finally{
-      trialPending=false
-      for(const b of all('#grants button,#full-keys,#reset-keys,#try-local,#investigate'))b.disabled=false
+      lockTrial(false)
     }
   }
   if(SNOW_ASSETS.keysOnly){
@@ -226,7 +284,11 @@ planner.onclick=()=>{
   preview()
   show('week')
 }
-if(!local)$('trigger').after(planner)
+if(SNOW_ASSETS.live){
+  planner.textContent='OpenShell lab'
+  planner.onclick=()=>{inspect();show('four')}
+}
+if(!SNOW_ASSETS.keysOnly)$('trigger').after(planner)
 function preview(){
   const fields=all('#view-mine .time-inputs input')
   const time=id=>$(id).valueAsNumber/60000

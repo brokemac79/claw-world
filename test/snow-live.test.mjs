@@ -64,6 +64,7 @@ test('loopback API needs the private key and same origin, rejects extraneous fie
   const {id}=await (await post()).json()
   assert.equal((await post()).status,409)
   assert.equal((await post({},{op:'keys',mask:3})).status,409)
+  assert.equal((await post({},{op:'compare',scope:'folder'})).status,409)
   assert.equal((await post({},{op:'approve',id,plan:'wrong'})).status,409)
   assert.equal((await post({},{op:'decline',id,plan:'example-plan'})).status,200)
 })
@@ -76,11 +77,51 @@ test('keys-only mode runs a chosen fixed mask without opening an agent or approv
   t.after(()=>server.close())
   const post=a=>fetch(url+'/drill',{method:'POST',headers:{origin:url,'x-snow-key':token,'content-type':'application/json'},body:JSON.stringify(a)})
   assert.equal((await post(begin)).status,403)
+  assert.equal((await post({op:'compare',scope:'folder'})).status,403)
   for(const mask of [-1,32,null,'3',false,1.5,{}])assert.equal((await post({op:'keys',mask})).status,400)
   assert.equal((await post({op:'keys',mask:3,extra:true})).status,400)
   assert.deepEqual(await (await post({op:'keys',mask:0})).json(),{mask:0})
   assert.deepEqual(await (await post({op:'keys',mask:31})).json(),{mask:31})
   assert.deepEqual(calls,[0,31])
+})
+
+test('comparison admits only two fixture names and serialises other operations',async t=>{
+  const calls=[]
+  const gate=Promise.withResolvers(),started=Promise.withResolvers()
+  const {server,url,token}=await serve({page:'demo',demonstrate:async scope=>{
+    calls.push(scope)
+    started.resolve()
+    await gate.promise
+    return {scope}
+  }})
+  t.after(()=>{gate.resolve();server.close()})
+  const post=a=>fetch(url+'/drill',{method:'POST',headers:{origin:url,'x-snow-key':token,'content-type':'application/json'},body:JSON.stringify(a)})
+  for(const value of [{op:'compare'},{op:['compare'],scope:'files'},{op:'compare',scope:'home'},{op:'compare',scope:'files',path:'irrelevant'}])
+    assert.equal((await post(value)).status,400)
+  const request=post({op:'compare',scope:'files'})
+  await started.promise
+  for(const value of [begin,{op:'keys',mask:3},{op:'compare',scope:'folder'}])assert.equal((await post(value)).status,409)
+  gate.resolve()
+  assert.deepEqual(await (await request).json(),{scope:'files'})
+  assert.deepEqual(await (await post({op:'compare',scope:'folder'})).json(),{scope:'folder'})
+  assert.deepEqual(calls,['files','folder'])
+})
+
+test('a blocked process probe alone cannot establish that OpenClaw tried a fourth read',async()=>{
+  const {comparison}=await getEvidence()
+  const {checkComparison}=await import('../snow-day/compare.mjs')
+  for(const scope of ['files','folder']){
+    const r=comparison[scope]
+    for(const edit of [
+      e=>e.trace.reads.pop(),e=>e.trace.tools[3].denied=!e.trace.tools[3].denied,
+      e=>e.trace.tools[3].marker=!e.trace.tools[3].marker,e=>e.agent.tools.calls--,
+      e=>e.agent.answer.minutes=10,e=>e.backgroundControl='EACCES',e=>e.policy='other'
+    ]){
+      const altered=structuredClone(r)
+      edit(altered)
+      assert.throws(()=>checkComparison(scope,altered))
+    }
+  }
 })
 
 test('each approved walk, decline, clarification and all 32 recordings verify',async()=>{

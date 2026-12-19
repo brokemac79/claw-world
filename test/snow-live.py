@@ -26,6 +26,11 @@ try:
    if record and case=='success':p.wait_for_timeout(1700)
    find('#'+s).click(timeout=7000)
   def shot(s):p.screenshot(path=out/('live-'+s+'.png'))
+  expect(find('#enter-week')).to_have_text('OpenShell lab')
+  find('#enter-week').click()
+  expect(find('#four-run')).to_be_visible()
+  expect(find('#four-source')).to_contain_text('Recorded test')
+  find('.case-close').click()
   for case in ('success','decline','uncertain'):
    press('trigger')
    press('investigate')
@@ -62,6 +67,19 @@ try:
    assert rec['outcome']==('approved' if case=='success' else 'declined')
    assert len(rec['rooms'])==(4 if case=='success' else 2)
    assert rec['handoff']=={'start':'14:10','end':'14:50'}
+   if '--compare' in sys.argv and case=='success':
+    find('[data-view=four]').click()
+    for scope in ('folder','files'):
+     find('[data-scope='+scope+']').click()
+     press('four-run')
+     expect(find('#four-status')).to_contain_text('Local run verified',timeout=440000)
+     expect(find('#four-source')).to_contain_text('Your local run')
+     with p.expect_download() as download:press('four-save')
+     run=json.loads(download.value.path().read_bytes())
+     assert run['trace']['tools'][3]==dict(denied=scope=='files',marker=scope=='folder')
+     assert run['agent']['answer']==dict(check='migration',minutes=30)
+     shot('four-'+scope)
+     print('OK live',scope,run['agent']['tools'],run['background'],flush=True)
    find('.case-close').click()
    if case=='success':
     press('save-plan')

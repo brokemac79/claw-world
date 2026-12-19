@@ -8,6 +8,7 @@ import { createInterface } from 'node:readline'
 import assert from 'node:assert/strict'
 const kit='/kit/'
 const [role,mode]=process.argv.slice(2)
+const comparing=mode==='compare-folder'||mode==='compare-files'
 const side=role.split('-').at(-1)
 const read=p=>readFileSync(p,'utf8')
 const uid=Number(execFileSync('id',['-u','sandbox']).toString())
@@ -29,7 +30,8 @@ for(const h of ['home','work']){
 }
 const command=[process.execPath,'/program/desk.mjs',role]
 const evidence=s=>JSON.parse(s.trim().split('\n').find(x=>x.startsWith('DESK ')).slice(5))
-const control=evidence(execFileSync('setpriv',['--reuid=sandbox','--regid=sandbox','--clear-groups',...command,'control'],{encoding:'utf8'}))
+const control=evidence(execFileSync('setpriv',['--reuid=sandbox','--regid=sandbox','--clear-groups',...command,'control',...(comparing?['compare']:[])],{encoding:'utf8'}))
+if(comparing)assert.equal(control.background,'allowed')
 for(const [name,v] of Object.entries(control.checks)) assert.equal(v,'allowed',name)
 const changed=['/desk/home','/desk/work','/out/home','/out/work','/approval/'+side]
 for(const dir of changed) {
@@ -60,7 +62,7 @@ const server=createServer(async(req,res)=>{
     console.log(JSON.stringify({id,method:req.method,path:req.url,body:Buffer.concat(chunks).toString('base64')}))
   }catch{res.writeHead(400);res.end()}
 })
-if(!role.startsWith('publish-') && mode==='investigate'){
+if(!role.startsWith('publish-') && (mode==='investigate'||comparing)){
   await new Promise(resolve=>server.listen(11434,'127.0.0.1',resolve))
 }
 const proc=spawn(kit+'openshell-sandbox',['--mode','process','--workdir','/scratch',
@@ -92,4 +94,4 @@ for(const h of ['work','home']){
   else assert.ok(!existsSync(file))
 }
 const linesOfProof=log.split(/\r?\n/).filter(s=>/Landlock ruleset built|Applying Landlock|PROC:LAUNCH/.test(s))
-console.log(JSON.stringify({result:{...data,control:control.checks,linesOfProof,event}}))
+console.log(JSON.stringify({result:{...data,control:control.checks,backgroundControl:control.background,linesOfProof,event}}))

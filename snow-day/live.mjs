@@ -5,6 +5,7 @@ import {randomBytes} from 'node:crypto'
 import {parseArgs} from 'node:util'
 import {snowPage} from '../scripts/snow.mjs'
 import {trial} from './run-room.mjs'
+import {compare} from './compare.mjs'
 import {rescue} from './shift.mjs'
 import {walks} from './plan.mjs'
 
@@ -58,7 +59,7 @@ export function control(run=rescue, seconds=300) {
   }
   return {action,active:()=>!!active&&!active.done,close(){if(active)decide(active,null)}}
 }
-export async function serve({page,run,preview=false,keysOnly=false,experiment=trial}={}){
+export async function serve({page,run,preview=false,keysOnly=false,experiment=trial,demonstrate=compare}={}){
   const html=page??await snowPage({live:!keysOnly,keysOnly,preview})
   const token=code()
   const desk=control(run)
@@ -82,14 +83,17 @@ export async function serve({page,run,preview=false,keysOnly=false,experiment=tr
       for await (const buf of req) source+=buf
       const a=JSON.parse(source)
       if(!a || typeof a!=='object' || Array.isArray(a)) return stop(400)
-      const allowed={keys:['op','mask'],start:['op','walk','conflict'],status:['op','id'],approve:['op','id','plan'],decline:['op','id','plan']}
-      if(!Object.hasOwn(allowed,a.op)||!Object.keys(a).every(k=>allowed[a.op].includes(k)))return stop(400)
-      if(a.op==='keys'){
-        if(!Number.isInteger(a.mask)||a.mask<0||a.mask>31)return stop(400)
+      const allowed={keys:['op','mask'],compare:['op','scope'],start:['op','walk','conflict'],status:['op','id'],approve:['op','id','plan'],decline:['op','id','plan']}
+      if(typeof a.op!=='string'||!Object.hasOwn(allowed,a.op)||!Object.keys(a).every(k=>allowed[a.op].includes(k)))return stop(400)
+      if(a.op==='keys'||a.op==='compare'){
+        if(a.op==='compare'){
+          if(keysOnly)return stop(403)
+          if(!['folder','files'].includes(a.scope))return stop(400)
+        }else if(!Number.isInteger(a.mask)||a.mask<0||a.mask>31)return stop(400)
         if(trialBusy||desk.active())return stop(409)
         trialBusy=true
         try {
-          const row=await experiment(a.mask)
+          const row=a.op==='keys'?await experiment(a.mask):await demonstrate(a.scope)
           res.writeHead(200,{'content-type':'application/json'})
           return res.end(JSON.stringify(row))
         }finally{trialBusy=false}

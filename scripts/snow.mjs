@@ -7,6 +7,7 @@ import {verifySweep,keyPolicy} from '../snow-day/keys.mjs'
 import {renderPolicy} from '../snow-day/policy.mjs'
 import {calendarFor,scenario} from '../snow-day/cases.mjs'
 import {verifyReview} from '../snow-day/release.mjs'
+import {checkComparison} from '../snow-day/compare.mjs'
 const text=async p=>(await readFile(p,'utf8')).replaceAll('\r\n','\n')
 const read=p=>text('snow-day/'+p)
 const digest=s=>createHash('sha256').update(s).digest('hex')
@@ -28,7 +29,11 @@ export async function getEvidence(){
     if(row.result==='written')assert.equal(row.sha256,digest(calendarFor('work',scenario(20))))
   }
   assert.equal(sweep[3].policy,runs[20].rooms[3].policy)
-  return {runs,sweep}
+  const comparison={}
+  for(const scope of ['files','folder']){
+    comparison[scope]=checkComparison(scope,JSON.parse(await read('runs/four-'+scope+'.json')))
+  }
+  return {runs,sweep,comparison}
 }
 export async function snowPage({full=false,preview=false,live=false,keysOnly=false,release=null}={}){
   const dataset=await getEvidence()

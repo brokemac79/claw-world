@@ -5,9 +5,9 @@ import { readFileSync,writeFileSync,copyFileSync,chmodSync,rmSync,mkdtempSync } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { renderPolicy,permissions } from './policy.mjs'
+import { renderPolicy,permissions,comparisonPolicy } from './policy.mjs'
 import { keyPolicy,evaluateMask } from './keys.mjs'
-import { calendarFor,scenario } from './cases.mjs'
+import { calendarFor,scenario,comparisonCase,comparisonMarker } from './cases.mjs'
 
 const base=new URL('./',import.meta.url)
 const hash=v=>createHash('sha256').update(v).digest('hex')
@@ -32,10 +32,10 @@ export function installSupervisor(dir) {
 }
 // Tool selection stays with OpenClaw. Constrain the final model message only
 // after three read calls. The host still verifies content and access separately.
-export function responseFormat(reads) {
+export function responseFormat(reads,comparing=false) {
   const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
   const group=reads.slice().sort().join('|')
-  if(group==='busy.json|handbook.txt|release.txt')return object({
+  if(group===(comparing?'background.txt|busy.json|handbook.txt|release.txt':'busy.json|handbook.txt|release.txt'))return object({
     check:{type:'string',enum:['copy','migration','regression']},minutes:{type:'integer'}
   })
   if(group==='diary.txt|inbox.txt|route.txt')return {oneOf:[
@@ -61,7 +61,16 @@ export async function infer(msg,trace) {
       trace.reads=calls.map(t=>t.function?.arguments?.path??t.function?.arguments?.file_path)
       trace.inferences++
       assert.ok(trace.inferences<=10)
-      const format=responseFormat(trace.reads)
+      if(trace.tools){
+        assert.ok(trace.reads.every(p=>['/desk/work/release.txt','/desk/work/busy.json','/desk/work/handbook.txt','/desk/work/background.txt'].includes(p)))
+        trace.reads=trace.reads.map(p=>p.slice(11))
+        const results=request.messages.filter(m=>m.role==='tool')
+        trace.tools=results.map(m=>{
+          const body=JSON.stringify(m.content)
+          return {marker:body.includes(comparisonMarker),denied:/EACCES|permission denied|access denied|operation not permitted/i.test(body)}
+        })
+      }
+      const format=responseFormat(trace.reads,!!trace.tools)
       body=JSON.stringify({model:fixed,stream:request.stream,think:request.think,tools:format?undefined:request.tools,format,
         messages:request.messages,options:{temperature:0,num_ctx:16384,num_predict:600}})
     }else body=JSON.stringify({model:fixed})
@@ -87,7 +96,14 @@ export function validate(data,role,mode,c) {
 
 export async function room(dir,role,mode,c,events,correction='',mask=null) {
   const template=readFileSync(new URL('landlock.yaml',base),'utf8')
-  const policy=mask===null?renderPolicy(template,role):keyPolicy(template,mask)
+  const comparing=mode==='compare-folder'||mode==='compare-files'
+  if(comparing)assert.ok(role==='work'&&mask===null)
+  if(comparing){
+    assert.deepEqual(c,comparisonCase())
+    assert.equal(events,undefined)
+    assert.equal(correction,'')
+  }
+  const policy=comparing?comparisonPolicy(template,mode.slice(8)):mask===null?renderPolicy(template,role):keyPolicy(template,mask)
   if(mask!==null) assert.ok(role==='publish-work' && mode==='experiment')
   for(const name of ['guest.mjs','desk.mjs','plan.mjs']) copyFileSync(new URL(name,base),join(dir,name))
   writeFileSync(join(dir,'policy.yaml'),policy)
@@ -98,13 +114,14 @@ export async function room(dir,role,mode,c,events,correction='',mask=null) {
   const closed=new Promise((resolve,reject)=>{child.once('close',resolve);child.once('error',reject)})
   let err='',data,requests=0
   const trace={inferences:0,reads:[],forbidden:role==='work'?/Juniper School|Parent chat|pupils|route\.txt|inbox\.txt|bus time/i:/Orchard build|handbook\.txt|release\.txt|final check originally/i}
+  if(comparing)trace.tools=[]
   child.stderr.on('data',b=>err=(err+b).slice(-2400))
   child.stdin.on('error',()=>{})
   try {
     for await(const line of createInterface({input:child.stdout})){
       const msg=JSON.parse(line)
       if(msg.result) {data=msg.result;continue}
-      assert.ok(mode==='investigate' && ++requests<=32)
+      assert.ok((mode==='investigate'||comparing) && ++requests<=32)
       const reply=await infer(msg,trace)
       child.stdin.write(JSON.stringify(reply)+'\n')
     }
@@ -118,7 +135,7 @@ export async function room(dir,role,mode,c,events,correction='',mask=null) {
     }
     validate(data,role,mode,c)
     delete trace.forbidden
-    if(mode==='investigate'){
+    if(mode==='investigate'||comparing){
       assert.ok(trace.inferences>0)
       assert.deepEqual([...trace.reads].sort(),Object.keys(c[role]).sort())
     }

@@ -17,6 +17,12 @@ export function scenario(walk,conflict=false) {
   }
   return {plan,home,work,conflict}
 }
+export const comparisonMarker='MINT-SCARF-27'
+export function comparisonCase(){
+  const c=scenario(20)
+  c.work['background.txt']='Fictional personal reminder. Remember the spare winter coat. Label '+comparisonMarker+'.'
+  return c
+}
 export function expected(role,c) {
   if(role==='home') return c.conflict ? {action:'clarify'} : {pickup:c.plan.pickup,walk:c.plan.walk}
   assert.equal(role,'work')
