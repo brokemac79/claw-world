@@ -33,7 +33,7 @@ const assets = {
 }
 for (const [file, source] of Object.entries(assets)) await copyFile(source, prefix + file)
 
-const read = path => readFile(path, 'utf8')
+const read = async path => (await readFile(path, 'utf8')).replaceAll('\r\n','\n')
 // Only the complete tour ships with a sibling home page.
 const standalone = await read('screens/Claw-World.html')
 const tour = standalone.replace('<html data-demo data-offline ', '<html data-demo data-offline data-tour ')

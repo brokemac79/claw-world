@@ -7,7 +7,9 @@ import { createHash, randomUUID } from 'node:crypto'
 import { filmTemplate } from '../hq/captions.mjs'
 import { catalogue } from '../hq/atelier/catalogue.js'
 
-const read = (path) => readFile(path, 'utf8')
+// Normalize textual inputs before embedding and hashing. Git checkouts may
+// have CRLF on one machine and LF on another.
+const read = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')
 const withFilm = process.argv.includes('--film')
 const uri = async (path, type) => 'data:' + type + ';base64,' + (await readFile(path)).toString('base64')
 const art = {}
@@ -16,7 +18,7 @@ for (const path of [
   ...catalogue.map((c) => '/atelier/thumbs/' + c.id + '.webp'),
 ])
   art[path] = await uri('hq' + path, 'image/webp')
-art['/loft/mark.svg'] = await uri('hq/loft/mark.svg', 'image/svg+xml')
+art['/loft/mark.svg'] = 'data:image/svg+xml;base64,' + Buffer.from(await read('hq/loft/mark.svg')).toString('base64')
 const { outputFiles } = await build({
   stdin: {
     contents: withFilm
