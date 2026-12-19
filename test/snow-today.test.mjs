@@ -2,13 +2,18 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {session} from '../snow-day/private-day.mjs'
-import {privateDesk,request} from '../snow-day/day-plan.mjs'
+import {privateDesk,request,inspectPlan} from '../snow-day/day-plan.mjs'
 import {payload} from '../snow-day/run-room.mjs'
 import {describe} from '../snow-day/evidence.mjs'
 import {readBusy} from '../snow-day/busy.mjs'
 
-const r=JSON.parse(readFileSync('snow-day/runs/example-day.json','utf8'))
+const r=JSON.parse(readFileSync('snow-day/runs/filmed/private-day.json','utf8'))
 const {settings,counts,head}=r
+test('the three filmed downloads still match the four-role receipt byte for byte',()=>{
+  const files={'home.ics':r.rooms[2].event,'work.ics':r.rooms[3].event,'release-review.md':inspectPlan(r).brief}
+  for(const [file,value] of Object.entries(files))
+    assert.deepEqual(readFileSync('snow-day/runs/filmed/'+file),Buffer.from(value))
+})
 const initial={counts,head}
 const input={...settings,meetings:'10:10-10:45',imported:[[823,840]]}
 const plan={op:'plan',input}

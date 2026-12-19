@@ -1,0 +1,4 @@
+# Keep the four fictional browser downloads byte-for-byte on every platform.
+# The verifier checks CRLF calendar records and LF checklist prose.
+snow-day/runs/filmed/* -text
+snow-day/runs/filmed/*.ics binary

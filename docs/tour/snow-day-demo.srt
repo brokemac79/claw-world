@@ -1,0 +1,64 @@
+1
+00:00:00,000 --> 00:00:04,800
+[Music] Snow closes school early.
+Pickup at 14:35. Release due by 15:12.
+
+2
+00:00:04,800 --> 00:00:10,800
+I pick a Git project and import a calendar.
+Meeting titles stay in this browser.
+
+3
+00:00:10,800 --> 00:00:15,600
+Two OpenClaws in NVIDIA OpenShell.
+Home checks pickup and the walk.
+
+4
+00:00:15,600 --> 00:00:21,600
+Home shares only 14:18–14:52. From Git
+counts, Work picks a 30-minute review.
+
+5
+00:00:21,600 --> 00:00:28,800
+The gaps are 18 and 20 minutes.
+We can fit 13:13–13:43 before a meeting.
+
+6
+00:00:28,800 --> 00:00:33,600
+I approve. Two writers can create files.
+Neither can read the Home inbox.
+
+7
+00:00:33,600 --> 00:00:39,600
+Two calendars, a work checklist and
+a private receipt. I choose what to import.
+
+8
+00:00:39,600 --> 00:00:44,400
+All 36 probes passed before OpenShell.
+With four policies, only six passed.
+
+9
+00:00:44,400 --> 00:00:51,600
+In a separate test, folder access lets
+Work read a personal reminder's label.
+
+10
+00:00:51,600 --> 00:00:58,800
+I grant only three files. The fourth read
+fails. Work still picks the right check.
+
+11
+00:00:58,800 --> 00:01:04,800
+The log shows permission denied.
+The label never reaches the model.
+
+12
+00:01:04,800 --> 00:01:08,400
+Back to my plan. A copy is a minute off.
+The offline checker flags the Work file.
+
+13
+00:01:08,400 --> 00:01:12,000
+All four original files agree.
+Try it offline in Snow Day. [Music ends]

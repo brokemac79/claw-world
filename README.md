@@ -2,6 +2,8 @@
 
 **Play Snow Day.** School closes early and a release is due. Can two OpenClaws rescue your afternoon without exchanging private notes? Explore the winter HQ, decide whether to approve the plan and see what NVIDIA OpenShell blocked. Adapt it to your own week with the offline planner.
 
+**Watch a real run with sample data.** [72-second demo](docs/tour/snow-day-demo.mp4) · [Captions](docs/tour/snow-day-demo.srt) · [Check the four downloads from the film](snow-day/CAPTURE.md#check-the-filmed-plan)
+
 **Try your own release.** Give your OpenClaw this message from your project. [Plan my day](snow-day/README.md#plan-my-day) uses local Ollama and four NVIDIA OpenShell sandboxes. You check the times and approve the files.
 
 > Use Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for --today. Fit a review of this checkout’s latest commit around pickup tomorrow at 14:30, 20 minutes each way. I need the check done by 15:00. Open the private planner here and leave approval to me.

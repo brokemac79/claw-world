@@ -2,6 +2,8 @@
 
 School closes an hour early. A database change needs a final check by 15:00. Home knows the pickup details. Work needs to know when you're unavailable. Can the two OpenClaws fix your afternoon while keeping their notes separate?
 
+[Watch the private planner · 72s](../docs/tour/snow-day-demo.mp4) · [Check the filmed plan](CAPTURE.md#check-the-filmed-plan)
+
 [Watch the story · 72s](snow.mp4) · [Story captions](film.srt) · [Watch OpenShell run · 60s](lab.mp4) · [Lab captions](lab.srt) · [Recorded evidence](runs/20.json)
 
 ## Give your OpenClaw one message
@@ -55,7 +57,7 @@ Open the complete link on this computer. Use the original link again after a rel
 
 **Check from the terminal.** Keep the private receipt to yourself. It includes the date, pickup, walk, working hours, Git commit IDs, category counts, both events and policy evidence. Work's calendar and checklist omit pickup information. Put only `home.ics`, `work.ics`, `release-review.md` and `private-day.json` in an empty folder and run `node scripts/verify-snow.mjs "/path/to/folder"`. This checks consistency, including exact bytes. It cannot establish who clicked, recheck excluded meetings or authenticate a Git checkout.
 
-[See a real run on a disposable Git fixture](runs/example-day.json). The test approved this synthetic case programmatically. A 14:35 pickup and 17-minute walks protected 14:18–14:52. The check needed 30 minutes, with just 20 minutes left after returning. A meeting at 13:43–14:00 moved the last available review to **13:13–13:43**. The meeting range was discarded.
+[See a real run on a disposable Git fixture](runs/filmed/private-day.json). The test approved this synthetic case programmatically. A 14:35 pickup and 17-minute walks protected 14:18–14:52. The check needed 30 minutes, with just 20 minutes left after returning. A meeting at 13:43–14:00 moved the last available review to **13:13–13:43**. The meeting range was discarded.
 
 ### Plan one release
 

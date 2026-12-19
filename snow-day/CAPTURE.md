@@ -1,4 +1,30 @@
-# A minute inside the lab
+# Snow Day on film
+
+[Watch the private planner](../docs/tour/snow-day-demo.mp4) · [Captions](../docs/tour/snow-day-demo.srt) · [Plan a day](README.md#plan-my-day)
+
+## Check the filmed plan
+
+The planner recording follows a real local run with fictional inputs on 19 December 2026. The recording uses a temporary Git project with one database change and one documentation change, a manually entered meeting and an imported calendar. The browser test clicks approve. No calendar service, deployment or live repository was involved. We shortened waits, cropped the browser and added text and music. On this computer the proposal took about 99 seconds and the two writers finished in about three seconds.
+
+| Film | See for yourself |
+| --- | --- |
+| 0:00 | Pickup is at 14:35. Walking takes 17 minutes each way. The review is due by 15:12. |
+| 0:11 | Home checks the pickup. Only 14:18–14:52 travels to Work. Work reads Git category counts and picks a 30-minute migration check. |
+| 0:22 | After the meeting there are 18 minutes before leaving, then 20 after returning. The local planner finds a continuous half hour before the meeting at 13:43. |
+| 0:29 | Approval opens two writers. Compare [Home](runs/filmed/home.ics), [Work](runs/filmed/work.ics), the [checklist](runs/filmed/release-review.md) and the [private receipt](runs/filmed/private-day.json). These four example files are safe to inspect. Keep your own receipt private. |
+| 0:40 | The 36 permission checks are deliberate probes. Each succeeded in the control. Under OpenShell six were allowed. |
+| 0:44 | A **separate** experiment uses a [whole folder](runs/four-folder.json) and then [three named files](runs/four-files.json). See the fourth real read fail at 0:59. Both runs still select the same check. |
+| 1:05 | Back in the offline planner, a copy of the Work file is one minute off. The check rejects it, then accepts all four original files. |
+
+Choose **Plan my week → Check my day files** in the offline copy. Try **Change start by 1 min**, then **Original run**. Or choose all four files from [the filmed download folder](runs/filmed) in a local checkout. You can also check from the repository root with Node 24+ and no package install.
+
+```sh
+node scripts/verify-snow.mjs snow-day/runs/filmed
+```
+
+This checks file consistency and recorded permissions. It cannot prove who approved the plan or recover the meetings. [Repeat the workflow](README.md#plan-my-day) for live evidence. The 14:30 school run in the story below is a different example.
+
+## A minute inside the lab
 
 [Watch the browser capture](lab.mp4) · [Captions](lab.srt) · [Run the experiment](README.md#can-the-agent-still-finish-after-a-blocked-read)
 

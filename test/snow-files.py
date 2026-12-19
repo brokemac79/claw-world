@@ -1,15 +1,12 @@
 """Offline check of the four-file verifier, with synthetic inputs only."""
-import json,os,subprocess
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 out=Path('screens/snow')
 out.mkdir(exist_ok=True)
-receipt=json.loads(Path('snow-day/runs/example-day.json').read_bytes())
-brief=subprocess.check_output(['node','--input-type=module','-e',"""import {exampleDay} from './snow-day/evidence.mjs'
-import {inspectPlan} from './snow-day/day-check.mjs'
-process.stdout.write(inspectPlan(exampleDay()).brief)"""])
-filedata=[('private-day.json',json.dumps(receipt).encode()),('home.ics',receipt['rooms'][2]['event'].encode()),
-    ('work.ics',receipt['rooms'][3]['event'].encode()),('release-review.md',brief)]
+filmed=Path('snow-day/runs/filmed')
+filedata=[(name,(filmed/name).read_bytes()) for name in
+    ['private-day.json','home.ics','work.ics','release-review.md']]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
     for width,height in [(1280,800),(320,568),(812,390)]:

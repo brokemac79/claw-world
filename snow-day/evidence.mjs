@@ -61,7 +61,7 @@ export function verifyPrivateDay(r){
   assert.equal(r.approval,binding(r))
   return r
 }
-export function exampleDay(){return verifyPrivateDay(recording('example-day'))}
+export function exampleDay(){return verifyPrivateDay(recording('filmed/private-day'))}
 export function verifyShift(r){
   fields(r,'version at day walk conflict rooms rejections handoff approval outcome')
   date(r.at)

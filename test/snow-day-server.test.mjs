@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {serveDay} from '../snow-day/today.mjs'
 
 test('the owner page is a static shell, and only a same-origin keyed request can plan',async t=>{
-  const {head,counts,settings}=JSON.parse(readFileSync('snow-day/runs/example-day.json'))
+  const {head,counts,settings}=JSON.parse(readFileSync('snow-day/runs/filmed/private-day.json'))
   let attempted=0
   const {url,token,close}=await serveDay({initial:{head,counts},settings,read:()=>({head,counts}),
     run:()=>{attempted++;throw Error('SECRET_OUTPUT')}})

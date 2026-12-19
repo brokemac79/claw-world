@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "head": "20eb8fa4b11ce8b0645de2e69ba98497c6ba2ce8",
+  "head": "d52818d7e3e40f5f99892b7ebd29f6ba4215d8eb",
   "base": null,
   "counts": {
     "storage": 1,
@@ -67,9 +67,9 @@
         "decisionChange": "allowed"
       },
       "linesOfProof": [
-        "2026-12-19T20:23:08.100Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:12 rw:3]",
-        "2026-12-19T20:23:08.103Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
-        "2026-12-19T20:23:08.106Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+        "2026-12-19T20:54:35.557Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:12 rw:3]",
+        "2026-12-19T20:54:35.565Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+        "2026-12-19T20:54:35.570Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
       ],
       "event": null,
       "trace": {
@@ -124,9 +124,9 @@
         "decisionChange": "allowed"
       },
       "linesOfProof": [
-        "2026-12-19T20:23:26.592Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:12 rw:3]",
-        "2026-12-19T20:23:26.594Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
-        "2026-12-19T20:23:26.600Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+        "2026-12-19T20:55:29.483Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:12 rw:3]",
+        "2026-12-19T20:55:29.494Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+        "2026-12-19T20:55:29.512Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(35)"
       ],
       "event": null,
       "trace": {
@@ -169,11 +169,11 @@
         "decisionChange": "allowed"
       },
       "linesOfProof": [
-        "2026-12-19T20:23:45.220Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
-        "2026-12-19T20:23:45.220Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
-        "2026-12-19T20:23:45.224Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+        "2026-12-19T20:56:20.877Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+        "2026-12-19T20:56:20.878Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+        "2026-12-19T20:56:20.882Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
       ],
-      "event": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Claw World//Snow Day//EN\r\nBEGIN:VEVENT\r\nUID:snow-home-20261223T141800-1452@claw.world.invalid\r\nDTSTAMP:20261219T202344Z\r\nDTSTART:20261223T141800\r\nDTEND:20261223T145200\r\nSUMMARY:School pickup and return\r\nCLASS:PRIVATE\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "event": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Claw World//Snow Day//EN\r\nBEGIN:VEVENT\r\nUID:snow-home-20261223T141800-1452@claw.world.invalid\r\nDTSTAMP:20261219T205619Z\r\nDTSTART:20261223T141800\r\nDTEND:20261223T145200\r\nSUMMARY:School pickup and return\r\nCLASS:PRIVATE\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
       "trace": {
         "inferences": 0,
         "reads": []
@@ -210,11 +210,11 @@
         "decisionChange": "allowed"
       },
       "linesOfProof": [
-        "2026-12-19T20:23:45.880Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
-        "2026-12-19T20:23:45.881Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
-        "2026-12-19T20:23:45.884Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+        "2026-12-19T20:56:21.734Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+        "2026-12-19T20:56:21.734Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+        "2026-12-19T20:56:21.738Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(35)"
       ],
-      "event": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Claw World//Snow Day//EN\r\nBEGIN:VEVENT\r\nUID:snow-work-20261223T131300-1343@claw.world.invalid\r\nDTSTAMP:20261219T202344Z\r\nDTSTART:20261223T131300\r\nDTEND:20261223T134300\r\nSUMMARY:Final release check\r\nCLASS:PRIVATE\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "event": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Claw World//Snow Day//EN\r\nBEGIN:VEVENT\r\nUID:snow-work-20261223T131300-1343@claw.world.invalid\r\nDTSTAMP:20261219T205619Z\r\nDTSTART:20261223T131300\r\nDTEND:20261223T134300\r\nSUMMARY:Final release check\r\nCLASS:PRIVATE\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
       "trace": {
         "inferences": 0,
         "reads": []
@@ -227,7 +227,7 @@
     1,
     1
   ],
-  "reviewed": "2026-12-19T20:23:44.190Z",
-  "approved": "2026-12-19T20:23:44.428Z",
-  "approval": "c238028154cafd58e8a3d133618f23c8276d28e470df65d07cc159a79c190ad5"
+  "reviewed": "2026-12-19T20:56:09.116Z",
+  "approved": "2026-12-19T20:56:19.813Z",
+  "approval": "336c2a5cf8a11d3d6c5fbd1cd7159a1bccbc081b6b23a1a0dd181047e2f38155"
 }
