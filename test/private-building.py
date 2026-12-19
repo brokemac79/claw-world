@@ -3,6 +3,7 @@
 import os
 import shutil
 import socket
+import time
 import subprocess
 from isolated import node_env
 from playwright.sync_api import sync_playwright, expect
@@ -67,9 +68,21 @@ try:
           document.querySelector('#watch').click()
         }""")
         expect(a.locator("#live")).to_be_visible()
-        a.wait_for_function("lastLamps.size===8 && ![...lastLamps.values()].some(Boolean)")
+        # Chrome can block the eval used by wait_for_function after switching
+        # scenes. Inspect the captured frames without relaxing the app CSP.
+        def check_lamps(replay):
+            end = time.monotonic() + 90
+            while time.monotonic() < end:
+                values = a.evaluate("() => [...lastLamps.values()]")
+                expected = (len(values) == 8 and not any(values)) if replay else any(values)
+                if expected:
+                    return
+                time.sleep(.05)
+            raise AssertionError(("No expected alarm frame", replay, values))
+
+        check_lamps(True)
         a.locator("#live").click()
-        a.wait_for_function("[...lastLamps.values()].some(Boolean)")
+        check_lamps(False)
         print("Classic native cutaway, replay and live return OK", flush=True)
         a.goto(url + "/atelier")
         expect(a.locator("#welcome")).to_be_visible()

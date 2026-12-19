@@ -782,7 +782,8 @@ function paintActivity(r) {
       const action = button(signal, 'Rescue with OpenClaw →', () => {
         action.dispatchEvent(new Event('rehearse', { bubbles: true }))
       }, 'rehearse')
-      add(signal, 'small', 'Demo · Did London’s file reach the Tokyo team?')
+      const at = new Date(showroomAt).toISOString().slice(11, 16)
+      add(signal, 'small', 'Demo at ' + at + ' UTC · Did London’s file reach the Tokyo team?')
     }
     const failed = items.filter(item => item.current).length
     const waiting = d.events.filter(e => e.state === 'pending').length

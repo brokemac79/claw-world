@@ -23,7 +23,15 @@ from playwright.sync_api import expect, sync_playwright
 
 windows = os.name == "nt"
 node = Path(shutil.which("node")).resolve()
-npm = [node, node.parent / "node_modules/npm/bin/npm-cli.js"] if windows else [shutil.which("npm")]
+if windows:
+    # Node and npm can be provided by different Windows installations.
+    npm_entry = node.parent / "node_modules/npm/bin/npm-cli.js"
+    if not npm_entry.is_file():
+        npm_entry = Path(shutil.which("npm.cmd")).resolve().parent / "node_modules/npm/bin/npm-cli.js"
+    assert npm_entry.is_file(), "Install npm or put its npm.cmd on PATH."
+    npm = [node, npm_entry]
+else:
+    npm = [shutil.which("npm")]
 host = "127.0.0.1"
 default = Path(os.environ["LOCALAPPDATA"]) / "npm-cache" if windows else Path.home() / ".npm"
 cache = Path(os.getenv("npm_config_cache", default))
