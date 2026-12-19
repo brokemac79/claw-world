@@ -557,3 +557,33 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
  #casebook #setup-title{font-size:21px;margin-top:9px}
  #casebook #setup-why{font-size:14px}
 }
+
+/* Only a blocked day opens a choice. Keep the private explanation outside
+   the copyable Work request and pair each action with its exact check. */
+#casebook #week-review{padding:0;color:#ffbe95;font-size:14px;min-height:44px;text-align:left}
+.window-problem{border-left:3px solid #ffad88;padding:3px 0 3px 12px;line-height:1.4}
+.window-problem strong{display:block}
+#casebook #week-grid .window-problem summary{color:var(--ice);min-height:38px;display:list-item;padding:10px 0 6px}
+#casebook .window-choice,#casebook .window-undo{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;text-align:left;font-size:14px;line-height:1.35;width:100%;border:1px solid #6489a8;border-radius:12px;background:#132e46;color:var(--ice);margin-top:9px;padding:10px 12px;font-variant-numeric:tabular-nums}
+#casebook .window-choice[data-best=true]{border-color:var(--mint);background:#12383d}
+.window-choice b:first-child{color:white;font-size:15px}
+.window-choice span{grid-column:1}
+.window-choice span:nth-child(3){color:var(--mist);font-size:13px}
+.window-choice .apply{grid-area:1/2/4/3;padding:7px 10px;background:var(--ice);color:var(--night);border-radius:9px}
+.window-choice[data-best=true] .apply{background:var(--mint)}
+#casebook .window-choice:hover,#casebook .window-undo:hover{border-color:white}
+#casebook .window-undo{display:block;color:var(--mint);width:auto;min-height:44px}
+.window-ask div{font-size:15px;color:var(--ice);user-select:all}
+#week-grid .fit .window-ask small{margin:0}
+#casebook .window-choice:focus-visible,#casebook .window-undo:focus-visible,#casebook .window-ask :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:420px){
+ #casebook .window-choice{padding:9px 8px;font-size:13px;gap:3px}
+ .window-choice b:first-child{font-size:14px}
+ .window-choice .apply{padding:6px}
+ .window-problem{padding-left:8px}
+}
+.window-actions{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+#casebook #week-grid .window-actions .under{font-size:14px}
+@media(min-width:931px) and (min-height:700px){
+ #view-week:has(.window-problem) .week-result:has(#week-share[hidden]){position:sticky;top:8px}
+}

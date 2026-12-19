@@ -160,7 +160,7 @@
           <p id="release-pick" class="small" hidden>Choose an underlined time for one review. Use your own hours and busy times to adjust the options.</p>
           <div id="week-share">
             <div id="week-downloads"></div>
-            <p class="small">Importing adds events. Check local times first. Nothing is sent or moved.</p>
+            <p class="small"><strong id="week-example-files">Example files only. </strong>Importing adds events. Check local times first. Nothing is sent or moved.</p>
             <details id="week-details"><summary id="week-summary">Preview the work-only update</summary>
               <pre id="work-brief"></pre>
               <button class="under" id="week-copy">Copy work update</button><span id="week-copied" role="status"></span>
@@ -184,7 +184,7 @@
             </details>
             <label class="protect-pickup"><input id="release-protect" type="checkbox" checked> Reserve the school run</label>
           </section>
-          <div class="underrow"><button class="under" id="week-reset">Start from today</button><button class="under" id="week-example">Load example</button></div>
+          <div class="underrow"><button class="under" id="week-reset">Start from today</button><button class="under" id="week-example">Load fictional example</button></div>
           <div class="time-inputs">
             <label>Start date<input type="date" id="week-start" min="2000-01-01" max="2099-12-31"></label>
             <label>Earliest work<input type="time" id="week-first"></label>
@@ -213,6 +213,7 @@
             <details><summary>Both optional · What stays private?</summary><p class="small">Up to 2 MB per file. Only busy ranges for these five dates stay in this tab. No names, attendees, locations or files kept. No uploads, storage or model calls. Cancelled and transparent events are ignored. Some repeats need manual review.</p></details>
           </div>
           <p class="small">Untick days off. Add meetings as 10:00-11:00, 13:00-13:30. Overlaps count once.</p>
+          <button id="week-review" type="button" hidden></button>
           <div id="week-grid"></div>
           <button class="under" id="week-return">↑ See my week</button>
         </div>
