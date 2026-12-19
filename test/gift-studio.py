@@ -77,7 +77,10 @@ def verify(page, key):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/snap/bin/chromium"),
-                                 args=["--disable-webgl" if illustrated else "--enable-unsafe-swiftshader"])
+                                 # Pin the PNG compositor for byte comparisons. Keep
+                                 # real 3D and fallback room paths separate.
+                                 args=["--disable-accelerated-2d-canvas", "--use-angle=swiftshader",
+                                       "--disable-webgl" if illustrated else "--enable-unsafe-swiftshader"])
     png = out / "gateway.png"
     with server("hq/preview.mjs") as (base, port):
         command = [node, "scripts/gift.mjs", "home", "Honey", "Reading bench", "Ant"]
