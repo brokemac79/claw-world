@@ -59,10 +59,10 @@ window.dayDesk=Object.freeze({
     return preview(result)
   },
   forgetNotice(){noticeId=undefined;noticeVersion++},
-  async askHome(lines,walk){
+  async askHome(lines,walk,onPhase){
     clear()
     const version=noticeVersion
-    const {id,...reply}=await call({op:'notice',lines,walk})
+    const {id,...reply}=await call({op:'notice',lines,walk},onPhase)
     if(version===noticeVersion&&reply.status==='suggested')noticeId=id
     return reply
   },

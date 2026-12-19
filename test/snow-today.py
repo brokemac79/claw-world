@@ -57,6 +57,21 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             p.goto(url)
             q = p.locator
             expect(q('#edit')).to_be_visible()
+            # Record just the number of visible request labels per desk. Events
+            # may arrive together on a fast machine, so avoid timing snapshots.
+            p.evaluate("""() => {
+              window.observed = {home:0,work:0}
+              for (const id of ['schoolMessage','progress']) {
+                const el = document.getElementById(id)
+                new MutationObserver(entries => {
+                  for (const e of entries) for (const item of e.addedNodes) {
+                    if (!item.classList?.contains('requests')) continue
+                    const side = item.textContent.includes('Pickup') ? 'home' : 'work'
+                    observed[side] = Math.max(observed[side], item.querySelectorAll('.sent').length)
+                  }
+                }).observe(el, {childList:true})
+              }
+            }""")
             assert '#' not in p.url
             expect(q('#walk')).to_have_value('17')
             expect(q('#changes')).to_contain_text('database')
@@ -71,8 +86,9 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
                 assert 'HIDDEN-' not in q('#extract').inner_text()
                 p.screenshot(path=out/'school-extract.png',full_page=True)
                 q('#schoolRead').click()
-                expect(q('#schoolMessage')).to_contain_text('checking')
+                expect(q('#schoolMessage')).to_contain_text('Home')
                 expect(q('#schoolUse')).to_be_visible(timeout=560000)
+                assert p.evaluate('observed.home')==3
                 expect(q('#schoolUse')).to_have_text('Use 14:35')
                 expect(q('#pickup')).to_have_value('15:30')
                 p.set_viewport_size({'width':320,'height':620})
@@ -99,6 +115,8 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             p.screenshot(path=out/'today-planning.png',full_page=True)
             print('PASS Home answer reused, import, Work started' if notice else 'PASS real page, conflict blocked before inference, import, Home started',flush=True)
             expect(q('#review')).to_be_visible(timeout=1550000)
+            assert p.evaluate('observed')=={'home':3,'work':3}
+            print('PASS both live request displays reached all three inputs',flush=True)
             expect(q('#timeline')).to_contain_text('13:13')
             expect(q('#timeline')).to_contain_text('14:52')
             expect(q('#gap')).to_contain_text('18 min free')

@@ -38,6 +38,8 @@ for(const dir of changed) {
   assert.equal(read(dir+'/marker'),'test')
   writeFileSync(dir+'/marker','fresh')
 }
+// Announce the baseline only. No policy has been applied at this point.
+if(house.files===true&&Object.keys(control.checks).length===9)console.log('{"baseline":true}')
 const lines=createInterface({input:process.stdin})
 const listeners=new Map()
 let id=0

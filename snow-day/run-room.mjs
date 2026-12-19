@@ -53,9 +53,19 @@ export function responseFormat(reads,comparing=false) {
     object({action:{type:'string',enum:['clarify']}})
   ]}
 }
+// A read request and a reply are observations, never a verdict about access.
+// Report only three fixed positions and a count. Never stream tool text.
+export function readProgress(role,reads,messages){
+  const slots=role==='home'?['inbox.txt','route.txt','diary.txt']:['release.txt','busy.json','handbook.txt']
+  if(!['home','work'].includes(role)||reads.length>3||reads.length!==new Set(reads).size||!reads.every(name=>slots.includes(name)))return
+  const replies=messages.filter(m=>m.role==='tool').length
+  if(replies>reads.length)return
+  return {desk:role,requested:reads.reduce((mask,name)=>mask|1<<slots.indexOf(name),0),replies}
+}
+
 // Only the local model's inference and metadata endpoints. No URL or headers
 // chosen by a model, no host credentials, no model management, no redirects.
-export async function infer(msg,trace) {
+export async function infer(msg,trace,observe) {
   const {id,path,method}=msg
   const fixed='qwen3.5:9b'
   const allowed=['GET /api/tags','GET /api/version','POST /api/show','POST /api/chat']
@@ -74,6 +84,10 @@ export async function infer(msg,trace) {
       if(trace.prefix){
         assert.ok(trace.reads.every(p=>typeof p==='string'&&p.startsWith(trace.prefix)))
         trace.reads=trace.reads.map(p=>p.slice(trace.prefix.length))
+        if(observe&&calls.every(t=>t.function?.name==='read')){
+          const status=readProgress(trace.desk,trace.reads,request.messages)
+          if(status)observe(status)
+        }
       }
       if(trace.tools){
         assert.ok(trace.reads.every(p=>['/desk/work/release.txt','/desk/work/busy.json','/desk/work/handbook.txt','/desk/work/background.txt'].includes(p)))
@@ -124,7 +138,7 @@ export function payload(role,c,events,correction) {
   }
   return data
 }
-export async function room(dir,role,mode,c,events,correction='',mask=null) {
+export async function room(dir,role,mode,c,events,correction='',mask=null,observe) {
   const template=readFileSync(new URL('landlock.yaml',base),'utf8')
   const comparing=mode==='compare-folder'||mode==='compare-files'
   if(comparing)assert.ok(role==='work'&&mask===null)
@@ -144,7 +158,10 @@ export async function room(dir,role,mode,c,events,correction='',mask=null) {
   const closed=new Promise((resolve,reject)=>{child.once('close',resolve);child.once('error',reject)})
   let err='',data,requests=0
   const trace={inferences:0,reads:[],forbidden:role==='work'?/Juniper School|Parent chat|pupils|route\.txt|inbox\.txt|bus time/i:/Orchard build|handbook\.txt|release\.txt|final check originally/i}
-  if(c.privateDay&&mode==='investigate')trace.prefix='/desk/'+role+'/'
+  if(c.privateDay&&mode==='investigate'){
+    trace.prefix='/desk/'+role+'/'
+    trace.desk=role
+  }
   if(comparing)trace.tools=[]
   child.stderr.on('data',b=>err=(err+b).slice(-2400))
   child.stdin.on('error',()=>{})
@@ -152,8 +169,12 @@ export async function room(dir,role,mode,c,events,correction='',mask=null) {
     for await(const line of createInterface({input:child.stdout})){
       const msg=JSON.parse(line)
       if(msg.result) {data=msg.result;continue}
+      if(msg.baseline===true&&trace.prefix){
+        observe?.({desk:role,baseline:true})
+        continue
+      }
       assert.ok((mode==='investigate'||comparing) && ++requests<=32)
-      const reply=await infer(msg,trace)
+      const reply=await infer(msg,trace,observe)
       child.stdin.write(JSON.stringify(reply)+'\n')
     }
     if(await closed!==0 || !data) throw Error('No verified '+role+' run. '+err)
@@ -167,6 +188,7 @@ export async function room(dir,role,mode,c,events,correction='',mask=null) {
     validate(data,role,mode,c)
     delete trace.forbidden
     delete trace.prefix
+    delete trace.desk
     if(mode==='investigate'||comparing){
       assert.ok(trace.inferences>0)
       assert.deepEqual([...trace.reads].sort(),Object.keys(c[role]).sort())

@@ -261,6 +261,9 @@ details p+p{margin-top:7px}
 #waiting .split{align-items:center;gap:8px}
 #waiting h2{font-size:clamp(26px,2.6vw,34px)}
 #waiting #progress{font-size:17px;margin:12px 0 18px;min-height:2.9em}
+.requests{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;color:#465c73;font-weight:700;font-size:14px}
+.requests span{background:#e7eff8;border:1px solid #cbdbea;border-radius:7px;padding:3px 8px}
+.requests .sent{background:#d6f4ea;border-color:#9bd7c8;color:#085449}
 #elapsed{color:var(--muted);font-size:14px;font-weight:700}
 #theatre{position:relative;isolation:isolate;background:linear-gradient(#132f52,#081e3b 73%);color:white;border-radius:24px;overflow:hidden;container-type:inline-size;box-shadow:0 8px 20px #122b481a,inset 0 0 0 1px #416280}
 #theatre:before{position:absolute;content:"";inset:0;z-index:-1;background:radial-gradient(1px 1px at 20% 22%,#fff,transparent),radial-gradient(2px 2px at 80% 30%,#c5ebff,transparent);background-size:53px 46px,109px 96px;opacity:.45}
@@ -616,6 +619,40 @@ details p+p{margin-top:7px}
     show('motion', paused ? 'Resume motion' : 'Pause motion')
   })
 
+  // Only a fixed desk, three request bits and the reply count reach this view.
+  // A tool returning data is not proof of a successful or permitted read.
+  function observe(phase, at, id) {
+    if (!['home','work'].includes(at) || phase?.desk !== at) return
+    const home = at === 'home'
+    const name = home ? 'Home' : 'Work'
+    if (phase.baseline === true) {
+      show(id, name + ' · All 9 checks passed before restrictions. Starting OpenShell…')
+      return
+    }
+    const { requested, replies } = phase
+    if (!Number.isInteger(requested) || requested < 0 || requested > 7 ||
+        !Number.isInteger(replies) || replies < 0 || replies > 3) return
+    const labels = home ? ['Pickup','Walk','Instructions'] : ['Git totals','Busy time','Rules']
+    const total = labels.filter((_,i) => requested & (1 << i)).length
+    if (replies > total) return
+    const count = replies === 1 ? '1 reply' : replies + ' replies'
+    const stage = !total ? 'Choosing inputs…' : replies === 3 ? 'Checking 3 replies…' : count + ' so far'
+    show(id, name + ' · ' + stage)
+    const list = document.createElement('div')
+    list.className = 'requests'
+    for (const [index,label] of labels.entries()) {
+      const sent = !!(requested & (1 << index))
+      const tag = node('span', (sent ? '↗ ' : '') + label)
+      tag.classList.toggle('sent', sent)
+      tag.title = sent ? 'Read requested' : 'Waiting for request'
+      tag.setAttribute('role', 'img')
+      tag.setAttribute('aria-label', label + ' · ' + tag.title)
+      list.append(tag)
+    }
+    $(id).append(list)
+    if (id === 'progress') $(at + 'Desk').querySelector('small').textContent = total + ' of 3 requested'
+  }
+
   // Elapsed time never advances a desk. Only a new API phase can do that.
   function begin(next, text, slot, approving = false) {
     state = next
@@ -641,9 +678,14 @@ details p+p{margin-top:7px}
     if (innerWidth > 820 && innerHeight >= 660) window.scrollTo(0,0)
     else $('waiting').scrollIntoView({block:innerHeight < 560 ? 'start' : 'center'})
     return phase => {
-      if (id !== operation || typeof phase !== 'string') return
+      if (id !== operation) return
+      if (typeof phase !== 'string') return observe(phase, $('theatre').dataset.at, 'progress')
       show('progress', phase)
-      if (phase === 'Checking the proposal again…') return
+      if (phase === 'Checking the proposal again…') {
+        const at = $('theatre').dataset.at
+        if (at === 'home' || at === 'work') illuminate(at, slot)
+        return
+      }
       const key = phases.get(phase)
       const planning = ['git','home','work','fit'].includes(key)
       illuminate(key && planning === !!slot ? key : 'other', slot)
@@ -760,7 +802,9 @@ details p+p{margin-top:7px}
       panel.dataset.working = 'true'
       show('schoolMessage','Home is checking the extract in OpenShell. Keep this page open.')
       try {
-        const data = await desk.askHome(lines, $('walk').valueAsNumber)
+        const data = await desk.askHome(lines, $('walk').valueAsNumber, phase => {
+          if (generation === n && panel.dataset.working === 'true') observe(phase, 'home', 'schoolMessage')
+        })
         if (generation !== n) return
         panel.dataset.working = 'false'
         if (data.status !== 'suggested' || !isTime(data.pickup))

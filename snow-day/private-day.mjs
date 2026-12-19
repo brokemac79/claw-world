@@ -99,7 +99,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         let input
         try{input=updateDesk(lines,walk)}catch{return blocked('Check the timing words and walk, or enter pickup by hand.')}
         report('Home is reading the timing extract…')
-        const data=await run(execute=>execute('home','investigate',input))
+        const data=await run(execute=>execute('home','investigate',input,undefined,'',null,report))
         if(closed||cancelled())throw new Stop('Disconnected. Ask Home again.')
         verifyPrivateRole('home',data)
         let pickup
@@ -141,7 +141,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
             for(let attempt=1;attempt<=2;attempt++){
               report(attempt===2?'Checking the proposal again…':home?'Home is checking pickup and both walks…':'Work is choosing a check from the changed categories…')
               const note=attempt===1?'':home?'Check the confirmed pickup and the walk for ONE leg.':'Follow the category priorities and exact durations in the handbook.'
-              const data=await execute(role,'investigate',privateDesk(plan),undefined,note)
+              const data=await execute(role,'investigate',privateDesk(plan),undefined,note,null,report)
               verifyPrivateRole(role,data,plan)
               if(isDeepStrictEqual(data.agent.answer,expected[role])){
                 plan.rooms.push(data)

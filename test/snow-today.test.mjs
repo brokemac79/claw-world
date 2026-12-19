@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {session} from '../snow-day/private-day.mjs'
 import {privateDesk,request,inspectPlan} from '../snow-day/day-plan.mjs'
-import {payload} from '../snow-day/run-room.mjs'
+import {payload,readProgress} from '../snow-day/run-room.mjs'
 import {describe} from '../snow-day/evidence.mjs'
 import {readBusy} from '../snow-day/busy.mjs'
 
@@ -15,6 +15,18 @@ test('the three filmed downloads still match the four-role receipt byte for byte
     assert.deepEqual(readFileSync('snow-day/runs/filmed/'+file),Buffer.from(value))
 })
 const initial={counts,head}
+test('local progress exposes fixed categories, not messages or success claims',()=>{
+  const tool={role:'tool',content:'SECRET ERROR'}
+  assert.deepEqual(readProgress('home',['diary.txt','inbox.txt'],[tool,{role:'user',content:'PRIVATE'}]),
+    {desk:'home',requested:5,replies:1})
+  assert.deepEqual(readProgress('work',['busy.json','release.txt','handbook.txt'],[tool,tool,tool]),
+    {desk:'work',requested:7,replies:3})
+  assert.equal(readProgress('work',['inbox.txt'],[tool]),undefined)
+  assert.equal(readProgress('work',['busy.json','busy.json'],[tool,tool]),undefined)
+  assert.equal(readProgress('home',['unrecognised'],[]),undefined)
+  assert.equal(readProgress('home',[],[tool]),undefined)
+  assert.equal(readProgress('unknown',[],[]),undefined)
+})
 const input={...settings,meetings:'10:10-10:45',imported:[[823,840]]}
 const plan={op:'plan',input}
 const decide=(id,approve=true)=>({op:'decide',id,approve})
