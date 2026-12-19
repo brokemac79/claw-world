@@ -5,7 +5,24 @@ import {calendar,day,schedule,slot,walks} from '../snow-day/plan.mjs'
 import {scenario,calendarFor,expected,verify,roles} from '../snow-day/cases.mjs'
 import {rescue,checkReceipt} from '../snow-day/shift.mjs'
 import {permissions,renderPolicy} from '../snow-day/policy.mjs'
-import {infer} from '../snow-day/run-room.mjs'
+import {infer,runtimeLock} from '../snow-day/run-room.mjs'
+
+test('all desks keep the same local image after a rebuild or tag change',()=>{
+  const first='sha256:'+'1'.repeat(64),second='sha256:'+'2'.repeat(64)
+  let tag=first,reads=0
+  const cli=runtimeLock(()=>{reads++;return tag})
+  assert.equal(cli(),first)
+  tag=second
+  assert.equal(cli(),first)
+  assert.equal(reads,1)
+  const launch=runtimeLock(()=>{throw Error('Unexpected tag lookup')})
+  assert.equal(launch(first),first)
+  assert.equal(launch(),first)
+  assert.throws(()=>launch(second),/same local Docker image/)
+  assert.equal(launch(),first)
+  for(const value of ['',null,'latest','sha256:abc','--flag',first+'x'])
+    assert.throws(()=>runtimeLock(()=>value)(),/same local Docker image/)
+})
 
 test('each walk keeps two whole journeys, the release and an exact boundary',()=>{
   for(const [i,walk] of walks.entries()){

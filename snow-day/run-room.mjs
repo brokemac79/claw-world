@@ -13,6 +13,31 @@ const base=new URL('./',import.meta.url)
 const hash=v=>createHash('sha256').update(v).digest('hex')
 export const image='claw-world-snow:oc-2026.12.15'
 export const tag='v0.0.116'
+// A tag can be reassigned between preflight and approval. Keep the exact
+// build ID in this process and use it for every role, retry and experiment.
+export function runtimeLock(resolve){
+  let id
+  return built=>{
+    if(id&&built===undefined)return id
+    const selected=built===undefined?resolve():built
+    if(typeof selected!=='string'||!/^sha256:[0-9a-f]{64}$/.test(selected)||id&&id!==selected)
+      throw Error('Cannot confirm the same local Docker image for this session.')
+    return id=selected
+  }
+}
+// Standalone CLI drills use the previously built local image. The launcher
+// always binds the build output itself, before any permission checks.
+const runtimeId=runtimeLock(()=>execFileSync('docker',['image','inspect','--format','{{.Id}}',image],
+  {encoding:'utf8',windowsHide:true}).trim())
+export function buildRuntime(){
+  const path=mkdtempSync(join(tmpdir(),'snow-image-'))
+  try{
+    const file=join(path,'build.id')
+    execFileSync('docker',['build','--platform','linux/amd64','--iidfile',file,'--tag',image,'snow-day/runtime'],
+      {stdio:'inherit',windowsHide:true})
+    runtimeId(readFileSync(file,'utf8').trim())
+  }finally{rmSync(path,{recursive:true,force:true})}
+}
 // Hold only the two verified public runtime assets for this process.
 // Never cache a policy, approval, request, owner fixture, or inference.
 let runtime
@@ -152,8 +177,8 @@ export async function room(dir,role,mode,c,events,correction='',mask=null,observ
   for(const name of ['guest.mjs','desk.mjs','plan.mjs']) copyFileSync(new URL(name,base),join(dir,name))
   writeFileSync(join(dir,'policy.yaml'),policy)
   writeFileSync(join(dir,'fixture.json'),JSON.stringify(payload(role,c,events,correction)))
-  const args=['run','--rm','-i','--network','none','--pids-limit','160','--memory','1800m',
-    '--platform','linux/amd64','--mount','type=bind,source='+dir+',target=/kit,readonly',image,'node','/kit/guest.mjs',role,mode]
+  const args=['run','--pull=never','--rm','-i','--network','none','--pids-limit','160','--memory','1800m',
+    '--platform','linux/amd64','--mount','type=bind,source='+dir+',target=/kit,readonly',runtimeId(),'node','/kit/guest.mjs',role,mode]
   const child=spawn('docker',args,{windowsHide:true,timeout:410000})
   const closed=new Promise((resolve,reject)=>{child.once('close',resolve);child.once('error',reject)})
   let err='',data,requests=0

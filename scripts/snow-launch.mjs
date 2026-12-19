@@ -93,8 +93,8 @@ async function launch(){
     command(process.execPath,['scripts/showroom.mjs'])
   }
   if(sandbox) {
-    const {image,trial}=await import('../snow-day/run-room.mjs')
-    command('docker',['build','--platform','linux/amd64','--tag',image,'snow-day/runtime'])
+    const {buildRuntime,trial}=await import('../snow-day/run-room.mjs')
+    try{buildRuntime()}catch{throw Error('Could not build and identify the local OpenClaw image. Check the Docker output above.')}
     // Test enforcement before offering any page or sending data to a model.
     // Mask zero cannot read a decision or write an output under OpenShell.
     console.log('Verifying NVIDIA OpenShell with an isolated permission test…')
