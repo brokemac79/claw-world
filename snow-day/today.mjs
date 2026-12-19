@@ -1,33 +1,10 @@
 import {createServer} from 'node:http'
-import {readFile} from 'node:fs/promises'
-import {createHash} from 'node:crypto'
-import assert from 'node:assert/strict'
-import {build} from 'esbuild'
+import {fillDay} from './day-view.mjs'
 import {session,key} from './private-day.mjs'
-import {workTemplate} from '../scripts/work-review.mjs'
+import {dayTemplate} from '../scripts/day-template.mjs'
 
 export async function dayPage(draft=null){
-  const bundle=async (name,define={})=>(await build({entryPoints:['snow-day/'+name+'.js'],define,
-    format:'iife',target:'es2021',minify:true,write:false,bundle:true})).outputFiles[0].text
-  const worker=await bundle('import-worker')
-  const script=await bundle(draft?'draft-api':'today-api',{DAY_WORKER:JSON.stringify(worker),WORK_REVIEW:JSON.stringify(await workTemplate()),
-    ...(draft?{DRAFT_INPUT:JSON.stringify({counts:draft.counts,settings:draft.settings})}:{})})
-  let html=(await readFile('snow-day/today.html','utf8')).replaceAll('\r\n','\n')
-    .replace('<!--DAY_API-->',()=>'<script>'+script+'</script>')
-  for(const f of new Set(Array.from(html.matchAll(/"art\/([a-z-]+\.(?:webp|woff2))"/g),m=>m[1]))){
-    const data=await readFile('snow-day/art/'+f)
-    const uri='"data:'+(f.endsWith('.woff2')?'font/woff2':'image/webp')+';base64,'+data.toString('base64')+'"'
-    html=html.replaceAll('"art/'+f+'"',()=>uri)
-  }
-  const hashes=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'")
-  assert.equal(hashes.length,2)
-  const policy="default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; img-src data:; font-src data:; worker-src blob:; connect-src 'self'; style-src 'unsafe-inline'; script-src "+hashes.join(' ')
-  if(draft){
-    const offline=policy.replace("frame-ancestors 'none'; ","").replace("connect-src 'self'","connect-src 'none'")
-    html=html.replace('<head>',()=>'<head><meta http-equiv="Content-Security-Policy" content="'+offline+'">')
-    return {html,policy:offline}
-  }
-  return {html,policy}
+  return fillDay(await dayTemplate(!!draft),draft)
 }
 function valid(a){
   if(!a||typeof a!=='object'||Array.isArray(a))return false

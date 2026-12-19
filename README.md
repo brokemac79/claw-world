@@ -1,28 +1,35 @@
-# Claw World · Living HQ
+# Claw World
 
-**Play Snow Day.** School closes early and a release is due. Can two OpenClaws rescue your afternoon without exchanging private notes? Explore the winter HQ, decide whether to approve the plan and see what NVIDIA OpenShell blocked. Adapt it to your own week with the offline planner.
+Your OpenClaw’s jobs become rooms in a miniature city. A red window leads to the run that needs you. In **Snow Day**, the Home and Work agents have to rescue the same afternoon with different information.
 
-**Watch a real run with sample data.** [72-second demo](docs/tour/snow-day-demo.mp4) · [Captions](docs/tour/snow-day-demo.srt) · [Check the four downloads from the film](snow-day/CAPTURE.md#check-the-filmed-plan)
+[Watch a real run · 72 seconds](docs/tour/snow-day-demo.mp4) · [Captions](docs/tour/snow-day-demo.srt) · [Check the four files](snow-day/CAPTURE.md#check-the-filmed-plan) · [Build your own HQ](#give-your-openclaw-one-request)
 
-**Reproduce the OpenShell test.** [One message](snow-day/README.md#generate-a-permission-report) runs all 32 writer policies and returns an interactive report. Adding two local OpenClaw runs shows which files reached the model. All test inputs are fictional.
+[![Claw HQ in the snow with Home and Work at the gate](docs/tour/winter.webp)](docs/tour/snow-day-demo.mp4)
 
-**Try your own release.** Give your OpenClaw this message from your project. [Plan my day](snow-day/README.md#plan-my-day) uses local Ollama and four NVIDIA OpenShell sandboxes. You check the times and approve the files.
+## Try Snow Day
 
-> Use Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for --today. Fit a review of this checkout’s latest commit around pickup tomorrow at 14:30, 20 minutes each way. I need the check done by 15:00. Open the private planner here and leave approval to me.
+School closes early. You have 18 minutes before leaving for pickup and 20 minutes after you get back. Can you fit a 30-minute release check around it? Home can see the school update. Work gets two times and a count of the types of changes in Git. You decide whether to approve the plan.
 
-**Other ways to plan.** [Import busy times](snow-day/README.md#bring-a-calendar) in the offline planner or [ask Work to plan one Git review](snow-day/README.md#plan-one-release). No calendar account required.
-
-**No Docker or local model?** Ask for an [offline draft](snow-day/README.md#offline-draft) for your checkout. You still get a suggested review length, two calendars and a checklist. Only live runs produce new OpenShell evidence.
-
-**When the slot arrives**, open the [interactive Work review](snow-day/README.md#use-the-review-slot). Follow a timed checklist, flag gaps and save a Markdown update that leaves your personal plans out.
-
-[Watch the story · 72s](snow-day/snow.mp4) · [Watch the live lab capture · 60s](snow-day/lab.mp4) · [Try it and check the evidence](snow-day/README.md)
-
-![Claw HQ in the snow with Home and Work at the gate](docs/tour/winter.webp)
+Give your OpenClaw one request.
 
 > Get https://github.com/brokemac79/claw-world from main using existing access. Build Snow Day offline, verify its recorded runs and give me the local file to open.
 
-Already have the source and Node 24+? Run `node scripts/snow-launch.mjs`. If you have the built **Claw-World-Snow-Day.html**, open it directly. Start with **Let it snow** or **Plan my week**. The separate **Claw-World-Start-Here.html** in the full tour links all experiences.
+Already have the source, Node 24+ and npm? Run `node scripts/snow-launch.mjs`. Open **Claw-World-Snow-Day.html** and choose **Let it snow**. The full offline tour starts at **Claw-World-Start-Here.html**.
+
+### Can Work read the note?
+
+A fictional personal reminder sits beside three Work files. Grant access to the folder, then give the same agent just the three files. NVIDIA OpenShell blocks the fourth read. Work still chooses the same 30-minute review. [Watch both runs](snow-day/lab.mp4) · [Run the experiment and 32 writer policies](snow-day/README.md#generate-a-permission-report)
+
+### Use your own day
+
+| What you need | Where to start |
+| --- | --- |
+| Plan the school week | [Reuse your routine](snow-day/README.md#reuse-your-week) and [import busy times from two calendars](snow-day/README.md#bring-a-calendar). |
+| Get a quick estimate from Git | [Use the one-file draft](snow-day/README.md#portable-files) with Node and Git or [build from source](snow-day/README.md#offline-draft). |
+| Have OpenClaw check a real plan | [Plan my day](snow-day/README.md#plan-my-day) uses local Ollama and four NVIDIA OpenShell sandboxes. A new commit invalidates approval. |
+| Use the time you found | [Work through a timed checklist](snow-day/README.md#use-the-review-slot), flag gaps and save a Markdown handover without the school details. |
+
+The story uses fictional examples. Only live runs produce fresh OpenShell results. No calendar account is required. The owner chooses which files to import.
 
 ## Inside the building
 

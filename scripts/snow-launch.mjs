@@ -1,9 +1,10 @@
 // Minimal install entry point, from a checked out / extracted private copy.
-import {existsSync,readFileSync} from 'node:fs'
+import {existsSync,readFileSync,realpathSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
-import {resolve,dirname,join} from 'node:path'
+import {resolve,dirname,join,relative,isAbsolute,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
+import {packed} from './day-template.mjs'
 const cwd=process.cwd(),root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
 const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},audit:{type:'boolean'},check:{type:'boolean'},
@@ -34,20 +35,22 @@ function install(dir){
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
+  if(packed&&!values.audit&&!values.today&&!values.draft)
+    throw Error('This private kit supports --draft <folder>, --today <folder> and --audit with optional --live. For the full city use the main repository.')
   if(values.audit&&Object.keys(values).some(k=>!['audit','live','check'].includes(k)))throw Error('Use --audit alone for the writer or add --live for two OpenClaw runs. No personal inputs are accepted.')
   if([values.live,values.keys,values.release!==undefined,values.today!==undefined,values.draft!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder>, --draft <folder> or --release <folder>.')
   if(values.light&&(values.live||values.keys||values.release||values.today||values.draft))throw Error('Use --light by itself to build the smaller offline edition.')
   if(values.release===''||values.today===''||values.draft===''||(!values.release&&!values.today&&!values.draft&&values.base!==undefined))throw Error('Use --release <folder>, --draft <folder> or --today <folder> with an optional --base <full commit ID>.')
   let counts,owner
   if(values.today||values.draft){
-    const {revision}=await import('../snow-day/release.mjs')
-    const {preferences}=await import('../snow-day/day-plan.mjs')
-    const dir=resolve(cwd,values.today??values.draft),base=values.base
-    const t=new Date()
-    const local=new Date(t.getTime()-60000*t.getTimezoneOffset()).toISOString().slice(0,10)
-    const settings=preferences({date:values.date??local,pickup:values.pickup??'14:30',walk:Number(values.walk??20),
-      earliest:values.earliest??'09:00',deadline:values.deadline??'15:00'})
-    owner={dir,base,initial:revision(dir,base),settings}
+    const {readDay}=await import('../snow-day/git-day.mjs')
+    owner=readDay(values,cwd)
+    if(packed){
+      // Keep the private output and the kit out of the project being reviewed.
+      const rel=relative(realpathSync(owner.dir),realpathSync(root))
+      if(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep))
+        throw Error('Extract the private kit outside the Git project you want to review.')
+    }
     counts=owner.initial.counts
     console.log('Planning from committed changes only. Review all times on the private page before continuing.')
   }else if(['date','pickup','walk','earliest','deadline'].some(k=>values[k]!==undefined))throw Error('Day and time options require --today <folder> or --draft <folder>.')
@@ -55,14 +58,14 @@ async function launch(){
     // An explicit offline request. Never fall through to this mode on a
     // failed live check, and never include a revision ID or raw path.
     if(values.check){console.log('Local prerequisite check passed. Offline draft only.');return}
-    install(root)
+    if(!packed)install(root)
     const {mkdir,writeFile}=await import('node:fs/promises')
     const {dayPage}=await import('../snow-day/today.mjs')
     const {html}=await dayPage({counts,settings:owner.settings})
     await mkdir('screens',{recursive:true})
     const target=resolve('screens/Claw-World-Draft-'+Date.now()+'.html')
     await writeFile(target,html,{flag:'wx',mode:0o600})
-    console.log('Private offline draft. Contains the supplied times and a snapshot of Git category counts. No agent, OpenShell or calendar connection.\n'+pathToFileURL(target))
+    console.log('Private offline draft. Contains the supplied times and a snapshot of Git category counts. No agent, OpenShell or calendar connection.\nKeep this file here, outside the target project. Return this exact link privately.\n'+pathToFileURL(target))
     return
   }
   if(values.release){
@@ -87,7 +90,7 @@ async function launch(){
   }
   if(values.check){console.log('Local prerequisite check passed.');return}
   // The single report uses only Node builtins. No UI package install or local server.
-  if(!values.audit)install(root)
+  if(!packed&&!values.audit)install(root)
   if(!owner&&!values.audit){
     install(join(root,'hq'))
     command(process.execPath,['scripts/showroom.mjs'])

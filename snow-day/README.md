@@ -19,6 +19,10 @@ Use a fresh checkout or an extracted source ZIP. From its root, with Node 24+ an
 4. Choose **Keep original**, or **Find a gap** and **Approve both**. The replay can download the recorded calendar files. Neither option touches a calendar service.
 5. Choose **Plan my week** on the front page. Select **Start from today**, choose days off and enter your meetings or import busy times. Each bar shows the latest uninterrupted work slot, school run and meetings. Select a weekday to edit it. A collision with pickup or an impossible day stops export. Check the separate Home and Work calendars and the work-only update before using them. Importing the new events into a calendar can create duplicates.
 
+### Reuse your week
+
+In **Plan my week → Daily routine**, start with your own dates. Expand **Reuse my routine** and save a private preferences file. It holds your regular hours, walk, buffer, review length and weekday pickups. Keep it private. In a new week, open it, choose a start date and inspect the weekday preview before replacing the current plan. Add current calendars and exceptions again. Dates, meetings, one-off changes and imported calendars stay out of the file.
+
 ### Bring a calendar
 
 Set the start date first. **Plan my week** can use two separate calendar exports. Choose **Work** or **Home** to import a local UTF-8 .ics file of up to 2 MB and 2,000 events per calendar. You can use either one or both. Each runs in its own disposable browser worker. The planner combines five weekdays of busy times with any meetings you type. Overlapping blocks count once. No event text, file name, location or attendee information goes to the model, the application server or the Work update. The tab holds only the times until reset, removal or refresh. This reader uses [ical.js 2.2.1](https://github.com/kewisch/ical.js/tree/v2.2.1) under the MPL 2.0. The built HTML includes the licence and a link to the exact source.
@@ -36,6 +40,25 @@ The Snow Day launcher installs the locked build packages and the HQ libraries. I
 Ask your agent to build **Snow Day light** or run `node scripts/snow-launch.mjs --light` from the repository. The standalone **screens/Claw-World-Play.html** keeps the rooms, planner, interactive story and recorded evidence and leaves out both films. For the full offline tour keep its directory together. The story there plays the two neighbouring MP4s on demand.
 
 In a standalone file, choose **Set up my HQ** to copy one request for a personal HQ, your day, the local OpenShell lab or a Git review. The full tour has a **Start Here** link back to setup.
+
+### Portable files
+
+If you have **Claw-World-Draft.mjs** from a trusted build, use Node 24+ and Git. No extraction, npm install, server, model or Docker is required for this draft. Send one message to your OpenClaw.
+
+> Use Node and Claw-World-Draft.mjs to plan a review of this checkout’s latest commit. Use --help for usage. Leave my project untouched. Pickup tomorrow at 14:35, 17 minutes each way. Finish the review by 15:12. Give me the private file link and leave the decision to me.
+
+The HTML goes into a new private subfolder of the system or agent temporary directory. It may disappear on cleanup. Keep a copy outside your project if needed. If your temporary directory is inside the reviewed project, run the command from a separate workspace with an external temporary directory.
+
+For **live runs**, the optional **Claw-World-Desk.zip** includes the two prebuilt pages, launcher, verifier and sandbox definitions. Extract into a fresh folder outside the project. The [included guide](../scripts/desk-guide.md) covers `--today`, `--draft` and `--audit`. The live prerequisites below still apply. Neither file includes the full city.
+
+To create both files from the repository on a development machine, first install the locked root dependencies with `npm ci --ignore-scripts`. Use Node 24+ and Python 3.10+.
+
+```sh
+node scripts/pack-draft.mjs
+python scripts/desk-kit.py
+```
+
+Look under **screens**. Run `python test/snow-desk.py` to build twice, check the recordings and compare draft bytes across all three paths using a disposable Git project.
 
 ### Offline draft
 
