@@ -15,6 +15,7 @@ Use a fresh checkout or an extracted source ZIP. From its root, with Node 24+ an
 1. Choose **Let it snow** and **Ask both OpenClaws**. Compare the 10, 20 and 30 minute walks. The 20-minute case protects 14:10–14:50. It moves the 30-minute release check to 13:40–14:10.
 2. Try **Inspect proof**. Open the role table in **Evidence**, compare each control and save the JSON. In **What if?** the office issues two conflicting notices. Find out what Home actually did.
 3. **Try the keys** uses 32 recorded OpenShell runs for the Work writer. Try the approved time alone, then add the Work outbox, then give all five keys. Read the operating system results under **Show run**.
+   Choose **Reveal all 32 trials** to see the results together. Each neighbouring window changes one permission. Eight trials wrote the same file. Only one kept both input folders and the Home outbox locked. Choosing a window only replays evidence.
 4. Choose **Keep original**, or **Find a gap** and **Approve both**. The replay can download the recorded calendar files. Neither option touches a calendar service.
 5. Choose **Plan my week** on the front page. Select **Start from today**, choose days off and enter your meetings or import busy times. Each bar shows the latest uninterrupted work slot, school run and meetings. Select a weekday to edit it. A collision with pickup or an impossible day stops export. Check the separate Home and Work calendars and the work-only update before using them. Importing the new events into a calendar can create duplicates.
 
@@ -64,6 +65,10 @@ node scripts/snow-launch.mjs --today "/path/to/project"
 ```
 
 Open the complete link on this computer. Use the original link again after a reload. It expires in an hour. Ctrl+C closes the server. The check tests the Git input, Node version, Docker and model availability. Launch installs missing build packages, builds the agent image and serves the page. A plan also needs the pinned OpenShell assets, Linux Landlock support and a working local model. Budget a few minutes for a cold run.
+
+**Got a school update?** Set the date and walk first. Select **Ask Home to read a school update** and try the fictional notice, or paste only the relevant English timing lines. Omit names. Use explicit times like 14:35 or 2:35 pm. The browser keeps the original wording. Check the preview before selecting **Ask Home**. The local server only accepts a limited timing vocabulary and clock times, plus walking minutes. The Home agent reads that extract under OpenShell, with no access to the Work desk. It can ask for clarification.
+
+Compare the highlighted suggestion with the actual notice and date. Filtering can drop important context. A suggestion never changes pickup until you choose **Use**. Enter the time by hand if unsure. A matching Home result can be reused once within five minutes. The date and time you accept form part of your plan. Work receives only the resulting busy interval from Home. The timing extract stays out of the four downloads. The browser, machine, Docker and local model service are trusted.
 
 * The page starts with today's local date, pickup at 14:30, a 20-minute walk each way and work between 09:00 and 15:00. To prefill it pass any of `--date YYYY-MM-DD`, `--pickup HH:MM`, `--walk 17`, `--earliest HH:MM` or `--deadline HH:MM`. Time arguments can appear in shell history and process listings. Use the page for private times.
 * The selected Git revision is HEAD against its first parent or a full local `--base` commit. Root commits use the whole tree. Working files are ignored. Only counts in six categories of paths can reach Work. Rename pairs can count twice. Confirm the estimated review budget. The planner does not assess code correctness.

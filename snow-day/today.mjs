@@ -32,7 +32,8 @@ function valid(a){
   if(!a||typeof a!=='object'||Array.isArray(a))return false
   const keys=Object.keys(a).sort().join(' ')
   if(a.op==='open')return keys==='op'
-  if(a.op==='plan')return keys==='input op'
+  if(a.op==='notice')return keys==='lines op walk'
+  if(a.op==='plan')return keys==='input op'||(keys==='input op source'&&typeof a.source==='string'&&/^[a-f0-9]{64}$/.test(a.source))
   return a.op==='decide'&&keys==='approve id op'&&typeof a.approve==='boolean'&&typeof a.id==='string'&&/^[a-f0-9]{64}$/.test(a.id)
 }
 export async function serveDay(options){

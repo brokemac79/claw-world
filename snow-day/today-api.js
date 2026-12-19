@@ -1,12 +1,15 @@
 import {importBusy} from './read-day.js'
+import {extractNotice} from './notice.mjs'
 // This script is bundled into the private loopback page. Keep the token in
 // memory, remove it from history and never put it in a request URL.
 const token=location.hash.slice(1)
 history.replaceState(null,'','/')
-let proposal
+let proposal,noticeId,noticeVersion=0
 const links=[]
 function clear(){
   proposal=undefined
+  noticeVersion++
+  noticeId=undefined
   for(const url of links)URL.revokeObjectURL(url)
   links.length=0
 }
@@ -36,9 +39,19 @@ async function call(message,onPhase){
 window.dayDesk=Object.freeze({
   open:()=>call({op:'open'}),
   importBusy,
-  async plan(input,onPhase){
+  extractNotice,
+  forgetNotice(){noticeId=undefined;noticeVersion++},
+  async askHome(lines,walk){
     clear()
-    const {id,...result}=await call({op:'plan',input},onPhase)
+    const version=noticeVersion
+    const {id,...reply}=await call({op:'notice',lines,walk})
+    if(version===noticeVersion&&reply.status==='suggested')noticeId=id
+    return reply
+  },
+  async plan(input,onPhase){
+    const source=noticeId
+    clear()
+    const {id,...result}=await call({op:'plan',input,source},onPhase)
     if(result.status==='review')proposal=id
     return result
   },

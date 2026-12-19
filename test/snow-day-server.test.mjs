@@ -28,6 +28,14 @@ test('the owner page is a static shell, and only a same-origin keyed request can
   const hello=await (await post(open)).json()
   assert.equal(hello.result.date,settings.date)
   assert.equal(attempted,0)
+  for(const body of [{op:'notice',lines:['pickup 14:35 EXTRANEOUS'],walk:17},
+    {op:'notice',lines:['pickup 14:35','pickup 14:10'],walk:17}]){
+    const res=await (await post(body)).json()
+    assert.equal(res.result.status,'blocked')
+    assert.doesNotMatch(JSON.stringify(res),/EXTRANEOUS/)
+  }
+  assert.equal((await post({op:'notice',lines:['pickup 14:35'],walk:17,text:'unexpected'})).status,400)
+  assert.equal(attempted,0)
   const response=await post({op:'plan',input:{...settings,meetings:'',imported:[]}})
   const data=await response.text()
   assert.equal(attempted,1)

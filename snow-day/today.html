@@ -90,6 +90,32 @@ input[aria-invalid=true]{border-color:#b51b2d}
 #draftDuration .units{width:110px;flex-shrink:0}
 #draftDuration input{margin:0}
 #draftDuration .units span{bottom:12px}
+#schoolDesk{font-size:15px;min-width:0}
+#schoolOpen{background:none;text-decoration:underline;text-align:left;justify-content:start;padding:0 3px;min-height:38px;border:0}
+#schoolBody{padding:15px;border:1px solid #b7cde6;border-radius:16px;background:#e6f0ff}
+#schoolBody p{margin:5px 0 10px;font-size:14px}
+#schoolBody .letter{display:flex;align-items:center;gap:12px}
+#schoolBody .letter img{width:52px;align-self:flex-start}
+#schoolBody .letter label{font-size:17px;line-height:1.25}
+#schoolBody #schoolHint{margin:5px 0 10px}
+#schoolBody mark{color:#0a4235;background:#90f0cc;padding:0 3px;border-radius:4px;font-weight:850}
+#schoolBody #schoolMessage.candidate{display:grid;grid-template-columns:auto 1fr;gap:3px 13px;align-items:center;color:#0f5242;background:#d5f8eb;border-radius:10px;padding:12px}
+#schoolMessage strong{font-size:28px;letter-spacing:-.04em}
+#schoolMessage small{color:inherit;grid-column:1/-1;font-size:14px;font-weight:540}
+#schoolBody[data-working=true] .letter img{animation:noticeWalk 1.6s ease-in-out infinite}
+@keyframes noticeWalk{50%{transform:translateY(-3px) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){#schoolBody[data-working=true] .letter img{animation:none}}
+@media(max-width:390px){#schoolBody .letter img{width:40px}#schoolBody .letter label{font-size:15px}}
+#schoolBody textarea{font:500 16px/1.4 Snow,sans-serif;color:var(--ink);resize:vertical;min-height:90px;width:100%;border:1px solid #7897bc;border-radius:10px;padding:10px;background:white}
+#schoolBody textarea::placeholder{color:#4e6683}
+#schoolBody .split{display:flex;gap:8px;flex-wrap:wrap}
+#schoolBody button{font-size:15px;flex:1 0 auto;padding:8px 11px;max-width:100%}
+#schoolBody .primary{min-height:44px}
+#schoolBody .example{border:none;padding:4px 0;background:transparent;text-decoration:underline;justify-content:start;min-height:38px}
+#extract{white-space:pre-line;font-size:15px;border-radius:9px;padding:9px 13px;background:#fff;margin:4px 0 10px}
+#extract.invalid{color:#8d281c}
+#schoolMessage:not(:empty){margin:12px 0;color:#14467a;font-weight:680}
+#schoolCheck{font-size:14px;margin-bottom:8px}
 .hint,details{font-size:14px;line-height:1.5}
 .hint{margin-top:13px}
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
@@ -342,6 +368,24 @@ details p+p{margin-top:7px}
         </label>
         <label>School pickup<input id="pickup" inputmode="numeric" placeholder="HH:MM" required></label>
         <label>Walk each way<span class="units"><input type="number" min="1" max="120" id="walk" inputmode="numeric" required aria-label="Walk each way in minutes"><span>min</span></span></label>
+        <div class="wide" id="schoolDesk" hidden>
+          <button type="button" id="schoolOpen" aria-expanded="false" aria-controls="schoolBody">Ask Home to read a school update</button>
+          <div id="schoolBody" hidden>
+            <div class="letter"><img src="art/boots.webp" alt=""><label for="schoolText">One confirmed update for this date</label></div>
+            <p id="schoolHint">Paste only timing lines in English. Omit names. Use 14:35 or 2:35 pm. The original stays in this tab.</p>
+            <textarea id="schoolText" rows="3" maxlength="2000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="schoolHint" placeholder="School office confirms pickup at 14:35."></textarea>
+            <button type="button" id="schoolSample" class="example">Try a fictional notice</button>
+            <h3>What Home will see</h3>
+            <div id="extract"></div>
+            <p id="schoolCheck">Home gets this extract in local OpenShell. Check for missing context. Enter pickup yourself if unsure.</p>
+            <div role="status" id="schoolMessage" tabindex="-1"></div>
+            <div class="split">
+              <button type="button" id="schoolRead" class="primary" disabled>Ask Home</button>
+              <button type="button" id="schoolUse" class="primary" hidden></button>
+              <button type="button" id="schoolClear">Clear &amp; close</button>
+            </div>
+          </div>
+        </div>
         <label>Earliest start<input id="earliest" inputmode="numeric" placeholder="HH:MM" required></label>
         <label>Finish work by<input id="deadline" inputmode="numeric" placeholder="HH:MM" required></label>
         <label class="wide" id="draftDuration" hidden><span>Review time <small id="estimate"></small></span>
@@ -452,7 +496,7 @@ details p+p{margin-top:7px}
 
   function controls() {
     fields.disabled = state !== 'edit'
-    $('find').disabled = state !== 'edit' || !!(calendar && !calendar.ranges)
+    $('find').disabled = state !== 'edit' || !!(calendar && !calendar.ranges) || !$('schoolBody').hidden
     $('approve').disabled = state !== 'review' || expired || uncertain
     $('decline').disabled = state !== 'review'
   }
@@ -587,6 +631,122 @@ details p+p{margin-top:7px}
     const date = $('date').value
     show('dateText', date && date.length === 10 ? dateLabel(date) : '')
     route(away(), $('pickup').value, 'Pickup preview')
+  }
+
+  if (desk?.askHome) {
+    const panel = $('schoolBody'), toggle = $('schoolOpen'), input = $('schoolText')
+    const read = $('schoolRead'), use = $('schoolUse')
+    let generation = 0, suggested = '', lines
+    $('schoolDesk').hidden = false
+    function reset() {
+      generation++
+      desk.forgetNotice()
+      read.hidden = false
+      use.hidden = true
+      suggested = ''
+      lines = undefined
+      panel.dataset.working = 'false'
+      $('schoolMessage').classList.remove('candidate')
+      show('schoolMessage', '')
+      toggle.textContent = 'Ask Home to read a school update'
+    }
+    function closeSchool(accept = false) {
+      if (!accept) reset()
+      input.value = ''
+      lines = undefined
+      show('extract', '')
+      show('schoolMessage', '')
+      panel.hidden = true
+      toggle.setAttribute('aria-expanded','false')
+      controls()
+      toggle.focus()
+    }
+    function extract() {
+      reset()
+      const walk = $('walk').valueAsNumber
+      let text = 'Enter a notice or try the example.'
+      if (input.value.trim()) {
+        try {
+          if (!Number.isInteger(walk) || walk < 1 || walk > 120) throw Error('Check the walk time first.')
+          lines = desk.extractNotice(input.value)
+          text = lines.join('\n') + '\nWalk each way · ' + walk + ' min'
+        } catch (e) { text = message(e) }
+      }
+      show('extract', text)
+      $('extract').classList.toggle('invalid', !lines && !!input.value.trim())
+      read.disabled = !lines
+    }
+    toggle.onclick = () => {
+      if (!panel.hidden) return closeSchool()
+      panel.hidden = false
+      toggle.setAttribute('aria-expanded','true')
+      extract()
+      controls()
+      input.focus()
+    }
+    $('schoolSample').onclick = () => {
+      input.value = 'Usual dismissal at 15:30. Due to snow the office confirms early pickup at 2:35 pm. Bus leaves at 14:10.'
+      extract()
+      read.focus()
+    }
+    $('schoolClear').onclick = () => closeSchool()
+    input.oninput = extract
+    for (const key of ['date','walk','pickup']) $(key).addEventListener('input', () => {
+      if (panel.hidden) reset()
+      else if (key === 'date') closeSchool()
+      else extract()
+    })
+    read.onclick = async () => {
+      if (!lines || read.disabled) return
+      const n = ++generation
+      read.disabled = true
+      panel.dataset.working = 'true'
+      show('schoolMessage','Home is checking the extract in OpenShell. Keep this page open.')
+      try {
+        const data = await desk.askHome(lines, $('walk').valueAsNumber)
+        if (generation !== n) return
+        panel.dataset.working = 'false'
+        if (data.status !== 'suggested' || !isTime(data.pickup))
+          throw Error(data.reason || 'Check the update and enter pickup yourself.')
+        const tests = data.proof[0]
+        suggested = data.pickup
+        $('schoolMessage').classList.add('candidate')
+        $('schoolMessage').replaceChildren(
+          node('strong',suggested),node('span','Home’s suggestion'),
+          node('small',tests.reads + ' file reads · ' + tests.blocked + ' denied probes'),
+          node('small','Check this time and date against the original before using it.'))
+        const parts = $('extract').textContent.split(suggested)
+        $('extract').replaceChildren(parts[0])
+        for (const part of parts.slice(1)) $('extract').append(node('mark', suggested), part)
+        read.hidden = true
+        use.textContent = 'Use ' + suggested
+        use.hidden = false
+        use.focus()
+      } catch (e) {
+        if (generation !== n) return
+        panel.dataset.working = 'false'
+        show('schoolMessage', message(e))
+        read.disabled = false
+        $('schoolMessage').focus()
+      }
+    }
+    use.onclick = () => {
+      if (!suggested || panel.hidden || use.hidden) return
+      $('pickup').value = suggested
+      closeSchool(true)
+      toggle.textContent = 'Home suggested ' + suggested + ' · Check another update'
+      preview()
+      $('pickup').focus()
+    }
+    addEventListener('pagehide', () => {
+      input.value = ''
+      show('extract','')
+      show('schoolMessage','')
+      panel.hidden = true
+      toggle.setAttribute('aria-expanded','false')
+      reset()
+      controls()
+    })
   }
 
   async function open() {
@@ -830,10 +990,11 @@ details p+p{margin-top:7px}
 
   form.addEventListener('submit', async event => {
     event.preventDefault()
-    if (state !== 'edit') return
+    if (state !== 'edit' || !$('schoolBody').hidden) return
     const request = inputs()
     if (!request) return
     const phase = begin('planning', 'Finding a slot…', away())
+    $('schoolOpen').textContent = 'Ask Home to read a school update'
     try {
       const data = await desk.plan(request, phase)
       if (data.status === 'blocked') return edit('No plan · ' + data.reason)

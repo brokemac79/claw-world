@@ -3,8 +3,11 @@ import json
 import os
 import subprocess
 import tempfile
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+
+notice = '--notice' in sys.argv
 
 out = Path('screens/snow')
 out.mkdir(parents=True, exist_ok=True)
@@ -22,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
     git('add', '.')
     git('commit', '-qm', 'private title')
     head = git('rev-parse', 'HEAD')
-    args = ['node', 'scripts/snow-launch.mjs', '--today', str(repo), '--pickup', '14:35', '--walk', '17',
+    args = ['node', 'scripts/snow-launch.mjs', '--today', str(repo), '--pickup', '15:30' if notice else '14:35', '--walk', '17',
             '--earliest', '09:00', '--deadline', '15:12', '--date', '2026-12-23']
     subprocess.run(args + ['--check'], check=True)
     proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, encoding='utf-8')
@@ -53,10 +56,34 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             assert '#' not in p.url
             expect(q('#walk')).to_have_value('17')
             expect(q('#changes')).to_contain_text('database')
-            q('#meetings').fill('14:20-14:45')
-            q('#find').click()
-            expect(q('#error')).to_contain_text('overlaps')
-            expect(q('#links a')).to_have_count(0)
+            if notice:
+                expect(q('#pickup')).to_have_value('15:30')
+                q('#schoolOpen').click()
+                q('#schoolText').fill('Office confirms pickup 14:10 or 14:35.')
+                expect(q('#schoolRead')).to_be_disabled()
+                expect(q('#find')).to_be_disabled()
+                q('#schoolText').fill('Hello HIDDEN-SENDER! Usual dismissal at 15:30. Due to snow the office confirms early pickup at 2:35 pm. Bus leaves at 14:10. Staff contact HIDDEN-EMAIL@example.invalid.')
+                expect(q('#extract')).to_contain_text('14:35')
+                assert 'HIDDEN-' not in q('#extract').inner_text()
+                p.screenshot(path=out/'school-extract.png',full_page=True)
+                q('#schoolRead').click()
+                expect(q('#schoolMessage')).to_contain_text('checking')
+                expect(q('#schoolUse')).to_be_visible(timeout=560000)
+                expect(q('#schoolUse')).to_have_text('Use 14:35')
+                expect(q('#pickup')).to_have_value('15:30')
+                p.set_viewport_size({'width':320,'height':620})
+                p.screenshot(path=out/'school-suggest.png',full_page=True)
+                assert not p.evaluate('document.documentElement.scrollWidth>innerWidth')
+                p.set_viewport_size({'width':1280,'height':800})
+                q('#schoolUse').click()
+                expect(q('#pickup')).to_have_value('14:35')
+                expect(q('#schoolText')).to_have_value('')
+                print('PASS checked timing extract, personal text withheld, old pickup unchanged until acceptance',flush=True)
+            else:
+                q('#meetings').fill('14:20-14:45')
+                q('#find').click()
+                expect(q('#error')).to_contain_text('overlaps')
+                expect(q('#links a')).to_have_count(0)
             q('#meetings').fill('10:10-10:45')
             ics = '\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:HIDDEN-ID',
                 'SUMMARY:HIDDEN-TITLE','DTSTART:20261223T134300','DTEND:20261223T140000','END:VEVENT','END:VCALENDAR',''])
@@ -64,9 +91,9 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             expect(q('#busyNote')).to_contain_text('13:43')
             p.screenshot(path=out/'today-times.png',full_page=True)
             q('#find').click()
-            expect(q('#progress')).to_contain_text('Home',timeout=30000)
+            expect(q('#progress')).to_contain_text('Work' if notice else 'Home',timeout=30000)
             p.screenshot(path=out/'today-planning.png',full_page=True)
-            print('PASS real page, conflict blocked before inference, import, Home started',flush=True)
+            print('PASS Home answer reused, import, Work started' if notice else 'PASS real page, conflict blocked before inference, import, Home started',flush=True)
             expect(q('#review')).to_be_visible(timeout=1550000)
             expect(q('#timeline')).to_contain_text('13:13')
             expect(q('#timeline')).to_contain_text('14:52')
@@ -97,7 +124,20 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             assert json.loads(receipt)['head'] == head
             for marker in ['HIDDEN-', 'private-example', 'NO-FILE-CONTENT', 'SECRET-DEMO', 'private title']:
                 assert marker not in receipt and all(marker not in body for body in sent)
-            assert '10:10' not in receipt and '10:45' not in receipt
+            # The UTC supervisor timestamps can contain the same digits as
+            # a hand-entered meeting. Only compare the non-clock fields.
+            nonclock = json.loads(receipt)
+            for room in nonclock['rooms']:
+                room.pop('linesOfProof')
+            for key in ('approved','reviewed'):
+                nonclock.pop(key)
+            assert '10:10' not in json.dumps(nonclock) and '10:45' not in json.dumps(nonclock)
+            if notice:
+                records = [json.loads(body) for body in sent]
+                assert [r['op'] for r in records] == ['open','notice','plan','decide']
+                assert set(records[1]) == {'op','lines','walk'}
+                assert 'source' in records[2] and 'lines' not in records[2]
+                assert all('bus' not in body for body in sent[2:])
             assert git('rev-parse','HEAD')==head and not git('status','--porcelain')
             (downloads/'release-review.md').write_text('changed', encoding='utf-8')
             assert subprocess.run(check, capture_output=True).returncode==1
