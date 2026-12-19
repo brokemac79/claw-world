@@ -587,3 +587,6 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 @media(min-width:931px) and (min-height:700px){
  #view-week:has(.window-problem) .week-result:has(#week-share[hidden]){position:sticky;top:8px}
 }
+#week-forward:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:10px 0 4px}
+#week-forward small{flex:1 1 145px;color:var(--ice);font-size:14px;line-height:1.35}
+#casebook #week-forward button{min-height:44px;font-size:14px;padding:0 12px}

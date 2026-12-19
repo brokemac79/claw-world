@@ -1,4 +1,5 @@
 import {calendar,slot,stamp} from './plan.mjs'
+import {clockRisk} from './local-clock.mjs'
 import {estimate,handover} from './change-set.mjs'
 
 export function minutes(value) {
@@ -50,10 +51,11 @@ export function fit({walk,pickup,earliest,deadline,length,meetings,imported=[],p
   }
   return {...meta,home:protect?slot(out,back):null,work:slot(end-length,end),moved:end!==minutes(deadline)}
 }
-export function calendarSet(rows,side) {
+export function calendarSet(rows,side,example=false) {
   if(!rows.length||!['home','work'].includes(side))throw Error('Choose days and check the plan.')
   const events=rows.map(r=>calendar(r.date.replaceAll('-',''),r[side],side))
-  return events[0].split('BEGIN:VEVENT')[0]+events.map(s=>'BEGIN:VEVENT'+s.split('BEGIN:VEVENT')[1].split('END:VCALENDAR')[0]).join('')+'END:VCALENDAR\r\n'
+  const data=events[0].split('BEGIN:VEVENT')[0]+events.map(s=>'BEGIN:VEVENT'+s.split('BEGIN:VEVENT')[1].split('END:VCALENDAR')[0]).join('')+'END:VCALENDAR\r\n'
+  return example?data.replaceAll('SUMMARY:', 'SUMMARY:Example - ').replaceAll('UID:snow-', 'UID:example-snow-'):data
 }
 export function workBrief(rows,deadline) {
   minutes(deadline)
@@ -121,9 +123,32 @@ function alternatives({busy,out,back,first,deadline},length){
   return {error,choices}
 }
 
+const localDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+const starts=(date,event)=>Date.parse(date+'T'+event.start+':00')
+
+// Exclude ambiguous, skipped and clock-spanning minutes from the gap search,
+// not from the user's calendar. Only transition dates need this scan. Checking
+// the minute ending at a jump matters as much as checking the next start.
+const transitions=new Map()
+function clockBlocks(date){
+  const noon=Date.parse(date+'T12:00:00Z')
+  if(new Date(noon-86400000).getTimezoneOffset()===new Date(noon+86400000).getTimezoneOffset())return []
+  const key=Intl.DateTimeFormat().resolvedOptions().timeZone+date
+  if(!transitions.has(key)){
+    const bad=[]
+    for(let i=0;i<1439;i++){
+      const minute=slot(i,i+1)
+      if(clockRisk(date,minute,minute,0))bad.push([i,i+1])
+    }
+    if(transitions.size>=5)transitions.clear()
+    transitions.set(key,union(bad))
+  }
+  return transitions.get(key)
+}
+
 // The weekly buffer is fixed as part of the Home reservation. Keep fit()
 // and its one-day callers independent of optional changes to weekly hours.
-export function weeklyFit(options,buffer){
+export function weeklyFit(options,buffer,date,now=Date.now()){
   if(!Number.isInteger(buffer)||buffer<0||buffer>120)throw Error('Use 0–120 whole minutes of breathing room.')
   if(options.meetings.length>4096)throw Error('Too many typed times. Import a calendar or combine ranges.')
   const busy=union([...existing(options.meetings),...options.imported])
@@ -145,22 +170,46 @@ export function weeklyFit(options,buffer){
     }
   }
   if(clashes.length)return {...row,error:clashes[0],clashes,choices:[]}
-  if(item.error){
-    const problem=alternatives(row,options.length)
-    // Validate the exact preview against the same solver used on acceptance.
-    problem.choices=problem.choices.filter(({earliest,deadline,work})=>{
-      const check=fit({...options,meetings:'',imported,earliest,deadline}).work
-      return check?.start===work.start&&check.end===work.end
-    })
-    return {...row,...problem}
+  const unavailable=[]
+  let reason=''
+  if(date){
+    const today=localDate(new Date(now))
+    const stop=error=>({...row,work:null,home:null,error,timeIssue:true})
+    if(date<today)return stop('This date has passed. Choose a later day.')
+    if(out<item.back){
+      const home=slot(out,item.back)
+      if(clockRisk(date,home,home,0))return stop('A clock change affects pickup. Check the times or choose another date.')
+      if(starts(date,home)<=now)return stop((buffer?'Pickup buffer':'Pickup walk')+' starts at '+home.start+'. That time has passed.')
+    }
+    if(date===today){
+      const clock=new Date(now)
+      const next=clock.getHours()*60+clock.getMinutes()+1
+      unavailable.push([0,next])
+      if(next>=item.first)reason='Only future starts count. '
+    }
+    const changes=clockBlocks(date)
+    unavailable.push(...changes)
+    if(changes.some(r=>intersects(r,item.first,item.deadline)))reason+='Clock change in this window. '
   }
-  if(item.home)row.home=slot(out,item.back)
-  return row
+  const constraints={...options,meetings:'',imported:[...imported,...unavailable]}
+  const result=unavailable.length?fit(constraints):item
+  const safe=work=>work&&(!date||!clockRisk(date,work,work,now))
+  if(!safe(result.work)){
+    const problem=alternatives({...row,busy:[...busy,...unavailable]},options.length)
+    problem.choices=problem.choices.filter(({earliest,deadline,work})=>{
+      const check=fit({...constraints,earliest,deadline}).work
+      return safe(check)&&check.start===work.start&&check.end===work.end
+    })
+    return {...row,...problem,work:null,home:null,error:reason+problem.error,timeIssue:!!reason}
+  }
+  return {...row,work:result.work,moved:result.moved,home:item.home?slot(out,item.back):null,
+    clockMoved:result.work.end!==item.work?.end}
 }
 
 // All gaps after the chosen check must be shorter than the requested length.
 // Measure the actual gaps, not the sum of scattered free minutes.
-function explanation({work,deadline,busy,out,leave,back,moved}){
+function explanation({work,deadline,busy,out,leave,back,moved,clockMoved}){
+  if(clockMoved)return {short:'Clock change',detail:'Moved earlier to avoid a local clock change.'}
   if(!moved)return {short:'',detail:'Ends at the '+stamp(deadline)+' deadline.'}
   const end=minutes(work.end),length=end-minutes(work.start)
   const later=busy.filter(block=>intersects(block,end,deadline))
@@ -188,20 +237,22 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   const fields=by('week-fields')
   const output=by('week-out')
   const days=[]
-  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
-  let example=true,exampleDates=false
+  const timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone
+  let zone=timeZone(),example=true
+  const forward=document.createElement('div')
+  forward.id='week-forward'
+  output.after(forward)
   function clearChanges(){
     for(const d of days)d.change=null
   }
   // A calendar can replace the example on its displayed dates. Never carry
   // its pretend meetings or days off into a real plan or overwrite edits.
-  function leaveExample(importing){
+  function leaveExample(){
     example=false
-    exampleDates=importing
     for(const d of days){
       if(d.meetings.dataset.sample)d.meetings.value=''
       if(d.use.dataset.sample)d.use.checked=true
-      if(!importing&&d.pickup.dataset.sample)d.pickup.value='15:30'
+      if(d.pickup.dataset.sample)d.pickup.value='15:30'
       for(const el of [d.meetings,d.use,d.pickup])delete el.dataset.sample
     }
   }
@@ -270,16 +321,17 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       feedback.textContent=message
       feedback.dataset.problem=!active
     }
-    function checkDate(){
-      if(start&&start!==by('week-start').value){
+    function checkDate(zoneChanged){
+      if(start&&(zoneChanged||start!==by('week-start').value)){
         reset()
-        pause('Dates changed. Choose '+name+' again or clear it.')
+        pause((zoneChanged?'Time zone':'Dates')+' changed. Choose '+name+' again or clear it.')
       }
     }
     function read(blob){
+      if(zone!==timeZone())update()
       const replacing=!!ranges||!!active
       reset()
-      if(example)leaveExample(true)
+      if(example)leaveExample()
       start=by('week-start').value
       let dates
       try{dates=weekdays(start)}
@@ -346,9 +398,9 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     if(!message||by('week-share').hidden||!fresh())return
     try{
       await navigator.clipboard.writeText(message)
-      if(node.textContent===message)by('week-copied').textContent='Copied'
+      if(node.textContent===message&&fresh())by('week-copied').textContent='Copied'
     }catch{
-      if(node.textContent!==message)return
+      if(node.textContent!==message||!fresh())return
       const range=document.createRange()
       range.selectNodeContents(node)
       getSelection().removeAllRanges()
@@ -370,12 +422,39 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   // to a replacement preview, including after a calendar worker replies.
   const controls=[...fields.querySelectorAll('input:not([type=file]),select')]
   const inputs=()=>JSON.stringify(controls.map(el=>el.type==='checkbox'?el.checked:el.value))
-  let rendered,renderedDate
+  // One timer for the first displayed start (including a proposed change).
+  // Background tabs can suspend timers: check again on resume and activation.
+  let rendered,renderedDate,until=Infinity,timer
+  function refresh(){
+    if(example)return
+    if(Date.now()>=until||zone!==timeZone())update()
+    else armTimer()
+  }
+  function armTimer(){
+    clearTimeout(timer)
+    if(Number.isFinite(until))timer=setTimeout(refresh,Math.max(1,until-Date.now()))
+  }
+  document.addEventListener('visibilitychange',refresh)
+  window.addEventListener('pageshow',refresh)
+  window.addEventListener('focus',refresh)
+  function expireAt(date,row){
+    if(example)return
+    // A blocked day has no Home export yet. Its later Work offer still
+    // depends on leaving for pickup (including the buffer) in the future.
+    const pickup=row.choices?.length&&row.out<row.back?slot(row.out,row.back):row.home
+    for(const event of [pickup,row.work,...(row.choices??[]).map(c=>c.work)]){
+      if(event)until=Math.min(until,starts(date,event))
+    }
+  }
   function fresh(){
-    if(rendered===inputs())return true
+    if(rendered===inputs()){
+      if(example||Date.now()<until&&zone===timeZone())return true
+      update()
+      return false
+    }
     clearChanges()
     selection=''
-    if(by('week-start').value!==renderedDate)leaveExample(false)
+    if(by('week-start').value!==renderedDate)leaveExample()
     update()
     return false
   }
@@ -426,6 +505,10 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     const wrap=part(d.result,'div','','window-problem')
     const day=d.caption.textContent
     part(wrap,'strong',(example?'Example · ':'')+day+' · '+row.error)
+    if(row.timeIssue&&!row.choices){
+      if(d.change)accepted(d)
+      return
+    }
     if(!row.choices)return
     const {first,deadline,out,leave,back,clashes,choices}=row
     const fixed=[]
@@ -466,6 +549,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       button.setAttribute('aria-label','Apply to '+day+' only: '+label+'. '+hours+'. '+check)
       button.onclick=()=>changeWindow(d,button,{...c,key:JSON.stringify([d.date,row.leave-row.out,options])})
     }
+    if(d.change)accepted(d)
     reschedule(wrap)
   }
   function accepted(d){
@@ -554,14 +638,54 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       if(item?.moved||item?.error||d.change){
         const why=document.createElement('small')
         const offer=item.choices?.[0]
-        why.textContent=d.change?'Hours '+span([item.first,item.deadline])+' · +'+d.change.cost+' min':
+        why.textContent=d.change&&!item.error?'Hours '+span([item.first,item.deadline])+' · +'+d.change.cost+' min':
           item.error?(offer?'See options · from +'+offer.cost+' min':item.error.split('.')[0]):item.reason.short
         line.append(why)
       }
       chart.append(line)
     }
   }
+  function offerForward(dates,now){
+    if(example||!days[0].preview?.timeIssue)return
+    const today=new Date(now)
+    const todayBlocked=days.some(d=>d.date===localDate(today)&&d.preview?.timeIssue)
+    const start=new Date(today.getFullYear(),today.getMonth(),today.getDate()+Number(todayBlocked),12)
+    let next
+    try{next=weekdays(localDate(start))[0]}catch{return}
+    if(next<=dates[0])return
+    const label=new Date(next+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
+    // Never roll an imported or customised day onto a different date.
+    const fixed=calendars.some(c=>c.ranges)||days.some(d=>d.change||d.meetings.value||d.pickup.value!=='15:30'||!d.use.checked)
+    const skipped=days.filter(d=>d.date<next&&d.use.checked)
+    if(fixed&&!days.some(d=>d.use.checked&&d.date>=next)){
+      part(forward,'small','Choose new dates above the calendar imports. Check your commitments before replanning.')
+      return
+    }
+    const reason=days[0].preview.error
+    part(forward,'small',fixed?'Keep the other dates and commitments in place.':
+      (days[0].preview.choices?'Prefer another day?':reason)+' Plan five weekdays from '+label+'.')
+    const button=part(forward,'button',fixed?'Skip '+(skipped.length===1?skipped[0].caption.textContent:skipped.length+' elapsed dates'):'Start '+label,'gold')
+    button.onclick=()=>{
+      if(!button.isConnected||!fresh())return
+      if(fixed)for(const d of skipped)d.use.checked=false
+      else by('week-start').value=next
+      selection=''
+      update()
+      by('week-return').click()
+    }
+  }
   function update(){
+    clearTimeout(timer)
+    const now=Date.now(),today=new Date(now)
+    until=example?Infinity:+new Date(today.getFullYear(),today.getMonth(),today.getDate()+1)
+    const zoneChanged=zone!==timeZone()
+    if(zoneChanged){
+      zone=timeZone()
+      selection=''
+      clearChanges()
+    }
+    forward.replaceChildren()
+    by('week-copy').disabled=true
     if(releasing)releaseInfo()
     rendered=inputs()
     renderedDate=by('week-start').value
@@ -579,7 +703,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     by('week-scope').hidden=true
     for(const el of by('view-week').querySelectorAll('.week-legend strong'))el.remove()
     by('week-downloads').replaceChildren()
-    by('week-kind').textContent=(example?'Fictional example':exampleDates?'Example dates · check pickups':'Your week')+' · Local time'
+    by('week-kind').textContent=(example?'Fictional example':'Your week')+' · Local time'
     by('week-intro').textContent=releasing?'Choose one Work slot.':'Select a day to edit.'
     by('week-copied').textContent=''
     file('week-home',null)
@@ -589,7 +713,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     by('work-brief').textContent=''
     by('week-share').hidden=true
     by('release-pick').hidden=true
-    for(const c of calendars)c.checkDate()
+    for(const c of calendars)c.checkDate(zoneChanged)
     const rows=[]
     let blocked=0
     for(const d of days){
@@ -632,7 +756,8 @@ export function installWeek(file,workerSource,recordings,personal,save) {
             options.earliest=d.change.earliest
             options.deadline=d.change.deadline
           }
-          candidate=weeklyFit(options,buffer)
+          candidate=weeklyFit(options,buffer,example?null:date,now)
+          expireAt(date,candidate)
         }catch(e){candidate={error:e.message}}
         d.preview=candidate
         d.result.dataset.error=!!candidate.error
@@ -673,6 +798,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         return
       }
       draw()
+      offerForward(dates,now)
       const firstIssue=selected.find(d=>d.preview.choices)
       if(firstIssue){
         const jump=by('week-review')
@@ -691,7 +817,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         }
         rows.splice(0,rows.length,row)
         by('release-pick').hidden=true
-        const brief=handover(current().counts,row.date,row.work)
+        const brief=(example?'Fictional example · not a real schedule\n\n':'')+handover(current().counts,row.date,row.work)
         output.textContent='Selected '+row.date+' · '+row.work.start+'–'+row.work.end+' · '+options
         by('work-brief').textContent=brief
         const a=document.createElement('a')
@@ -706,21 +832,23 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         totals(rows)
         const n=rows.filter(r=>r.moved).length
         output.textContent=rows.length+(rows.length===1?' day fits':' days fit')+' · '+n+' moved earlier.'
-        by('work-brief').textContent=workBrief(rows,by('week-by').value)
+        by('work-brief').textContent=(example?'Fictional example · not a real schedule\n':'')+workBrief(rows,by('week-by').value)
       }
       for(const side of releasing?['work']:['home','work']){
         const a=document.createElement('a')
-        a.href=file('week-'+side,calendarSet(rows,side),'text/calendar;charset=utf-8')
+        a.href=file('week-'+side,calendarSet(rows,side,example),'text/calendar;charset=utf-8')
         a.download=(example?'Example-':'')+'Claw-World-'+side+'-'+rows[0].date+'.ics'
         a.className='action-file'
         a.textContent='Save '+(side==='work'?'Work':'Home')+' .ics ↓'
         by('week-downloads').append(a)
       }
       for(const link of by('week-downloads').children){
-        link.onclick=e=>{if(!link.isConnected||!fresh())e.preventDefault()}
+        link.onclick=link.onauxclick=link.oncontextmenu=e=>{if(!link.isConnected||!fresh())e.preventDefault()}
       }
+      by('week-copy').disabled=false
       by('week-share').hidden=false
     }catch(e){output.textContent=e.message}
+    finally{armTimer()}
   }
   fields.oninput=e=>{
     if(e.target.type==='file')return
@@ -729,7 +857,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     const edited=days.find(d=>[d.pickup,d.meetings,d.use].includes(e.target))
     if(edited)edited.change=null
     else clearChanges()
-    if(by('week-start').value!==renderedDate)leaveExample(false)
+    if(by('week-start').value!==renderedDate)leaveExample()
     update()
   }
   function reset(sample) {
@@ -739,9 +867,8 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     selection=''
     routineSize='30'
     example=sample
-    exampleDates=false
     const now=new Date()
-    by('week-start').value=sample?'2026-12-21':now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')
+    by('week-start').value=sample?'2026-12-21':localDate(now)
     by('week-walk').value=20
     by('week-by').value='15:00'
     by('week-first').value='09:00'
@@ -758,7 +885,14 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     update()
     if(cleared.length)by('week-overlap').textContent=cleared.map(c=>c.name).join(' and ')+' cleared.'
   }
-  by('week-reset').onclick=()=>reset(false)
+  by('week-reset').onclick=()=>{
+    reset(false)
+    const next=forward.querySelector('button')
+    if(next){
+      next.focus({preventScroll:true})
+      forward.scrollIntoView({block:'center'})
+    }
+  }
   by('week-example').onclick=()=>reset(true)
   reset(!personal)
   mode(!!personal)

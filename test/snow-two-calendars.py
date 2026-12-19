@@ -49,8 +49,14 @@ def page(browser, delayed=False):
             terminate(){this.stopped=true}
             reply(blocks){this.onmessage({data:{days:this.dates.map((date,i)=>({date,blocks:i?[]:blocks}))}})}
           }""")
+    p.clock.set_fixed_time('2026-12-18T08:00:00Z')
     p.goto(src.as_uri())
     p.locator('#enter-week').click()
+    # These are user-entered commitments, not the example's assumptions.
+    p.locator('#week-reset').click()
+    p.locator('#week-start').fill('2026-12-21')
+    for i in [0, 2, 4]:
+        p.locator('.wd input[type=time]').nth(i).fill('14:30')
     return p
 
 

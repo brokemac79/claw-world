@@ -42,6 +42,8 @@ def exercise(b,w,h,source):
     expect(q('#work-brief')).to_have_text('')
     q('#week-grid input[type=checkbox]').first.uncheck()
     expect(q('#week-out')).to_contain_text('3 days fit')
+    # Exercise the weekday happy path independently of the machine's time.
+    p.clock.set_fixed_time('2026-12-19T12:00:00Z')
     click('week-reset')
     expect(q('#week-out')).to_contain_text('5 days fit')
     click('week-example')

@@ -31,6 +31,7 @@ def page(browser, w, h):
     p.route(re.compile('^https?://'), lambda r: r.abort())
     p.add_init_script("""window.copies=[]
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{copies.push(s)}}})""")
+    p.clock.set_fixed_time('2026-12-18T08:00:00Z')
     p.goto(src.as_uri())
     p.locator('#enter-week').press('Enter')
     return p

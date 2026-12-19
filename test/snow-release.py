@@ -11,6 +11,7 @@ def run(b,w,h,path,personal):
     p.on('pageerror',lambda e:errors.append(str(e)[:180]))
     p.on('request',lambda req:errors.append(req.url[:40]) if req.url.startswith(('http:','https:')) else None)
     p.on('console',lambda e:errors.append(e.text[:170]) if e.type=='error' else None)
+    p.clock.set_fixed_time('2026-12-18T08:00:00Z')
     p.goto(path.resolve().as_uri())
     q=p.locator
     def click(name):q('#'+name).click()
