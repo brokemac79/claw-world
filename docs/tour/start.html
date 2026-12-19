@@ -310,6 +310,49 @@ h1 span{color:#aae4ff}
  #hq .glyph{width:26px}
  #hq small{font-size:12px}
 }
+/* A portrait stack puts even the challenge below the fold on a rotated phone. */
+@media(min-width:640px) and (max-width:920px) and (max-height:540px){
+ .hero{display:block;min-height:290px}
+ .scene{position:absolute;inset:0 0 0 31%;aspect-ratio:auto}
+ .scene:after{background:linear-gradient(90deg,var(--ink) 3%,#071220c9 15%,transparent 40%)}
+ .welcome{width:max-content;text-align:left;padding:14px 0 14px 3vw}
+ .welcome .kicker,.actions{justify-content:start;gap:10px}
+ .welcome .kicker{font-size:10px}
+ .welcome p{font-size:15px}
+ h1{font-size:46px}
+ .actions{margin-top:12px}
+ .play-snow{font-size:15px;padding:10px 14px}
+ .film-link{font-size:14px;gap:6px}
+ #hq{margin-top:14px;padding-top:10px}
+ #hq small{font-size:12px}
+}
+/* The last frame is a way out of the recording, not another row of controls. */
+.screen{position:relative}
+#finish{position:absolute;inset:0;isolation:isolate;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:5%;gap:10px;background:#102237;container-type:inline-size}
+#finish img,#finish:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#finish:after{content:"";background:linear-gradient(90deg,#071220fa,#071220d9 38%,#07122022 85%)}
+#finish strong{font:800 clamp(21px,5.6cqw,48px)/1.08 DM;letter-spacing:-.04em}
+#finish a{font-size:clamp(14px,2.5cqw,19px);padding:10px 16px;min-height:44px}
+#finish .kicker{font-size:clamp(10px,1.8cqw,14px)}
+#afternoon:not(:target){display:none}
+#afternoon{background:linear-gradient(115deg,#11293c,#0b1929);border-top:none}
+#afternoon .message{border-top:3px solid var(--gold)}
+#afternoon .message p{color:var(--txt);margin-bottom:14px;font-size:clamp(15px,1.4vw,19px)}
+#afternoon .instructions p+p{margin-top:9px;color:var(--txt)}
+#afternoon .instructions{overflow-wrap:anywhere}
+#afternoon .requirements p{margin-bottom:8px}
+#afternoon .requirements p:last-child{display:flex;flex-wrap:wrap;gap:0 18px}
+#afternoon [role=status]{display:block;font-size:14px;color:var(--mint)}
+#afternoon [role=status]:not(:empty){margin-top:10px}
+@media(max-width:570px){
+ #afternoon{gap:12px;padding-block:18px}
+ #afternoon h2{margin:6px 0 9px}
+ #afternoon .message{padding:13px}
+ #afternoon p{font-size:15px}
+ #finish{gap:6px}
+ #afternoon [role=status]{display:inline-block;vertical-align:middle;margin-left:8px;max-width:80px}
+ #afternoon [role=status]:not(:empty){margin-top:0}
+}
 </style>
 <body id="top">
 <header>
@@ -346,11 +389,29 @@ h1 span{color:#aae4ff}
 <a href="Claw-World-Snow-Day.html#week">
 <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="4"/><path d="M10 3v6M22 3v6M4 13h24M11 21l3 3 7-7"/></svg>
 <span>Plan my week <b>→</b><small>Find a gap across two calendars.</small></span></a>
-<a href="Claw-World-Snow-Day.html#setup">
+<a href="#afternoon">
 <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H15l-7 5Z"/><path d="m10 11 3 3-3 3m7 0h5"/></svg>
-<span>Try my own project <b>→</b><small>Get a prompt for my OpenClaw.</small></span></a>
+<span>Plan my afternoon <b>→</b><small>One prompt for my OpenClaw.</small></span></a>
 </nav>
 </div>
+<section class="owner" id="afternoon" tabindex="-1" aria-labelledby="plan-title">
+<div class="instructions">
+<div class="kicker">Your project · Offline draft</div>
+<h2 id="plan-title">Plan my afternoon</h2>
+<p>Get <b>Claw-World-Draft.mjs</b> or the source separately from brokemac79/claw-world. Neither is in this tour.</p>
+<p>Paste this in your project’s private OpenClaw chat. Nothing is sent here.</p>
+</div>
+<div class="message">
+<p id="draft">Fit a review of this Git project’s latest commit around pickup. Use my trusted Claw-World-Draft.mjs with Node (--help first) or my separate Claw World source (AGENTS.md, --draft). Give me the private file link. I’ll set times and decide. No project or calendar changes.</p>
+<button class="cta main" id="copy-draft">Copy for OpenClaw</button>
+<span role="status"></span>
+</div>
+<div class="requirements">
+<p><b>You get a private page</b> with a review estimate based on changed file counts. You choose what to save. The draft doesn’t run the two agents or test permissions.</p>
+<p>The portable file needs Node 24+ and Git. Building from source also needs npm.</p>
+<p><a class="top" href="#top">↑ Start Here</a><a class="top" href="Claw-World-Snow-Day.html#setup">More requests →</a></p>
+</div>
+</section>
 <section class="strip" id="explore">
 <div class="row"><h2>Around Claw World</h2><a class="top" href="Claw-World-Overnight.html#world">Open the 54-city atlas →</a></div>
 <div class="routes">
@@ -442,7 +503,7 @@ h1 span{color:#aae4ff}
 <p id="prompt">Build my private Claw World HQ from https://github.com/brokemac79/claw-world using my OpenClaw setup and existing GitHub access.</p>
 <button id="copy" class="cta main">Copy prompt</button><span id="status" role="status"></span></div>
 <div class="requirements"><p>Your first visit applies the plan automatically. Saved rooms stay as you left them.</p>
-<p>Want to plan your own day? <a class="top" href="Claw-World-Snow-Day.html#setup">Get the Snow Day prompts →</a></p>
+<p><a class="top" href="#afternoon">Plan my afternoon →</a> &nbsp; <a class="top" href="Claw-World-Snow-Day.html#setup">Other Snow Day requests →</a></p>
 <details><summary>Can two OpenClaws share my GitHub account?</summary><p>Yes. Send this prompt to each OpenClaw. On a shared machine, name its existing profile in the message. Each gets its own local link and rooms. The GitHub counts cover the same account, so count them once.</p></details>
 <details><summary>What does my agent need?</summary>
 <p>Use a trusted single-user computer with Node 24+, npm, OpenClaw and access to this repository or the source ZIP. A GitHub account needs permission to read this private repo. With GitHub CLI access, HQ can refresh merged PR and review counts while you use it. Ask for local-only setup to skip those searches. Never paste a token into chat.</p>
@@ -452,7 +513,15 @@ h1 span{color:#aae4ff}
 </main>
 <footer><span>Claw World &nbsp;·&nbsp; Offline edition &nbsp;·&nbsp; Fictional activity</span><a id="long-film" href="Claw-World-Overnight.mp4">▶ &nbsp; A Night in the City &nbsp;·&nbsp; 1:36</a></footer>
 <dialog aria-labelledby="short-title"><div class="row"><b id="short-title">Room by room &nbsp;·&nbsp; 0:48</b><button id="close" autofocus>Close &nbsp;×</button></div>
+<div class="screen">
 <video controls playsinline preload="none" src="Claw-World-Press-Rewind.mp4"></video>
+<div id="finish" hidden>
+<img alt="">
+<span class="kicker">Your turn</span>
+<strong>One prompt for<br>your OpenClaw</strong>
+<a class="play-snow" href="#afternoon">Plan my afternoon →</a>
+</div>
+</div>
 <div class="player" role="group" aria-label="Film controls">
 <button id="toggle" aria-label="Play">▶</button>
 <input id="seek" aria-label="Film position" type="range" min="0" max="48" step="0.1" value="0">
@@ -466,7 +535,7 @@ h1 span{color:#aae4ff}
   <button data-seek="22">0:22 Why 13:13?</button>
   <button data-seek="45">0:45 Fourth read</button>
   <button data-seek="65.2">1:05 One minute off</button>
-  <a class="top" href="Claw-World-Snow-Day.html#fourth-read">Try both permissions →</a>
+  <a class="top" href="Claw-World-Snow-Day.html#fourth-read">Compare access →</a>
   <a class="top" href="Claw-World-Snow-Day.html#check-example">Test the four files →</a>
 </div>
 <p id="city-links">Try it yourself. <a class="top" href="Claw-World-Overnight.html#example">Rewind the three runs →</a> · <a class="top" href="Claw-World-Overnight.html#neighbours">Visit the festival →</a></p></dialog>
@@ -494,10 +563,16 @@ function caption(){
   const cue=captions.find(item=>video.currentTime<item.end)
   get('caption').textContent=cue?.text||captions.at(-1).text
 }
+const finish=get('finish')
+finish.querySelector('img').src=document.querySelector('.scene img').src
+finish.querySelector('a').onclick=event=>{
+  if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)dialog.close()
+}
 // Keep the timeline below the picture so the built-in gradient never covers the titles.
 const seek=get('seek'),toggle=get('toggle')
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s)%60).padStart(2,'0')
 function updatePlayer(){
+  finish.hidden=captions!==demoCues||!video.ended||!!video.error
   const duration=captions.at(-1).end
   seek.max=duration
   seek.value=video.currentTime
@@ -538,6 +613,7 @@ for(const [id,cues] of [['demo',demoCues],['long-film',longCues]])get(id).onclic
   watch(cues)
 }
 video.onerror=()=>{
+  finish.hidden=true
   get('film-error').hidden=false
   get('caption').hidden=true
   video.hidden=true
@@ -554,7 +630,7 @@ function watch(cues){
   get('city-links').hidden=demo
   if(captions!==cues||video.error){
     captions=cues
-    get('short-title').textContent=demo?'Real runs · Sample data':long?'A Night in the City · 1:36':'Room by room · 0:48'
+    get('short-title').textContent=demo?'Recorded · Sample data':long?'A Night in the City · 1:36':'Room by room · 0:48'
     get('film-error').hidden=true
     for(const b of dialog.querySelectorAll('[data-seek],.player,video,#caption'))b.hidden=false
     video.src=demo?'Claw-World-Demo.mp4':long?'Claw-World-Overnight.mp4':'Claw-World-Press-Rewind.mp4'
@@ -576,10 +652,28 @@ function watch(cues){
 }
 get('close').onclick=()=>dialog.close()
 dialog.onclose=()=>video.pause()
-get('copy').onclick=async()=>{
-  const prompt=get('prompt')
-  try{await navigator.clipboard.writeText(prompt.textContent);get('status').textContent='Copied. Paste it in your private chat.'}
-  catch{const r=document.createRange();r.selectNodeContents(prompt);const s=getSelection();s.removeAllRanges();s.addRange(r);get('status').textContent='Selected. Use Copy on your device.'}
+// Both requests are fixed text. A late clipboard result must not move a
+// selection or announce success in a different section.
+let copyAttempt=0
+window.addEventListener('hashchange',()=>{
+  copyAttempt++
+  for(const status of document.querySelectorAll('.owner .message [role=status]'))status.textContent=''
+})
+for(const panel of document.querySelectorAll('.owner .message')){
+  const prompt=panel.querySelector('p'),status=panel.querySelector('[role=status]')
+  panel.querySelector('button').onclick=async()=>{
+    const attempt=++copyAttempt
+    status.textContent=''
+    try{
+      await navigator.clipboard.writeText(prompt.textContent)
+      if(attempt===copyAttempt)status.textContent=prompt.id==='draft'?'Copied.':'Copied. Paste it in your private chat.'
+    }catch{
+      if(attempt!==copyAttempt)return
+      const r=document.createRange();r.selectNodeContents(prompt)
+      const s=getSelection();s.removeAllRanges();s.addRange(r)
+      status.textContent=prompt.id==='draft'?'Selected. Use Copy.':'Selected. Use Copy on your device.'
+    }
+  }
 }
 const approved="d39414fa17bb2a76636e798d0d5dafd3c94d6e6c89c30e106273eb3bf8ab2228",file="Claw Desk 1.8\n変更点: Calendar sync\nRollback: 1.7\n"
 get('verify').onclick=async()=>{

@@ -1,4 +1,4 @@
-"""Full offline tour. All four home actions must open the promised view immediately."""
+"""Full offline tour. Check the direct cases and the handoff to a personal draft."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
@@ -24,7 +24,15 @@ with sync_playwright() as pw:
     p.screenshot(path=out/f'quick-{w}.png')
     expect(q('#try-snow a')).to_have_count(3)
     for dest in ['play','gate','week','setup']:
-        link=q(('.welcome' if dest=='play' else '#try-snow')+f' a[href$="#{dest}"]')
+        if dest=='setup':
+            q('#try-snow a[href="#afternoon"]').press('Enter')
+            expect(q('#afternoon')).to_be_focused()
+            expect(q('#draft')).to_contain_text('Claw-World-Draft.mjs')
+            p.keyboard.press('Tab')
+            expect(q('#copy-draft')).to_be_focused()
+            link=q('#afternoon a[href$="#setup"]')
+        else:
+            link=q(('.welcome' if dest=='play' else '#try-snow')+f' a[href$="#{dest}"]')
         link.press('Enter')
         expect(p).to_have_url((folder/'Claw-World-Snow-Day.html').as_uri()+'#'+dest)
         if dest=='play':
