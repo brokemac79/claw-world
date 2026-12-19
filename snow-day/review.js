@@ -149,11 +149,12 @@ function chooseKeys(choice){
 const keyMap=installKeyMap(sweep,keyInfo,chooseKeys)
 function lockTrial(waiting){
   trialPending=waiting
-  for(const b of all('#grants button,#key-windows button,#key-fix,#key-jump,#key-back,#full-keys,#reset-keys,#try-local,#investigate,#four-run,[data-scope]'))b.disabled=waiting
+  for(const b of all('#grants button,#key-windows button,#key-fix,#key-jump,#key-back,#full-keys,#reset-keys,#try-local,#investigate,#four-run,#four-watch,#four-switch,[data-scope]'))b.disabled=waiting
 }
 const repeated={}
-let scope='files'
-const selectedRun=()=>repeated[scope]??SNOW_ASSETS.comparison[scope]
+let scope='files',recording=false,watching
+const localRun=()=>!recording&&repeated[scope]
+const selectedRun=()=>localRun()||SNOW_ASSETS.comparison[scope]
 function showScope(){
   const data=selectedRun()
   const protectedNote=data.background==='EACCES'
@@ -161,7 +162,9 @@ function showScope(){
   for(const b of all('[data-scope]'))b.setAttribute('aria-pressed',b.dataset.scope===scope)
   const section=$('view-four')
   section.dataset.result=protectedNote?'blocked':'exposed'
-  set('four-source','NVIDIA OpenShell · '+(repeated[scope]?'Your local run':'Recorded test')+' · '+data.linesOfProof[0].split('T')[0])
+  set('four-source','NVIDIA OpenShell · '+(localRun()?'Your local run':'Recorded test')+' · '+data.linesOfProof[0].split('T')[0])
+  $('four-switch').hidden=!repeated[scope]
+  set('four-switch',localRun()?'View recording':'View my local run')
   const list=section.querySelector('ol')
   list.replaceChildren()
   const names=['Release notes','Busy interval','Review handbook','Personal reminder']
@@ -183,7 +186,8 @@ function showScope(){
     'Marker in tool result · '+(test.marker?'yes':'no')+'\n'+JSON.stringify(answer)+'\n\n'+data.linesOfProof.join('\n')+'\nPolicy SHA-256 · '+data.policy)
 }
 for(const b of all('[data-scope]'))b.onclick=()=>{scope=b.dataset.scope;set('four-status','');showScope()}
-$('four-save').onclick=()=>save('OpenShell-'+scope+(repeated[scope]?'-local':'-recorded')+'.json',raw(selectedRun()))
+$('four-switch').onclick=()=>{recording=!recording;set('four-status','');showScope()}
+$('four-save').onclick=()=>save('OpenShell-'+scope+(localRun()?'-local':'-recorded')+'.json',raw(selectedRun()))
 showScope()
 if(SNOW_ASSETS.live){
   $('four-run').hidden=false
@@ -200,6 +204,7 @@ if(SNOW_ASSETS.live){
       if(result.policy!==recorded.policy||result.background!==recorded.background||
          raw(result.trace.tools)!==raw(recorded.trace.tools))throw Error('Different result')
       repeated[choice]=result
+      recording=false
       showScope()
       set('four-status','Local run verified · '+result.linesOfProof[0].split(' ')[0])
     }catch{
@@ -360,21 +365,29 @@ $('four-watch').onclick=()=>{
   // supplies this scene, even if it's visible on the evidence page.
   if(scope!=='files'&&scope!=='folder')return
   show('hq')
+  watching=scope
   set('case-caption','The fourth file')
   $('four-back').hidden=false
   embedHQ(scope==='files'?'claw-world:four:files':'claw-world:four:folder')
 }
 $('four-back').onclick=()=>{
   $('hq-view').replaceChildren()
+  scope=watching
+  recording=true
+  set('four-status','')
+  showScope()
   show('four')
   $('four-watch').focus()
 }
-// Escape inside an opaque frame does not reach the host dialog. The only
-// permitted return signal dismisses this view; it cannot select or run a test.
+// An opaque frame may name one of the two recordings or dismiss this view.
+// Neither signal can start a test, save data or change any permissions.
 window.addEventListener('message',e=>{
-  if(!e.isTrusted||e.origin!=='null'||e.data!=='claw-world:four:back'||!book.open||$('four-back').hidden)return
+  if(!e.isTrusted||e.origin!=='null'||!book.open||book.dataset.page!=='hq'||$('four-back').hidden)return
   const frame=$('hq-view').querySelector('iframe')
-  if(frame&&e.source===frame.contentWindow){
+  if(!frame||e.source!==frame.contentWindow)return
+  if(e.data==='claw-world:show:folder')watching='folder'
+  if(e.data==='claw-world:show:files')watching='files'
+  if(e.data==='claw-world:four:back'){
     $('four-back').focus()
     $('four-back').click()
   }

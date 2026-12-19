@@ -79,6 +79,19 @@ try:
      assert run['trace']['tools'][3]==dict(denied=scope=='files',marker=scope=='folder')
      assert run['agent']['answer']==dict(check='migration',minutes=30)
      shot('four-'+scope)
+     press('four-watch')
+     scene=p.frame_locator('#hq-view iframe')
+     expect(scene.locator('.dispatch[data-cue=answer]')).to_be_visible(timeout=30000)
+     press('four-back')
+     expect(find('#four-source')).to_contain_text('Recorded test')
+     with p.expect_download() as example:press('four-save')
+     assert example.value.suggested_filename=='OpenShell-'+scope+'-recorded.json'
+     assert json.loads(example.value.path().read_bytes())==json.loads(Path('snow-day/runs/four-'+scope+'.json').read_bytes())
+     press('four-switch')
+     expect(find('#four-source')).to_contain_text('Your local run')
+     with p.expect_download() as saved:press('four-save')
+     assert saved.value.suggested_filename=='OpenShell-'+scope+'-local.json'
+     assert json.loads(saved.value.path().read_bytes())==run
      print('OK live',scope,run['agent']['tools'],run['background'],flush=True)
    find('.case-close').click()
    if case=='success':

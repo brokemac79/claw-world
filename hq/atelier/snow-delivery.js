@@ -95,7 +95,10 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
   })
   let run, elapsed, previous, ended, cue
   function switchTo(next) {
-    if (run !== next) start(next, Math.min(elapsed, fourth))
+    if (run === next) return
+    start(next, Math.min(elapsed, fourth))
+    // Only the selected recording is returned, never any file contents.
+    parent.postMessage(next === folder ? 'claw-world:show:folder' : 'claw-world:show:files', '*')
   }
   function start(next, time) {
     run = next

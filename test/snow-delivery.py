@@ -117,7 +117,12 @@ def film(browser, gl):
     p.keyboard.press('Escape')
     expect(p.locator('#four-watch')).to_be_focused()
     expect(p.locator('#hq-view iframe')).to_have_count(0)
-    expect(p.locator('#four-verdict')).to_have_text('Reminder blocked')
+    expect(p.locator('#four-verdict')).to_have_text('Reminder exposed')
+    expect(p.locator('[data-scope=folder]')).to_have_attribute('aria-pressed','true')
+    with p.expect_download() as item:
+        p.locator('#four-save').click()
+    assert item.value.suggested_filename == 'OpenShell-folder-recorded.json'
+    assert json.loads(item.value.path().read_bytes()) == samples['folder']
     p.keyboard.press('Escape')
     expect(p.locator('#inspect-lock')).to_be_focused()
     p.close()
@@ -137,9 +142,18 @@ def compact(browser):
             bounds(f)
     p.evaluate("window.postMessage('claw-world:four:back','*')")
     f.evaluate("parent.postMessage({type:'claw-world:four:back'},'*')")
+    f.get_by_text('Just three files', exact=True).tap()
+    result(f, 'files')
+    p.evaluate("window.postMessage('claw-world:show:folder','*')")
+    f.evaluate("parent.postMessage({type:'claw-world:show:folder'},'*')")
     p.locator('#four-back').tap()
     expect(p.locator('iframe')).to_have_count(0)
-    expect(p.locator('#four-verdict')).to_have_text('Reminder exposed')
+    expect(p.locator('#four-verdict')).to_have_text('Reminder blocked')
+    expect(p.locator('[data-scope=files]')).to_have_attribute('aria-pressed','true')
+    with p.expect_download() as item:
+        p.locator('#four-save').click()
+    assert item.value.suggested_filename == 'OpenShell-files-recorded.json'
+    assert json.loads(item.value.path().read_bytes()) == samples['files']
     p.locator('[data-view=path]').click()
     p.locator('#see-lab').click()
     expect(p.locator('#lab-film')).to_have_attribute('aria-pressed', 'true')
