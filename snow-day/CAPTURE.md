@@ -4,7 +4,7 @@
 
 ## Check the filmed plan
 
-The planner recording follows a real local run with fictional inputs on 19 December 2026. The recording uses a temporary Git project with one database change and one documentation change, a manually entered meeting and an imported calendar. The browser test clicks approve. No calendar service, deployment or live repository was involved. We shortened waits, cropped the browser and added text and music. On this computer the proposal took about 99 seconds and the two writers finished in about three seconds.
+The planner recording follows a real local run with fictional inputs on 19 December 2026. The recording uses a temporary Git project with one database change and one documentation change, a manually entered meeting and an imported calendar. The browser test clicks approve. No calendar service, deployment or live repository was involved. We shortened waits, cropped the browser and added text and music. The small **HQ replay** inset during the two permission tests shows the fourth item on the recorded route. We sampled the in-app animation at 30 frames per second. The larger view beside it is the separate local OpenShell browser capture. On this computer the proposal took about 99 seconds and the two writers finished in about three seconds.
 
 | Film | See for yourself |
 | --- | --- |
