@@ -1,0 +1,148 @@
+/* The compact showroom borrows the stage only while the parent-led tour is open. */
+#panorama.snow-guide {
+  --frost: #abe7ff; --butter: #ffd18a;
+  grid-template: auto auto minmax(0,1fr) auto / minmax(0,1fr);
+  background: linear-gradient(#071527,#204464 60%,#071527);
+  position:relative; isolation: isolate;
+  font-variant-numeric: tabular-nums;
+  overflow: auto;
+}
+.snow-guide :is(.arrival,.rail,.landings,.lift-keys),
+.snow-guide .vista.illustrated::after, .on-rounds .frost-resume { display:none !important }
+.snow-guide .vista { grid-row:3; background:none; min-height:144px }
+.snow-guide .vista canvas { z-index:1 }
+.frost-top, .frost-stops, .frost-tag, .frost-packet, .frost-top div {
+  display:flex; align-items:center; justify-content:center;
+}
+.frost-top {
+  grid-row:1; justify-content:space-between; padding:12px clamp(14px,3vw,60px);
+  color:var(--frost); font-size:clamp(16px,2.2vw,24px); font-weight:800;
+}
+.frost-top small {
+  margin-left:18px; padding-left:18px; border-left:1px solid #b1dcff66;
+  font:600 14px DM; color:#cbdfef;
+}
+.frost-top button,.frost-resume { color:#ace9ff; border:1px solid #91dbff6b; background:#152d46; font-size:15px }
+.frost-copy { grid-row:2; text-align:center; padding:0 12px; text-shadow:0 2px 12px #081523; z-index:2 }
+.frost-copy strong { display:block; font:800 clamp(26px,min(4.2vw,6.6vh),65px)/1.12 DM; letter-spacing:-.045em }
+.frost-copy span { display:block; font:500 clamp(15px,1.5vw,22px)/1.32 DM; color:#d6e8fb; margin-top:6px }
+.snow-guide::before, .snow-guide::after {
+  content:""; position:absolute; inset:14% 0 0; pointer-events:none; z-index:-1;
+}
+.snow-guide::before {
+  background:
+    linear-gradient(#102843,transparent 38%,#061122),
+    repeating-linear-gradient(90deg,#0a1a2c 0 6px,transparent 6px 10px),
+    repeating-linear-gradient(#0a1a2c 0 6px,#8ec5ed 6px 11px,#0a1a2c 11px 28px,#ffc680 28px 32px);
+  mask-image:linear-gradient(transparent,#000 33%,#0007 58%,transparent 88%);
+  opacity:.29; clip-path:polygon(0 12%,7% 12%,7% 33%,12% 33%,12% 29%,20% 29%,20% 53%,23% 53%,23% 37%,29% 37%,29% 60%,37% 60%,37% 47%,45% 47%,45% 34%,53% 34%,53% 51%,62% 51%,62% 39%,71% 39%,71% 60%,76% 60%,76% 35%,85% 35%,85% 48%,90% 48%,90% 20%,96% 20%,96% 9%,100% 9%,100% 100%,0 100%);
+}
+.snow-guide::after {
+  background:radial-gradient(circle,#daeeff 1.7px,transparent 2.3px) 0 0/173px 121px,
+    radial-gradient(circle,#c2eaff 1px,transparent 1.7px) 0 0/91px 143px,
+    radial-gradient(circle,#daeeff 2px,transparent 3px) 0 0/241px 193px;
+  opacity:.53; mask-image:linear-gradient(transparent,#000 21%,#000 73%,transparent);
+  animation:frost-fall 11s linear infinite paused;
+}
+@keyframes frost-fall { to { background-position:173px 484px,91px 429px,241px 772px } }
+.frost-bank {
+  position:absolute; inset:auto 0 0; height:min(33.5vw,52vh); z-index:-1;
+  background:linear-gradient(transparent 23%,#06172b94 72%,#06172b 99%),url(snow-verge.webp) center bottom / 100% 100% no-repeat;
+}
+.frost-transcript { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.frost-layer, .frost-layer > * { position:absolute; top:0; left:0; pointer-events:none }
+.frost-layer { inset:0 }
+.frost-glow { aspect-ratio:1.3; background:radial-gradient(ellipse,#ffb258aa,transparent 72%) }
+.frost-glow.ice { background:radial-gradient(ellipse,#65cbffbc,transparent 72%) }
+.frost-tag {
+  background:#071629db; border-radius:10px; padding:4px 9px;
+  flex-wrap:wrap; column-gap:10px; row-gap:2px; text-align:center; z-index:2;
+  width:max-content; color:#d3e8fc; text-shadow:0 2px 5px #03101f;
+  font:650 clamp(14px,1.5vw,23px)/1.2 DM;
+}
+.frost-tag b { color:#ffcf82 }
+.frost-tag b::before {
+  content:""; width:.47em; height:.47em; display:inline-block; background:currentColor;
+  border-radius:50%; margin-right:.45em; vertical-align:.1em;
+}
+.frost-tag.lit b::before { box-shadow:0 0 5px 2px currentColor,0 0 20px 5px currentColor }
+.frost-tag.ice b { color:var(--frost) }
+.frost-tag.lit span { color:white }
+.frost-stops {
+  grid-row:4; gap:6px; padding:8px 3px 16px; margin:0; font-size:clamp(13px,1.2vw,18px);
+}
+.frost-stops button { min-height:44px; background:#0c1c30cc; color:#dae8fb; border:1px solid #8acbff4d }
+.frost-stops button:hover, .frost-top button:hover { background:#264970 }
+.frost-stops small { font-weight:600; margin-right:8px; color:inherit; opacity:.85 }
+.frost-stops [aria-current] { background:var(--butter); color:#0c1d33; border-color:transparent }
+.frost-stops [aria-current]:hover { background:#ffe7b9 }
+.frost-stops .frost-play { color:var(--mint); min-width:7em; margin-right:10px }
+.frost-route.vertical { z-index:1 }
+.frost-route {
+  z-index:2; border-top:3px dashed #efffff; filter:drop-shadow(0 0 6px #7cdfff);
+  box-shadow:0 0 0 2px #14274177;
+}
+.frost-packet {
+  z-index:3; font:850 clamp(16px,1.9vw,28px) DM; color:#0b1e32;
+  filter:drop-shadow(0 6px 12px #001531); white-space:pre;
+}
+.frost-packet i {
+  width:4.7em; height:4.7em; background:url(snow-courier.webp) 0 50% / 1000% auto no-repeat;
+  animation:frost-run .8s steps(10) infinite paused; z-index:1;
+}
+@keyframes frost-run { to { background-position:111.111% 50% } }
+.snow-playing::after, .snow-playing .frost-packet i { animation-play-state:running }
+.frost-packet b {
+  background:#a6f6e5; padding:.38em .75em .38em 1.2em; margin-left:-.96em;
+  border:2px solid white; border-radius:8px 18px 18px 8px; box-shadow:0 0 24px #82f3c775;
+}
+.frost-layer .frost-seal {
+  left:50%; top:46%; transform:translate(-50%,-50%); z-index:3;
+  display:grid; place-content:center; border-radius:50%; width:1.8em; height:1.8em;
+  font:900 clamp(21px,3vw,46px) DM; color:#14243a; background:var(--butter);
+  border:2px solid #fff; box-shadow:0 0 0 6px #ffffff20,0 5px 20px #061220;
+}
+[data-snow-outcome=approved] .frost-seal { background:var(--mint) }
+[data-snow-outcome=approved][data-snow-stop=Decision] .frost-copy strong { color:var(--mint) }
+[data-snow-outcome=declined] .frost-seal { background:#ff9986 }
+@media(max-width:1340px) {
+  #panorama:has(.frost-resume:not([hidden])) #address { display:none }
+  #panorama:has(.frost-resume:not([hidden])) .arrival { display:flex; flex-wrap:wrap }
+}
+@media(max-width:740px) {
+  .frost-copy span { min-height:2.64em }
+  .frost-tag { padding:3px 6px }
+  .frost-top { padding:7px 12px }
+  .frost-top button { font-size:13px; padding:10px }
+  .frost-top div { flex-direction:column; align-items:flex-start }
+  .frost-top small { border:0; padding:0; margin:0; font-size:11px }
+  .frost-stops { gap:3px; padding:6px 4px 9px }
+  .frost-stops small { display:none }
+  .frost-stops button { padding:6px 7px; font-size:clamp(11px,2.7vw,14px) }
+  .frost-stops .frost-play { min-width:0; margin:0 }
+  .frost-top button,.frost-stops button { min-height:40px }
+  .frost-copy span { margin-top:4px }
+}
+@media(max-width:360px) {
+  .frost-stops button { padding:6px 4px }
+  .frost-copy strong { font-size:23px }
+  .frost-copy span { font-size:13px }
+}
+@media(max-height:440px) {
+  .frost-top { padding:4px 12px; font-size:15px }
+  .frost-top button { min-height:32px; padding:5px 9px; font-size:12px }
+  .frost-top small { font-size:11px }
+  .frost-copy strong { font-size:22px }
+  .frost-copy span { font-size:13px; margin-top:0; min-height:0 }
+  .frost-tag { font-size:13px; column-gap:7px }
+  .frost-stops { padding:5px; font-size:13px }
+  .frost-stops button { min-height:34px; padding-block:5px }
+  .frost-packet { font-size:14px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-snow-stop=Decision] .frost-seal { animation:frost-stamp .43s ease-out }
+  @keyframes frost-stamp { 0% { scale:1.35; opacity:0 } 65% { scale:.94 } }
+}
+@media(prefers-reduced-motion:reduce) {
+  .snow-guide::after, .frost-packet i { animation:none }
+}

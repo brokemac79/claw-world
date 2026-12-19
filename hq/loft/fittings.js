@@ -85,6 +85,9 @@ export function dais(g,x,z,r,h,m){
  cyl(d,0,h+.03,0,r*.79,.039,black)
  return d
 }
+// Renderer-only overrides cannot be supplied by a JSON feed or message.
+export const stageDisplay = Symbol('stage display')
+
 // Repaint only on a changed value. No raw jobs, prompts or user strings in textures.
 export function readout(g,x,y,z,w,h,tint='#88ffe2'){
  const cols=small?154:512,H=Math.round(cols*h/w)

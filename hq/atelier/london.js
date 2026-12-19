@@ -17,6 +17,13 @@ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 // renderer must never take over the owner's camera.
 let streetRenderer, modelRenderer
 
+// Only the compact fictional build installs a guest director. It borrows the
+// existing room bank and frame clock; the street still owns their lifetime.
+let guestDirector
+export function installGuestDirector(mount) {
+  guestDirector = mount
+}
+
 export function visit({
   root,
   rooms,
@@ -190,7 +197,8 @@ export function visit({
     request = 0
     if (stopped || !view.city || document.hidden || !canvas.clientWidth) return
     if (model ? !root.closest('dialog[open]') : document.querySelector('dialog[open]')) return
-    const moving = ready && !!renderer && !reduced.matches
+    if (guest?.active && !ready) return
+    const moving = ready && !reduced.matches && (guest?.active ? guest.playing : !!renderer)
     if (moving) request = requestAnimationFrame(draw)
     if (!dirty && (!moving || ms - last < delay)) return
     const before = performance.now()
@@ -200,7 +208,8 @@ export function visit({
         const direction = glide.from < 0 ? 1 : -1
         view.az = glide.from + direction * 0.31 * (0.5 - 0.5 * Math.cos(Math.PI * t))
       }
-      if (renderer) paintCutaway(view, ms, dirty, tick++)
+      if (guest?.active) guest.paint(ms, dirty, tick++)
+      else if (renderer) paintCutaway(view, ms, dirty, tick++)
       else view.city.paint(view, canvas.clientWidth, canvas.clientHeight)
     } catch (err) {
       fail(err)
@@ -217,7 +226,7 @@ export function visit({
     noteProjectionCost(cost)
     // Spend the most frames on the room the visitor is inspecting.
     // A small allowance keeps a rounded rAF interval from skipping a frame.
-    const fps = view.pick ? 60 : view.deck ? 30 : 24
+    const fps = guest?.active ? 30 : view.pick ? 60 : view.deck ? 30 : 24
     delay = Math.min(3000, Math.max(1000 / fps - 1, cost * 2))
   }
   function measure() {
@@ -590,7 +599,7 @@ export function visit({
   frame.addEventListener(
     'wheel',
     (e) => {
-      if (frozen || e.ctrlKey || e.metaKey || !e.deltaY || !view.city) return
+      if (guest?.active || frozen || e.ctrlKey || e.metaKey || !e.deltaY || !view.city) return
       e.preventDefault()
       const now = performance.now(),
         gap = now - wheel
@@ -602,7 +611,7 @@ export function visit({
   document.addEventListener(
     'keydown',
     (e) => {
-      if (frozen || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || !view.city)
+      if (guest?.active || frozen || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || !view.city)
         return
       if (e.key === 'Escape') {
         if (root.classList.contains('still')) root.querySelector('.still-key').click()
@@ -619,6 +628,15 @@ export function visit({
   document.addEventListener('visibilitychange', invalidate, opts)
   document.addEventListener('close', invalidate, { ...opts, capture: true })
   reduced.addEventListener('change', invalidate, opts)
+  const guest = !model && guestDirector?.({
+    root, frame, view, rooms, entries, add, button, invalidate, reduced, signal: controls.signal,
+    restore() {
+      // The guest used temporary display textures, never the reading or layout.
+      for (const item of entries.values()) item.stamp = null
+      sync()
+      if (view.city) go()
+    },
+  })
   const firstWing = initialRoom
     ? pages.findIndex(page => page.decks.some(deck => deck.rooms.includes(initialRoom)))
     : 0

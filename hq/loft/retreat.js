@@ -1,6 +1,6 @@
 import {countJobs} from './rooms.js'
 import {T,small,V,pi,ink,iron,black,brass,gilt,oak,cream,teal,red,rand,choose,group,mesh,paint,light,steel,gold,lantern,mint,box,oval,cyl,ring,bar,cord,texture,sign,glow,shade,bulb,bake} from './kit.js'
-import {desk,mug,terminal,readout,dais,cyan,amber} from './fittings.js'
+import {stageDisplay,desk,mug,terminal,readout,dais,cyan,amber} from './fittings.js'
 import {plant,lamp,pendant} from './props.js'
 const walnut=0x6b3726,leather=0x96362a
 function rug(g,x,z,w,d,col){
@@ -175,6 +175,7 @@ export function home(g,stage){
   const cleaning=data.signals?.vacuum?.cleaning
   const x=cleaning?t:Math.min(p,5.6)
   vacuum.position.x=.248+(cleaning||event&&p<5.6?1.42*Math.cos(x*2*pi/5.6)-1.42:0)
+  if(data[stageDisplay])return tv(...data[stageDisplay])
   tv(data.postcard?'WELCOME':'HOME JOBS',data.postcard?'HOME':data.offline?'NO FEED':event?'REPLAY':data.active+' ACTIVE')
  }
 }

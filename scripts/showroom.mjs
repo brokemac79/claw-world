@@ -19,7 +19,9 @@ for (const path of [
 art['/loft/mark.svg'] = await uri('hq/loft/mark.svg', 'image/svg+xml')
 const { outputFiles } = await build({
   stdin: {
-    contents: "import './hq/atelier/app.js';" + (withFilm ? "import './hq/voyage/launch.js';" : ''),
+    contents: withFilm
+      ? "import './hq/atelier/app.js'; import './hq/voyage/launch.js';"
+      : "import './hq/atelier/snow-day.js'; import './hq/atelier/app.js';",
     resolveDir: resolve('.'),
   },
   bundle: true,
@@ -50,6 +52,14 @@ let css = (await read('hq/atelier/style.css')).replaceAll(
   '/atelier/windows.webp',
   art['/atelier/windows.webp'],
 )
+if (!withFilm) {
+  let snow = await read('hq/atelier/snow-day.css')
+  for (const name of ['courier', 'verge']) {
+    const src = await uri('snow-day/art/' + name + '.webp', 'image/webp')
+    snow = snow.replace('snow-' + name + '.webp', src)
+  }
+  css += '\n' + snow
+}
 const credits = [await read('LICENSE'), await read('hq/node_modules/three/LICENSE')]
 if (withFilm) {
   css += '\n' + await read('hq/voyage/invite.css')

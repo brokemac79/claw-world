@@ -1,6 +1,6 @@
 import {countJobs} from './rooms.js'
 import {T,small,V,pi,ink,iron,black,brass,gilt,oak,cream,teal,red,rand,choose,group,mesh,paint,light,steel,gold,lantern,mint,box,oval,cyl,ring,bar,cord,texture,sign,glow,shade,bulb,bake} from './kit.js'
-import {desk,mug,terminal,cog,readout,cabinet,dais,cyan,amber,violet} from './fittings.js'
+import {stageDisplay,desk,mug,terminal,cog,readout,cabinet,dais,cyan,amber,violet} from './fittings.js'
 import {plant,lamp,strips,parcel} from './props.js'
 export function servers(g,stage){
  for(let i=0;i<4;i++)cabinet(g,-4.648+1.45*i,-2.534,1.409,3.722,i%2?cyan:violet)
@@ -120,6 +120,7 @@ export function engineering(g,stage){
   hand.rotation.z=-arm.rotation.z-fore.rotation.z
   spark.material.opacity=cycle**4*(.781+.196*Math.sin(t*23))
   lightOn.intensity=cycle**4*1.558
+  if(data[stageDisplay])return board(...data[stageDisplay])
   board(data.postcard?'CHEERS':event?'REPLAY':data.incident?'CHECK CI':data.signals?.pulls?data.signals.pulls.length+' OPEN PRs':data.offline?'NO FEED':busy?'RUNNING':countJobs(data.jobs.length).toUpperCase())
  }
 }
