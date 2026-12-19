@@ -145,7 +145,11 @@ def exercise(b,w,h,source):
     click('restart')
     if w in (390,1280):
         click('explore-hq')
-        expect(p.frame_locator('#hq-view iframe').get_by_text('Replay last night',exact=False).first).to_be_visible(timeout=14000)
+        guide=p.frame_locator('#hq-view iframe')
+        expect(guide.locator('[data-snow-outcome=pending]')).to_be_visible(timeout=30000)
+        guide.get_by_role('button',name='Explore 17 rooms',exact=False).click()
+        expect(guide.locator('.window:visible')).to_have_count(17)
+        expect(guide.get_by_text('Replay last night',exact=False).first).to_be_visible(timeout=14000)
         q('.case-close').click()
         expect(q('#trigger')).to_be_visible()
     assert not errors,errors

@@ -128,13 +128,38 @@ def checks(browser):
     print('PASS standalone, localhost sandbox, malformed and non-parent messages, 12 cases, 5 sizes, keyboard, restore', flush=True)
 
 
+def decisions(browser):
+    p = page(browser, 390, 844)
+    p.goto(packaged)
+    def enter(button, outcome, focus):
+        p.locator('#'+button).click()
+        frame = p.frame_locator('#hq-view iframe')
+        expect(frame.locator('#panorama')).to_have_attribute('data-snow-outcome', outcome, timeout=40000)
+        expect(p.locator('.case-close')).to_be_focused()
+        p.keyboard.press('Escape')
+        expect(p.locator('#hq-view iframe')).to_have_count(0)
+        expect(p.locator('#'+focus)).to_be_focused()
+    enter('explore-hq', 'pending', 'explore-hq')
+    for action in ['trigger', 'investigate', 'find-gap', 'inspect-lock']:
+        p.locator('#'+action).click()
+    p.locator('[data-view=conflict]').click()
+    p.locator('[data-guess=ask]').click()
+    enter('visit-conflict', 'conflict', 'inspect-lock')
+    p.locator('#decline').click()
+    enter('explore-hq', 'declined', 'explore-hq')
+    p.locator('#revise').click()
+    p.locator('#approve').click()
+    enter('explore-hq', 'approved', 'explore-hq')
+    p.close()
+    print('PASS packaged host, 4 outcomes, Escape, focus return, no lingering frames', flush=True)
+
+
 def playback(browser):
     p = page(browser, 936, 624, 'no-preference')
     p.goto(packaged)
-    # The test parent, not the distributed app, supplies the one-way integration.
-    p.evaluate("""m => document.addEventListener('load', e => {
-      if (e.target.matches?.('#hq-view iframe')) e.target.contentWindow.postMessage(m,'*')
-    },true)""", dict(sample, decision='approved'))
+    # The real packaged host must preserve the decision in the guide.
+    for action in ['trigger','investigate','find-gap','approve']:
+        p.locator('#'+action).click()
     p.locator('#explore-hq').click()
     f = p.locator('#hq-view iframe').element_handle().content_frame()
     f.wait_for_selector('#panorama.snow-guide[data-ready=yes]', timeout=120000)
@@ -175,7 +200,7 @@ def playback(browser):
 
 
 with sync_playwright() as pw:
-    for test, flag in [(checks, '--disable-webgl'), (playback, '--enable-unsafe-swiftshader')]:
+    for test, flag in [(decisions, '--disable-webgl'), (checks, '--disable-webgl'), (playback, '--enable-unsafe-swiftshader')]:
         b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=[flag, '--mute-audio'])
         test(b)
         b.close()

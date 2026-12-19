@@ -58,10 +58,10 @@ main{flex:1;display:flex;flex-direction:column}
 .clock,.badge{font-weight:800;font-size:clamp(12px,1vw,16px);letter-spacing:.115em;text-transform:uppercase}
 .clock{gap:10px;color:var(--gold);margin-bottom:1.3em}
 .clock:before{content:"";width:26px;height:2px;background:currentColor}
-h1{font-size:clamp(68px,7.81vw,175px);line-height:1;letter-spacing:-.08em;font-weight:880;margin-left:-.04em}
+h1:where(#title-snow){font-size:clamp(68px,7.81vw,175px);line-height:1;letter-spacing:-.08em;font-weight:880;margin-left:-.04em}
 h1:focus,h2:focus{outline:none}
-[data-step=city] h1{white-space:nowrap}
-[data-step=city] h1 span{color:var(--ice)}
+[data-step=city] h1:where(#title-snow){white-space:nowrap}
+[data-step=city] #title-snow span{color:var(--ice)}
 .pitch{font-size:clamp(19px,1.94vw,44px);font-weight:640;line-height:1.28;letter-spacing:-.035em;margin:1em 0 .64em}
 .sub{font-size:clamp(16px,1.33vw,25px);font-weight:500;color:var(--mist);line-height:1.48;max-width:32ch}
 .actions{gap:12px;flex-wrap:wrap;margin-top:clamp(23px,4.2vh,50px)}
@@ -75,7 +75,7 @@ h1:focus,h2:focus{outline:none}
 .note:before{content:"";width:7px;height:7px;background:var(--ice);border-radius:50%}
 .credits button{background:#07182ee6;border:1px solid #aacfee4d;border-radius:24px}
 .credits button:hover{background:#213b55}
-#snow:not([data-step=city]) h1{font-size:clamp(45px,5.2vw,124px);letter-spacing:-.061em}
+#snow:not([data-step=city]) h1:where(#title-snow){font-size:clamp(45px,5.2vw,124px);letter-spacing:-.061em}
 :is([data-step=alert],[data-step=declined]) .clock{color:#ffa996}
 :is([data-step=alert],[data-step=declined]) .clock:before{width:11px;height:11px;border-radius:50%;background:#ff503d;box-shadow:0 0 14px #ff3018}
 [data-step=approved] .clock{color:var(--mint)}
@@ -165,9 +165,9 @@ h1:focus,h2:focus{outline:none}
 #desk{position:relative;z-index:2;background:linear-gradient(180deg,#132942,#09182a 62%,#071527);border-top:1px solid #79b3d466}
 .sheet{margin:auto;width:min(90%,1160px);padding:clamp(14px,2.3vh,34px) 0 9px}
 .dock,.rail,.decision{justify-content:space-between;gap:16px}
-.dock h2{font-size:clamp(26px,2.55vw,54px);letter-spacing:-.05em;line-height:1.13;font-weight:810}
-.dock h2:before{content:"";display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff674f;box-shadow:0 0 15px #ff503c;margin:0 .4em .1em 0}
-[data-step=plan] .dock h2:before{background:var(--mint);box-shadow:0 0 15px #25e1be7d}
+.dock h1{font-size:clamp(26px,2.55vw,54px);letter-spacing:-.05em;line-height:1.13;font-weight:810}
+.dock h1:before{content:"";display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff674f;box-shadow:0 0 15px #ff503c;margin:0 .4em .1em 0}
+[data-step=plan] .dock h1:before{background:var(--mint);box-shadow:0 0 15px #25e1be7d}
 .dock p{color:var(--mist);margin-top:.3em;font-size:clamp(15px,1.24vw,22px);letter-spacing:-.01em}
 .setting{gap:12px;flex:none}
 .setting>span{font-weight:700;font-size:15px;color:#f6e6cc}
@@ -226,8 +226,8 @@ h1:focus,h2:focus{outline:none}
  .copy{width:100%;text-shadow:0 2px 14px #041122}
  .clock{justify-content:center;font-size:12px;margin:7px 0 9px}
  .clock:before{display:none}
- h1{font-size:clamp(54px,11vw,94px)}
- #snow:not([data-step=city]) h1{font-size:clamp(34px,7vw,65px)}
+ h1:where(#title-snow){font-size:clamp(54px,11vw,94px)}
+ #snow:not([data-step=city]) h1:where(#title-snow){font-size:clamp(34px,7vw,65px)}
  .pitch{font-size:clamp(18px,4vw,26px);margin:5px 0 8px}
  .pitch br{display:block}
  .sub{font-size:16px;max-width:39ch;margin:auto}
@@ -264,7 +264,7 @@ h1:focus,h2:focus{outline:none}
  .link:before{height:2px;bottom:2px}
  .sheet{padding:14px 0 6px}
  .dock{display:block;text-align:center}
- .dock h2{font-size:clamp(23px,5vw,32px)}
+ .dock h1{font-size:clamp(23px,5vw,32px)}
  .dock p{max-width:49ch;margin:6px auto 11px;font-size:15px}
  .setting{flex-direction:row;justify-content:space-between}
  .setting>span{font-size:14px}
@@ -315,7 +315,7 @@ h1:focus,h2:focus{outline:none}
  .verge{bottom:-3vw;width:116%}
  .actions{margin-top:10px}
  .sub{font-size:14px;line-height:1.35}
- h1{font-size:46px}
+ h1:where(#title-snow){font-size:46px}
  .pitch{font-size:16px}
  #route{font-size:14px}
  .actions{gap:10px}
@@ -334,7 +334,7 @@ h1:focus,h2:focus{outline:none}
 @media(min-width:620px) and (min-aspect-ratio:1/1) and (max-width:940px){
  .pitch{font-size:1.96vw}
  .copy{width:46%}
- h1{font-size:7.7vw}
+ h1:where(#title-snow){font-size:7.7vw}
  .sub{font-size:15px;max-width:29ch}
  .room{width:40vw}
  .badge{gap:5px}
@@ -357,7 +357,7 @@ h1:focus,h2:focus{outline:none}
  .inside .choices button{min-height:44px}
  .inside .credits{padding-block:0}
  .inside .decision{padding-bottom:2px}
- .inside .dock h2{font-size:21px}
+ .inside .dock h1{font-size:21px}
 }
 
 /* The verge turns into a little travelling stage. The foreground is anchored
@@ -508,8 +508,8 @@ background:radial-gradient(ellipse 14% 22% at 25% 68%,#3c577c 85%,transparent),r
  .credits,.inside .credits{min-height:44px;padding-block:0}
  .act,[data-step=approved] .act{padding-block:2px}
  .clock{margin:0 0 4px}
- #snow:not([data-step=city]) h1{font-size:clamp(30px,8svh,47px)}
- [data-step=city] h1{font-size:min(7vw,13svh)}
+ #snow:not([data-step=city]) h1:where(#title-snow){font-size:clamp(30px,8svh,47px)}
+ [data-step=city] h1:where(#title-snow){font-size:min(7vw,13svh)}
  .pitch{font-size:17px;margin-block:10px}
  .sub{font-size:14px;line-height:1.32}
  .actions{margin-top:10px;gap:8px}
@@ -530,7 +530,7 @@ background:radial-gradient(ellipse 14% 22% at 25% 68%,#3c577c 85%,transparent),r
  .speech{left:13%;font-size:12px;bottom:43%}
  .work .speech{left:auto;right:14%}
  .inside .sheet{padding:4px 0 0}
- .dock h2{font-size:21px}
+ .dock h1{font-size:21px}
  .dock p{font-size:13px;margin-top:2px}
  .setting{flex-direction:row;gap:6px}
  .setting>span{font-size:13px;max-width:96px}
@@ -550,7 +550,7 @@ background:radial-gradient(ellipse 14% 22% at 25% 68%,#3c577c 85%,transparent),r
  .inside .badge{font-size:13px}
  .inside .badge span{font-size:11px}
  .inside .sheet{padding-top:3px}
- .inside .sheet .dock h2{font-size:19px}
+ .inside .sheet .dock h1{font-size:19px}
  .inside .rail{padding-top:2px}
  .inside .credits{padding:0}
  .inside .room{width:min(29vw,40svh)}
@@ -685,7 +685,7 @@ background:radial-gradient(ellipse 14% 22% at 25% 68%,#3c577c 85%,transparent),r
       <div id="desk">
         <div class="sheet">
           <div class="dock">
-            <div><h2 id="headline-snow" tabindex="-1"></h2><p id="reason"></p></div>
+            <div><h1 id="headline-snow" tabindex="-1"></h1><p id="reason"></p></div>
             <div class="setting" role="group" aria-labelledby="walk-label">
               <span id="walk-label">Walk each way (min)</span>
               <div class="choices">

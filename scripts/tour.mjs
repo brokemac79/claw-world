@@ -1,4 +1,5 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
+import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { snowPage } from './snow.mjs'
 import { filmCues } from '../hq/captions.mjs'
@@ -7,6 +8,8 @@ import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 
 if (!process.argv.includes('--film')) throw Error('Build the full tour with node scripts/tour.mjs --film')
+// Snow Day embeds the smaller room renderer with no nested tour or film.
+execFileSync(process.execPath, ['scripts/showroom.mjs'], {stdio:'inherit',windowsHide:true})
 await import('./showroom.mjs')
 const folder = 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'

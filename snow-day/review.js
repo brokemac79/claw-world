@@ -105,6 +105,7 @@ function inspect(){
   if(SNOW_ASSETS.live) $('key-run').hidden=!fresh
   $('show-checks').setAttribute('aria-expanded','false')
   $('key-log').hidden=true
+  $('visit-conflict').hidden=true
   $('what-result').hidden=true
   $('other-log').parentElement.open=false
   show('path')
@@ -250,6 +251,7 @@ for(const b of all('[data-guess]')){
   b.onclick=()=>{
     set('what-result',(b.dataset.guess==='ask'?'Yes. ':'That assumes one notice wins. ')+
       'Home requested clarification. No time crossed to Work. Neither writer ran.')
+    $('visit-conflict').hidden=false
     $('what-result').hidden=false
   }
 }
@@ -327,15 +329,30 @@ function watch(lab=false){
 $('story-film').onclick=$('watch-film').onclick=()=>watch()
 $('lab-film').onclick=$('see-lab').onclick=()=>watch(true)
 if(!film)$('see-lab').hidden=true
-$('explore-hq').onclick=()=>{
-  if(full){location.assign('Claw-World-Overnight.html');return}
+function openBuilding(walk,decision){
+  if(![10,20,30].includes(walk)||!['pending','approved','declined','conflict'].includes(decision))return
   show('hq')
+  set('case-caption','Snow Day · Inside HQ')
   const frame=document.createElement('iframe')
   frame.title='Claw World · demo HQ'
+  // The compact showroom has an opaque origin. Send only fixed fictional
+  // choices to this exact frame, on first load. Never forward receipts,
+  // owner data, parent URLs, tokens or the contents of a calendar.
+  frame.addEventListener('load',()=>{
+    if(frame.isConnected&&book.open&&book.dataset.page==='hq'){
+      frame.contentWindow.postMessage({type:'claw-world:snow-day',walk,decision},'*')
+    }
+  },{once:true})
   frame.setAttribute('sandbox','allow-scripts allow-downloads')
   frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(hq),v=>v.charCodeAt(0)))
   $('hq-view').replaceChildren(frame)
+  book.querySelector('.case-close').focus()
 }
+$('explore-hq').onclick=()=>{
+  const {walk,step}=window.snowState()
+  openBuilding(walk,step==='approved'||step==='declined'?step:'pending')
+}
+$('visit-conflict').onclick=()=>openBuilding(20,'conflict')
 if(full){
   const back=document.createElement('a')
   back.href='Claw-World-Start-Here.html'

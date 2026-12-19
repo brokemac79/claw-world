@@ -28,8 +28,8 @@ export async function verifyTrace(rows, digest = globalThis.crypto?.subtle) {
 export const request = 'From https://github.com/brokemac79/claw-world on main, follow RESCUE.md for the fictional Tokyo release. Show me Engineering before the repair. Why didn’t the 07:49 release get there? Fix only the disposable project. Check the build and local receipt separately, show me what changed and keep the original failure in history. No real jobs, private data, deployment or external delivery.'
 const times = trace.map(r => new Date(r.at).toISOString().slice(11, 16))
 const chapters = [
-  ['Did the file arrive?', 'London Engineering owes Tokyo a release file. Its build failed because the rollback instructions are missing. Both inboxes are demo folders.', 'Fix the notes →'],
-  ['Passed, but sent to the wrong team', 'The file passed its checks, but the job copied it back to London. Tokyo’s inbox is still empty.', 'Correct the address →'],
+  ['Did the file arrive?', 'London Engineering must send the Tokyo team a release file. Missing rollback instructions blocked the build. Both inboxes are demo folders.', 'Fix the notes →'],
+  ['Passed, but sent to the wrong team', 'The file passed its checks, but London copied it to its own folder. Tokyo’s inbox is still empty.', 'Correct the address →'],
   ['Delivery confirmed', 'Tokyo received the exact file London approved. Compare the two successful runs to see why checking the destination matters.', 'Explore Tokyo →'],
 ]
 
