@@ -1,13 +1,6 @@
 #snow:not([data-step=city]) #enter-week{display:none}
 #snow .credits #setup-open{padding:0 3px;background:none;color:var(--ice);text-decoration:underline;text-underline-offset:4px;border:0;font-size:inherit}
 #snow .credits #setup-open:hover{color:var(--gold)}
-#casebook #setup-message{user-select:all;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border:1px solid #4f778e;background:#071829;line-height:1.55;color:#f0f8ff;border-radius:12px;margin-bottom:18px;font-weight:530}
-#setup-feedback{color:var(--mint);font-weight:650;padding:8px}
-@media(max-width:440px){
- #casebook #setup-message{font-size:15px;padding:14px;line-height:1.42}
- #casebook #setup-feedback{display:block;font-size:14px;padding-left:0}
- #casebook #view-setup .plan-type button{padding:0 2px;font-size:13px}
-}
 @media(max-width:360px){
  #snow .credits .note:has(#setup-open){gap:0;font-size:0}
  #snow .credits .note:has(#setup-open):before{display:none}
@@ -129,7 +122,6 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
  #casebook[data-mode=hq] .book-bar{gap:4px}
  #casebook[data-mode=hq] h2{font-size:16px}
  #casebook #guide-review{font-size:14px;padding:0 10px}
- #casebook #view-setup .plan-type{display:grid;grid-template-columns:1fr 1fr}
 }
 #casebook .case-close{font-size:19px;background:#d3f0ff10;border-radius:50%;width:44px;flex-shrink:0}
 .book-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-color:#59798d #091728}
@@ -493,4 +485,70 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
  .key-roof i:last-child{right:7%;width:16px}
  .key-street{height:39px}
  .key-street .key-scenery{height:66px}
+}
+
+/* Private setup: the illustrated choices select a message, never run it. */
+#casebook #view-setup{padding:18px 26px 0}
+#casebook[data-page=setup] .book-scroll{scroll-padding-bottom:74px}
+#casebook .setup-intro{margin:0 0 14px}
+.setup-intro strong{color:white}
+.setup-main,.setup-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.setup-main button{min-height:76px;text-align:left;border:1px solid #476580;background:#0a1b2e;font-size:17px;line-height:1.25}
+.setup-main button img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 5px #0006)}
+.setup-main small{display:block;font-size:14px;font-weight:550;margin-top:3px;color:var(--mist)}
+.setup-main button[aria-pressed=true]{background:linear-gradient(125deg,#c3f2fc,#89dcf6);border-color:#defaff;color:var(--night)}
+.setup-main button[aria-pressed=true] small{color:#113d53}
+.setup-main button[aria-pressed=false]:hover,.setup-more button:hover{background:#213e57}
+.setup-more{border-bottom:1px solid var(--rule);margin-top:4px;padding-bottom:4px}
+.setup-more button{padding:0;font-size:15px;color:var(--ice);text-decoration:underline;text-underline-offset:3px}
+.setup-more button[aria-pressed=true]{color:var(--night);background:var(--ice);text-decoration:none}
+#casebook #setup-title{font-size:clamp(22px,3vw,28px);margin:16px 0 0;line-height:1.14}
+#casebook #setup-why{font-size:16px;margin:6px 0 14px}
+#casebook #setup-needs{color:var(--mint);font-size:14px;margin:6px 0}
+.setup-letter{padding:14px 18px;border:1px solid #4f778e;background:#071829;border-radius:14px}
+#casebook #setup-send{font-size:14px;font-weight:650;color:var(--ice);margin:0 0 8px}
+.setup-actions{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:12px -26px 0;padding:10px 26px;border-top:1px solid var(--rule);background:#0b1a2e;z-index:1}
+#setup-feedback{color:var(--mint);font-size:14px;font-weight:650}
+#setup-feedback:empty{display:none}
+#setup-message{user-select:all;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.48;color:#f0f8ff;font-weight:530}
+#setup-message:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
+#casebook #back-to-week{padding:0;font-size:15px;margin-right:auto}
+@media(max-width:660px){
+ #casebook #view-setup{padding:12px 14px 0}
+ .setup-main,.setup-more{gap:6px}
+ .setup-main button{font-size:15px;padding:7px 0;flex-direction:column;gap:2px;text-align:center}
+ .setup-main button img{width:42px;height:42px}
+ .setup-main small{font-size:13px}
+ #casebook .setup-intro{font-size:14px;margin:0 0 8px}
+ #casebook #setup-why,#setup-message{font-size:15px}
+ .setup-letter{padding:9px 12px 12px}
+ .setup-actions{gap:6px;margin:10px -14px 0;padding:8px 14px}
+ .setup-actions button{flex-shrink:0}
+ .setup-actions #setup-feedback{min-width:0;text-align:center;overflow-wrap:anywhere}
+ #casebook #setup-send{font-size:13px}
+ #casebook #back-to-week{font-size:14px}
+ #casebook #setup-copy{font-size:15px;padding:0 12px}
+ .setup-more button{font-size:14px}
+}
+@media(max-width:380px){
+ #casebook #view-setup{padding:10px 10px 0}
+ .setup-main button{font-size:14px}
+ .setup-main small,.setup-more button{font-size:12px}
+ #casebook #setup-title{margin-top:11px}
+ .setup-actions{margin-inline:-10px;padding:5px 10px}
+ #casebook #setup-copy{padding-inline:9px;font-size:14px}
+ #casebook #setup-why{font-size:14px}
+ .setup-main button img{width:34px;height:34px}
+ #casebook #setup-feedback{font-size:13px}
+ #casebook #setup-needs{font-size:13px}
+ #casebook #setup-why{margin-bottom:10px}
+}
+@media(max-height:440px){
+ #casebook #view-setup{padding-top:6px}
+ #casebook .setup-intro{font-size:14px;margin-bottom:5px}
+ .setup-main button{min-height:54px;font-size:15px}
+ .setup-main button img{width:40px;height:40px}
+ .setup-actions{padding-block:4px}
+ #casebook #setup-title{font-size:21px;margin-top:9px}
+ #casebook #setup-why{font-size:14px}
 }

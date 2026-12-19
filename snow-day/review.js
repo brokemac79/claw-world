@@ -396,51 +396,92 @@ if(!local){
   open.setAttribute('aria-haspopup','dialog')
   open.textContent='Set up my HQ'
   if(!full){note.textContent='Offline';note.append(open)}
-  const needs='Use a trusted single-user computer with access to the repo, Node 24+ and npm. '
-  const lab='Needs Linux containers in Docker and qwen3.5:9b already available through local Ollama.'
+  // Only fixed requests reach the clipboard. In particular, never read the
+  // week, imported calendar, selected revision or computer's local settings.
+  const repo='https://github.com/brokemac79/claw-world on main'
+  const tools='Node 24+ and npm'
+  const project='Git history · '+tools
+  const lab='Docker (Linux containers) · local Ollama with qwen3.5:9b installed.'
+  const day='Fit a review of this project’s latest commit around pickup. In a separate copy of '+repo+', follow AGENTS.md for '
+  const owner=' Leave times and approval to me. No edits, calendar changes or messages.'
   const options={
-    hq:['Turn your own schedules and agents into rooms. Your OpenClaw chooses a layout, checks the private HQ and brings back a link.',
-      'Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md. Choose rooms for this OpenClaw, use existing GitHub access if available, verify the result and bring me the local link and attention items. No publishing, permission or job changes.',
-      'The local server reads your OpenClaw status, recent activity, schedule and host readings. Other processes on this computer may reach it.'],
-    today:['Plan around a pickup using a real Git revision. Add your own date, times and one-way walk to the message, or edit them on the private page.',
-      'Use Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for --today. Fit a check of this checkout’s latest commit around school pickup. Open the private planner on this computer. Leave approval and downloads to me. No changes to jobs, calendars or this checkout.',
-      'Requires Git and local commit history. '+lab],
-    live:['Run both agents with fictional files. You decide whether to make the calendar files. The lab can also repeat the blocked read.',
-      'Get https://github.com/brokemac79/claw-world from main. Follow AGENTS.md for Snow Day --live. Check prerequisites first and bring me the private link on this computer. Only fictional inputs. Leave all decisions to me. No model downloads, calendar changes or publishing.',
-      lab],
-    release:['Send this from your target checkout. Get a suggested review length, choose a time and save a checklist.',
-      $('release-request').textContent,
-      'Requires Git and local commit history. '+lab]
+    hq:{
+      title:'See what needs attention',
+      why:'Get a private dashboard of your agents, schedules and recent activity, plus a local link and briefing.',
+      needs:tools+' on a trusted computer. Other users on it may reach your HQ.',
+      request:'Build my private HQ from '+repo+'. Follow AGENTS.md for this OpenClaw with existing GitHub access if available. Verify it and give me the local link and priorities. No demo fallback, publishing, job or permission changes.'
+    },
+    draft:{
+      title:'Fit a review around pickup',
+      why:'Estimate review time from your latest commit. Adjust it or import an .ics file offline. Approve 3 files: two calendars and a checklist. No agent evidence.',
+      needs:project+' · No Docker or model.',
+      request:day+'--draft. Give me the private offline file.'+owner
+    },
+    today:{
+      title:'Plan with two live agents',
+      why:'Home and Work run in NVIDIA OpenShell to fit a review around pickup. Enter times or import an .ics file privately. Approve 4 files: two calendars, a checklist and permission evidence.',
+      needs:project+' · '+lab,
+      request:day+'--today. Open the private planner here. If blocked, stop and tell me why.'+owner
+    },
+    offline:{
+      title:'Keep the recorded story',
+      why:'One offline file with the films, planner and example HQ. The proof is recorded. No personal project or live agents.',
+      needs:tools+' to build. Just a browser to play.',
+      request:'Build Snow Day offline from '+repo+'. Follow AGENTS.md, verify the recorded runs and give me the single local HTML file with both films. Don’t connect my own setup.'
+    },
+    live:{
+      title:'Repeat the lab with fictional files',
+      why:'Run both agents in NVIDIA OpenShell on the story’s example, not your project. Try the blocked read and decide whether to create files.',
+      needs:tools+' · '+lab,
+      request:'Use '+repo+'. Follow AGENTS.md for Snow Day --live. Check prerequisites first. Open the private lab here with fictional inputs only. Leave decisions to me. No model downloads or calendar changes.'
+    },
+    release:{
+      title:'Schedule one Git review',
+      why:'Work uses counts of changed files to suggest a review length. Choose a slot and save a Work calendar event and checklist. No code review runs.',
+      needs:project+' · '+lab,
+      request:$('release-request').textContent
+    }
   }
+  let version=0
   function select(key){
-    const [why,request,requirements]=options[key]
+    const {title,why,request,needs}=options[key]
+    version++
+    set('setup-title',title)
     set('setup-why',why)
-    set('setup-needs',needs+requirements)
+    set('setup-needs',needs)
     set('setup-message',request)
     set('setup-feedback','')
+    const target=['draft','today','release'].includes(key)?'in a private OpenClaw chat in your project':'in a private OpenClaw chat on this computer'
+    set('setup-send','Paste '+target+'. Only this text is copied. Nothing is sent.')
     for(const b of all('[data-setup]'))b.setAttribute('aria-pressed',b.dataset.setup===key)
   }
   for(const b of all('[data-setup]'))b.onclick=()=>select(b.dataset.setup)
   open.onclick=()=>{$('back-to-week').hidden=true;select('hq');show('setup')}
   fromWeek.onclick=()=>{
     $('back-to-week').hidden=false
-    select('today')
+    select('draft')
     show('setup')
     $('setup-copy').focus({preventScroll:true})
   }
   $('back-to-week').onclick=()=>{show('week');fromWeek.focus()}
   $('setup-copy').onclick=async()=>{
-    const node=$('setup-message'),request=node.textContent
+    const node=$('setup-message'),attempt=++version
+    const visible=()=>book.open&&book.dataset.page==='setup'&&version===attempt
+    function feedback(label){
+      set('setup-feedback',label)
+      // On short screens the copy bar can be reached before the letter.
+      node.parentElement.scrollIntoView({block:'start'})
+    }
     try{
-      await navigator.clipboard.writeText(request)
-      if(node.textContent===request)set('setup-feedback','Copied')
+      await navigator.clipboard.writeText(node.textContent)
+      if(visible())feedback('Copied')
     }catch{
-      if(!book.open||node.textContent!==request)return
+      if(!visible())return
       const range=document.createRange()
       range.selectNodeContents(node)
       getSelection().removeAllRanges()
       getSelection().addRange(range)
-      set('setup-feedback','Selected for copying')
+      feedback('Selected for copying')
     }
   }
 }
