@@ -176,7 +176,8 @@ if (cinema) {
   const repair = document.createElement('button')
   repair.type = 'button'
   repair.className = 'accent'
-  repair.textContent = 'Fix the missing file'
+  repair.textContent = 'Try the delivery fix'
+  repair.title = 'Preview the request for a local OpenClaw practice run'
   repair.onclick = () => {
     cinema.close()
     explore(true, document.querySelector('.film-key'), true)

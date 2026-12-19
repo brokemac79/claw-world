@@ -110,7 +110,7 @@ def check(browser, url):
     chapters.select_option(value="36")
     expect(player).to_have_js_property('paused', False)
     open_setup = page.locator('.ki-film .ki-open')
-    practice = page.get_by_role('button', name='Try the Tokyo rescue', exact=True)
+    practice = page.get_by_role('button', name='Try the delivery fix', exact=True)
     for w, h in [(320, 568), (390, 844), (667, 375), (1024, 720), (1440, 860)]:
         page.set_viewport_size(dict(width=w, height=h))
         expect(chapters).to_be_in_viewport(ratio=1)

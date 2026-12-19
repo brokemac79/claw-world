@@ -18,7 +18,7 @@ Open **Film** at the lower left of London or use **Find → Explore → Watch th
 
 Close a preview or press **Esc** to return to the paused film. In Tokyo, back out through the replay or atlas. **Stay here** on the last stop of Morning rounds leaves you inside the room. Opening a scene never changes a layout or starts an agent.
 
-**Try the Tokyo rescue** shows the request for a fresh exercise. A fresh result requires your agent to run the local checks. **Set up my own HQ** previews a separate request. Both leave you in control of what you send.
+**Try the delivery fix** shows a request to practise getting the file from London Engineering to the Tokyo inbox. Both are local demo folders. A fresh result requires your agent to run the local checks. **Set up my own HQ** previews a separate request. Both leave you in control of what you send.
 
 The scenes work in the local showroom and the portable film edition. The MP4 alone is a recording. The compact edition omits the film.
 
