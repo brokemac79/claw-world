@@ -83,6 +83,13 @@ input[aria-invalid=true]{border-color:#b51b2d}
 #busyNote.invalid{color:#83171c;font-weight:700}
 #remove{display:inline;padding:0 4px;font-size:14px;min-height:36px;text-decoration:underline;background:none;border:none}
 #find{width:100%;margin:24px 0 6px}
+#draftNote{color:#694008;background:#ffedc9;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+#draftNote b{display:block;font-size:15px}
+#draftDuration{display:flex;gap:14px;align-items:center;justify-content:space-between}
+#draftDuration small{display:block;margin-top:4px}
+#draftDuration .units{width:110px;flex-shrink:0}
+#draftDuration input{margin:0}
+#draftDuration .units span{bottom:12px}
 .hint,details{font-size:14px;line-height:1.5}
 .hint{margin-top:13px}
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
@@ -323,6 +330,7 @@ details p+p{margin-top:7px}
     <li aria-current="step"><b>1</b> Times</li><li><b>2</b> Review</li><li><b>3</b> Files</li>
   </ol>
   <noscript>This planner needs JavaScript. Open it through your local OpenClaw.</noscript>
+  <div id="draftNote" hidden><b>Offline draft · Git snapshot</b>No agents or OpenShell ran. Rebuild after changing the commit.</div>
   <section id="edit" hidden>
     <h2 tabindex="-1">Plan around pickup</h2>
     <p class="sub">Git changes: <strong id="changes"></strong></p>
@@ -336,6 +344,9 @@ details p+p{margin-top:7px}
         <label>Walk each way<span class="units"><input type="number" min="1" max="120" id="walk" inputmode="numeric" required aria-label="Walk each way in minutes"><span>min</span></span></label>
         <label>Earliest start<input id="earliest" inputmode="numeric" placeholder="HH:MM" required></label>
         <label>Finish work by<input id="deadline" inputmode="numeric" placeholder="HH:MM" required></label>
+        <label class="wide" id="draftDuration" hidden><span>Review time <small id="estimate"></small></span>
+          <span class="units"><input type="number" min="1" max="240" id="length" aria-label="Review time in minutes" inputmode="numeric"><span>min</span></span>
+        </label>
         <div class="wide">
           <label for="meetings">Meetings <small>· Optional</small></label>
           <div class="meet">
@@ -409,6 +420,7 @@ details p+p{margin-top:7px}
 (() => {
   'use strict'
   const desk = window.dayDesk
+  const draft = desk?.offline === true
   const $ = id => document.getElementById(id)
   const form = document.querySelector('form')
   const fields = form.querySelector('fieldset')
@@ -532,6 +544,7 @@ details p+p{margin-top:7px}
     }
     notice()
     controls()
+    if (draft) return
     $('edit').hidden = $('review').hidden = true
     $('waiting').hidden = false
     $('theatre').hidden = next === 'deciding' && !approving
@@ -583,6 +596,17 @@ details p+p{margin-top:7px}
     try {
       if (!desk) throw Error('This page needs your local OpenClaw. Ask it to open Snow Day for this release.')
       const data = await desk.open()
+      if (draft) {
+        document.title = 'Snow Day · Offline draft'
+        $('draftNote').hidden = $('draftDuration').hidden = false
+        $('length').value = data.minutes
+        show('estimate', 'Suggested for a ' + data.check + ' check · ' + data.minutes + ' min')
+        $('review').querySelector('h2').textContent = 'Proposed plan'
+        $('decision').querySelector('.hint').textContent = 'Create two calendars and a Work checklist in this tab. Nothing is imported. This draft has no permission receipt.'
+        const notes = document.querySelectorAll('main > details p')
+        notes[0].textContent = 'This file holds the initial date and times and counts of committed changes by category. Keep it private. The estimate uses fixed rules. Adjust it to match the actual work.'
+        notes[1].textContent = 'Your calendar and edits stay in this tab. The Work downloads omit pickup and meeting details. This draft cannot see later commits or calendar updates.'
+      }
       for (const key of ['date', 'pickup', 'walk', 'earliest', 'deadline']) $(key).value = data[key] ?? ''
       show('changes', data.summary)
       preview()
@@ -668,7 +692,13 @@ details p+p{margin-top:7px}
         return notice('Use HH:MM-HH:MM for each meeting, end after start. Separate meetings with commas.', 'meetings')
       }
     }
-    return {date, pickup, walk, earliest, deadline, meetings:manual.join(','), imported:calendar?.ranges || []}
+    const request = {date, pickup, walk, earliest, deadline, meetings:manual.join(','), imported:calendar?.ranges || []}
+    if (draft) {
+      request.length = $('length').valueAsNumber
+      if (!Number.isInteger(request.length) || request.length < 1 || request.length > 240)
+        return notice('Allow 1 to 240 whole minutes for the review.', 'length')
+    }
+    return request
   }
 
   // Complement the union of busy ranges, never their summed lengths. This
@@ -790,9 +820,10 @@ details p+p{margin-top:7px}
     }
     proof('reviewProof', data.proof, 2)
     expired = uncertain = false
-    $('limit').hidden = false
+    $('limit').hidden = draft
     show('decline', 'Decline & edit')
     screen('review')
+    if (draft) return
     timer = setInterval(tick, 1000)
     tick()
   }
@@ -823,7 +854,7 @@ details p+p{margin-top:7px}
   }
 
   function tick() {
-    if (state !== 'review' || uncertain || expired) return
+    if (draft || state !== 'review' || uncertain || expired) return
     const left = Math.ceil(Math.min(expires - Date.now(), 300000 - (performance.now() - started)) / 1000)
     if (left > 0) return show('clock', Math.floor(left / 60) + ':' + pad(left % 60))
     clearInterval(timer)
@@ -902,7 +933,8 @@ details p+p{margin-top:7px}
     const links = files.map(({label, href, download}, index) => {
       if (![label, href, download].every(s => typeof s === 'string' && s.trim())) throw Error('Incomplete download.')
       const url = new URL(href, location.href)
-      const local = url.origin === location.origin && (url.protocol === 'blob:' || /^https?:$/.test(url.protocol))
+      const local = (url.origin === location.origin && (url.protocol === 'blob:' || /^https?:$/.test(url.protocol))) ||
+        (draft && location.protocol === 'file:' && url.protocol === 'blob:' && url.origin === 'null')
       const embedded = /^data:(?:text\/(?:calendar|plain|markdown)|application\/(?:json|octet-stream))[,;]/i.test(href)
       if (!local && !embedded) throw Error('Unexpected download address.')
       const link = document.createElement('a')
@@ -958,6 +990,7 @@ details p+p{margin-top:7px}
   $('decline').addEventListener('click', () => decide(false))
   $('restart').addEventListener('click', () => {
     if (state !== 'done') return
+    desk?.clear?.()
     for (const id of ['links','reviewProof','fileProof','timeline','items']) $(id).replaceChildren()
     preview()
     screen('edit')

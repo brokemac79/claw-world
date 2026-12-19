@@ -20,7 +20,9 @@ Use a fresh checkout or an extracted source ZIP. From its root, with Node 24+ an
 
 ### Bring a calendar
 
-Choose the start date first. **Import busy times** reads one local UTF-8 .ics calendar export of up to 2 MB and 2,000 events in a disposable browser worker. It returns only five days of merged busy ranges in the browser’s time zone. No event text, file name, location or attendee information goes to the model, the application server or the Work update. The tab holds only the times until reset, removal or refresh. This reader uses [ical.js 2.2.1](https://github.com/kewisch/ical.js/tree/v2.2.1) under the MPL 2.0. The built HTML includes the licence and a link to the exact source.
+Set the start date first. **Plan my week** can use two separate calendar exports. Choose **Work** or **Home** to import a local UTF-8 .ics file of up to 2 MB and 2,000 events per calendar. You can use either one or both. Each runs in its own disposable browser worker. The planner combines five weekdays of busy times with any meetings you type. Overlapping blocks count once. No event text, file name, location or attendee information goes to the model, the application server or the Work update. The tab holds only the times until reset, removal or refresh. This reader uses [ical.js 2.2.1](https://github.com/kewisch/ical.js/tree/v2.2.1) under the MPL 2.0. The built HTML includes the licence and a link to the exact source.
+
+Try **Breathing room** to protect up to two extra hours before leaving. This moves the start of the Home event earlier. The planner explains which blocks moved the review and how long the next gap was. Changing the dates or replacing a calendar with an unreadable one pauses exports until you reimport or clear that input.
 
 It handles floating, UTC and supported IANA times, all-day and overnight events, and simple daily and weekly repeats with exceptions. Cancelled events and events marked free do not block time. Unsupported patterns such as monthly recurrence, problematic clock changes and unreadable files pause export. If the dates change, choose the file again. Clearing the import discards those constraints. Add travel buffers, check holidays and review the selected days yourself. This is a snapshot with no ongoing calendar connection.
 
@@ -31,6 +33,22 @@ The Snow Day launcher installs the locked build packages and the HQ libraries. I
 Ask your agent to build **Snow Day light** or run `node scripts/snow-launch.mjs --light` from the repository. The standalone **screens/Claw-World-Play.html** keeps the rooms, planner, interactive story and recorded evidence and leaves out both films. For the full offline tour keep its directory together. The story there plays the two neighbouring MP4s on demand.
 
 In a standalone file, choose **Set up my HQ** to copy one request for a personal HQ, your day, the local OpenShell lab or a Git review. The full tour has a **Start Here** link back to setup.
+
+### Offline draft
+
+For a quick plan from your own local Git checkout, ask your OpenClaw in that project.
+
+> Use https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for an offline draft of this checkout’s latest commit. I have pickup tomorrow at 14:35, 17 minutes each way. Finish work by 15:12. Give me the private file to review.
+
+Or from a separate clean copy of Claw World, use Git, Node 24+ and npm.
+
+```sh
+node scripts/snow-launch.mjs --draft "/path/to/project"
+```
+
+Open the resulting **Claw-World-Draft-….html** on your computer. Its only project data is a snapshot of counts by category. Keep the file private because it also contains the initial date and times. It uses the same Git scope and optional time flags as **Plan my day**. It works offline after the build. It uses fixed planning rules and makes no model calls. It does not run OpenShell, check for newer commits or issue a permission receipt.
+
+Adjust the estimated review time to 1–240 minutes, add meetings or import a calendar and inspect the plan. Decline to keep editing. Approval prepares two .ics files and a work-only checklist in your browser. Review them before importing. Rebuild after a commit change.
 
 ### Plan my day
 

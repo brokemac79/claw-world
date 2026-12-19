@@ -7,7 +7,7 @@ import {parseArgs} from 'node:util'
 const cwd=process.cwd(),root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
 const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},check:{type:'boolean'},
-  today:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
+  today:{type:'string'},draft:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
   earliest:{type:'string'},deadline:{type:'string'},
   release:{type:'string'},base:{type:'string'},light:{type:'boolean'}}})
 function command(cmd,args,opts={}) {
@@ -34,14 +34,14 @@ function install(dir){
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
-  if([values.live,values.keys,values.release!==undefined,values.today!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder> or --release <folder>.')
-  if(values.light&&(values.live||values.keys||values.release||values.today))throw Error('Use --light by itself to build the smaller offline edition.')
-  if(values.release===''||values.today===''||(!values.release&&!values.today&&values.base!==undefined))throw Error('Use --release <folder> or --today <folder> with an optional --base <full commit ID>.')
+  if([values.live,values.keys,values.release!==undefined,values.today!==undefined,values.draft!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder>, --draft <folder> or --release <folder>.')
+  if(values.light&&(values.live||values.keys||values.release||values.today||values.draft))throw Error('Use --light by itself to build the smaller offline edition.')
+  if(values.release===''||values.today===''||values.draft===''||(!values.release&&!values.today&&!values.draft&&values.base!==undefined))throw Error('Use --release <folder>, --draft <folder> or --today <folder> with an optional --base <full commit ID>.')
   let counts,owner
-  if(values.today){
+  if(values.today||values.draft){
     const {revision}=await import('../snow-day/release.mjs')
     const {preferences}=await import('../snow-day/day-plan.mjs')
-    const dir=resolve(cwd,values.today),base=values.base
+    const dir=resolve(cwd,values.today??values.draft),base=values.base
     const t=new Date()
     const local=new Date(t.getTime()-60000*t.getTimezoneOffset()).toISOString().slice(0,10)
     const settings=preferences({date:values.date??local,pickup:values.pickup??'14:30',walk:Number(values.walk??20),
@@ -49,7 +49,21 @@ async function launch(){
     owner={dir,base,initial:revision(dir,base),settings}
     counts=owner.initial.counts
     console.log('Planning from committed changes only. Review all times on the private page before continuing.')
-  }else if(['date','pickup','walk','earliest','deadline'].some(k=>values[k]!==undefined))throw Error('Day and time options require --today <folder>.')
+  }else if(['date','pickup','walk','earliest','deadline'].some(k=>values[k]!==undefined))throw Error('Day and time options require --today <folder> or --draft <folder>.')
+  if(values.draft){
+    // An explicit offline request. Never fall through to this mode on a
+    // failed live check, and never include a revision ID or raw path.
+    if(values.check){console.log('Local prerequisite check passed. Offline draft only.');return}
+    install(root)
+    const {mkdir,writeFile}=await import('node:fs/promises')
+    const {dayPage}=await import('../snow-day/today.mjs')
+    const {html}=await dayPage({counts,settings:owner.settings})
+    await mkdir('screens',{recursive:true})
+    const target=resolve('screens/Claw-World-Draft-'+Date.now()+'.html')
+    await writeFile(target,html,{flag:'wx',mode:0o600})
+    console.log('Private offline draft. Contains the supplied times and a snapshot of Git category counts. No agent, OpenShell or calendar connection.\n'+pathToFileURL(target))
+    return
+  }
   if(values.release){
     const {changes}=await import('../snow-day/release.mjs')
     counts=changes(resolve(cwd,values.release),values.base)

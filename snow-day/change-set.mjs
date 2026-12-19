@@ -36,10 +36,12 @@ export function estimate(counts){
   const [check,minutes]=counts.storage?['migration',30]:total===counts.docs?['copy',10]:['regression',20]
   return {total,check,minutes,items:included.map(k=>kinds[k][1]),summary:included.map(k=>counts[k]+' × '+kinds[k][0]).join(' · ')}
 }
-export function handover(counts,date,work) {
+export function handover(counts,date,work,chosen) {
   const {summary,check,minutes,items}=estimate(counts)
+  const duration=chosen??minutes
+  if(!Number.isInteger(duration)||duration<1||duration>240)throw Error('Invalid review duration.')
   return ['# Proposed release review','',date+' · '+work.start+'–'+work.end+' local time',
-    minutes+' min · '+check+' check',summary,'',...items.map(item=>'- [ ] '+item),
+    duration+' min · '+check+' check'+(duration===minutes?'':' · custom duration'),summary,'',...items.map(item=>'- [ ] '+item),
     '- [ ] Record evidence and agree whether to ship.','',
     'Planning estimate based on changed paths. Confirm scope and time before proceeding. No checks have run.'].join('\n')
 }
