@@ -22,6 +22,12 @@ Choose the start date first. **Import busy times** reads one local UTF-8 .ics ca
 
 It handles floating, UTC and supported IANA times, all-day and overnight events, and simple daily and weekly repeats with exceptions. Cancelled events and events marked free do not block time. Unsupported patterns such as monthly recurrence, problematic clock changes and unreadable files pause export. If the dates change, choose the file again. Clearing the import discards those constraints. Add travel buffers, check holidays and review the selected days yourself. This is a snapshot with no ongoing calendar connection.
 
+### A smaller file for sharing
+
+Ask your agent to build **Snow Day light** or run `node scripts/snow-launch.mjs --light` from the repository. The standalone **screens/Claw-World-Play.html** keeps the rooms, planner, interactive story and recorded evidence and leaves out both films. For the full offline tour keep its directory together. The story there plays the two neighbouring MP4s on demand.
+
+In a standalone file, choose **Set up my HQ** to copy one request for a personal HQ, the local OpenShell lab or a Git review. The full tour has a **Start Here** link back to setup.
+
 ### Plan one release
 
 Open **Plan my week → One release** and choose a revision. The first example is the [calendar import change](../snow-day/runs/review-revision.json) in commit `30e29f9`. The other two use synthetic change categories. All three ran through a real OpenClaw inside NVIDIA OpenShell. Use the evidence button to see each recording. Pick one underlined time, then save the Work event and a Markdown review checklist. Changing the schedule or the revision cancels your choice. No one gets a message and no release is approved.

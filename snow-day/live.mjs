@@ -1,6 +1,7 @@
 // Optional, local rehearsal only. One owner, one active fictional plan, no
 // arbitrary inputs, commands, hosted providers, remote listeners or file paths.
 import {createServer} from 'node:http'
+import {createReadStream,statSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
 import {parseArgs} from 'node:util'
 import {snowPage} from '../scripts/snow.mjs'
@@ -10,6 +11,29 @@ import {rescue} from './shift.mjs'
 import {walks} from './plan.mjs'
 
 const code=()=>randomBytes(24).toString('hex')
+const films=new Map([
+  ['/Claw-World-Snow-Day.mp4',new URL('snow.mp4',import.meta.url)],
+  ['/Claw-World-OpenShell.mp4',new URL('lab.mp4',import.meta.url)]
+])
+function streamFilm(req,res,path){
+  const size=statSync(path).size
+  const range=req.headers.range
+  const part=range?.match(/^bytes=(\d+)-(\d*)$/)
+  const start=part?Number(part[1]):0
+  const end=part?.[2]?Math.min(Number(part[2]),size-1):size-1
+  if(range!==undefined&&(!part||start>end||!Number.isSafeInteger(start))){
+    res.writeHead(416,{'Content-Range':'bytes */'+size})
+    return res.end()
+  }
+  const headers={'Content-Type':'video/mp4','Content-Length':end-start+1,'Accept-Ranges':'bytes'}
+  if(part)headers['Content-Range']='bytes '+start+'-'+end+'/'+size
+  res.writeHead(part?206:200,headers)
+  if(req.method==='HEAD')return res.end()
+  const file=createReadStream(path,{start,end})
+  res.on('close',()=>file.destroy())
+  file.on('error',()=>res.destroy())
+  file.pipe(res)
+}
 export function control(run=rescue, seconds=300) {
   let active=null
   function decide(job,value) {
@@ -71,6 +95,10 @@ export async function serve({page,run,preview=false,keysOnly=false,experiment=tr
     res.setHeader('Referrer-Policy','no-referrer')
     const stop=n=>{res.writeHead(n);res.end()}
     if(!url||req.headers.host!==new URL(url).host)return stop(403)
+    if(!page&&!preview&&films.has(req.url)&&['GET','HEAD'].includes(req.method)){
+      try{return streamFilm(req,res,films.get(req.url))}
+      catch{return stop(404)}
+    }
     if(req.method==='GET'&&req.url==='/'){
       res.writeHead(200,{'content-type':'text/html;charset=utf-8'})
       return res.end(html)

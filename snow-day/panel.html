@@ -179,6 +179,21 @@
         <p class="small">New events only, in local time. Check travel, handover and any other commitments before using this calculation. Nothing is added to an existing calendar here.</p>
       </div>
     </div>
+    <div id="setup-view" hidden>
+      <section class="leaf" id="view-setup">
+        <div class="tiny">One message to your OpenClaw</div>
+        <h3>What would you like to try?</h3>
+        <div class="plan-type" role="group" aria-label="Setup choice">
+          <button data-setup="hq">My own HQ</button><button data-setup="live">Live lab</button><button data-setup="release">Git review</button>
+        </div>
+        <p id="setup-why"></p>
+        <div id="setup-message"></div>
+        <button class="gold" id="setup-copy">Copy message</button>
+        <span role="status" id="setup-feedback"></span>
+        <p class="small" id="setup-needs"></p>
+        <p class="small">Paste the message in a private chat with your agent on the computer you’ll use. Nothing is sent from this page.</p>
+      </section>
+    </div>
     <div id="film-view" hidden>
       <nav class="chapters" aria-label="Films"><button id="story-film">Snow Day</button><button id="lab-film">OpenShell in action</button></nav>
       <video id="movie" playsinline preload="none" controls><track label="English" kind="captions" srclang="en" default></video></div>

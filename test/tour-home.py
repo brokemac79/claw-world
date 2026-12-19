@@ -1,6 +1,7 @@
 """Portable tour only. Check actual file links, the offline visitor view and the copyable prompt."""
 from pathlib import Path
 import json
+import re
 import os
 import sys
 from playwright.sync_api import expect, sync_playwright
@@ -30,13 +31,19 @@ with sync_playwright() as pw:
         expect(find('#hq')).to_have_attribute('href', 'Claw-World-Overnight.html')
         expect(find('#hq')).to_contain_text('17 rooms')
         expect(find('#hq')).to_be_in_viewport(ratio=1)
-        for section, film, duration in [('.welcome', 'Snow-Day', 72), ('#safe', 'Safe-Delivery', 65)]:
+        for section, film, duration in [('.welcome', 'OpenShell', 60), ('#safe', 'Safe-Delivery', 65)]:
             link = find(section + ' .film-link')
             expect(link).to_have_attribute('href', 'Claw-World-' + film + '.mp4')
-            expect(link).to_contain_text(str(duration) + '-second film')
+            expect(link).to_contain_text(str(duration))
+            expect(link).to_have_attribute('aria-label',re.compile(str(duration)+'-second film'))
         page.screenshot(path=out / f'start-{w}.png')
         snow.press('Enter')
         expect(page).to_have_url((folder / 'Claw-World-Snow-Day.html').as_uri())
+        find('#watch-film').click()
+        expect(find('#movie')).to_have_js_property('duration',72,timeout=12000)
+        find('#lab-film').click()
+        expect(find('#movie')).to_have_js_property('duration',60,timeout=12000)
+        find('.case-close').click()
         page.go_back()
         expect(page).to_have_url(start)
         find('.setup').press('Enter')

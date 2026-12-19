@@ -1,4 +1,18 @@
 #snow:not([data-step=city]) #enter-week{display:none}
+#snow .credits #setup-open{padding:0 3px;background:none;color:var(--ice);text-decoration:underline;text-underline-offset:4px;border:0;font-size:inherit}
+#snow .credits #setup-open:hover{color:var(--gold)}
+#casebook #setup-message{user-select:all;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border:1px solid #4f778e;background:#071829;line-height:1.55;color:#f0f8ff;border-radius:12px;margin-bottom:18px;font-weight:530}
+#setup-feedback{color:var(--mint);font-weight:650;padding:8px}
+@media(max-width:440px){
+ #casebook #setup-message{font-size:15px;padding:14px;line-height:1.42}
+ #casebook #setup-feedback{display:block;font-size:14px;padding-left:0}
+ #casebook #view-setup .plan-type button{padding:0 2px;font-size:13px}
+}
+@media(max-width:360px){
+ #snow .credits .note:has(#setup-open){gap:0;font-size:0}
+ #snow .credits .note:has(#setup-open):before{display:none}
+ #snow .credits #setup-open{font-size:13px}
+}
 #snow #enter-week{background:#0d2036d9;border-color:#8bafcc80;font-size:16px;padding:0 16px}
 #week-grid .wd{display:grid;align-items:center;grid-template-columns:1fr 1fr 1.6fr;gap:8px 14px;padding:10px 0;border-top:1px solid var(--rule)}
 #week-grid .wd-on{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;cursor:pointer}

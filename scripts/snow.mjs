@@ -46,8 +46,12 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   if(release)assert.deepEqual({...verifyReview(release.counts,release.evidence),evidence:release.evidence},release)
   let html=await read('scene.html')
   const style=await read('review.css'),panel=await read('panel.html')
-  const clip=preview?'':'data:video/mp4;base64,'+(await readFile('snow-day/snow.mp4')).toString('base64')
-  const lab=preview?'':'data:video/mp4;base64,'+(await readFile('snow-day/lab.mp4')).toString('base64')
+  // The tour already includes both films. The single-file edition can travel
+  // alone. Local servers stream the same two public clips on demand.
+  const siblings=full||live||keysOnly
+  const movie=async (name,path)=>preview?'':siblings?'Claw-World-'+name+'.mp4':
+    'data:video/mp4;base64,'+(await readFile('snow-day/'+path+'.mp4')).toString('base64')
+  const clip=await movie('Snow-Day','snow'),lab=await movie('OpenShell','lab')
   const subtitles=async name=>preview?'':'data:text/vtt;base64,'+Buffer.from('WEBVTT\n\n'+(await read(name+'.srt')).replace(/(\d\d:\d\d:\d\d),(\d{3})/g,'$1.$2')).toString('base64')
   const captions=await subtitles('film'),labCaptions=await subtitles('lab')
   const hq=full?'':(await readFile('screens/Claw-HQ.html')).toString('base64')
@@ -67,7 +71,8 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const verify=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'")
   assert.equal(verify.length,2)
   if(hq)verify.push(...Buffer.from(hq,'base64').toString().match(/'sha256-[A-Za-z0-9+/=]+'/g))
-  const csp="default-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; connect-src "+((live||keysOnly)?"'self'":"'none'")+"; img-src data:; font-src data:; media-src data:; frame-src 'self' about:; style-src 'unsafe-inline'; script-src "+verify.join(' ')
+  const media=siblings?"data: 'self'":"data:"
+  const csp="default-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; connect-src "+((live||keysOnly)?"'self'":"'none'")+"; img-src data:; font-src data:; media-src "+media+"; frame-src 'self' about:; style-src 'unsafe-inline'; script-src "+verify.join(' ')
   html=html.replace('<head>',()=>'<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">')
   assert.ok(!html.includes('src="art/'))
   const notices=[await read('art/OFL.txt'),'ical.js 2.2.1, copyright Philipp Kewisch and contributors. Unmodified source at https://registry.npmjs.org/ical.js/-/ical.js-2.2.1.tgz',await text('node_modules/ical.js/LICENSE')]

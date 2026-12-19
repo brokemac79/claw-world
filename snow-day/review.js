@@ -28,15 +28,15 @@ function save(name,content,type='application/json'){
   a.download=name
   a.click()
 }
-const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq'}
+const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq',setup:'setup'}
 function show(page){
   const mode=views[page]
   book.dataset.mode=mode
   book.dataset.page=page
-  set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ'}[mode])
+  set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ',setup:'Set up Claw World'}[mode])
   if(page==='week')set('case-caption','Private planner')
   $('save-view').querySelector('.chapters').hidden=page==='week'&&book.querySelector('[data-view=export]').hidden
-  for(const name of ['proof','save','film','hq']) $(name+'-view').hidden=mode!==name
+  for(const name of ['proof','save','film','hq','setup']) $(name+'-view').hidden=mode!==name
   for(const el of all('#casebook .leaf')) el.hidden=el.id!=='view-'+page
   for(const tab of all('[data-view]')) tab.setAttribute('aria-pressed',tab.dataset.view===page)
   if(!book.open){
@@ -349,6 +349,51 @@ if(full){
     link.setAttribute('aria-label','Claw World · Start Here')
     brand.replaceWith(link)
     link.append(brand)
+  }
+}else if(!local){
+  const note=document.querySelector('#snow footer .note')
+  const open=document.createElement('button')
+  open.id='setup-open'
+  open.setAttribute('aria-haspopup','dialog')
+  open.textContent='Set up my HQ'
+  note.textContent='Offline'
+  note.append(open)
+  const needs='Use a trusted single-user computer with access to the repo, Node 24+ and npm. '
+  const lab='Needs Linux containers in Docker and qwen3.5:9b already available through local Ollama.'
+  const options={
+    hq:['Turn your own schedules and agents into rooms. Your OpenClaw chooses a layout, checks the private HQ and brings back a link.',
+      'Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md. Choose rooms for this OpenClaw, use existing GitHub access if available, verify the result and bring me the local link and attention items. No publishing, permission or job changes.',
+      'The local server reads your OpenClaw status, recent activity, schedule and host readings. Other processes on this computer may reach it.'],
+    live:['Run both agents with fictional files. You decide whether to make the calendar files. The lab can also repeat the blocked read.',
+      'Get https://github.com/brokemac79/claw-world from main. Follow AGENTS.md for Snow Day --live. Check prerequisites first and bring me the private link on this computer. Only fictional inputs. Leave all decisions to me. No model downloads, calendar changes or publishing.',
+      lab],
+    release:['Send this from your target checkout. Get a suggested review length, choose a time and save a checklist.',
+      $('release-request').textContent,
+      'Requires Git and local commit history. '+lab]
+  }
+  function select(key){
+    const [why,request,requirements]=options[key]
+    set('setup-why',why)
+    set('setup-needs',needs+requirements)
+    set('setup-message',request)
+    set('setup-feedback','')
+    for(const b of all('[data-setup]'))b.setAttribute('aria-pressed',b.dataset.setup===key)
+  }
+  for(const b of all('[data-setup]'))b.onclick=()=>select(b.dataset.setup)
+  open.onclick=()=>{select('hq');show('setup')}
+  $('setup-copy').onclick=async()=>{
+    const node=$('setup-message'),request=node.textContent
+    try{
+      await navigator.clipboard.writeText(request)
+      if(node.textContent===request)set('setup-feedback','Copied')
+    }catch{
+      if(!book.open||node.textContent!==request)return
+      const range=document.createRange()
+      range.selectNodeContents(node)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      set('setup-feedback','Selected for copying')
+    }
   }
 }
 for(const id of ['save-plan','watch-film','explore-hq']) $(id).setAttribute('aria-haspopup','dialog')

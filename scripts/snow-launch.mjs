@@ -7,7 +7,7 @@ import {parseArgs} from 'node:util'
 const cwd=process.cwd(),root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
 const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},check:{type:'boolean'},
-  release:{type:'string'},base:{type:'string'}}})
+  release:{type:'string'},base:{type:'string'},light:{type:'boolean'}}})
 function command(cmd,args,opts={}) {
   const r=spawnSync(cmd,args,{stdio:'inherit',windowsHide:true,...opts})
   if(r.status!==0)throw Error('Could not complete '+args[0]+'. See the message above.')
@@ -25,6 +25,7 @@ function install(dir,deps){
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
   if([values.live,values.keys,values.release!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys or --release <folder>.')
+  if(values.light&&(values.live||values.keys||values.release))throw Error('Use --light by itself to build the smaller offline edition.')
   if(values.release===''||(!values.release&&values.base!==undefined))throw Error('Use --release <folder> with an optional --base <full commit ID>.')
   let counts
   if(values.release){
@@ -55,7 +56,7 @@ async function launch(){
       console.log('OpenClaw is classifying the counts in NVIDIA OpenShell. Your checkout stays outside the container.')
       const release=await review(counts)
       const target=resolve('screens/Claw-World-Release-'+Date.now()+'.html')
-      await writeFile(target,await snowPage({release}),{flag:'wx',mode:0o600})
+      await writeFile(target,await snowPage({release,preview:true}),{flag:'wx',mode:0o600})
       console.log('Proposed '+release.check+' check · '+release.minutes+' minutes. No checks run or events created.\nOpen privately on this computer.\n'+pathToFileURL(target))
       return
     }
@@ -67,9 +68,9 @@ async function launch(){
   } else {
     const {snowPage}=await import('./snow.mjs')
     const {writeFile}=await import('node:fs/promises')
-    const target=resolve('screens/Claw-World-Snow-Day.html')
-    await writeFile(target,await snowPage())
-    console.log('Open Snow Day offline in your browser.\n'+pathToFileURL(target))
+    const target=resolve(values.light?'screens/Claw-World-Play.html':'screens/Claw-World-Snow-Day.html')
+    await writeFile(target,await snowPage({preview:!!values.light}))
+    console.log('Open Snow Day offline in your browser'+(values.light?' (no video)':'')+'.\n'+pathToFileURL(target))
   }
 }
 launch().catch(e=>{console.error(e.message);process.exitCode=1})
