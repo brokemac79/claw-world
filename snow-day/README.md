@@ -88,6 +88,13 @@ The comparison starts an isolated OpenClaw in empty scratch space and gives its 
 
 ## Evidence and repeatability
 
+With Node 24 or newer, run `node scripts/verify-snow.mjs` from the repo root. No installation or network is needed. It checks the five plans, all 32 grants, the two fourth-read tests and three Git reviews. The browser build and the local drill use the same checks.
+
+- For one saved receipt, run `node scripts/verify-snow.mjs "path/to/receipt.json"`. Use a full JSON file saved from **Evidence** or **4th read**.
+- For a fresh CLI drill, pass the **folder** instead. The verifier checks the expected files, compares calendar bytes, and rejects extra files. A declined or conflicting plan must have no calendars. Append `--json` for a machine-readable report on success. A failed check exits nonzero without printing input contents.
+
+This tests internal consistency against v1 policies, recorded probes, the agent tool trace, the plan approved and the expected outputs. It cannot establish who created a recording, prove that a person approved it or verify a new sandbox run from JSON alone. For independent confirmation, repeat the exercise locally.
+
 Run `python test/snow-live.py --compare` with the full lab prerequisites, Python Playwright and Chromium to exercise both read policies, a successful approval, a refusal and an uncertain notice in the browser. Set `CHROMIUM` to an existing browser executable if needed. The test approves only the fictional plan in its own disposable server.
 
 - [10](runs/10.json), [20](runs/20.json) and [30](runs/30.json) minute approved rehearsals, [decline](runs/20-decline.json), [conflicting notices](runs/20-conflict.json) and [32 writer policies](runs/sweep.json).

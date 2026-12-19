@@ -78,6 +78,11 @@
         <table><thead><tr><th>Test file</th><th>Control</th><th>OpenShell</th></tr></thead><tbody id="grid"></tbody></table>
         <details id="raw"><summary>Process log and receipt</summary><pre id="proof-log"></pre></details>
         <button id="proof-save" class="under">Save evidence · JSON ↓</button>
+        <details><summary>Check a receipt on your computer</summary>
+          <p class="small">From the Claw World folder, use Node 24 or newer. Replace the filename with your saved JSON. No install, account or network needed.</p>
+          <pre>node scripts/verify-snow.mjs "receipt.json"</pre>
+          <p class="small">Omit the filename to check every recording. The check compares the fields, permissions and file contents. It cannot confirm who made the recording.</p>
+        </details>
         <p class="small">Fictional files. Each control used the same unprivileged user without OpenShell. Fixed probes ran alongside each task. Docker disabled external networking. A local relay handled model requests.</p>
       </div>
       <div class="leaf" id="view-conflict" hidden>

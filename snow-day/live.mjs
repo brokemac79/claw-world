@@ -9,6 +9,7 @@ import {trial} from './run-room.mjs'
 import {compare} from './compare.mjs'
 import {rescue} from './shift.mjs'
 import {walks} from './plan.mjs'
+import {verifyShift,verifyTrial,verifyFourth} from './evidence.mjs'
 
 const code=()=>randomBytes(24).toString('hex')
 const films=new Map([
@@ -34,7 +35,10 @@ function streamFilm(req,res,path){
   file.on('error',()=>res.destroy())
   file.pipe(res)
 }
-export function control(run=rescue, seconds=300) {
+const verifiedRescue=async options=>verifyShift(await rescue(options))
+const verifiedTrial=async mask=>verifyTrial(await trial(mask))
+const verifiedComparison=async scope=>verifyFourth(scope,await compare(scope))
+export function control(run=verifiedRescue, seconds=300) {
   let active=null
   function decide(job,value) {
     if(!job.confirm)return
@@ -83,7 +87,7 @@ export function control(run=rescue, seconds=300) {
   }
   return {action,active:()=>!!active&&!active.done,close(){if(active)decide(active,null)}}
 }
-export async function serve({page,run,preview=false,keysOnly=false,experiment=trial,demonstrate=compare}={}){
+export async function serve({page,run,preview=false,keysOnly=false,experiment=verifiedTrial,demonstrate=verifiedComparison}={}){
   const html=page??await snowPage({live:!keysOnly,keysOnly,preview})
   const token=code()
   const desk=control(run)

@@ -4,6 +4,7 @@ import {parseArgs} from 'node:util'
 import {mkdtempSync,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {rescue} from './shift.mjs'
+import {verifyShift} from './evidence.mjs'
 const {values}=parseArgs({options:{walk:{type:'string',default:'20'},conflict:{type:'boolean'},'approve-demo':{type:'boolean'},decline:{type:'boolean'}}})
 if(values.decline && values['approve-demo']) throw Error('Choose one decision.')
 const walk=Number(values.walk)
@@ -19,7 +20,7 @@ const approve=async({id})=>{
 }
 try {
   console.log('Snow Day · sample only · Qwen via local Ollama · OpenShell · no connected calendar')
-  const record=await rescue({walk,conflict:!!values.conflict,approve,progress})
+  const record=verifyShift(await rescue({walk,conflict:!!values.conflict,approve,progress}))
   // Files are made available only after both containers have returned verified bytes.
   const dir=mkdtempSync(resolve('snow-result-'))
   if(record.outcome==='approved'){

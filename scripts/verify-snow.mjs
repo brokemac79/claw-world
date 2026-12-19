@@ -1,0 +1,51 @@
+// Read-only, offline CLI for a single downloaded JSON, a fresh drill directory,
+// or every recording. No values from untrusted inputs are printed on failure.
+import assert from 'node:assert/strict'
+import {readFileSync,lstatSync,readdirSync} from 'node:fs'
+import {join} from 'node:path'
+import {parseArgs} from 'node:util'
+import {recordings,describe} from '../snow-day/evidence.mjs'
+
+function bounded(file,limit){
+  const stat=lstatSync(file)
+  assert.ok(stat.isFile()&&stat.size<=limit)
+  const b=readFileSync(file)
+  assert.equal(b.length,stat.size)
+  return b
+}
+function inspect(path){
+  const dir=lstatSync(path).isDirectory()
+  const data=bounded(dir?join(path,'receipt.json'):path,256*1024)
+  const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data))
+  const label=describe(r)
+  if(!dir)return [label]
+  assert.equal(r.version,1)
+  const files=['receipt.json']
+  for(const room of r.rooms){
+    if(!room.event)continue
+    // Never resolve a filename taken from a receipt.
+    const file=room.role==='publish-home'?'home.ics':'work.ics'
+    assert.ok(Buffer.from(room.event).equals(bounded(join(path,file),8192)))
+    files.push(file)
+  }
+  assert.deepEqual(readdirSync(path).sort(),files.sort())
+  return [label,'folder contains exactly the expected files and calendar bytes']
+}
+function all(){
+  const {runs,sweep,comparison,reviews}=recordings()
+  return [
+    ...Object.values(runs).map(r=>r.walk+' min each way / '+describe(r)),
+    describe(sweep),...Object.values(comparison).map(describe),...reviews.map(describe)
+  ]
+}
+try{
+  const {values,positionals}=parseArgs({options:{json:{type:'boolean'}},allowPositionals:true})
+  assert.ok(positionals.length<=1)
+  const checks=positionals.length?inspect(positionals[0]):all()
+  const note='Checks recorded fields against the project rules. This does not authenticate the source or run a new sandbox.'
+  if(values.json)console.log(JSON.stringify({consistent:true,checks,note}))
+  else console.log(checks.map(s=>'PASS  '+s).join('\n')+'\n\n'+note)
+}catch{
+  console.error('Cannot verify. Use a Snow Day JSON file, a complete drill folder, or no path to check the bundled runs. Check for missing, changed or unexpected data.')
+  process.exitCode=1
+}
