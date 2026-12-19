@@ -590,3 +590,23 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 #week-forward:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:10px 0 4px}
 #week-forward small{flex:1 1 145px;color:var(--ice);font-size:14px;line-height:1.35}
 #casebook #week-forward button{min-height:44px;font-size:14px;padding:0 12px}
+
+/* Private routine preview: no extra controls on the weekly board. */
+#casebook #week-routine{margin:0 0 10px;border-block:1px solid var(--rule)}
+#casebook #week-routine summary{padding:10px 0;min-height:42px;font-size:14px}
+#casebook #week-routine[open] summary{color:var(--mint)}
+#week-routine .routine-body{padding:0 0 10px;line-height:1.4;font-size:14px;color:var(--mist)}
+#casebook #week-routine p{font-size:14px;margin:0 0 8px}
+#week-routine .routine-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#casebook #week-routine button{min-height:44px;font-size:14px}
+#casebook #week-routine button:not(.under){border-radius:10px;padding:0 12px}
+#casebook #week-routine button:not(.under,.gold){border:1px solid #6184a4;color:var(--ice);background:#14304a}
+#routine-status{color:var(--mint);margin:9px 0}
+#routine-hours{display:block;color:var(--ice);margin-bottom:10px;font-variant-numeric:tabular-nums}
+#routine-days{border-radius:12px;background:#081c2e;margin:10px 0;overflow:hidden;font-variant-numeric:tabular-nums}
+#routine-days>strong{display:block;padding:7px 12px;font-size:13px;background:#14304a;color:var(--ice)}
+#routine-days>div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:6px 12px}
+#routine-days>div+div{border-top:1px solid var(--rule)}
+#routine-days b{color:var(--gold)}
+#routine-days small{grid-column:1/-1;color:#ffbe95;font-size:13px}
+#routine-warning:not(:empty){margin:8px 0;color:#ffcf9a}

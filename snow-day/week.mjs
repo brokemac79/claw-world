@@ -1,3 +1,4 @@
+import {routine,onDates,readRoutine} from './routine.mjs'
 import {calendar,slot,stamp} from './plan.mjs'
 import {clockRisk} from './local-clock.mjs'
 import {estimate,handover} from './change-set.mjs'
@@ -238,7 +239,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   const output=by('week-out')
   const days=[]
   const timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone
-  let zone=timeZone(),example=true
+  let zone=timeZone(),example=true,reused=false
   const forward=document.createElement('div')
   forward.id='week-forward'
   output.after(forward)
@@ -266,6 +267,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   const reserves=()=>!releasing||by('release-protect').checked
   by('release-log').onclick=()=>save('Claw-World-Work.json',JSON.stringify(current(),null,2))
   function mode(single){
+    reuse.close()
     if(!releasing)routineSize=by('week-size').value
     clearChanges()
     releasing=single
@@ -382,7 +384,12 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       load.focus()
     }
     reset()
-    return {name,reset,checkDate,get paused(){return paused},get ranges(){return ranges}}
+    function newWeek(){
+      const replace=!!ranges||paused
+      reset()
+      if(replace)pause('New week. Import current '+name+' times or clear this calendar.')
+    }
+    return {name,reset,newWeek,checkDate,get paused(){return paused},get ranges(){return ranges}}
   }
   const calendars=[calendarInput('week','Work'),calendarInput('home','Home')]
   by('week-return').onclick=()=>{
@@ -422,6 +429,178 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   // to a replacement preview, including after a calendar worker replies.
   const controls=[...fields.querySelectorAll('input:not([type=file]),select')]
   const inputs=()=>JSON.stringify(controls.map(el=>el.type==='checkbox'?el.checked:el.value))
+  // The preview is outside the planner input snapshot. No date, appointment,
+  // attachment or accepted one-day exception enters the preferences object.
+  function installRoutine(){
+    const box=document.createElement('details')
+    box.id='week-routine'
+    box.innerHTML=`<summary>Reuse my routine</summary>
+      <div class="routine-body">
+        <p>Private · Pickup times are sensitive. Only hours, walks, buffer, check length and weekday pickups. No dates, meetings or calendars.</p>
+        <div class="routine-tools">
+          <button id="routine-load">Open routine file</button>
+          <input id="routine-file" type="file" accept=".json,application/json" hidden>
+          <button id="routine-save" hidden>Save private file ↓</button>
+        </div>
+        <div id="routine-status" role="status"></div>
+        <div id="routine-preview" hidden>
+          <strong id="routine-hours"></strong>
+          <label>New start date<input type="date" id="routine-date" max="2099-12-31" autocomplete="off"></label>
+          <div id="routine-days" aria-live="polite"></div>
+          <div id="routine-warning" role="status"></div>
+        </div>
+        <div class="routine-tools"><button id="routine-apply" class="gold" aria-describedby="routine-warning" hidden>Replace week</button>
+          <button id="routine-cancel" class="under">Cancel</button></div>
+      </div>`
+    fields.querySelector('.underrow').after(box)
+    const get=key=>by('routine-'+key)
+    const date=get('date'),input=get('file'),apply=get('apply'),status=get('status')
+    let pattern,shown,revision=0
+    const active=()=>box.open&&!releasing&&!by('view-week').hidden
+    function clear(){
+      revision++
+      pattern=shown=null
+      date.value=input.value=''
+      get('preview').hidden=get('save').hidden=apply.hidden=true
+      get('days').replaceChildren()
+      get('hours').textContent=get('warning').textContent=status.textContent=''
+    }
+    function preview(){
+      shown=null
+      apply.hidden=true
+      const list=get('days'),warning=get('warning')
+      list.replaceChildren()
+      warning.textContent=''
+      if(!pattern)return
+      const {earliest,deadline,walk,buffer,length,monToFri}=pattern
+      const now=Date.now()
+      date.min=localDate(new Date(now))
+      let dates
+      if(date.value){
+        try{
+          dates=weekdays(date.value)
+          if(date.value<date.min)throw Error()
+        }catch{warning.textContent='Choose today or a later date with five weekdays before 2100.';return}
+      }
+      const pickups=dates?onDates(pattern,dates):monToFri
+      let unsafe=false
+      part(list,'strong','Pickup · local time')
+      pickups.forEach((pickup,i)=>{
+        const day=dates?new Date(dates[i]+'T12:00Z').toLocaleDateString('en-GB',
+          {weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):['Mon','Tue','Wed','Thu','Fri'][i]
+        const row=part(list,'div','')
+        part(row,'span',day)
+        part(row,'b',pickup===null?'Off':stamp(pickup))
+        if(!dates||pickup===null)return
+        const check=weeklyFit({earliest:stamp(earliest),deadline:stamp(deadline),walk,length,
+          pickup:stamp(pickup),meetings:'',imported:[]},buffer,dates[i],now)
+        if(check.error){
+          part(row,'small',check.error)
+          if(check.timeIssue)unsafe=true
+        }
+      })
+      if(!dates)return
+      if(unsafe){warning.textContent='Choose another start date. Your current week hasn’t changed.';return}
+      warning.textContent='Replaces this week, including typed meetings, imports and day changes. Import current calendars afterwards.'
+      shown=date.value
+      apply.hidden=false
+    }
+    function show(value,loaded){
+      pattern=value
+      get('save').hidden=loaded
+      get('preview').hidden=false
+      status.textContent=loaded?'File preview · Nothing applied.':'Check these are your usual times, not one-offs.'
+      get('hours').textContent=span([value.earliest,value.deadline])+' · '+value.walk+' min each way · '+
+        value.buffer+' min buffer · '+value.length+' min check'
+      preview()
+    }
+    function currentPattern(){
+      clear()
+      if(!active())return
+      if(example){
+        status.textContent='Fictional example. Open a private file or start from today to create your own.'
+        return
+      }
+      try{
+        const extra=by('week-buffer')
+        show(routine({earliest:minutes(by('week-first').value),deadline:minutes(by('week-by').value),
+          walk:by('week-walk').valueAsNumber,buffer:extra.value||extra.validity.badInput?extra.valueAsNumber:0,
+          length:by('week-size').valueAsNumber},weekdays(by('week-start').value),
+          days.map(d=>d.use.checked?minutes(d.pickup.value):null)),false)
+      }catch{status.textContent='Check your hours, pickups and at least one working day before saving.'}
+    }
+    // Native toggle events are queued and coalesced. Initialise on the
+    // actual open change, before the next input can start a file read.
+    new MutationObserver(currentPattern).observe(box,{attributes:true,attributeFilter:['open']})
+    function close(){
+      clear()
+      box.open=false
+    }
+    by('casebook').addEventListener('close',close)
+    get('cancel').onclick=()=>{close();box.querySelector('summary').focus()}
+    date.oninput=preview
+    get('load').onclick=()=>input.click()
+    input.onchange=async()=>{
+      const blob=input.files[0]
+      if(!blob||!active())return
+      clear()
+      const token=revision
+      status.textContent='Reading locally…'
+      try{
+        const value=await readRoutine(blob)
+        if(token!==revision||!active())return
+        show(value,true)
+        date.focus()
+      }catch{
+        if(token===revision)status.textContent='Not a valid v1 routine. Choose a private routine file (512 bytes max).'
+      }
+    }
+    get('save').onclick=()=>{
+      if(active()&&!example&&pattern&&!get('save').hidden&&fresh())
+        save('Private-Claw-World-routine.json',JSON.stringify(pattern))
+    }
+    apply.onclick=()=>{
+      if(!active()||!shown||!fresh())return
+      const requested=shown
+      preview()
+      if(shown!==requested)return
+      const value=pattern
+      close()
+      replaceRoutine(value,requested)
+    }
+    return {box,close,sync(){
+      box.hidden=releasing
+      if(releasing)close()
+      else if(box.open){
+        clear()
+        status.textContent='Week changed. Reopen the routine or choose a file to preview again.'
+      }
+    }}
+  }
+  const reuse=installRoutine()
+  function replaceRoutine(value,start){
+    const pickups=onDates(value,weekdays(start))
+    for(const c of calendars)c.newWeek()
+    selection=''
+    example=false
+    reused=true
+    by('week-details').open=false
+    by('week-start').value=start
+    by('week-first').value=stamp(value.earliest)
+    by('week-by').value=stamp(value.deadline)
+    by('week-walk').value=value.walk
+    by('week-size').value=value.length
+    by('week-buffer').value=value.buffer
+    days.forEach((d,i)=>{
+      d.use.checked=pickups[i]!==null
+      d.pickup.value=pickups[i]===null?'15:30':stamp(pickups[i])
+      d.meetings.value=''
+      for(const el of [d.use,d.pickup,d.meetings])delete el.dataset.sample
+    })
+    update()
+    by('week-return').click()
+  }
+
   // One timer for the first displayed start (including a proposed change).
   // Background tabs can suspend timers: check again on resume and activation.
   let rendered,renderedDate,until=Infinity,timer
@@ -689,6 +868,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     if(releasing)releaseInfo()
     rendered=inputs()
     renderedDate=by('week-start').value
+    reuse.sync()
     by('week-review').hidden=true
     by('week-example-files').hidden=!example
     const protect=reserves()
@@ -704,7 +884,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     for(const el of by('view-week').querySelectorAll('.week-legend strong'))el.remove()
     by('week-downloads').replaceChildren()
     by('week-kind').textContent=(example?'Fictional example':'Your week')+' · Local time'
-    by('week-intro').textContent=releasing?'Choose one Work slot.':'Select a day to edit.'
+    by('week-intro').textContent=releasing?'Choose one Work slot.':reused?'Routine applied · Import current calendars.':'Select a day to edit.'
     by('week-copied').textContent=''
     file('week-home',null)
     file('week-work',null)
@@ -851,7 +1031,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     finally{armTimer()}
   }
   fields.oninput=e=>{
-    if(e.target.type==='file')return
+    if(e.target.type==='file'||reuse.box.contains(e.target))return
     delete e.target.dataset.sample
     selection=''
     const edited=days.find(d=>[d.pickup,d.meetings,d.use].includes(e.target))
@@ -861,6 +1041,8 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     update()
   }
   function reset(sample) {
+    reuse.close()
+    reused=false
     const cleared=calendars.filter(c=>c.ranges||c.paused)
     for(const c of calendars)c.reset()
     by('week-buffer').value=0
