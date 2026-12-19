@@ -24,8 +24,11 @@ def playback(browser):
     page.clock.install()
     page.goto(start)
     find = page.locator
-    expect(find('.intro .main')).to_be_in_viewport(ratio=1)
-    find('.intro .main').press('Enter')
+    expect(find('.intro .play-snow')).to_be_in_viewport(ratio=1)
+    replay_link = find('#safe .replay')
+    replay_link.focus()
+    expect(replay_link).to_be_in_viewport(ratio=1)
+    replay_link.press('Enter')
     expect(page).to_have_url(replay.as_uri())
     expect(find('#stage')).to_have_attribute('data-step', '0')
     expect(find('.rest')).to_be_visible()
@@ -136,10 +139,10 @@ def clarification(browser, width, height, motion):
     page.goto(start)
     find = page.locator
     expect(find('.intro')).to_contain_text('OpenClaw jobs as rooms')
-    expect(find('.intro')).to_contain_text('fictional GitHub account')
-    expect(find('.actions a').last).to_have_attribute('href', 'Claw-World-Safe-Delivery.mp4')
+    expect(find('#safe')).to_contain_text('fictional GitHub account')
+    expect(find('#safe .actions a').last).to_have_attribute('href', 'Claw-World-Safe-Delivery.mp4')
     expect(find('#case')).to_contain_text('Optional story')
-    find('.intro .main').click()
+    find('#safe .replay').click()
     record = Path('safe-delivery/ambiguous.json')
     fork = find('#fork')
     if not record.exists():
