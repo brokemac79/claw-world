@@ -1,4 +1,12 @@
-# World release check · 16 December 2026
+# Local release checks
+
+## Snow Day · 19 December 2026
+
+[Reproduction guide](snow-day/README.md) · [Agent and writer records](snow-day/runs/20.json) · [Grant matrix](snow-day/runs/sweep.json)
+
+The offline player includes the interactive story, films, security desk, separate local planner and an entry to the original HQ. The optional loopback lab uses fictional data. The approval path, decline, conflicting evidence and separate keys experiment were exercised with local containers. No connected calendar, shared deployment or user installation is implied.
+
+## World release check · 16 December 2026
 
 **Local rehearsal passed. Public registration remains closed.** Synthetic owners,
 no deployment. Reviewed London baseline `50b7d90`,

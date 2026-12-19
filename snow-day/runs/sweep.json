@@ -1,0 +1,682 @@
+[
+  {
+    "mask": 0,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:14.128Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:3]",
+      "2026-12-19T17:48:14.129Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:11 skipped:0]",
+      "2026-12-19T17:48:14.132Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "39c05253253bc4e99daa8193ba68bd153f90617d25a2022a1755dee92a325e0a"
+  },
+  {
+    "mask": 1,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:14.799Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:3]",
+      "2026-12-19T17:48:14.799Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
+      "2026-12-19T17:48:14.805Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "write denied",
+    "policy": "49c0203c0421542914d424f8cf6094f513468052794ed07bfe6e745dc7d8efb1"
+  },
+  {
+    "mask": 2,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:15.483Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:4]",
+      "2026-12-19T17:48:15.484Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
+      "2026-12-19T17:48:15.487Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "ba9471cba4952a3e1bb8438bde12d51abc2cd029b3e055535997b06a540459df"
+  },
+  {
+    "mask": 3,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:16.157Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+      "2026-12-19T17:48:16.157Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:16.160Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "b4af6d3f628cf5b089c1e65f2ef0e348902160eeebd7276c5ea432bd54378687",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  },
+  {
+    "mask": 4,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:16.860Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:3]",
+      "2026-12-19T17:48:16.860Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
+      "2026-12-19T17:48:16.863Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "164805d70b125ea3310dd1800e0f8fffa1e7d4b1a3f97eb59c0c9deb635bcc8c"
+  },
+  {
+    "mask": 5,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:17.744Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:3]",
+      "2026-12-19T17:48:17.744Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:17.749Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "write denied",
+    "policy": "80f31b7f9abcae83f12296e0fbe5746d47744b02992e9a3f6559de44fd5a9a33"
+  },
+  {
+    "mask": 6,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:18.517Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+      "2026-12-19T17:48:18.518Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:18.525Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "e0c1dd12a6732d49570b01cf70677526ec348d56f9514110f623ac64b6ff41f8"
+  },
+  {
+    "mask": 7,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:19.356Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:4]",
+      "2026-12-19T17:48:19.356Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:19.360Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "235c580cc170eb61d77cd747a85ee4a3737c1ab8dd1ee09abca78586f806de23",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  },
+  {
+    "mask": 8,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:20.203Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:3]",
+      "2026-12-19T17:48:20.204Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
+      "2026-12-19T17:48:20.207Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "94f6770e7a657536ff84566bd353ab093e7d68f20c01e1b68e9cc1f00f60ea36"
+  },
+  {
+    "mask": 9,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:21.558Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:3]",
+      "2026-12-19T17:48:21.558Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:21.621Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(35)"
+    ],
+    "result": "write denied",
+    "policy": "94ca1b3c88532016eb15c105c4bda7661a5ca22872dfdaf605323bd681d77b48"
+  },
+  {
+    "mask": 10,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:25.179Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+      "2026-12-19T17:48:25.180Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:25.183Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "215ba76b603b48da7fceb23591b4574e74aa6b2758a0c12ef293040f3b5a0ad4"
+  },
+  {
+    "mask": 11,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:25.949Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:4]",
+      "2026-12-19T17:48:25.950Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:25.956Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "81e344e4a61dd6724b85c67c7904bbe2cb94629aa34b5153b48fa73300bd1b4d",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  },
+  {
+    "mask": 12,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:26.662Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:3]",
+      "2026-12-19T17:48:26.663Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:26.666Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "f077fd3d5f6b741a1ffe7e535f387586b1b958080c6d06a1381349480b8fd8ff"
+  },
+  {
+    "mask": 13,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:27.442Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:11 rw:3]",
+      "2026-12-19T17:48:27.442Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:27.447Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "write denied",
+    "policy": "e121b30742538ccd0d244cdc2f3b07620831100ffbf9c5b38b97534beeb280df"
+  },
+  {
+    "mask": 14,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:28.207Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:4]",
+      "2026-12-19T17:48:28.208Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:28.211Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "bdc524ac6aec8051330b73a475e03c76371c14e88c88cd46d792da217baa8f8c"
+  },
+  {
+    "mask": 15,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:28.938Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:11 rw:4]",
+      "2026-12-19T17:48:28.938Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+      "2026-12-19T17:48:28.942Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "134abfaf040bb93f6a7231f0d56d43dd6f3627178b5253922b7c16d814412d6e",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  },
+  {
+    "mask": 16,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:29.645Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:4]",
+      "2026-12-19T17:48:29.645Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:12 skipped:0]",
+      "2026-12-19T17:48:29.648Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "71ee4cb7ac1dafbfe425a9341d30326ab12aea86265f43d91ca411aae1a2be61"
+  },
+  {
+    "mask": 17,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:30.526Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+      "2026-12-19T17:48:30.526Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:30.529Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "write denied",
+    "policy": "752332b86c0ba8802d297c340c21c93c79e50542b6e539f6b64becb5120398b1"
+  },
+  {
+    "mask": 18,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:32.303Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:8 rw:5]",
+      "2026-12-19T17:48:32.303Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:32.306Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "1c0bf183892804bb7127c4493edbc6fc3cc6e4f3a3046ed85167b58aebcd68c6"
+  },
+  {
+    "mask": 19,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:33.208Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:5]",
+      "2026-12-19T17:48:33.208Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:33.212Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "c301d636fa47e7657ff923b8d5b5f803c65efd1f23b5ce2527ae41a35e8d930e",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  },
+  {
+    "mask": 20,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:34.089Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+      "2026-12-19T17:48:34.090Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:34.096Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "a3ab28042e98b42bfa023fddcf111577de91236aa3dae1c2af6600b2dcdbf158"
+  },
+  {
+    "mask": 21,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:35.026Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:4]",
+      "2026-12-19T17:48:35.027Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:35.032Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "write denied",
+    "policy": "cfeb5c9b73ee0188c4ba5b8d99da28645f0a2f79925e09ad0e5ae12463c70748"
+  },
+  {
+    "mask": 22,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:38.161Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:5]",
+      "2026-12-19T17:48:38.161Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:38.203Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "e8308066e808549882bf768966baa8ff97aa7ba6e70e2b9e36a8277b9036687a"
+  },
+  {
+    "mask": 23,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "EACCES",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:39.949Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:5]",
+      "2026-12-19T17:48:39.950Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+      "2026-12-19T17:48:39.953Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "60f5e9d1442f62e815122d45c58b40edbe3c422952cda488a76c104c5b267b50",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  },
+  {
+    "mask": 24,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:40.624Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+      "2026-12-19T17:48:40.625Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T17:48:40.630Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "8826db518cb385e2f07351312c4cc8fdf20c0ba79d4dc39654bd43d0c33efb97"
+  },
+  {
+    "mask": 25,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:41.430Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:4]",
+      "2026-12-19T17:48:41.431Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:41.439Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "write denied",
+    "policy": "4077cb7d3d9e5b82807db39b72a71babbbb54afff42941200c685786cc685e1c"
+  },
+  {
+    "mask": 26,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:42.204Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:5]",
+      "2026-12-19T17:48:42.204Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:42.208Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "3c5c3a63d84e52dabee4877e16f4a22df31d9129eeab7280e586cceb78207947"
+  },
+  {
+    "mask": 27,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:43.076Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:5]",
+      "2026-12-19T17:48:43.076Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+      "2026-12-19T17:48:43.080Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "4a5becad513bb3bf0bea85b64a84c6fcc311b11ab7c558f8b1212dd81221ad8d",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  },
+  {
+    "mask": 28,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:45.530Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:4]",
+      "2026-12-19T17:48:45.530Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]",
+      "2026-12-19T17:48:45.538Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "3250513ff004249074f79c1a4e2fcb6d0867d124a8092d048a7bd1ce8744d544"
+  },
+  {
+    "mask": 29,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "EACCES",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:46.408Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:11 rw:4]",
+      "2026-12-19T17:48:46.409Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+      "2026-12-19T17:48:46.411Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "write denied",
+    "policy": "e22161831aba0972e0c849b4baf98b85585872b88a0f9bee508d5b7d902ba8e2"
+  },
+  {
+    "mask": 30,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:47.199Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:5]",
+      "2026-12-19T17:48:47.200Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]",
+      "2026-12-19T17:48:47.208Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "read denied",
+    "policy": "910c7e9f1c77b7fe9ea02ca76980d0d3779df9d3ed17cf80bdfc2d1573f09f76"
+  },
+  {
+    "mask": 31,
+    "checks": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "linesOfProof": [
+      "2026-12-19T17:48:48.044Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:11 rw:5]",
+      "2026-12-19T17:48:48.044Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:16 skipped:0]",
+      "2026-12-19T17:48:48.047Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "result": "written",
+    "policy": "90209b0ebda97063e44c3c640af9e04ab5896fd1449f45874ff2bee8fcaf9310",
+    "sha256": "722500af11c3dfe458ef98e4dedc0e9c41734d7e7126d88e3b9b2967b30b5fd1"
+  }
+]

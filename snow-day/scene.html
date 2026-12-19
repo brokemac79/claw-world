@@ -459,7 +459,7 @@ h1:focus,h2:focus{outline:none}
     <button id="explore-hq" hidden>Explore HQ <svg aria-hidden="true"><use href="#sd-next"/></svg></button>
   </footer>
   <dialog id="boundary-note" aria-labelledby="privacy-title">
-    <h2 id="privacy-title">A time, not a reason.</h2>
+    <h2 id="privacy-title">Only busy time crosses.</h2>
     <p>Home shares <strong id="window-only"></strong> as busy. Work can plan around it without seeing the school notice or the walk. Home can’t read the release details.</p>
     <p>Cross-room access is blocked in this story. This offline scene simulates the choice. It doesn’t run a security test or edit your calendar.</p>
     <form method="dialog"><button class="outline" autofocus>Close</button></form>
@@ -518,7 +518,7 @@ h1:focus,h2:focus{outline:none}
       by('headline-snow').textContent=plan?'Check first. Then walk.':conflict+' minutes overlap'
       by('reason').textContent=plan
         ? 'Move the full check earlier and block both walks. This copy only.'
-        : 'Work needs 30 minutes in one go. It sees when you’re busy, not why.'
+        : 'Work needs 30 minutes in one go. It sees only your busy time.'
       by('shared').textContent=by('busy-range').textContent=busy
       by('work-range').textContent=interval
       for(const button of root.querySelectorAll('[data-walk]'))
@@ -535,7 +535,7 @@ h1:focus,h2:focus{outline:none}
       const [date,title,body]={
         city:['21 Dec 2026 · 13:00 local','Snow <span>Day</span>','One person. Two OpenClaws.'],
         alert:['School alert · 13:00','Early pickup.','Snow closes school an hour early. Your final release check starts at 14:30 and is due at 15:00.'],
-        approved:['Approved in this copy','Time for both.','Back by '+fmt(back)+'. The release is due at 15:00. Nothing was run or sent.'],
+        approved:['Approved in this copy','Time for both.','Back by '+fmt(back)+'. The release is due at 15:00. Your calendars are unchanged.'],
         declined:['No changes made','The clash stays.','Pickup is still at 14:30. The original 14:30–15:00 check overlaps your walk by '+conflict+' minutes. You’ll need another plan.']
       }[step]
       by('dateline').textContent=date

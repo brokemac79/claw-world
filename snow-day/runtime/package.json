@@ -1,0 +1,5 @@
+{
+  "name": "snow-day-local",
+  "private": true,
+  "dependencies": { "openclaw": "2026.12.15" }
+}

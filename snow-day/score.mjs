@@ -1,0 +1,105 @@
+// Original Snow Day score. Render 72 seconds of stereo signed 16 bit PCM at 48 kHz.
+// 30 bars at 100 bpm. A music-box figure passes from Home to Work.
+import {writeFileSync} from 'node:fs'
+const rate=48000, frames=72*rate, beat=.6, tau=2*Math.PI
+const left=new Float32Array(frames),right=new Float32Array(frames)
+let seed=21
+const noise=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2147483648-1)
+const pitch=n=>440*2**((n-69)/12)
+function place(time,length,vol,pan,voice){
+  const a=Math.floor(rate*time), b=Math.min(frames,Math.ceil(rate*(time+length)))
+  const l=Math.sqrt(.5-pan*.5)*vol, r=Math.sqrt(.5+pan*.5)*vol
+  for(let i=a;i<b;i++){
+    const t=(i-a)/rate
+    const s=voice(t)*Math.min(1,t/.002,(b-i)/(rate*.024))
+    left[i]+=s*l;right[i]+=s*r
+  }
+}
+const {sin,exp}=Math
+function box(at,key,level=.15,pan=0,bright=false) {
+  const w=tau*pitch(key)
+  place(at,bright?3:2.3,level,pan,t=>{
+    const f=w*t
+    return (1-exp(-240*t))*(
+      sin(f+.04*sin(2.006*f))*exp(-t*(bright?1.7:2.8))+
+      .32*sin(f*2.003)*exp(-t*4.6)+.14*sin(f*3.991)*exp(-t*6.4)+
+      .17*sin(f*5.37)*exp(-t*16)+.04*noise()*exp(-55*t))
+  })
+}
+function string(at,key,length,level,pan) {
+  const w=tau*pitch(key)
+  place(at,length,level,pan,t=>{
+    const f=w*t+.09*sin(t*28+key)
+    return Math.min(1,t/.46,(length-t)/.63)*
+      (.52*sin(f)+.34*sin(f*.997)+.32*sin(f*1.003)+.14*sin(2*f)+.07*sin(3*f))
+  })
+}
+function low(at,key,level) {
+  const w=tau*pitch(key)
+  place(at,1.9,level,-.04,t=>(1-exp(-42*t))*exp(-1.8*t)*(sin(w*t)+.34*sin(2*w*t)+.16*sin(3*w*t)))
+}
+function brush(at,v,pan) {
+  let z=0
+  place(at,.18,v,pan,t=>{
+    const x=noise()
+    const s=x-z;z=x
+    return (s*.55+sin(7210*t)*.14+sin(10605*t)*.12)*exp(-35*t)
+  })
+}
+const chords={
+ D:[38,54,57,62,66],G:[31,55,59,62,69],A:[33,52,57,61,64],
+ B:[35,54,57,62,66],E:[40,55,59,64,66],F:[42,54,57,61,64],S:[33,52,57,62,64]
+}
+const bars='D G B A E G D F B G E A D G B F E S A D G D B E G S A G A D'.split(' ')
+const tune=[
+ [78,null,76,74],[71,74,null,69],[71,null,73,74],[76,null,null,null],
+ [71,null,67,69],[71,74,null,76],[78,null,81,78],[76,73,null,null],
+ [74,null,73,71],[67,null,69,71],[76,null,74,71],[73,null,null,null],
+ [78,76,74,null],[79,null,78,76],[74,null,71,69],[73,null,null,69],
+ [67,71,76,null],[74,null,71,null],[73,76,81,null],[78,null,null,null],
+ [79,null,78,74],[81,78,null,76],[74,null,73,71],[76,null,79,null],
+ [74,null,null,null],[null,69,74,null],[76,null,73,69],[71,74,79,null],
+ [76,73,69,null],[74,null,null,null]
+]
+bars.forEach((name,n)=>{
+  const t=n*beat*4,[bass,...chord]=chords[name]
+  const tension=n>=14&&n<=18,quiet=n===24||n===25,final=n===29
+  chord.forEach((key,i)=>string(t+i*.042,key,final?2.34:3.03,quiet?.028:.048,(i-1.5)*.38))
+  low(t,bass,quiet?.065:.185)
+  if(!quiet&&!final)low(t+beat*2,bass+7,.083)
+  if(!quiet&&!final) {
+    const pattern=n%2?[0,2,3,2,1,0,2,1]:[0,1,2,3,1,2,0,1]
+    for(let j=0;j<8;j++){
+      const s=t+j*beat/2+(j%2?.012:0)
+      if((j+n)%5!==1)box(s,chord[pattern[j]]+(tension?0:12),j%4?.039:.06,j%2?-.38:.35)
+      if(n>=3 && n<28 && j%2)brush(s,.017+(j===3?.013:0),j<4?.41:-.22)
+    }
+  }
+  tune[n].forEach((m,i)=>{if(m)box(t+i*beat+(i%2?.025:0),m,tension?.118:.146,n<10?-.24:.22,true)})
+})
+for(const t of [5,10.4,22.6,35.4,43.6,47.1,52.3,58.7,66.2]){
+  let z=0
+  place(t-.48,.88,.085,.06,x=>{z=.92*z+.08*noise();return z*sin(x/.88*Math.PI)**2})
+}
+for(const [at,notes] of [[5,[86,81]],[22.8,[76,78,81]],[47.1,[74,78,81]],[55.5,[83,86]],[66.2,[78,81,86]],[69.6,[74,81,86]]])
+  notes.forEach((n,j)=>box(at+j*.134,n,.12,j*.42-.42,true))
+for(let n=0;n<4;n++) {
+  const lag=Math.floor(rate*[.191,.293,.417,.530][n])
+  for(let i=lag;i<frames;i++){
+    left[i]+=right[i-lag]*.117
+    right[i]+=left[i-lag+84]*.118
+  }
+}
+const pcm=Buffer.alloc(frames*4)
+let peak=0,energy=0
+for(let i=0;i<frames;i++){
+  const fade=Math.min(1,i/(rate*.035),(frames-i)/(rate*1.65))
+  for(let j=0;j<2;j++){
+    const value=Math.tanh(1.41*(j?right:left)[i])*.89*fade
+    pcm.writeInt16LE(Math.round(value*32767),4*i+2*j)
+    energy+=value*value
+    peak=Math.max(peak,Math.abs(value))
+  }
+}
+console.log('peak',peak,'RMS',Math.sqrt(energy/(2*frames)))
+writeFileSync(process.argv[2],pcm)

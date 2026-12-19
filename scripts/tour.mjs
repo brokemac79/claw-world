@@ -1,5 +1,6 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { snowPage } from './snow.mjs'
 import { filmCues } from '../hq/captions.mjs'
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
@@ -11,6 +12,10 @@ const folder = 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'
 await mkdir(folder, { recursive: true })
 const assets = {
+  'OpenShell.mp4': 'snow-day/lab.mp4',
+  'OpenShell.srt': 'snow-day/lab.srt',
+  'Snow-Day.mp4': 'snow-day/snow.mp4',
+  'Snow-Day.srt': 'snow-day/film.srt',
   'Safe-Delivery.mp4': 'safe-delivery/handover.mp4',
   'Safe-Delivery.srt': 'safe-delivery/handover.srt',
   'Overnight.mp4': 'world/client/living-hq.mp4',
@@ -102,9 +107,12 @@ for (const [slot, name] of [['DMFONT', 'dm-sans'], ['SPFONT', 'space-grotesk']])
 }
 const notices = credits.join('\n').replaceAll('-->', '--&gt;')
 await writeFile(prefix + 'Safe-Delivery.html', proof + '\n<!--' + notices + '-->\n')
+page = page.replace('WINTERART', (await readFile('docs/tour/winter.webp')).toString('base64'))
+await writeFile(prefix + 'Snow-Day.html', await snowPage({full: true}))
 await writeFile(prefix + 'Start-Here.html', page + '\n<!--' + notices + '-->\n')
 await writeFile(folder + 'OPEN FIRST.txt',
   'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
   'Keep these files together. The tour is fictional and runs offline.\n' +
-  'Safe Delivery is a recorded replay with sample data. Each MP4 has matching English SRT captions.\n')
+  'Play Snow Day for the two-agent rescue, or open all 17 rooms in the HQ.\n' +
+  'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
 console.log('Open ' + prefix + 'Start-Here.html')

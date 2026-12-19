@@ -1,0 +1,115 @@
+// Optional, local rehearsal only. One owner, one active fictional plan, no
+// arbitrary inputs, commands, hosted providers, remote listeners or file paths.
+import {createServer} from 'node:http'
+import {randomBytes} from 'node:crypto'
+import {parseArgs} from 'node:util'
+import {snowPage} from '../scripts/snow.mjs'
+import {trial} from './run-room.mjs'
+import {rescue} from './shift.mjs'
+import {walks} from './plan.mjs'
+
+const code=()=>randomBytes(24).toString('hex')
+export function control(run=rescue, seconds=300) {
+  let active=null
+  function decide(job,value) {
+    if(!job.confirm)return
+    const {resolve,timeout}=job.confirm
+    job.confirm=null
+    clearTimeout(timeout)
+    resolve(value)
+  }
+  function begin(walk,conflict) {
+    if(!walks.includes(walk)||typeof conflict!=='boolean') throw Error('Invalid sample')
+    if(active && !active.done) throw Error('One rehearsal is already in progress')
+    const job=active={id:code(),walk,done:false,phase:'starting',steps:[],start:Date.now()}
+    const progress=info=>{
+      job.steps.push({phase:info.phase,sec:Math.round((Date.now()-job.start)/1000)})
+      job.phase=info.phase
+      if(info.phase==='review') job.preview=info
+    }
+    const approve=async({id})=>new Promise(resolve=>{
+      const timeout=setTimeout(()=>decide(job,null),1000*seconds)
+      timeout.unref()
+      job.confirm={id,timeout,resolve}
+    })
+    job.result=Promise.resolve().then(()=>run({walk,conflict,progress,approve})).then(record=>{
+      job.receipt=record
+      job.phase=record.outcome
+    },e=>{
+      job.phase='stopped'
+      console.error('Snow Day stopped. Check Docker, OpenShell and the local model.',e.message?.slice(0,190))
+    }).finally(()=>{job.done=true;decide(job,null)})
+    return {id:job.id}
+  }
+  function action(args){
+    const {op,id,plan,walk,conflict}=args
+    if(op==='start')return begin(walk,conflict)
+    if(!active||id!==active.id) throw Error('Unknown rehearsal')
+    const job=active
+    if(op==='approve'||op==='decline') {
+      if(!job.confirm || job.phase!=='review' || plan!==job.confirm.id)throw Error('Decision unavailable')
+      job.phase='checking'
+      decide(job,op==='approve'?plan:null)
+      return {decision:op}
+    }
+    if(op!=='status') throw Error('Unknown operation')
+    return {phase:job.phase,walk:job.walk,steps:job.steps,preview:job.confirm?job.preview:undefined,
+      done:job.done,receipt:job.done?job.receipt:undefined}
+  }
+  return {action,active:()=>!!active&&!active.done,close(){if(active)decide(active,null)}}
+}
+export async function serve({page,run,preview=false,keysOnly=false,experiment=trial}={}){
+  const html=page??await snowPage({live:!keysOnly,keysOnly,preview})
+  const token=code()
+  const desk=control(run)
+  let url,trialBusy=false
+  const server=createServer(async(req,res)=>{
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('X-Frame-Options','DENY')
+    res.setHeader('Referrer-Policy','no-referrer')
+    const stop=n=>{res.writeHead(n);res.end()}
+    if(!url||req.headers.host!==new URL(url).host)return stop(403)
+    if(req.method==='GET'&&req.url==='/'){
+      res.writeHead(200,{'content-type':'text/html;charset=utf-8'})
+      return res.end(html)
+    }
+    if(req.url!=='/drill'||req.method!=='POST')return stop(404)
+    if(req.headers.origin!==url||req.headers['x-snow-key']!==token||req.headers['content-type']!=='application/json')return stop(403)
+    if(!Number.isInteger(Number(req.headers['content-length'])) || Number(req.headers['content-length'])>512) return stop(413)
+    try {
+      let source=''
+      for await (const buf of req) source+=buf
+      const a=JSON.parse(source)
+      if(!a || typeof a!=='object' || Array.isArray(a)) return stop(400)
+      const allowed={keys:['op','mask'],start:['op','walk','conflict'],status:['op','id'],approve:['op','id','plan'],decline:['op','id','plan']}
+      if(!Object.hasOwn(allowed,a.op)||!Object.keys(a).every(k=>allowed[a.op].includes(k)))return stop(400)
+      if(a.op==='keys'){
+        if(!Number.isInteger(a.mask)||a.mask<0||a.mask>31)return stop(400)
+        if(trialBusy||desk.active())return stop(409)
+        trialBusy=true
+        try {
+          const row=await experiment(a.mask)
+          res.writeHead(200,{'content-type':'application/json'})
+          return res.end(JSON.stringify(row))
+        }finally{trialBusy=false}
+      }
+      if(keysOnly)return stop(403)
+      if(trialBusy)return stop(409)
+      const reply=desk.action(a)
+      res.writeHead(200,{'content-type':'application/json'})
+      res.end(JSON.stringify(reply))
+    }catch{return stop(409)}
+  })
+  server.on('close',()=>desk.close())
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
+  url='http://127.0.0.1:'+server.address().port
+  return {server,url,token}
+}
+if(import.meta.main){
+  parseArgs({options:{}})
+  const {server,url,token}=await serve()
+  console.log('Open this temporary link on this computer only. Keep it private.\n'+url+'/#'+token)
+  console.log('Sample data only. Ctrl+C stops the server. This link expires in one hour.')
+  setTimeout(()=>server.close(),3600000).unref()
+}

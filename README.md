@@ -1,5 +1,17 @@
 # Claw World · Living HQ
 
+**Play Snow Day.** School closes early and a release is due. Can two OpenClaws rescue your afternoon without exchanging private notes? Explore the winter HQ, decide whether to approve the plan and see what NVIDIA OpenShell blocked. Adapt it to your own week with the offline planner.
+
+[Watch the story · 72s](snow-day/snow.mp4) · [Watch the live lab capture · 50s](snow-day/lab.mp4) · [Try it and check the evidence](snow-day/README.md)
+
+![Claw HQ in the snow with Home and Work at the gate](docs/tour/winter.webp)
+
+> Get https://github.com/brokemac79/claw-world from main using existing access. Build Snow Day offline, verify its recorded runs and give me the local file to open.
+
+Already have the source and Node 24+? Run `node scripts/snow-launch.mjs`. If you have the built **Claw-World-Snow-Day.html**, open it directly. Start with **Let it snow** or **Plan my week**. The separate **Claw-World-Start-Here.html** in the full tour links all experiences.
+
+## Inside the building
+
 **What did my OpenClaw do overnight?** Each room in your private HQ shows a different part of your agent’s work. Follow a red window to the job that failed. Rewind to the last good run. See which tasks still need a decision.
 
 **Try Safe Delivery.** One fictional GitHub account has two HQs. Work’s backup failed. Can OpenClaw investigate it and keep the report out of Home? [Watch the 65-second film](safe-delivery/handover.mp4) · [Captions](safe-delivery/handover.srt) · [Build the offline replay or reproduce the three runs](safe-delivery/README.md)

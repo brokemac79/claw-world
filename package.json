@@ -15,7 +15,11 @@
     "preview": "wrangler d1 migrations apply DB --local && wrangler dev --local --ip 127.0.0.1 --port 18817",
     "edition": "node scripts/edition.mjs",
     "build": "node scripts/package.mjs",
-    "test:package": "node test/packaged.mjs"
+    "test:package": "node test/packaged.mjs",
+    "snow": "node scripts/snow-launch.mjs",
+    "snow:keys": "node scripts/snow-launch.mjs --keys",
+    "snow:live": "node scripts/snow-launch.mjs --live",
+    "snow:proof": "node --test test/snow-*.test.mjs"
   },
   "license": "MIT"
 }

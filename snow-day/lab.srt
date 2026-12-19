@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:06,000
+Two agents use NVIDIA OpenShell.
+School closes early. A release is due.
+
+2
+00:00:06,000 --> 00:00:12,000
+Home sends Work only a busy window.
+Work checks the release handbook.
+
+3
+00:00:12,000 --> 00:00:18,000
+The test approves an earlier check.
+No calendar connects.
+
+4
+00:00:18,000 --> 00:00:23,000
+Each writer makes one event.
+The app verifies both files.
+
+5
+00:00:23,000 --> 00:00:29,000
+Same user. A control reads both desks.
+OpenShell blocks the other desk.
+
+6
+00:00:29,000 --> 00:00:36,000
+A fresh trial with just the Work time.
+The write is denied.
+
+7
+00:00:36,000 --> 00:00:43,000
+Add the Work outbox. The file is saved.
+Other permissions stay off.
+
+8
+00:00:43,000 --> 00:00:50,000
+All keys also work but expose both desks.
+Only one combination used just enough.

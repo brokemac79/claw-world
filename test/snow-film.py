@@ -29,7 +29,7 @@ assert end == 72000
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/snap/bin/chromium'),
-                                 args=['--disable-webgl', '--mute-audio'])
+                                 args=['--disable-webgl', '--mute-audio', '--disable-gpu'])
     try:
         page = browser.new_page(offline=True, viewport=dict(width=390, height=844))
         page.on('pageerror', lambda e: errors.append(str(e)))

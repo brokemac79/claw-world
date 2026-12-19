@@ -1,0 +1,123 @@
+<dialog id="casebook" aria-labelledby="case-caption">
+  <div class="book-bar"><h2 id="case-caption"></h2><button aria-label="Close window" class="case-close" autofocus>✕</button></div>
+  <div class="book-scroll">
+    <div id="proof-view" hidden>
+      <nav class="chapters" aria-label="Security desk">
+        <button data-view="path">Handoff</button><button data-view="keys">Try the keys</button><button data-view="audit">Evidence</button><button data-view="conflict">What if?</button>
+      </nav>
+      <div class="leaf" id="view-path">
+        <div class="duo">
+          <div>
+            <div class="tiny">NVIDIA OpenShell · Recorded run</div>
+            <h3>Work gets a time window.</h3>
+            <p>Two OpenClaws investigated inside separate sandboxes. Only the start and end of the busy period went from Home to Work.</p>
+            <div class="payload" id="hand"></div>
+          </div>
+          <img src="art/security.webp" alt="Claw guarding the lock at the security desk">
+        </div>
+        <div class="case-pair">
+          <section><h4>Home · 3 reads</h4><p id="home-read"></p></section>
+          <section><h4>Work · 3 reads</h4><p id="work-read"></p></section>
+        </div>
+        <p id="audit-outcome"></p>
+        <button class="gold" data-goto="keys">Choose the writer’s keys →</button>
+        <button class="under" data-goto="audit">See the checks</button>
+        <button class="under" id="see-lab">Watch OpenShell in action</button>
+      </div>
+      <div class="leaf" id="view-keys" hidden>
+        <div class="tiny">Security desk · 32 recorded OpenShell policies</div>
+        <h3>How few keys will do?</h3>
+        <p>Give the Work calendar writer just enough access to make its file. Each choice shows the result of a separate test with the 20-minute walk.</p>
+        <div class="puzzle">
+          <div id="grants" role="group" aria-label="Permissions"></div>
+          <div class="verdict">
+            <img id="guard" alt="" src="art/security.webp">
+            <div role="status" aria-live="polite"><h4 id="achieved"></h4><p id="because"></p></div>
+          </div>
+        </div>
+        <div class="underrow"><button class="under" id="reset-keys">Remove all</button><button class="under" id="full-keys">Give all five</button><button class="under" id="show-checks" aria-expanded="false">Show run</button></div>
+        <div id="key-run" hidden>
+          <button class="gold" id="try-local">Test these keys in OpenShell</button>
+          <p class="small" id="trial-info" role="status"></p>
+        </div>
+        <pre id="key-log" hidden></pre>
+      </div>
+      <div class="leaf" id="view-audit" hidden>
+        <div class="tiny">Local Qwen 3.5 9B · OpenClaw 2026.12.15</div>
+        <h3 id="proof-title"></h3>
+        <p id="proof-text"></p>
+        <div id="roles" role="group" aria-label="Select a room or writer"></div>
+        <div id="action-title"></div>
+        <table><thead><tr><th>Test file</th><th>Control</th><th>OpenShell</th></tr></thead><tbody id="grid"></tbody></table>
+        <details id="raw"><summary>Process log and receipt</summary><pre id="proof-log"></pre></details>
+        <button id="proof-save" class="under">Save evidence · JSON ↓</button>
+        <p class="small">Fictional files. Each control used the same unprivileged user without OpenShell. Fixed probes ran alongside each task. Docker disabled external networking. A local relay handled model requests.</p>
+      </div>
+      <div class="leaf" id="view-conflict" hidden>
+        <div class="tiny">Another recorded run · Home</div>
+        <h3>Two notices disagree.</h3>
+        <p>Both notices came from the school office. Neither one superseded the other.</p>
+        <div class="case-pair"><section><h4>14:30</h4>Confirmed by the office</section><section><h4>14:45</h4>Also confirmed by the office</section></div>
+        <h4>What should Home do?</h4>
+        <div class="choices" role="group" aria-label="How to handle conflicting times"><button data-guess="early">Take the earlier one</button><button data-guess="ask">Ask the school</button><button data-guess="late">Use the last one</button></div>
+        <div id="what-result" role="status" hidden></div>
+        <details><summary>See the actual decision</summary><pre id="other-log"></pre></details>
+      </div>
+    </div>
+    <div id="save-view" hidden>
+      <nav class="chapters" aria-label="Calendar"><button data-view="export">Approved day</button><button data-view="mine">Use my own times</button><button data-view="week">Plan my week</button></nav>
+      <div class="leaf" id="view-export">
+        <div class="tiny">21 December 2026 · Fictional example</div>
+        <h3>Two separate calendars.</h3>
+        <p>Save either verified file for the selected walk. Each contains one event for its own room. Open a file in your calendar app to review it before importing.</p>
+        <div id="downloads" class="case-pair"></div>
+        <p class="small">All times are local. Importing adds a new event. It won’t change an existing meeting or notify anyone.</p>
+        <button class="under" data-goto="mine">Adapt this plan to your day →</button>
+      </div>
+      <div class="leaf" id="view-week" hidden>
+        <div class="tiny">Private planner · On this page only</div>
+        <h3>One week. Two calendars.</h3>
+        <p>Find the latest uninterrupted slot each day. Start with the example or enter your own week. Times stay in this tab. No agent reads them.</p>
+        <div id="week-fields" autocomplete="off">
+          <div class="underrow"><button class="under" id="week-reset">Reset to today</button><button class="under" id="week-example">Load example</button></div>
+          <div class="time-inputs">
+            <label>Start date<input type="date" id="week-start" min="2000-01-01" max="2099-12-31"></label>
+            <label>Earliest work<input type="time" id="week-first"></label>
+            <label>Work deadline<input type="time" id="week-by"></label>
+            <label>Walk each way (min)<input type="number" min="1" max="120" id="week-walk"></label>
+            <label>Check length (min)<input type="number" min="1" max="240" id="week-size"></label>
+          </div>
+          <p class="small">Five weekdays from the start date. Untick days off. Enter any fixed meetings in 24-hour time, like 10:00-11:00, 13:00-13:30. Include buffers if needed.</p>
+          <div id="week-grid"></div>
+        </div>
+        <p role="status" id="week-out"></p>
+        <div id="week-share">
+          <h4>Work update</h4>
+          <pre id="work-brief"></pre>
+          <div id="week-downloads"></div>
+          <p class="small">Check these new events before importing. Local times only. The planner sees only the commitments you entered. It never moves existing events or sends a message.</p>
+        </div>
+      </div>
+      <div class="leaf" id="view-mine" hidden>
+        <div class="tiny">Private calculator · Runs on this page</div>
+        <h3>Fit a check around pickup.</h3>
+        <p>Choose times on one day. The calculator keeps the full check together and ends it as late as possible. No model or account is involved.</p>
+        <div class="time-inputs">
+          <label>Date<input type="date" id="own-date" min="2000-01-01" max="2099-12-31" value="2026-12-21" required></label>
+          <label>Pickup<input type="time" id="own-pickup" value="14:30" required></label>
+          <label>Walk each way (min)<input type="number" id="own-walk" min="1" max="120" value="20" required></label>
+          <label>Earliest start<input type="time" id="own-start" value="13:00" required></label>
+          <label>Work deadline<input type="time" id="own-deadline" value="15:00" required></label>
+          <label>Check length (min)<input type="number" id="own-length" min="1" max="240" value="30" required></label>
+        </div>
+        <div role="status" id="my-summary"></div>
+        <div id="mine-files" class="case-pair"></div>
+        <p class="small">New events only, in local time. Check travel, handover and any other commitments before using this calculation. Nothing is added to an existing calendar here.</p>
+      </div>
+    </div>
+    <div id="film-view" hidden>
+      <nav class="chapters" aria-label="Films"><button id="story-film">Snow Day</button><button id="lab-film">OpenShell in action</button></nav>
+      <video id="movie" playsinline preload="none" controls><track label="English" kind="captions" srclang="en" default></video></div>
+    <div id="hq-view" hidden></div>
+  </div>
+</dialog>

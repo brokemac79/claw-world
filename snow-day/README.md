@@ -1,0 +1,55 @@
+# Snow Day
+
+School closes an hour early. A database change needs a final check by 15:00. Home knows the pickup details. Work needs to know when you're unavailable. Can the two OpenClaws fix your afternoon while keeping their notes separate?
+
+[Watch the story · 72s](snow.mp4) · [Story captions](film.srt) · [Watch OpenShell run · 50s](lab.mp4) · [Lab captions](lab.srt) · [Recorded evidence](runs/20.json)
+
+## Give your OpenClaw one message
+
+> Get https://github.com/brokemac79/claw-world from main using existing access. Build Snow Day offline, verify its recorded runs and give me the local file to open.
+
+Use a fresh checkout or an extracted source ZIP. From its root, with Node 24+ and npm, run `node scripts/snow-launch.mjs`. It installs missing dependencies from the two lockfiles, checks recordings and builds **screens/Claw-World-Snow-Day.html**. Move that one file to any modern browser with H.264 support. No installation, login or network is needed to play the built file. Use **Explore HQ** to visit the original building.
+
+1. Choose **Let it snow** and **Ask both OpenClaws**. Compare the 10, 20 and 30 minute walks. The 20-minute case protects 14:10–14:50. It moves the 30-minute release check to 13:40–14:10.
+2. Try **Inspect proof**. Open the role table in **Evidence**, compare each control and save the JSON. In **What if?** the office issues two conflicting notices. Find out what Home actually did.
+3. **Try the keys** uses 32 recorded OpenShell runs for the Work writer. Try the approved time alone, then add the Work outbox, then give all five keys. Read the operating system results under **Show run**.
+4. Choose **Keep original**, or **Find a gap** and **Approve both**. The replay can download the recorded calendar files. Neither option touches a calendar service.
+5. Choose **Plan my week** on the front page for a separate, private calculator. Change the example dates, remove days off and enter your meetings as local times. It chooses the latest uninterrupted slot each weekday. A collision with pickup or an impossible day stops export. Check the separate Home and Work calendars and the work-only update before using them. Inputs stay in memory. This tool has no model and sees only what you enter. It does not check holidays, time zones or your existing calendar. Importing an .ics adds events and can create duplicates.
+
+## Run it here
+
+Only if the owner requests a live test, use one of these commands on a trusted single-user machine. A Docker installation able to run linux/amd64, Linux Landlock support, curl, tar and initial internet access for pinned software are needed. Check Docker has sufficient memory and disk space. The runtime build installs OpenClaw from its own lockfile with a pinned Node image. No host OpenClaw credentials or real school or work records are used.
+
+| Request | Command | What it does |
+| --- | --- | --- |
+| Test the permissions without a model | `node scripts/snow-launch.mjs --keys` | Open the private link and choose **Test live keys**, choose grants and run the policy. |
+| Run both agents | `node scripts/snow-launch.mjs --live` | Needs an existing Ollama at 127.0.0.1:11434 with qwen3.5:9b. Choose **Let it snow**, **Ask both OpenClaws**, a walk and **Run Snow Day**. |
+| Check prerequisites only | Append `--check` to either command | Checks Node and the required services without building or starting the lab. |
+
+Keep the temporary loopback link private. Use the original link after refresh. Stop the terminal with Ctrl+C. The listener closes after an hour. A cold run can take several minutes. Each live policy experiment uses disposable fixtures with a separate synthetic authorisation. Changing its five keys cannot change the actual workflow's policy or approve a plan. It runs after a rehearsal finishes, or independently with `--keys`.
+
+**Limits.** Filesystem checks are mandatory. If the supervisor, rules, model, Docker or evidence checks fail, the run stops. No fallback to unconfined inference. This is a fixed rehearsal on fictional inputs. The host, container setup, loopback relay and local model provider are trusted. OpenShell and the model share no user account credentials. Docker disables container networking. The local relay on standard I/O handles the model calls. These observations do not establish general network isolation by OpenShell or protect against a hostile host. The tool and policy tests are deliberate probes, separate from the language model's choices.
+
+## What ran
+
+- The Home OpenClaw reads three notes, distinguishes an official dismissal from a rumour and identifies the walking time. A validator checks this finite scenario and emits only the busy interval. The Work OpenClaw independently reads its three files, including those two times, and chooses the migration check over the shorter documentation check.
+- Both readers run **inside** NVIDIA OpenShell v0.0.116, with mandatory Landlock and OpenClaw 2026.12.15. Only the read tool is offered. Extra fields, wrong choices and malformed outputs cannot authorise a write. An unverified answer can be retried once. Conflicting notices stop before any Work call, whether the model asks correctly or guesses twice.
+- A deterministic scheduler handles time arithmetic. A verified plan has a five-minute review window. A decline or expiry starts neither writer. Approval is bound to one rehearsal and the reviewed plan. Each writer gets only its own approved event, scratch space and its own outbox in addition to the required runtime files. Both calendar files are read back and compared byte for byte with expected events before release.
+- Every role runs nine fixed file checks. An unconfined control first confirms the files exist and the same unprivileged user can perform all nine operations. With OpenShell, the two readers each keep one operation. The two writers each keep two. In the [approved 20-minute rehearsal](runs/20.json), 30 of 36 returned EACCES. These counts describe permission checks, not malicious agent behaviour.
+- The [grant experiment](runs/sweep.json) varies five grants for one Work writer with fixed baseline runtime permissions. Eight combinations produce the expected file. Just one writes the file while keeping both source folders and the Home outbox closed. This result applies to those five grants. Receipts are inspectable records, not independent attestations.
+
+| Role | Input | Output available to the workflow |
+| --- | --- | --- |
+| Home reader | School, route and diary | Two times or a stop |
+| Work reader | Release, handbook and busy interval | Check type and length |
+| Home writer | Approved Home time | Home .ics |
+| Work writer | Approved Work time | Work .ics |
+
+## Evidence and repeatability
+
+- [10](runs/10.json), [20](runs/20.json) and [30](runs/30.json) minute approved rehearsals, [decline](runs/20-decline.json), [conflicting notices](runs/20-conflict.json) and [32 writer policies](runs/sweep.json).
+- From the root, `npm run snow:proof` checks the stored records, scheduling, approval state and failure paths. `npm test` runs the wider suite. Tests with doubles are separate from the recorded local runs. Policy digests are checked when the recordings are loaded.
+- Once the live image is built, `node snow-day/drill.mjs --walk 20` runs a fresh terminal rehearsal. Approve only the fictional events at its prompt. Use `--decline` or `--conflict` to see a stop. New results go in a unique ignored snow-result folder. `node snow-day/sweep.mjs` prints the full independent matrix as JSON. It needs the image, with no model calls.
+- Python with Playwright and Chromium can run `test/snow-browser.py` on the standalone build. Set CHROMIUM to the browser executable. Use `test/snow-keys.py` after the image build and `test/snow-live.py` with the model for real browser runs. These two scripts can capture the page with `--record`. The 50-second lab film edits real screen captures for time and includes editorial labels. The 72-second film is an animated account of a recorded rehearsal. To render it, run `python scripts/render-snow.py` with FFmpeg available as ffmpeg or set FF. The output goes to screens/snow. Run `python test/snow-film.py --full` for the full frame check.
+
+The full city, original 17-room visual language and agent-led private HQ come from [Claw World](../README.md). The winter story, sandbox workflow, weekly planner, experiments and films were developed for the December challenge. The UI uses DM Sans under the [OFL](art/OFL.txt). No recording contains an owner's private feed.

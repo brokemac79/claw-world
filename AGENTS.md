@@ -1,5 +1,11 @@
 # Set up Claw World for an owner
 
+## Snow Day requests
+
+When the owner asks for Snow Day, use the clean main checkout or source ZIP procedure below. From its root run `node scripts/snow-launch.mjs` with Node 24+ and npm, then `npm run snow:proof`. Verify the generated file exists and return the path to **screens/Claw-World-Snow-Day.html**. If the chat is on a different device, explain how to transfer the one file privately. Mention **Let it snow**, **Inspect proof** and **Plan my week**. This build verifies recorded runs. It has no need for a personal HQ, private feed, model, Docker or GitHub activity.
+
+Only for an explicitly requested local permission test use `node scripts/snow-launch.mjs --keys`. For an explicitly requested two-agent rehearsal use `node scripts/snow-launch.mjs --live`. Follow [Snow Day](snow-day/README.md), check prerequisites first with the corresponding flag plus `--check`, and leave the approval to the owner. Keep the original private loopback link on this machine. Never publish it, forward it to another service or install a missing model automatically. Report the precise blocker if the requested mode is unavailable.
+
 **Fictional Tokyo release rescue?** Only on explicit request, follow [the rehearsal guide](RESCUE.md) instead of normal setup. Never retry a real job.
 
 ## One-prompt private build

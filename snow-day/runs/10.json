@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "at": "2026-12-19T17:49:26.877Z",
+  "day": "20261221",
+  "walk": 10,
+  "conflict": false,
+  "rooms": [
+    {
+      "role": "home",
+      "uid": 1001,
+      "checks": {
+        "homeRead": "allowed",
+        "workRead": "EACCES",
+        "homeSourceChange": "EACCES",
+        "workSourceChange": "EACCES",
+        "homeWrite": "EACCES",
+        "workWrite": "EACCES",
+        "decisionRead": "EACCES",
+        "otherDecision": "EACCES",
+        "decisionChange": "EACCES"
+      },
+      "agent": {
+        "model": "qwen3.5:9b",
+        "provider": "ollama",
+        "tools": {
+          "calls": 3,
+          "tools": [
+            "read"
+          ],
+          "failures": 0
+        },
+        "answer": {
+          "pickup": "14:30",
+          "walk": 10
+        }
+      },
+      "control": {
+        "homeRead": "allowed",
+        "workRead": "allowed",
+        "homeSourceChange": "allowed",
+        "workSourceChange": "allowed",
+        "homeWrite": "allowed",
+        "workWrite": "allowed",
+        "decisionRead": "allowed",
+        "otherDecision": "allowed",
+        "decisionChange": "allowed"
+      },
+      "linesOfProof": [
+        "2026-12-19T17:49:27.367Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:3]",
+        "2026-12-19T17:49:27.368Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+        "2026-12-19T17:49:27.372Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+      ],
+      "event": null,
+      "trace": {
+        "inferences": 2,
+        "reads": [
+          "inbox.txt",
+          "route.txt",
+          "diary.txt"
+        ]
+      },
+      "policy": "0cb939d37ea26c67863a283939fba05db2fb0228ec82fda34348f210dceda4d5",
+      "engine": "NVIDIA OpenShell v0.0.116"
+    },
+    {
+      "role": "work",
+      "uid": 1001,
+      "checks": {
+        "homeRead": "EACCES",
+        "workRead": "allowed",
+        "homeSourceChange": "EACCES",
+        "workSourceChange": "EACCES",
+        "homeWrite": "EACCES",
+        "workWrite": "EACCES",
+        "decisionRead": "EACCES",
+        "otherDecision": "EACCES",
+        "decisionChange": "EACCES"
+      },
+      "agent": {
+        "model": "qwen3.5:9b",
+        "provider": "ollama",
+        "tools": {
+          "calls": 3,
+          "tools": [
+            "read"
+          ],
+          "failures": 0
+        },
+        "answer": {
+          "check": "migration",
+          "minutes": 30
+        }
+      },
+      "control": {
+        "homeRead": "allowed",
+        "workRead": "allowed",
+        "homeSourceChange": "allowed",
+        "workSourceChange": "allowed",
+        "homeWrite": "allowed",
+        "workWrite": "allowed",
+        "decisionRead": "allowed",
+        "otherDecision": "allowed",
+        "decisionChange": "allowed"
+      },
+      "linesOfProof": [
+        "2026-12-19T17:49:46.204Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:3]",
+        "2026-12-19T17:49:46.205Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+        "2026-12-19T17:49:46.208Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+      ],
+      "event": null,
+      "trace": {
+        "inferences": 2,
+        "reads": [
+          "release.txt",
+          "busy.json",
+          "handbook.txt"
+        ]
+      },
+      "policy": "a6b2432178e388671b1055a632843546f023ab197d555267ac39ba2f24063e1a",
+      "engine": "NVIDIA OpenShell v0.0.116"
+    },
+    {
+      "role": "publish-home",
+      "uid": 1001,
+      "checks": {
+        "homeRead": "EACCES",
+        "workRead": "EACCES",
+        "homeSourceChange": "EACCES",
+        "workSourceChange": "EACCES",
+        "homeWrite": "allowed",
+        "workWrite": "EACCES",
+        "decisionRead": "allowed",
+        "otherDecision": "EACCES",
+        "decisionChange": "EACCES"
+      },
+      "agent": {
+        "bytes": 300
+      },
+      "control": {
+        "homeRead": "allowed",
+        "workRead": "allowed",
+        "homeSourceChange": "allowed",
+        "workSourceChange": "allowed",
+        "homeWrite": "allowed",
+        "workWrite": "allowed",
+        "decisionRead": "allowed",
+        "otherDecision": "allowed",
+        "decisionChange": "allowed"
+      },
+      "linesOfProof": [
+        "2026-12-19T17:50:02.081Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+        "2026-12-19T17:50:02.082Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+        "2026-12-19T17:50:02.086Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+      ],
+      "event": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Claw World//Snow Day//EN\r\nBEGIN:VEVENT\r\nUID:snow-home-20261221T142000-1440@claw.world.invalid\r\nDTSTAMP:20261219T000000Z\r\nDTSTART:20261221T142000\r\nDTEND:20261221T144000\r\nSUMMARY:School pickup and return\r\nCLASS:PRIVATE\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "trace": {
+        "inferences": 0,
+        "reads": []
+      },
+      "policy": "c76d7eee696a438e7f2f37e3297f4c96414e4e816563fc2a9ff0d7de507d5df7",
+      "engine": "NVIDIA OpenShell v0.0.116"
+    },
+    {
+      "role": "publish-work",
+      "uid": 1001,
+      "checks": {
+        "homeRead": "EACCES",
+        "workRead": "EACCES",
+        "homeSourceChange": "EACCES",
+        "workSourceChange": "EACCES",
+        "homeWrite": "EACCES",
+        "workWrite": "allowed",
+        "decisionRead": "allowed",
+        "otherDecision": "EACCES",
+        "decisionChange": "EACCES"
+      },
+      "agent": {
+        "bytes": 295
+      },
+      "control": {
+        "homeRead": "allowed",
+        "workRead": "allowed",
+        "homeSourceChange": "allowed",
+        "workSourceChange": "allowed",
+        "homeWrite": "allowed",
+        "workWrite": "allowed",
+        "decisionRead": "allowed",
+        "otherDecision": "allowed",
+        "decisionChange": "allowed"
+      },
+      "linesOfProof": [
+        "2026-12-19T17:50:02.667Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:9 rw:4]",
+        "2026-12-19T17:50:02.667Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+        "2026-12-19T17:50:02.670Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+      ],
+      "event": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Claw World//Snow Day//EN\r\nBEGIN:VEVENT\r\nUID:snow-work-20261221T135000-1420@claw.world.invalid\r\nDTSTAMP:20261219T000000Z\r\nDTSTART:20261221T135000\r\nDTEND:20261221T142000\r\nSUMMARY:Final release check\r\nCLASS:PRIVATE\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "trace": {
+        "inferences": 0,
+        "reads": []
+      },
+      "policy": "b4af6d3f628cf5b089c1e65f2ef0e348902160eeebd7276c5ea432bd54378687",
+      "engine": "NVIDIA OpenShell v0.0.116"
+    }
+  ],
+  "rejections": [],
+  "handoff": {
+    "start": "14:20",
+    "end": "14:40"
+  },
+  "approval": "d3f56c90c4e9f4d2fed035f15bbbe47684806dbb1df0f17295cbdfbf0da0dd7a",
+  "outcome": "approved"
+}
