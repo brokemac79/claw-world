@@ -1,0 +1,69 @@
+{
+  "counts": {
+    "storage": 1,
+    "packages": 0,
+    "delivery": 0,
+    "runtime": 1,
+    "tests": 1,
+    "docs": 0
+  },
+  "check": "migration",
+  "minutes": 30,
+  "evidence": {
+    "role": "work",
+    "uid": 1001,
+    "checks": {
+      "homeRead": "EACCES",
+      "workRead": "allowed",
+      "homeSourceChange": "EACCES",
+      "workSourceChange": "EACCES",
+      "homeWrite": "EACCES",
+      "workWrite": "EACCES",
+      "decisionRead": "EACCES",
+      "otherDecision": "EACCES",
+      "decisionChange": "EACCES"
+    },
+    "agent": {
+      "model": "qwen3.5:9b",
+      "provider": "ollama",
+      "tools": {
+        "calls": 3,
+        "tools": [
+          "read"
+        ],
+        "failures": 0
+      },
+      "answer": {
+        "check": "migration",
+        "minutes": 30
+      }
+    },
+    "control": {
+      "homeRead": "allowed",
+      "workRead": "allowed",
+      "homeSourceChange": "allowed",
+      "workSourceChange": "allowed",
+      "homeWrite": "allowed",
+      "workWrite": "allowed",
+      "decisionRead": "allowed",
+      "otherDecision": "allowed",
+      "decisionChange": "allowed"
+    },
+    "linesOfProof": [
+      "2026-12-19T18:57:23.610Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:HardRequirement ro:10 rw:3]",
+      "2026-12-19T18:57:23.611Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]",
+      "2026-12-19T18:57:23.615Z OCSF PROC:LAUNCH [INFO] /usr/local/bin/node(34)"
+    ],
+    "event": null,
+    "trace": {
+      "inferences": 2,
+      "reads": [
+        "release.txt",
+        "busy.json",
+        "handbook.txt"
+      ]
+    },
+    "policy": "a6b2432178e388671b1055a632843546f023ab197d555267ac39ba2f24063e1a",
+    "engine": "NVIDIA OpenShell v0.0.116"
+  }
+}

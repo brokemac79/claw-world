@@ -22,6 +22,18 @@ Choose the start date first. **Import busy times** reads one local UTF-8 .ics ca
 
 It handles floating, UTC and supported IANA times, all-day and overnight events, and simple daily and weekly repeats with exceptions. Cancelled events and events marked free do not block time. Unsupported patterns such as monthly recurrence, problematic clock changes and unreadable files pause export. If the dates change, choose the file again. Clearing the import discards those constraints. Add travel buffers, check holidays and review the selected days yourself. This is a snapshot with no ongoing calendar connection.
 
+### Plan one release
+
+Open **Plan my week → One release** and choose a revision. The first example is the [calendar import change](../snow-day/runs/review-revision.json) in commit `30e29f9`. The other two use synthetic change categories. All three ran through a real OpenClaw inside NVIDIA OpenShell. Use the evidence button to see each recording. Pick one underlined time, then save the Work event and a Markdown review checklist. Changing the schedule or the revision cancels your choice. No one gets a message and no release is approved.
+
+For your own checkout, ask your agent in that repository.
+
+> Plan a review of the latest commit here with https://github.com/brokemac79/claw-world from main. Follow AGENTS.md for Snow Day release mode. Bring me the private plan. Use category counts only. No pushes, writes to the checkout, calendar changes or messages.
+
+The equivalent command from a separate clean copy of Claw World is `node scripts/snow-launch.mjs --release "/absolute/path/to/checkout"`. This needs Git plus the local two-agent rehearsal prerequisites below. Use a trusted local checkout with history. Optionally add `--base` and a full local commit ID to compare against a chosen release. Add `--check` to test prerequisites and inspect category counts first. Without that flag the launcher builds the image, runs the Work agent once with up to one classification correction, checks its output and saves a new private HTML file. The file contains counts and a run receipt. Keep it local.
+
+Git compares HEAD to its first parent by default, or the empty tree for a root commit. It ignores staged and working changes and counts both sides of a rename. Only category totals enter the sandbox. The model gets the totals, an empty busy list and a checklist policy. Its answer must match the policy. A database path takes priority at 30 minutes, documentation alone gets 10 and anything else gets 20. These are starting budgets. Changed names indicate scope imperfectly and can miss database changes inside application code. This workflow schedules a review. It does not inspect the diff, run checks or certify the change. The browser adds meeting times only after the model has finished.
+
 ## Run it here
 
 Only if the owner requests a live test, use one of these commands on a trusted single-user machine. A Docker installation able to run linux/amd64, Linux Landlock support, curl, tar and initial internet access for pinned software are needed. Check Docker has sufficient memory and disk space. The runtime build installs OpenClaw from its own lockfile with a pinned Node image. No host OpenClaw credentials or real school or work records are used.

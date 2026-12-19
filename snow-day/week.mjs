@@ -1,4 +1,5 @@
 import {calendar,slot,stamp} from './plan.mjs'
+import {estimate,handover} from './change-set.mjs'
 
 export function minutes(value) {
   if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))throw Error('Use 24-hour times such as 13:30.')
@@ -29,25 +30,25 @@ export function weekdays(start) {
 
 // Equal boundaries are allowed. The latest contiguous interval wins.
 // Keep checking earlier commitments whenever one moves the deadline back.
-export function fit({walk,pickup,earliest,deadline,length,meetings,imported=[]}){
-  const collect=minutes(pickup),first=minutes(earliest)
+export function fit({walk,pickup,earliest,deadline,length,meetings,imported=[],protect=true}){
+  const first=minutes(earliest),collect=protect?minutes(pickup):first
   let end=minutes(deadline)
-  if(!Number.isInteger(walk)||walk<1||walk>120||!Number.isInteger(length)||length<1||length>240)
+  if(protect&&(!Number.isInteger(walk)||walk<1||walk>120)||!Number.isInteger(length)||length<1||length>240)
     throw Error('Use 1–120 minutes each way and 1–240 minutes for work.')
-  const out=collect-walk,back=collect+walk
+  const out=protect?collect-walk:first,back=protect?collect+walk:first
   if(out<0||back>=1440||first>=end)throw Error('Check your hours and keep both walks on this day.')
   const blocks=[...existing(meetings),...imported]
   for(const [s,e] of blocks)if(!Number.isInteger(s)||!Number.isInteger(e)||s<0||e>1440||s>=e)throw Error('Check the meeting times.')
-  const clash=blocks.find(([s,e])=>s<back&&e>out)
+  const clash=protect&&blocks.find(([s,e])=>s<back&&e>out)
   const meta={busy:blocks.slice(),out,back,first,deadline:end}
   if(clash)return {...meta,error:'Pickup overlaps the '+stamp(clash[0])+'–'+stamp(clash[1])+' meeting. Arrange cover or change the meeting.'}
-  blocks.push([out,back])
+  if(protect)blocks.push([out,back])
   for(const [s,e] of blocks.sort((a,b)=>b[0]-a[0]))if(s<end&&e>end-length)end=s
   if(end-length<first){
     const earlier=end-length
     return {...meta,error:earlier<0?'No uninterrupted slot before the deadline.':'An earlier start at '+stamp(earlier)+' would fit.',earlier:earlier>=0?earlier:null}
   }
-  return {...meta,home:slot(out,back),work:slot(end-length,end),moved:end!==minutes(deadline)}
+  return {...meta,home:protect?slot(out,back):null,work:slot(end-length,end),moved:end!==minutes(deadline)}
 }
 export function calendarSet(rows,side) {
   if(!rows.length||!['home','work'].includes(side))throw Error('Choose days and check the plan.')
@@ -62,7 +63,7 @@ export function workBrief(rows,deadline) {
     'Please confirm these slots before changing any meetings.'].join('\n')
 }
 
-export function installWeek(file,workerSource) {
+export function installWeek(file,workerSource,recordings,personal,save) {
   const by=id=>document.getElementById(id)
   const fields=by('week-fields')
   const output=by('week-out')
@@ -70,7 +71,45 @@ export function installWeek(file,workerSource) {
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
   const notice=by('week-feedback')
   let imported=null,hold='',active=null,example=true
+  let releasing=!!personal,selection='',routineSize='30'
+  const source=by('release-case')
+  const runs=personal?[personal,...recordings]:recordings
+  const labels=['Claw World · calendar import','Example · documentation','Example · database change']
+  if(personal)labels.unshift('Your selected Git revision')
+  labels.forEach((label,i)=>source.add(new Option(label,i)))
+  const current=()=>runs[source.selectedIndex]
+  const reserves=()=>!releasing||by('release-protect').checked
+  by('release-log').onclick=()=>save('Claw-World-Work.json',JSON.stringify(current(),null,2))
+  function mode(single){
+    if(!releasing)routineSize=by('week-size').value
+    releasing=single
+    selection=''
+    by('plan-regular').setAttribute('aria-pressed',!single)
+    by('plan-release').setAttribute('aria-pressed',single)
+    by('release-panel').hidden=by('release-pick').hidden=!single
+    by('view-week').classList.toggle('single-release',single)
+    by('week-title').textContent=single?'Choose a review slot.':'One week. Two calendars.'
+    by('week-intro').textContent=single?'Pick one available day. Your schedule stays in this tab.':'Keep pickup clear. Pick a day to edit it, or import your meetings. Only this tab sees your times.'
+    by('week-summary').textContent=single?'Preview the review checklist':'Preview the work-only update'
+    by('week-details').open=false
+    by('week-size').disabled=single
+    by('week-size').value=single?current().minutes:routineSize
+    update()
+  }
+  by('plan-regular').onclick=()=>mode(false)
+  by('plan-release').onclick=()=>mode(true)
+  function releaseInfo(){
+    const {counts,evidence,minutes,check}=current()
+    const plan=estimate(counts)
+    by('release-source').textContent=(current()===personal?'Your run':'Recorded run')+' · OpenClaw in OpenShell'
+    by('release-counts').textContent=plan.total+(plan.total===1?' changed path · ':' changed paths · ')+plan.summary
+    by('release-reason').textContent=check==='migration'?'Database changes take priority. Allow 30 minutes to plan for a migration.':check==='copy'?'Only documentation changed. Allow 10 minutes for a copy check.':'These changes need a regression check. Allow 20 minutes.'
+    by('release-answer').textContent='Work read '+evidence.trace.reads.join(', ')+'\n'+JSON.stringify(evidence.agent.answer)+'\nHome files · '+evidence.checks.homeRead+'\nWork calendar · '+evidence.checks.workWrite
+    by('week-title').textContent=minutes+' min · '+check+' check'
+    by('week-size').value=minutes
+  }
   function clearImport(){
+    selection=''
     active?.cancel()
     active=null
     imported=null
@@ -82,6 +121,10 @@ export function installWeek(file,workerSource) {
   function importCalendar(input){
     clearImport()
     if(!input){update();return}
+    for(const d of days){
+      if(d.meetings.dataset.sample){d.meetings.value='';delete d.meetings.dataset.sample}
+      if(d.use.dataset.sample){d.use.checked=true;delete d.use.dataset.sample}
+    }
     example=false
     by('week-remove').hidden=false
     let dates
@@ -162,7 +205,7 @@ export function installWeek(file,workerSource) {
     start.textContent='Start'
     axis.append(start)
     chart.append(axis)
-    for(const d of days){
+    for(const [index,d] of days.entries()){
       const line=document.createElement('button'),lbl=document.createElement('span')
       const item=d.preview
       line.className='week-line'
@@ -188,19 +231,34 @@ export function installWeek(file,workerSource) {
       line.setAttribute('aria-label',d.caption.textContent+' · '+d.result.textContent+' · Edit')
       line.title=d.result.textContent
       line.onclick=()=>{const el=d.use.checked?d.pickup:d.use;el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}
+      if(releasing&&item?.work){
+        line.setAttribute('aria-pressed',selection===d.date)
+        line.setAttribute('aria-label',d.caption.textContent+' · '+item.work.start+'–'+item.work.end+' · Choose for review')
+        line.onclick=()=>{
+          selection=d.date
+          update()
+          chart.querySelectorAll('button')[index].focus({preventScroll:true})
+        }
+      }
       line.append(lbl,band,note)
       chart.append(line)
     }
   }
   function update(){
+    if(releasing)releaseInfo()
+    const protect=reserves()
+    by('view-week').classList.toggle('work-only',!protect)
+    by('week-walk').disabled=!protect
     by('week-downloads').replaceChildren()
-    by('week-kind').textContent=(example?'Example week':'Your week')+' · Private planner'
+    by('week-kind').textContent=(example?'Example week':'Your week')+' · Local time'
     by('week-copied').textContent=''
     file('week-home',null)
     file('week-work',null)
+    file('release-brief',null)
     by('week-bars').replaceChildren()
     by('work-brief').textContent=''
     by('week-share').hidden=true
+    by('release-pick').hidden=!releasing
     notice.textContent=hold
     notice.dataset.problem=!!hold
     const rows=[]
@@ -223,15 +281,17 @@ export function installWeek(file,workerSource) {
         const date=dates[i]
         const label=new Date(date+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
         d.caption.textContent=label
+        d.date=date
         d.meetings.setAttribute('aria-label','Meetings on '+label)
         d.pickup.setAttribute('aria-label','Pickup on '+label)
-        d.pickup.disabled=d.meetings.disabled=!d.use.checked
+        d.pickup.disabled=!protect||!d.use.checked
+        d.meetings.disabled=!d.use.checked
         if(!d.use.checked){d.result.textContent='Skipped';continue}
         let candidate
         try{
           candidate=fit({walk:by('week-walk').valueAsNumber,earliest:by('week-first').value,
             length:by('week-size').valueAsNumber,deadline:by('week-by').value,pickup:d.pickup.value,meetings:d.meetings.value,
-            imported:imported?.[i].blocks})
+            imported:imported?.[i].blocks,protect})
         }catch(e){candidate={error:e.message}}
         d.preview=candidate
         d.result.dataset.error=!!candidate.error
@@ -244,6 +304,7 @@ export function installWeek(file,workerSource) {
             earlier.className='under'
             earlier.onclick=()=>{
               example=false
+              selection=''
               by('week-first').value=stamp(candidate.earlier)
               update()
               d.pickup.focus()
@@ -254,7 +315,7 @@ export function installWeek(file,workerSource) {
         }
         rows.push({...candidate,date})
         const {work,home}=candidate
-        d.result.textContent='Work '+work.start+'–'+work.end+'  ·  Out '+home.start+'–'+home.end
+        d.result.textContent='Work '+work.start+'–'+work.end+(home?'  ·  Out '+home.start+'–'+home.end:'')
         if(imported?.[i].blocks.length){
           const detail=document.createElement('small')
           detail.textContent='Imported busy times · '+imported[i].blocks.map(([a,b])=>stamp(a)+'–'+stamp(b)).join(', ')
@@ -262,12 +323,33 @@ export function installWeek(file,workerSource) {
         }
       }
       draw()
-      if(blocked){output.textContent='Review '+blocked+(blocked===1?' day':' days')+'. Resolve or untick before exporting.';return}
-      if(!rows.length){output.textContent='Choose at least one day.';return}
-      const n=rows.filter(r=>r.moved).length
-      output.textContent=rows.length+(rows.length===1?' day fits':' days fit')+' · '+n+' moved earlier · '+(rows.length*by('week-size').valueAsNumber)+' minutes of work scheduled.'
-      by('work-brief').textContent=workBrief(rows,by('week-by').value)
-      for(const side of ['home','work']){
+      if(releasing){
+        const row=rows.find(r=>r.date===selection)
+        const options=rows.length+(rows.length===1?' day fits':' days fit')
+        if(!row){
+          selection=''
+          output.textContent=rows.length?options+' · Choose one start time above.':'No available days. Check the dates, commitments and hours.'
+          return
+        }
+        rows.splice(0,rows.length,row)
+        by('release-pick').hidden=true
+        const brief=handover(current().counts,row.date,row.work)
+        output.textContent='Selected '+row.date+' · '+row.work.start+'–'+row.work.end+' · '+options
+        by('work-brief').textContent=brief
+        const a=document.createElement('a')
+        a.href=file('release-brief',brief+'\n','text/markdown;charset=utf-8')
+        a.download='Claw-World-review-'+row.date+'.md'
+        a.className='action-file'
+        a.textContent='Save checklist ↓'
+        by('week-downloads').append(a)
+      }else{
+        if(blocked){output.textContent='Review '+blocked+(blocked===1?' day':' days')+'. Resolve or untick before exporting.';return}
+        if(!rows.length){output.textContent='Choose at least one day.';return}
+        const n=rows.filter(r=>r.moved).length
+        output.textContent=rows.length+(rows.length===1?' day fits':' days fit')+' · '+n+' moved earlier · '+(rows.length*by('week-size').valueAsNumber)+' minutes of work scheduled.'
+        by('work-brief').textContent=workBrief(rows,by('week-by').value)
+      }
+      for(const side of releasing?['work']:['home','work']){
         const a=document.createElement('a')
         a.href=file('week-'+side,calendarSet(rows,side),'text/calendar;charset=utf-8')
         a.download='Claw-World-'+side+'-'+rows[0].date+'.ics'
@@ -278,9 +360,17 @@ export function installWeek(file,workerSource) {
       by('week-share').hidden=false
     }catch(e){output.textContent=e.message}
   }
-  fields.oninput=e=>{if(e.target!==by('week-ics')){example=false;update()}}
+  fields.oninput=e=>{
+    if(e.target===by('week-ics'))return
+    delete e.target.dataset.sample
+    selection=''
+    if(![source,by('release-protect')].includes(e.target))example=false
+    update()
+  }
   function reset(sample) {
     clearImport()
+    selection=''
+    routineSize='30'
     example=sample
     const now=new Date()
     by('week-start').value=sample?'2026-12-21':now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')
@@ -291,11 +381,16 @@ export function installWeek(file,workerSource) {
     for(const [i,d] of days.entries()){
       d.use.checked=!sample||i!==4
       d.meetings.value=sample&&i===2?'13:30-13:50, 14:50-15:00':''
+      for(const el of [d.use,d.meetings]){
+        if(sample)el.dataset.sample='yes'
+        else delete el.dataset.sample
+      }
       d.pickup.value=sample&&!(i%2)?'14:30':'15:30'
     }
     update()
   }
   by('week-reset').onclick=()=>reset(false)
   by('week-example').onclick=()=>reset(true)
-  reset(true)
+  reset(!personal)
+  mode(!!personal)
 }

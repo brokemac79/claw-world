@@ -2,6 +2,8 @@
 
 **Play Snow Day.** School closes early and a release is due. Can two OpenClaws rescue your afternoon without exchanging private notes? Explore the winter HQ, decide whether to approve the plan and see what NVIDIA OpenShell blocked. Adapt it to your own week with the offline planner.
 
+**Use it on Monday.** [Import busy times](snow-day/README.md#bring-a-calendar) from your calendar in the browser. Or [plan a review for a Git change](snow-day/README.md#plan-one-release) with a local OpenClaw. Choose a slot and take away a work-only event and checklist. No access to a live calendar is needed.
+
 [Watch the story · 72s](snow-day/snow.mp4) · [Watch the live lab capture · 50s](snow-day/lab.mp4) · [Try it and check the evidence](snow-day/README.md)
 
 ![Claw HQ in the snow with Home and Work at the gate](docs/tour/winter.webp)

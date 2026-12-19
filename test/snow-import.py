@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         for el in q('#week-downloads a').all():
             with p.expect_download() as dl:el.click()
             data=dl.value.path().read_bytes()
-            assert data.count(b'BEGIN:VEVENT')==4 and marker.encode() not in data and b'example.invalid' not in data
+            assert data.count(b'BEGIN:VEVENT')==5 and marker.encode() not in data and b'example.invalid' not in data
         q('#week-start').fill('2026-12-28')
         expect(q('#week-feedback')).to_contain_text('Dates changed')
         expect(q('#week-downloads a')).to_have_count(0)
@@ -53,6 +53,7 @@ with sync_playwright() as pw:
         expect(q('#week-feedback')).to_contain_text('repeat pattern')
         expect(q('#week-downloads a')).to_have_count(0)
         click('week-remove')
+        click('week-example')
         q('#week-first').fill('13:45')
         q('#week-grid .fit button').first.click()
         expect(q('#week-first')).to_have_value('13:40')

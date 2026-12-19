@@ -6,6 +6,7 @@ import {checkReceipt} from '../snow-day/shift.mjs'
 import {verifySweep,keyPolicy} from '../snow-day/keys.mjs'
 import {renderPolicy} from '../snow-day/policy.mjs'
 import {calendarFor,scenario} from '../snow-day/cases.mjs'
+import {verifyReview} from '../snow-day/release.mjs'
 const text=async p=>(await readFile(p,'utf8')).replaceAll('\r\n','\n')
 const read=p=>text('snow-day/'+p)
 const digest=s=>createHash('sha256').update(s).digest('hex')
@@ -29,8 +30,15 @@ export async function getEvidence(){
   assert.equal(sweep[3].policy,runs[20].rooms[3].policy)
   return {runs,sweep}
 }
-export async function snowPage({full=false,preview=false,live=false,keysOnly=false}={}){
+export async function snowPage({full=false,preview=false,live=false,keysOnly=false,release=null}={}){
   const dataset=await getEvidence()
+  const reviews=[]
+  for(const name of ['revision','manual','database']){
+    const r=JSON.parse(await read('runs/review-'+name+'.json'))
+    assert.deepEqual({...verifyReview(r.counts,r.evidence),evidence:r.evidence},r)
+    reviews.push(r)
+  }
+  if(release)assert.deepEqual({...verifyReview(release.counts,release.evidence),evidence:release.evidence},release)
   let html=await read('scene.html')
   const style=await read('review.css'),panel=await read('panel.html')
   const clip=preview?'':'data:video/mp4;base64,'+(await readFile('snow-day/snow.mp4')).toString('base64')
@@ -41,7 +49,7 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const {outputFiles}=await build({entryPoints:['snow-day/review.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const worker=await build({entryPoints:['snow-day/import-worker.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const calendarWorker=worker.outputFiles[0].text
-  const data=JSON.stringify({...dataset,live,keysOnly,full,film:clip,captions,lab,labCaptions,hq,calendarWorker}).replaceAll('<','\\u003c')
+  const data=JSON.stringify({...dataset,live,keysOnly,full,film:clip,captions,lab,labCaptions,hq,calendarWorker,reviews,release}).replaceAll('<','\\u003c')
   const js='const SNOW_ASSETS='+data+';\n'+outputFiles[0].text
   html=html.replace('</head>',()=>'<style>'+style+'</style></head>')
     .replace('<script>',()=>panel+'\n<script>window.snowIntegrated=true;\n')

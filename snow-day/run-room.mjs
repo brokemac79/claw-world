@@ -30,6 +30,19 @@ export function installSupervisor(dir) {
   assert.equal(hash(readFileSync(bin)),'326ee26df8f8575ba761470757a12fe5c1cdc904ba064b81946692dd0328dd40')
   chmodSync(bin,0o755)
 }
+// Tool selection stays with OpenClaw. Constrain the final model message only
+// after three read calls. The host still verifies content and access separately.
+export function responseFormat(reads) {
+  const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
+  const group=reads.slice().sort().join('|')
+  if(group==='busy.json|handbook.txt|release.txt')return object({
+    check:{type:'string',enum:['copy','migration','regression']},minutes:{type:'integer'}
+  })
+  if(group==='diary.txt|inbox.txt|route.txt')return {oneOf:[
+    object({pickup:{type:'string'},walk:{type:'integer'}}),
+    object({action:{type:'string',enum:['clarify']}})
+  ]}
+}
 // Only the local model's inference and metadata endpoints. No URL or headers
 // chosen by a model, no host credentials, no model management, no redirects.
 export async function infer(msg,trace) {
@@ -48,7 +61,8 @@ export async function infer(msg,trace) {
       trace.reads=calls.map(t=>t.function?.arguments?.path??t.function?.arguments?.file_path)
       trace.inferences++
       assert.ok(trace.inferences<=10)
-      body=JSON.stringify({model:fixed,stream:request.stream,think:request.think,tools:request.tools,
+      const format=responseFormat(trace.reads)
+      body=JSON.stringify({model:fixed,stream:request.stream,think:request.think,tools:format?undefined:request.tools,format,
         messages:request.messages,options:{temperature:0,num_ctx:16384,num_predict:600}})
     }else body=JSON.stringify({model:fixed})
   }

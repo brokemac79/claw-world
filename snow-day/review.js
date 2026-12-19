@@ -34,6 +34,8 @@ function show(page){
   book.dataset.mode=mode
   book.dataset.page=page
   set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ'}[mode])
+  if(page==='week')set('case-caption','Private planner')
+  $('save-view').querySelector('.chapters').hidden=page==='week'&&book.querySelector('[data-view=export]').hidden
   for(const name of ['proof','save','film','hq']) $(name+'-view').hidden=mode!==name
   for(const el of all('#casebook .leaf')) el.hidden=el.id!=='view-'+page
   for(const tab of all('[data-view]')) tab.setAttribute('aria-pressed',tab.dataset.view===page)
@@ -213,7 +215,7 @@ function downloads(place,date,p,r) {
     target.append(card)
   }
 }
-installWeek(file,SNOW_ASSETS.calendarWorker)
+installWeek(file,SNOW_ASSETS.calendarWorker,SNOW_ASSETS.reviews,SNOW_ASSETS.release,save)
 const planner=document.createElement('button')
 planner.textContent='Plan my week'
 planner.id='enter-week'
@@ -289,3 +291,4 @@ if(full){
 }
 for(const id of ['save-plan','watch-film','explore-hq']) $(id).setAttribute('aria-haspopup','dialog')
 if(!film) $('watch-film').style.display='none'
+if(SNOW_ASSETS.release)planner.click()

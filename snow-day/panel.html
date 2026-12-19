@@ -78,23 +78,42 @@
         <div class="week-layout">
         <div class="week-result">
           <div class="week-top"><div class="tiny" id="week-kind">Example week · private planner</div><button class="under" id="week-edit">Edit week ↓</button></div>
-          <h3>One week. Two calendars.</h3>
-          <p>Keep pickup clear. Pick a day to edit it, or import your meetings. Only this tab sees your times.</p>
+          <div class="plan-type" role="group" aria-label="Purpose of this plan">
+            <button id="plan-regular" aria-pressed="true">Daily routine</button><button id="plan-release" aria-pressed="false">One release</button>
+          </div>
+          <h3 id="week-title">One week. Two calendars.</h3>
+          <p id="week-intro">Keep pickup clear. Pick a day to edit it, or import your meetings. Only this tab sees your times.</p>
           <div class="week-board">
             <div class="week-legend"><span>Work</span><span>School run</span><span>Busy</span></div>
             <div id="week-bars"></div>
             <p role="status" id="week-out"></p>
           </div>
+          <p id="release-pick" class="small" hidden>Choose an underlined time for one review. Use your own hours and busy times to adjust the options.</p>
           <div id="week-share">
             <div id="week-downloads"></div>
             <p class="small">Adds new events if you import them. Check the local times first. Nothing is sent or rescheduled.</p>
-            <details><summary>Preview the work-only update</summary>
+            <details id="week-details"><summary id="week-summary">Preview the work-only update</summary>
               <pre id="work-brief"></pre>
               <button class="under" id="week-copy">Copy work update</button><span id="week-copied" role="status"></span>
             </details>
           </div>
         </div>
         <div id="week-fields">
+          <section id="release-panel" hidden>
+            <div class="tiny" id="release-source"></div>
+            <label>Revision<select id="release-case"></select></label>
+            <p id="release-counts"></p>
+            <p id="release-reason"></p>
+            <details><summary>What did OpenClaw see?</summary>
+              <p class="small">Work got category counts, a review handbook and an empty busy list. The planner in this tab finds a gap. The model has no access to your Git folder or calendar.</p>
+              <pre id="release-answer"></pre><button class="under" id="release-log">Save Work evidence · JSON ↓</button>
+            </details>
+            <details><summary>Use my own repository</summary>
+              <p class="small">Give your OpenClaw this request in the repository you want to check. This needs Git, Node 24+, Linux containers in Docker and a local Ollama with qwen3.5:9b.</p>
+              <pre id="release-request">Plan a review of the latest commit in this checkout with Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for Snow Day release mode. Bring me the private plan. Use category counts only. No pushes, writes to the checkout, calendar changes or messages.</pre>
+            </details>
+            <label class="protect-pickup"><input id="release-protect" type="checkbox" checked> Reserve the school run</label>
+          </section>
           <div class="underrow"><button class="under" id="week-reset">Start from today</button><button class="under" id="week-example">Load example</button></div>
           <div class="time-inputs">
             <label>Start date<input type="date" id="week-start" min="2000-01-01" max="2099-12-31"></label>
