@@ -29,6 +29,8 @@ with sync_playwright() as pw:
             expect(q('#afternoon')).to_be_focused()
             expect(q('#draft')).to_contain_text('Claw-World-Draft.mjs')
             p.keyboard.press('Tab')
+            expect(q('#film-day')).to_be_focused()
+            p.keyboard.press('Tab')
             expect(q('#copy-draft')).to_be_focused()
             link=q('#afternoon a[href$="#setup"]')
         else:

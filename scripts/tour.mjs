@@ -1,6 +1,7 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { tourDay } from './tour-day.mjs'
 import { snowPage } from './snow.mjs'
 import { filmCues } from '../hq/captions.mjs'
 import { build } from 'esbuild'
@@ -117,10 +118,11 @@ const notices = credits.join('\n').replaceAll('-->', '--&gt;')
 await writeFile(prefix + 'Safe-Delivery.html', proof + '\n<!--' + notices + '-->\n')
 page = page.replace('WINTERART', (await readFile('docs/tour/winter.webp')).toString('base64'))
 await writeFile(prefix + 'Snow-Day.html', await snowPage({full: true}))
+await writeFile(prefix + 'Film-Day.html', await tourDay())
 await writeFile(prefix + 'Start-Here.html', page + '\n<!--' + notices + '-->\n')
 await writeFile(folder + 'OPEN FIRST.txt',
   'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
   'Keep these files together. The tour is fictional and runs offline.\n' +
-  'Watch Demo for a real run with sample data. Try the checks, play Snow Day or visit all 17 rooms.\n' +
+  'Watch Demo, then choose Plan my afternoon to try the film’s day offline. No setup needed.\n' +
   'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
 console.log('Open ' + prefix + 'Start-Here.html')

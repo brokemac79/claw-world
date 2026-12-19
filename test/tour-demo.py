@@ -85,6 +85,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             expect(find('#draft')).to_be_in_viewport(ratio=1)
             expect(copy).to_be_in_viewport(ratio=1)
         page.keyboard.press('Tab')
+        expect(find('#film-day')).to_be_focused()
+        page.keyboard.press('Tab')
         expect(copy).to_be_focused()
         page.screenshot(path=out/f'afternoon-{w}.png')
         if w<500:

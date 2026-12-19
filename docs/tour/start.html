@@ -337,8 +337,9 @@ h1 span{color:#aae4ff}
 #afternoon:not(:target){display:none}
 #afternoon{background:linear-gradient(115deg,#11293c,#0b1929);border-top:none}
 #afternoon .message{border-top:3px solid var(--gold)}
-#afternoon .message p{color:var(--txt);margin-bottom:14px;font-size:clamp(15px,1.4vw,19px)}
-#afternoon .instructions p+p{margin-top:9px;color:var(--txt)}
+#afternoon .message p{color:var(--txt);margin-bottom:10px;font-size:clamp(15px,1.4vw,19px)}
+#afternoon #film-day{color:#24190d;text-decoration:none;margin-bottom:12px}
+#afternoon .message .kicker{margin-bottom:8px}
 #afternoon .instructions{overflow-wrap:anywhere}
 #afternoon .requirements p{margin-bottom:8px}
 #afternoon .requirements p:last-child{display:flex;flex-wrap:wrap;gap:0 18px}
@@ -391,24 +392,25 @@ h1 span{color:#aae4ff}
 <span>Plan my week <b>→</b><small>Find a gap across two calendars.</small></span></a>
 <a href="#afternoon">
 <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H15l-7 5Z"/><path d="m10 11 3 3-3 3m7 0h5"/></svg>
-<span>Plan my afternoon <b>→</b><small>One prompt for my OpenClaw.</small></span></a>
+<span>Plan my afternoon <b>→</b><small>Try the film’s day or use my project.</small></span></a>
 </nav>
 </div>
 <section class="owner" id="afternoon" tabindex="-1" aria-labelledby="plan-title">
 <div class="instructions">
-<div class="kicker">Your project · Offline draft</div>
+<div class="kicker">Snow Day · Offline draft</div>
 <h2 id="plan-title">Plan my afternoon</h2>
-<p>Get <b>Claw-World-Draft.mjs</b> or the source separately from brokemac79/claw-world. Neither is in this tour.</p>
-<p>Paste this in your project’s private OpenClaw chat. Nothing is sent here.</p>
+<a id="film-day" class="play-snow" href="Claw-World-Film-Day.html">Try the film’s day <span aria-hidden="true">→</span></a>
+<p>Edit the walk or meetings and save a sample checklist. No setup needed.</p>
 </div>
 <div class="message">
-<p id="draft">Fit a review of this Git project’s latest commit around pickup. Use my trusted Claw-World-Draft.mjs with Node (--help first) or my separate Claw World source (AGENTS.md, --draft). Give me the private file link. I’ll set times and decide. No project or calendar changes.</p>
+<div class="kicker">For my own project</div>
+<p id="draft">Fit a review of this project’s latest commit around pickup. Use my trusted Claw-World-Draft.mjs (Node) or separate source (AGENTS.md, --draft). If neither is available, fetch brokemac79/claw-world main outside my project with existing access. Return the private file link. No project or calendar changes.</p>
 <button class="cta main" id="copy-draft">Copy for OpenClaw</button>
 <span role="status"></span>
 </div>
 <div class="requirements">
-<p><b>You get a private page</b> with a review estimate based on changed file counts. You choose what to save. The draft doesn’t run the two agents or test permissions.</p>
-<p>The portable file needs Node 24+ and Git. Building from source also needs npm.</p>
+<p>The draft doesn’t run the two agents or test permissions. You choose what to save.</p>
+<p>For your project, paste the request into a private OpenClaw chat. It needs Git, Node 24+ and either the trusted portable file or source (also npm). Neither is in this tour. Nothing is sent here.</p>
 <p><a class="top" href="#top">↑ Start Here</a><a class="top" href="Claw-World-Snow-Day.html#setup">More requests →</a></p>
 </div>
 </section>
@@ -518,7 +520,7 @@ h1 span{color:#aae4ff}
 <div id="finish" hidden>
 <img alt="">
 <span class="kicker">Your turn</span>
-<strong>One prompt for<br>your OpenClaw</strong>
+<strong>Try the film’s day<br>or plan your own</strong>
 <a class="play-snow" href="#afternoon">Plan my afternoon →</a>
 </div>
 </div>
