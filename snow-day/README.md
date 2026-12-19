@@ -24,6 +24,8 @@ It handles floating, UTC and supported IANA times, all-day and overnight events,
 
 ### A smaller file for sharing
 
+The Snow Day launcher installs the locked build packages and the HQ libraries. It skips the development server and deployment tools. Use `npm ci --ignore-scripts` in a clean developer checkout if you also need Wrangler or Miniflare for the wider package tests.
+
 Ask your agent to build **Snow Day light** or run `node scripts/snow-launch.mjs --light` from the repository. The standalone **screens/Claw-World-Play.html** keeps the rooms, planner, interactive story and recorded evidence and leaves out both films. For the full offline tour keep its directory together. The story there plays the two neighbouring MP4s on demand.
 
 In a standalone file, choose **Set up my HQ** to copy one request for a personal HQ, the local OpenShell lab or a Git review. The full tour has a **Start Here** link back to setup.

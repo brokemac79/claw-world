@@ -2,6 +2,8 @@
 
 ## Snow Day requests
 
+Use a fresh source copy if installed packages are missing or differ from the lockfile. When reusing a checkout, preserve existing installs and changes. If needed, fetch main and create a detached worktree of the fetched commit at a new path, or extract the owner-supplied ZIP in a fresh directory. Continue automatically in that copy. Never replace an owner's existing `node_modules` for this build.
+
 If asked for **Snow Day light**, the smallest file, or a version without videos, run `node scripts/snow-launch.mjs --light` followed by `npm run snow:proof` in a clean source copy. Return **screens/Claw-World-Play.html**. Its recorded proof, planner and rooms work offline without a model or a server.
 
 **Plan a release in a specific local Git checkout** only at the owner's request. Work from a clean separate copy of Claw World on main, leaving the target checkout alone. Use Node 24+, npm, Git, Docker with Linux containers, local Ollama with qwen3.5:9b already installed and a checkout with local history. Run `node scripts/snow-launch.mjs --release "<absolute checkout root>" --check` then the same command without `--check`. Use the current commit against its first parent unless given a specific local full `--base` commit ID. Never infer a target from a different repository. Return the new private **Claw-World-Release-….html** path and the proposed time budget. The user chooses one slot inside the file. This only plans review work. No branch changes, checkout uploads, messages, calendar writes, model installs or retries of actual work. If prerequisites are missing, say which one and offer the offline examples separately.

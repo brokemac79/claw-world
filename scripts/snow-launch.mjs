@@ -1,5 +1,5 @@
 // Minimal install entry point, from a checked out / extracted private copy.
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {resolve,dirname,join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -12,15 +12,23 @@ function command(cmd,args,opts={}) {
   const r=spawnSync(cmd,args,{stdio:'inherit',windowsHide:true,...opts})
   if(r.status!==0)throw Error('Could not complete '+args[0]+'. See the message above.')
 }
-function install(dir,deps){
-  if(deps.every(dep=>existsSync(join(dir,'node_modules',dep,'package.json'))))return
+function install(dir){
+  const read=f=>JSON.parse(readFileSync(join(dir,f),'utf8'))
+  const deps=Object.keys(read('package.json').dependencies)
+  const locked=read('package-lock.json').packages
+  const current=()=>deps.every(dep=>{
+    const key='node_modules/'+dep
+    try{return read(key+'/package.json').version===locked[key].version}catch{return false}
+  })
+  if(current())return
   // A populated workspace belongs to the owner. Never replace it to build a demo.
-  if(existsSync(join(dir,'node_modules')))throw Error('Incomplete dependencies. Use a fresh copy to preserve this install.')
-  const args=['ci','--ignore-scripts','--no-fund','--no-audit']
+  if(existsSync(join(dir,'node_modules')))throw Error('Installed dependencies differ from the lockfile. Build from a fresh copy to preserve the existing install.')
+  const args=['ci','--omit=dev','--include=optional','--ignore-scripts','--no-fund','--no-audit']
   const bundled=join(dirname(process.execPath),'node_modules/npm/bin/npm-cli.js')
   if(existsSync(bundled))command(process.execPath,[bundled,...args],{cwd:dir})
-  else if(process.platform==='win32')command('cmd.exe',['/d','/s','/c','npm.cmd ci --ignore-scripts --no-fund --no-audit'],{cwd:dir})
+  else if(process.platform==='win32')command('cmd.exe',['/d','/s','/c','npm.cmd ci --omit=dev --include=optional --ignore-scripts --no-fund --no-audit'],{cwd:dir})
   else command('npm',args,{cwd:dir})
+  if(!current())throw Error('Installed dependencies do not match the lockfile.')
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
@@ -43,8 +51,8 @@ async function launch(){
     if(!res?.ok || !(await res.json()).models?.some(m=>m.name==='qwen3.5:9b'))throw Error('Need an existing local Ollama with qwen3.5:9b. No model download attempted.')
   }
   if(values.check){console.log('Local prerequisite check passed.');return}
-  install(root,['esbuild','ical.js'])
-  install(join(root,'hq'),['three','@fontsource-variable/dm-sans','@fontsource-variable/space-grotesk'])
+  install(root)
+  install(join(root,'hq'))
   command(process.execPath,['scripts/showroom.mjs'])
   if(values.live||values.keys||counts) {
     const {image}=await import('../snow-day/run-room.mjs')
