@@ -1,6 +1,7 @@
 // Convert a selected calendar export to minute ranges for one or five dates. Never
 // return the parsed calendar, source text, names, IDs or parser exceptions.
 import ICAL from 'ical.js'
+import {monthOccurrences} from './months.mjs'
 const DAY=86400000,MIN=60000
 export const maxBytes=2*1024*1024
 export class BusyError extends Error {}
@@ -78,6 +79,23 @@ function parseBusy(source,dates,local){
   if(!/^BEGIN:VCALENDAR\r?\n/i.test(raw)||!/\r?\nEND:VCALENDAR$/i.test(raw)
     ||raw.match(/^BEGIN:VCALENDAR/igm)?.length!==1)incomplete()
   if((raw.match(/^BEGIN:VEVENT/igm)||[]).length>2000)big()
+  // Check original interval/count tokens before the parser normalises zero
+  // or drops duplicate keys. Ignore the observances in time zone definitions.
+  let inEvent=false
+  for(const line of raw.replace(/\r?\n[ \t]/g,'').split(/\r?\n/)){
+    if(/^BEGIN:VEVENT$/i.test(line))inEvent=true
+    if(/^END:VEVENT$/i.test(line))inEvent=false
+    if(!inEvent||!/^RRULE[:;]/i.test(line))continue
+    if(!/^RRULE:/i.test(line))unsupported()
+    const seen=new Set()
+    for(const part of line.slice(6).toUpperCase().split(';')){
+      const [key,value,extra]=part.split('=')
+      if(!key||!value||extra!==undefined||seen.has(key))unsupported()
+      seen.add(key)
+      if(['COUNT','INTERVAL'].includes(key)&&(!/^\d+$/.test(value)||!Number.isSafeInteger(+value)||+value<1))unsupported()
+      if(['BYMONTHDAY','BYMONTH','BYSETPOS'].includes(key)&&!value.split(',').every(n=>/^[+-]?\d+$/.test(n)))unsupported()
+    }
+  }
   const cal=ICAL.parse(raw)
   if(cal[0]!=='vcalendar'||one(cal,'version')?.[3]!=='2.0'||cal[2].some(c=>!['vevent','vtimezone','vtodo','vjournal'].includes(c[0])))incomplete()
   if(!['','PUBLISH'].includes(String(one(cal,'method')?.[3]||'').toUpperCase()))stop('Choose a calendar export rather than an invitation.')
@@ -126,18 +144,29 @@ function parseBusy(source,dates,local){
       }
     }
     if(!rule){add(begin.time);continue}
-    if(!['DAILY','WEEKLY'].includes(rule.freq)||Object.keys(rule).some(k=>!['freq','count','until','interval','byday','wkst'].includes(k)))unsupported()
     if(rule.count!==undefined&&(!Number.isInteger(rule.count)||rule.count<1||rule.until))unsupported()
     if(rule.interval!==undefined&&(!Number.isInteger(rule.interval)||rule.interval<1||rule.interval>365))unsupported()
+    const {until,...repeat}=rule
+    const limit=until&&wall(until)
+    if(until&&begin.date!==(until.length===10))unsupported()
+    function visit(time){
+      if(time>upper)return false
+      if(time+len<lower)return true
+      if(until&&(until.endsWith('Z')?instant(time,begin.zone):time)>limit)return false
+      add(time)
+      return true
+    }
+    if(['MONTHLY','YEARLY'].includes(rule.freq)){
+      monthOccurrences(rule,begin.time,upper,()=>{if(--remaining<0)big()},unsupported,visit)
+      continue
+    }
+    if(!['DAILY','WEEKLY'].includes(rule.freq)||Object.keys(rule).some(k=>!['freq','count','until','interval','byday','wkst'].includes(k)))unsupported()
     if(rule.byday){
       if(rule.freq==='DAILY' && (rule.interval||1)>1)unsupported()
       const list=[rule.byday].flat()
       if(!list.includes(['SU','MO','TU','WE','TH','FR','SA'][new Date(begin.time).getUTCDay()]))unsupported()
       if(list.length>7||list.some(day=>!/^MO$|^TU$|^WE$|^TH$|^FR$|^SA$|^SU$/.test(day))||new Set(list).size!==list.length)unsupported()
     }
-    const {until,...repeat}=rule
-    const limit=until&&wall(until)
-    if(until&&begin.date!==(until.length===10))unsupported()
     const first=ICAL.Time.fromString(new Date(begin.time).toISOString().slice(0,begin.date?10:19))
     const iterator=ICAL.Recur.fromData(repeat).iterator(first)
     let previous=-Infinity
@@ -146,10 +175,7 @@ function parseBusy(source,dates,local){
       const time=wall(next.toString())
       if(time<=previous||previous===-Infinity&&time!==begin.time)unsupported()
       previous=time
-      if(time>upper)break
-      if(time+len<lower)continue
-      if(until&&(until.endsWith('Z')?instant(time,begin.zone):time)>limit)break
-      add(time)
+      if(!visit(time))break
     }
   }
   return days.map(({date,blocks})=>{

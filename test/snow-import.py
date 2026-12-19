@@ -50,6 +50,8 @@ with sync_playwright() as pw:
         expect(q('#week-grid .fit').first).to_contain_text('Pickup overlaps')
         assert q('#casebook .book-scroll').evaluate('s=>s.scrollWidth<=s.clientWidth+1')
         choose(invite(['DTSTART:20261221T142000Z','DURATION:PT45M','RRULE:FREQ=MONTHLY']))
+        expect(q('#week-grid .fit').first).to_contain_text('Pickup overlaps')
+        choose(invite(['DTSTART:20261221T142000Z','DURATION:PT45M','RRULE:FREQ=HOURLY']))
         expect(q('#week-feedback')).to_contain_text('repeat pattern')
         expect(q('#week-downloads a')).to_have_count(0)
         click('week-remove')

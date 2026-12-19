@@ -27,7 +27,7 @@ def event(start, end, day=21):
 work = calendar(event('1000', '1100'), event('1330', '1350'), event('1430', '1500', 22))
 home = calendar(event('1000', '1100'), event('1340', '1400'), event('0800', '0910', 22))
 empty = calendar(event('1000', '1100', 28))
-bad = calendar(event('0930', '1000') + ['RRULE:FREQ=MONTHLY'])
+bad = calendar(event('0930', '1000') + ['RRULE:FREQ=HOURLY'])
 
 
 def page(browser, delayed=False):

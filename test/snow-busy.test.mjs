@@ -25,6 +25,39 @@ test('weekly recurrences include weekdays, UNTIL and exceptions, using wall-cloc
   assert.deepEqual(sample(event('DTSTART:20261221T130000\nDURATION:PT30M\nRRULE:FREQ=DAILY;COUNT=3')+'\n'+event('RECURRENCE-ID:20261222T130000\nDTSTART:20261222T140000\nDURATION:PT1H')),[[[780,810]],[[840,900]],[[780,810]],[],[]])
   assert.deepEqual(sample(event('DTSTART;VALUE=DATE:20261221\nRRULE:FREQ=DAILY;COUNT=2')),[[[0,1440]],[[0,1440]],[],[],[]])
 })
+test('monthly times skip missing dates, respect ordinal weekdays, negative positions and exclusive exceptions',()=>{
+  const check=(first,rule,day,expected=true)=>{
+    const rows=sample(event('DTSTART:'+first+'T124500\nDURATION:PT20M\nRRULE:FREQ=MONTHLY;'+rule),[day])
+    assert.deepEqual(rows,[expected?[[765,785]]:[]])
+  }
+  check('20260131','COUNT=2','2026-02-28',false)
+  check('20260131','COUNT=2','2026-03-31')
+  check('20260131','COUNT=2','2026-05-31',false)
+  check('20260131','BYMONTHDAY=-1','2026-02-28')
+  check('20260105','BYDAY=1MO;INTERVAL=2','2026-03-02')
+  check('20260105','BYDAY=1MO;INTERVAL=2','2026-02-02',false)
+  check('20260130','BYDAY=-1FR;UNTIL=20261225T124500','2026-12-25')
+  check('20260130','BYDAY=-1FR;UNTIL=20261225T124459','2026-12-25',false)
+  check('20260130','BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1','2026-02-27')
+  check('20260130','BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1\nEXDATE:20260227T124500','2026-02-27',false)
+  check('20260130','BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1\nEXDATE:20260227T124500','2026-02-26',false)
+  const moved=event('DTSTART:20260105T100000\nDURATION:PT30M\nRRULE:FREQ=MONTHLY;BYDAY=1MO')+
+    '\n'+event('RECURRENCE-ID:20260302T100000\nDTSTART:20260303T120000\nDURATION:PT1H')
+  assert.deepEqual(sample(moved,weekdays('2026-03-02')),[[],[[720,780]],[],[],[]])
+})
+test('yearly holidays, leap day and a named timezone crossing a month boundary',()=>{
+  assert.deepEqual(sample(event('DTSTART;VALUE=DATE:20181225\nRRULE:FREQ=YEARLY')), [[],[],[],[],[[0,1440]]])
+  assert.deepEqual(sample(event('DTSTART;VALUE=DATE:20240229\nRRULE:FREQ=YEARLY;COUNT=2'),['2028-02-29']),[[[0,1440]]])
+  assert.deepEqual(sample(event('DTSTART;VALUE=DATE:20241128\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=4TH'),['2026-11-26']),[[[0,1440]]])
+  assert.deepEqual(sample(event('DTSTART;TZID=America/New_York:20260131T230000\nDURATION:PT30M\nRRULE:FREQ=MONTHLY;BYMONTHDAY=-1'),['2026-07-01']),[[[240,270]]])
+})
+test('ambiguous or unrecognised recurrence filters hold exports',()=>{
+  for(const pattern of ['YEARLY;BYDAY=1MO','YEARLY;BYMONTH=1,3','YEARLY;BYMONTH=0','MONTHLY;BYDAY=6MO',
+    'MONTHLY;BYDAY=2MO','MONTHLY;BYSETPOS=1','MONTHLY;BYDAY=MO;BYSETPOS=0','MONTHLY;INTERVAL=0',
+    'MONTHLY;COUNT=1;COUNT=2','MONTHLY;BYMONTHDAY=1x','MONTHLY;BYMONTHDAY=0','MONTHLY;BYHOUR=12']){
+    assert.throws(()=>sample(event('DTSTART:20260105T100000\nDURATION:PT30M\nRRULE:FREQ='+pattern)),BusyError,pattern)
+  }
+})
 test('malformed and unsupported files hold a plan without exposing calendar names or parser errors',()=>{
   for(const bad of ['DTSTART:20261221T130000\nDTEND:20261221T123000','DTSTART;VALUE=DATE:20261233','DTSTART:20261221T130000','DTSTART;TZID=Not/Real:20261221T120000\nDURATION:PT30M','DTSTART:20261221T120000\nDURATION:PT30M\nRRULE:FREQ=HOURLY','DTSTART:20261221T120000\nDURATION:PT30M\nRRULE:FREQ=WEEKLY;BYMONTH=1','DTSTART:20261221T120000\nDURATION:PT30M\nRDATE:20261222T140000','DTSTART:20261221T123000\nDURATION:PT0M','DTSTART:never returned']){
     assert.throws(()=>sample(event(bad)),e=>e instanceof BusyError&&!/never returned|private|Not\/Real/.test(e.message),bad)

@@ -25,7 +25,7 @@ Set the start date first. **Plan my week** can use two separate calendar exports
 
 Try **Breathing room** to protect up to two extra hours before leaving. This moves the start of the Home event earlier. The planner explains which blocks moved the review and how long the next gap was. Changing the dates or replacing a calendar with an unreadable one pauses exports until you reimport or clear that input.
 
-It handles floating, UTC and supported IANA times, all-day and overnight events, and simple daily and weekly repeats with exceptions. Cancelled events and events marked free do not block time. Unsupported patterns such as monthly recurrence, problematic clock changes and unreadable files pause export. If the dates change, choose the file again. Clearing the import discards those constraints. Add travel buffers, check holidays and review the selected days yourself. This is a snapshot with no ongoing calendar connection.
+It handles floating, UTC and supported IANA times, all-day and overnight events, and daily and weekly repeats, common monthly meetings and yearly holidays. For example, a monthly review can fall on the first Monday, last weekday, or 31st (skipping shorter months). A yearly rule can choose one month. Exceptions can move or remove an occurrence. Cancelled events and events marked free do not block time. Hourly repeats, complex yearly rules, problematic clock changes and unreadable files pause export. If the dates change, choose the file again. Clearing the import discards those constraints. Add travel buffers, check holidays and review the selected days yourself. This is a snapshot with no ongoing calendar connection.
 
 ### A smaller file for sharing
 
