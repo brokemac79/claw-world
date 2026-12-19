@@ -3045,6 +3045,34 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
 .rewind-evidence div + div { border-top: 1px solid #41657b; margin-top: 10px; padding-top: 6px }
 
 /* Keep pending chat links visible without moving or stealing the controls. */
+#away { width: 100%; color: var(--mint); margin-top: 8px }
+.away-panel small { color: #b0c7d8; font-size: 13px; display: block }
+.away-panel .away-zone { color: var(--mint); font-weight: 700 }
+.away-picks { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.away-picks button { font-size: 14px; padding-inline: 11px }
+.away-picks small { margin-top: 4px }
+.away-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,196px),1fr)); gap: 0 10px }
+.away-fields input { min-width: 0; padding-inline: 6px }
+.away-note { font-size: 14px; color: var(--gold) }
+.away-stamp { margin-top: 7px }
+.away-summary { background: linear-gradient(120deg,#163c44,#142531); border-radius: 14px;
+  padding: 15px; margin: 14px 0; border: 1px solid #2e5259 }
+.away-summary strong { color: var(--mint); font: bold 18px Space,sans-serif }
+.away-summary .warn { color: #ffbd94; margin: 8px 0 }
+.away-summary small { margin-top: 7px }
+.away-job { display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 8px 11px; width: 100%; margin-bottom: 6px; font-weight: 400 }
+.away-job span { min-width: 0 }
+.away-job time { font: bold 14px Space,sans-serif; color: var(--mint) }
+.away-job img { width: 64px; height: 46px; object-fit: contain }
+.away-alert { border-color: #d18165 }
+.away-alert small, .away-alert time { color: #ffbc96 }
+@media (max-width: 400px) {
+  .away-job img { width: 40px }
+  .away-fields label { margin-top: 6px }
+  .away-fields input { font-size: 16px }
+}
+
 dialog .link-waiting {
   position: fixed;
   z-index: 20;

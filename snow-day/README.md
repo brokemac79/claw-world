@@ -76,6 +76,14 @@ Open the resulting **Claw-World-Draft-….html** on your computer. Its only proj
 
 Adjust the estimated review time to 1–240 minutes, add meetings or import a calendar and inspect the plan. Decline to keep editing. Approval prepares two .ics files and a work-only checklist in your browser. Review them before importing. Rebuild after a commit change.
 
+### While I’m away
+
+In your private HQ use **Find → While I’m away** or open `/atelier#away`. Choose **Use home.ics** and select the original Snow Day Home calendar you saved, or enter a start and return up to 24 hours apart. Confirm both times in your browser’s local time zone. Readings update as HQ refreshes. The file stays in the browser. Closing the panel clears the selection. No schedule changes, retries, uploads or calendar connections.
+
+- Before leaving, look for a job that failed last time. Follow its room link to inspect it. HQ knows **one next start per schedule**. A job that starts earlier may still be running or repeat. An empty list cannot rule that out.
+- On return, choose the same window again. HQ shows successful or failed finishes in the available recent runs, up to 100 over the last 24 hours. The window includes departure and excludes return. A completed run alone doesn’t prove delivery.
+- In the offline **Claw World** showroom, press `/` and search for **away**. The sample clock is paused in UTC. Check the release build due at 08:22, then visit Engineering. The sample never reads a personal file.
+
 ### Use the review slot
 
 After approving either a draft or a live day, choose **Save interactive review**. The optional Work sheet is a separate offline HTML file. Keep it outside the four-file evidence folder. To try the filmed example in Snow Day, use **Plan my week → Check My day files → Original run** and save its interactive review.

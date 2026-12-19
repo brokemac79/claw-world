@@ -1,6 +1,7 @@
 import { firstVisit, layoutKey, ensureInstance } from './blueprint.js'
 import { folio } from './folio.js'
 import { find } from './finder.js'
+import { awayPanel } from './away.js'
 import { copyRoom } from './visual.js'
 import { give, receive, studio } from './gifts.js'
 import { daylight, finishes, elevation, storeys, levelAt, streetHeight, tram } from './house.js'
@@ -30,7 +31,7 @@ const artwork = (path) =>
   document.documentElement.hasAttribute('data-offline') ? window.showroomArt[path] : path
 const $ = (id) => document.getElementById(id),
   demo = document.documentElement.hasAttribute('data-demo')
-const shiftLinks = ['#shift', '#attention', '#rounds', '#night', '#rewind', '#recent']
+const shiftLinks = ['#shift', '#attention', '#rounds', '#night', '#rewind', '#recent', '#away']
 if (demo) shiftLinks.push('#example')
 else shiftLinks.push('#world')
 const shiftLink = shiftLinks.includes(location.hash)
@@ -92,8 +93,15 @@ function warn(msg) {
   $('notice').hidden = !msg
   $('notice').textContent = msg
 }
-let activeRoom, selectedFinishes
+let activeRoom, selectedFinishes, updateAway
+function forgetAway() {
+  if (!updateAway) return
+  updateAway = null
+  panel.replaceChildren()
+}
+drawer.addEventListener('close', () => { if (!drawer.open) forgetAway() })
 function open(title) {
+  forgetAway()
   activeRoom = selectedFinishes = null
   panel.replaceChildren()
   $('title').textContent = title
@@ -823,6 +831,7 @@ function paintActivity(r) {
   if (!r.sources.length)
     add(panel, 'p', 'No connection. A room design does not read any external service.')
   if (d.next) add(panel, 'p', 'Next · ' + d.next.label + ' · ' + when(d.next.at))
+  if (r.sources.includes('planner')) button(panel, 'While I’m away →', checkWindow)
   button(panel, 'Edit connections', () => edit(r), 'gold')
   for (const e of d.events.slice(0, 100)) {
     const line = add(panel, 'div', e.label, 'record')
@@ -1564,6 +1573,19 @@ function showSetup() {
     })
   }
 }
+function checkWindow() {
+  refresh()
+  open('While I’m away')
+  updateAway = awayPanel({
+    panel, add, button, demo,
+    read: () => ({ ledger, state: snapshot, now: readingTime() }),
+    rooms: key => visible().find(r => r.sources.includes(key)) ||
+      visible().find(r => r.sources.includes('planner')),
+    visit: r => { close(); goToRoom(r) },
+    image: (row, r) => thumb(row, definition(r.type, definitions).design),
+  })
+}
+$('away').onclick = checkWindow
 function findHere() {
   if (document.querySelector('dialog[open]') || root.matches('.on-rounds,.still') ||
       document.body.classList.contains('quiet')) return
@@ -1576,6 +1598,8 @@ function findHere() {
   if (!broken && visible().length)
     actions.push(['Morning rounds', 'Walk through recent work', '☀', () => building(null, true), 'tour guide'])
   actions.push(['Replay last night', 'Review the Night Shift', '☾', () => $('replay').click(), 'overnight history'])
+  actions.push(['While I’m away', 'Check starts and finishes during a time away', '◷',
+    checkWindow, 'away pickup snow day home.ics calendar next starts out leave'])
   actions.push(['Recent runs', 'Rewind up to 24 hours on the building', '↶',
     () => compare.recent(), 'today schedule rewind daytime history'])
   if (firstVisit.plan) actions.push(['Why these rooms?', 'Private setup and connected schedules', '✧',
@@ -1651,6 +1675,7 @@ function refresh() {
   ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, readingTime())
   status()
   following?.refresh()
+  if (drawer.open) updateAway?.()
   if (drawer.open && activeRoom) paintActivity(activeRoom)
   if (!$('night').open) stage.then((engine) => engine?.update(data))
 }
@@ -1789,7 +1814,7 @@ new ResizeObserver(skyline).observe($('city'))
 async function openShift() {
   const recentLink = location.hash
   const example = demo && recentLink === '#example'
-  if (recentLink === '#recent' || example) {
+  if (recentLink === '#recent' || example || recentLink === '#away') {
     const ticket = ++rev
     await readSnapshot(true)
     // A first read after idle can start the sampler and still return an
@@ -1804,7 +1829,8 @@ async function openShift() {
     if (broken || !visible().length) render()
     else await building()
     if (location.hash === recentLink && !document.querySelector('dialog[open]')) {
-      if (example) compare.recent('sample' + demoBindings.engineering, true)
+      if (recentLink === '#away') checkWindow()
+      else if (example) compare.recent('sample' + demoBindings.engineering, true)
       else compare.recent()
     }
     return
@@ -1866,7 +1892,7 @@ export function onWorldLink(route) {
 function destination(hash) {
   const names = {
     '#shift': 'HQ', '#attention': 'the priority room', '#rounds': 'Morning rounds',
-    '#night': 'Night Shift', '#rewind': 'Rewind HQ', '#recent': 'Recent runs',
+    '#night': 'Night Shift', '#rewind': 'Rewind HQ', '#recent': 'Recent runs', '#away': 'While I’m away',
     '#design': 'Design my HQ', '#world': 'Claw World',
   }
   if (hash === '#example' && demo) return 'the release replay'

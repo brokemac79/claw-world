@@ -35,6 +35,8 @@ The story uses fictional examples. Only live runs produce fresh OpenShell result
 
 **What did my OpenClaw do overnight?** Each room in your private HQ shows a different part of your agent’s work. Follow a red window to the job that failed. Rewind to the last good run. See which tasks still need a decision.
 
+**What runs while I’m out?** In HQ, open **Find → While I’m away**. Choose a time window or load the two times from Snow Day’s `home.ics` in your private HQ. Follow a job that failed last time to its room. When you get back, check the finishes. [How to read the results](snow-day/README.md#while-im-away)
+
 **Try Safe Delivery.** One fictional GitHub account has two HQs. Work’s backup failed. Can OpenClaw investigate it and keep the report out of Home? [Watch the 65-second film](safe-delivery/handover.mp4) · [Captions](safe-delivery/handover.srt) · [Build the offline replay or reproduce the three runs](safe-delivery/README.md)
 
 Open **Claw-World-Quicklook.html** if you have the single file. In the full offline tour, open **Claw-World-Start-Here.html**. Inspect the lock, switch to Home, then try the case where two changes match. The replay uses results from real OpenClaw and NVIDIA OpenShell runs on fictional data. OpenShell confines the delivery worker. No login or live agent is needed to view the evidence.
