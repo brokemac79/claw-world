@@ -1,3 +1,4 @@
+import {accessBits,accessMap} from './access-map.js'
 import {inspectDay,commitment} from './day-check.mjs'
 import {saveReview} from './work-review.mjs'
 
@@ -15,7 +16,7 @@ async function receipt(source,rules){
   const digest=await crypto.subtle.digest('SHA-256',encoder.encode(commitment(data)))
   const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
   if(hex!==data.approval)throw Error('Approval mismatch')
-  return files
+  return {files,bits:accessBits(data.rooms)}
 }
 // No owner content or chosen filename is displayed, logged, persisted, copied,
 // or sent to another frame. Forget references on every navigation.
@@ -29,7 +30,8 @@ export function installFileCheck({example,rules,template},show){
   sheet.hidden=true
   sheet.textContent='Save the example’s interactive Work review ↓'
   sheet.onclick=()=>saveReview(template,{counts:example.counts,date:example.settings.date,work:example.work},true)
-  el('file-note').parentNode.after(sheet)
+  const security=el('file-security')
+  security.after(sheet)
   let seq=0,back='week'
   const rows=names.map((name,i)=>{
     const card=document.createElement('li')
@@ -50,6 +52,7 @@ export function installFileCheck({example,rules,template},show){
   }
   function clear(){
     seq++
+    security.replaceChildren()
     sheet.hidden=true
     input.value=''
     for(const row of rows)row('pending','Waiting')
@@ -57,14 +60,14 @@ export function installFileCheck({example,rules,template},show){
     el('file-kind').textContent='On this device'
     for(const b of box.querySelectorAll('[data-alter]'))b.setAttribute('aria-pressed','false')
   }
-  async function check(buffers,request){
+  async function check(buffers,request,recorded=false){
     if(request!==seq)return
     if(!globalThis.crypto?.subtle){
       result('bad','Open a local copy','This browser needs a local file or a secure origin to check receipts.')
       return
     }
-    let expected
-    try{expected=await receipt(buffers[0],rules)}
+    let checked
+    try{checked=await receipt(buffers[0],rules)}
     catch{
       if(request!==seq)return
       rows[0]('bad','Rejected')
@@ -75,7 +78,7 @@ export function installFileCheck({example,rules,template},show){
     if(request!==seq)return
     rows[0]('ok','Consistent')
     const failed=[]
-    expected.forEach((text,i)=>{
+    checked.files.forEach((text,i)=>{
       const ok=equal(buffers[i+1],text)
       rows[i+1](ok?'ok':'bad',ok?'Matches':'Changed')
       if(!ok)failed.push(titles[i+1])
@@ -83,7 +86,8 @@ export function installFileCheck({example,rules,template},show){
     if(failed.length){
       result('bad','Check before importing',failed.join(', ')+' · The file differs from the approved version. Get a clean copy from the same run.')
     }else{
-      result('ok','All four agree','Both calendars and the checklist match exactly. The receipt records four role policies and 36 permission checks.')
+      security.append(accessMap(checked.bits,recorded))
+      result('ok','All four agree','Both calendars and the checklist match the receipt. It records 36 baseline and 36 enforced checks, not a fresh run or proof of origin.')
     }
   }
   async function demo(kind){
@@ -95,7 +99,7 @@ export function installFileCheck({example,rules,template},show){
     const files=inspectDay(copy,rules)
     if(kind==='time')files[1]=files[1].replace('DTSTART:20261223T131300','DTSTART:20261223T131400')
     if(kind==='access')copy.rooms[1].checks.homeRead='allowed'
-    await check([JSON.stringify(copy),...files].map(s=>encoder.encode(s)),n)
+    await check([JSON.stringify(copy),...files].map(s=>encoder.encode(s)),n,true)
     if(n!==seq)return
     sheet.hidden=kind!=='clean'||box.dataset.result!=='ok'
     if(kind==='time'&&box.dataset.result==='bad')el('file-note').textContent='Work’s calendar starts at 13:14. The approved start was 13:13. The check would lose a minute.'
@@ -107,6 +111,7 @@ export function installFileCheck({example,rules,template},show){
   pick.hidden=!local
   if(!local)el('file-where').textContent='To check your own files, open a trusted offline copy on your computer.'
   pick.onclick=()=>{clear();input.click()}
+  input.addEventListener('cancel',clear)
   input.onchange=async()=>{
     const files=[...input.files]
     clear()
@@ -138,5 +143,6 @@ export function installFileCheck({example,rules,template},show){
     show(back)
     document.querySelector('[data-files='+back+']').focus()
   }
+  el('casebook').addEventListener('cancel',clear)
   el('casebook').addEventListener('close',clear)
 }

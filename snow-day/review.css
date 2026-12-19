@@ -168,6 +168,57 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 #file-list [data-check=bad] span{color:#ffba91}
 #casebook #file-inspect .choices [aria-pressed=true]{background:var(--ice);color:var(--night)}
 #file-clear{margin-left:12px}
+#file-security:empty{display:none}
+#file-security .access-map{margin:10px 0 0;border:1px solid #46627b;border-radius:14px;background:linear-gradient(#153750,#081b2e 45%)}
+#casebook #file-security summary{padding:13px 15px;color:var(--gold);font-size:16px;line-height:1.35;border-radius:14px}
+#casebook #file-security summary span{font-weight:600;margin-left:12px;color:var(--ice);font-size:14px}
+#casebook #file-security summary:focus-visible,#file-security button:focus-visible{outline:2px solid white;outline-offset:-2px;box-shadow:none}
+#file-security .access-body{padding:0 16px 12px}
+#file-security .access-street{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0;background:radial-gradient(#bddffb80 1px,transparent 1.3px) 1px 1px/51px 39px,radial-gradient(#e7f5ff66 1px,transparent 1.3px) 8px 4px/33px 31px}
+#file-security button{display:grid;grid-template-columns:minmax(40px,62px) 1fr;align-items:center;text-align:left;border:1px solid #597b95;border-radius:11px;padding:8px 6px;gap:0 6px;line-height:1.25;color:var(--ice);background:#091d30c9;font-size:15px}
+#file-security svg{width:100%;grid-row:span 2}
+#file-security button span{align-self:end}
+#file-security button small{align-self:start;font-size:13px;font-weight:550}
+#file-security button:is(:hover,[aria-pressed=true]){border-color:var(--gold);color:var(--gold);background:#403426}
+#file-security button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold)}
+#file-security button[aria-pressed=true] svg{filter:drop-shadow(0 0 6px #ffc67270)}
+#file-security .access-answer{line-height:1.4;font-size:15px;color:var(--ice)}
+#file-security .access-answer strong{display:block;color:var(--mint);font-size:18px;letter-spacing:-.02em}
+#casebook #file-security p{font-size:14px;margin:9px 0 0}
+#casebook #file-security .access-limit{color:var(--ice);font-weight:650}
+#file-security table{margin:10px 0 0;border-collapse:collapse;line-height:1.25;font-variant-numeric:tabular-nums}
+#file-security tr>:not(:first-child){text-align:center;width:21%}
+#file-security thead th{background:#213e55;color:var(--ice);vertical-align:bottom}
+#file-security thead th:first-child{border-radius:9px 0 0}
+#file-security thead th:last-child{border-radius:0 9px 0 0}
+#file-security thead b{display:block;color:white}
+#file-security tbody tr:has(.access-yes:last-child) th{color:var(--mint);font-weight:750}
+#file-security tbody th{font-weight:550;color:var(--ice)}
+#file-security tbody tr:nth-child(even){background:#a1dfff08}
+#file-security td{font-weight:750}
+#file-security td:nth-child(2){color:var(--mist);font-weight:500}
+#file-security td span{margin-right:4px}
+@media(max-width:680px) and (min-height:425px){
+ #file-security .access-street{position:sticky;top:0;z-index:1;padding:5px 0;background:#102c42}
+}
+#file-security .access-yes{color:var(--mint)}
+#file-security .access-no{color:#ffb395}
+@media(max-width:680px){
+ #file-security button{display:flex;flex-direction:column;font-size:14px;padding:6px 1px 8px}
+ #file-security button :is(span,small){align-self:center}
+ #file-security svg{max-width:60px}
+ #file-security .access-body{padding:0 10px 12px}
+ #file-security .access-street{gap:4px}
+ #file-security .tiny{font-size:10px}
+ #file-security table{margin-top:7px}
+ #file-security .access-answer strong{font-size:16px}
+ #file-security .access-answer,#casebook #file-security p{font-size:13px}
+ #casebook #file-security summary{padding:10px}
+ #casebook #file-security summary span{display:block;margin-left:17px}
+ #file-security :is(th,td){padding:6px 2px;font-size:13px}
+ #file-security tr>:not(:first-child){width:24%}
+ #file-security thead th{font-size:12px}
+}
 #casebook .my-tools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #casebook .my-tools .under{font-size:14px;min-height:36px}
 @media(max-width:735px){
