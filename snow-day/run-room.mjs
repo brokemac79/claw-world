@@ -12,7 +12,7 @@ import { calendarFor,scenario,comparisonCase,comparisonMarker } from './cases.mj
 const base=new URL('./',import.meta.url)
 const hash=v=>createHash('sha256').update(v).digest('hex')
 export const image='claw-world-snow:oc-2026.12.15'
-const tag='v0.0.116'
+export const tag='v0.0.116'
 // Hold only the two verified public runtime assets for this process.
 // Never cache a policy, approval, request, owner fixture, or inference.
 let runtime

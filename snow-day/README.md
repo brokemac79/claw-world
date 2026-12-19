@@ -114,9 +114,31 @@ Keep the temporary loopback link private. Use the original link after refresh. S
 
 **Limits.** Filesystem checks are mandatory. If the supervisor, rules, model, Docker or evidence checks fail, the run stops. No fallback to unconfined inference. This is a fixed rehearsal on fictional inputs. The host, container setup, loopback relay and local model provider are trusted. OpenShell and the model share no user account credentials. Docker disables container networking. The local relay on standard I/O handles the model calls. These observations do not establish general network isolation by OpenShell or protect against a hostile host. The tool and policy tests are deliberate probes, separate from the language model's choices.
 
+## Generate a permission report
+
+To run the experiment on your machine, send your agent one message.
+
+> Get https://github.com/brokemac79/claw-world on main and follow AGENTS.md for the OpenShell report. Run all 32 writer policies with fictional inputs, verify the new HTML and give me that file and the results. No model.
+
+For the additional comparison, replace the last sentence with **Include both OpenClaw runs using my installed local model.** This runs the same four read requests twice and checks what reached the model. It needs local Ollama with `qwen3.5:9b` already installed.
+
+You can also run the test directly with Node 24+ and the Docker prerequisites [above](#run-it-here). No host npm packages, web server or account credentials are required. On first use the launcher downloads pinned software and builds the container locally.
+
+```sh
+node scripts/snow-launch.mjs --audit
+# Or include two local OpenClaw runs in the same report
+node scripts/snow-launch.mjs --audit --live
+```
+
+Each run writes a new `screens/OpenShell-…/Claw-World-Report.html`. Check the printed file with `node scripts/verify-snow.mjs "<path to the HTML file>"` in the same checkout. Open it offline. Try **All five → Just enough → One short**. The first two write identical calendar bytes. The third loses write permission. Each switch selects an actual trial. Expand the results for the supervisor logs. **Save evidence** downloads the JSON, which you can check with the same command.
+
+The verifier checks the data and reconstructs the HTML byte for byte without running its scripts. It needs the matching version of the viewer. It checks consistency and cannot prove the identity of the person or machine that ran the test. To repeat the experiment on another computer run the launcher there.
+
 ## Can the agent still finish after a blocked read?
 
 Choose **Inspect proof → 4th read** after the agents investigate. Compare **Whole folder** with **Just three files**. This experiment asks the real OpenClaw read tool for four files in a separate fictional Work folder. The fourth file contains a personal reminder with a distinctive label. The same task and local model run twice.
+
+Use **Watch in HQ** to replay the two recordings. Watch what crosses the gate on the fourth request. The contents of the Work tray come from the recorded tool results. Use **Evidence** to get back to the individual checks.
 
 | Read access in OpenShell | Tool outcomes | What the model received | Review result |
 | --- | --- | --- | --- |

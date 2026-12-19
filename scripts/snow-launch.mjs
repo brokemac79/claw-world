@@ -6,7 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
 const cwd=process.cwd(),root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
-const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},check:{type:'boolean'},
+const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},audit:{type:'boolean'},check:{type:'boolean'},
   today:{type:'string'},draft:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
   earliest:{type:'string'},deadline:{type:'string'},
   release:{type:'string'},base:{type:'string'},light:{type:'boolean'}}})
@@ -34,6 +34,7 @@ function install(dir){
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
+  if(values.audit&&Object.keys(values).some(k=>!['audit','live','check'].includes(k)))throw Error('Use --audit alone for the writer or add --live for two OpenClaw runs. No personal inputs are accepted.')
   if([values.live,values.keys,values.release!==undefined,values.today!==undefined,values.draft!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder>, --draft <folder> or --release <folder>.')
   if(values.light&&(values.live||values.keys||values.release||values.today||values.draft))throw Error('Use --light by itself to build the smaller offline edition.')
   if(values.release===''||values.today===''||values.draft===''||(!values.release&&!values.today&&!values.draft&&values.base!==undefined))throw Error('Use --release <folder>, --draft <folder> or --today <folder> with an optional --base <full commit ID>.')
@@ -70,7 +71,8 @@ async function launch(){
     const {estimate}=await import('../snow-day/change-set.mjs')
     console.log('Committed paths only. Uncommitted files are ignored.\n'+estimate(counts).summary)
   }
-  if(values.live||values.keys||counts) {
+  const sandbox=values.live||values.keys||values.audit||!!counts
+  if(sandbox) {
     const tools=process.env.SAFE_DELIVERY_CACHE?['tar']:['curl','tar']
     for(const tool of tools){
       const found=spawnSync(tool,['--version'],{stdio:'ignore',windowsHide:true})
@@ -84,26 +86,36 @@ async function launch(){
     if(!res?.ok || !(await res.json()).models?.some(m=>m.name==='qwen3.5:9b'))throw Error('Need an existing local Ollama with qwen3.5:9b. No model download attempted.')
   }
   if(values.check){console.log('Local prerequisite check passed.');return}
-  install(root)
-  if(!owner){
+  // The single report uses only Node builtins. No UI package install or local server.
+  if(!values.audit)install(root)
+  if(!owner&&!values.audit){
     install(join(root,'hq'))
     command(process.execPath,['scripts/showroom.mjs'])
   }
-  if(values.live||values.keys||counts) {
+  if(sandbox) {
     const {image,trial}=await import('../snow-day/run-room.mjs')
     command('docker',['build','--platform','linux/amd64','--tag',image,'snow-day/runtime'])
     // Test enforcement before offering any page or sending data to a model.
     // Mask zero cannot read a decision or write an output under OpenShell.
     console.log('Verifying NVIDIA OpenShell with an isolated permission test…')
+    let first
     try{
       const {verifyTrial}=await import('../snow-day/evidence.mjs')
-      verifyTrial(await trial(0))
+      first=verifyTrial(await trial(0))
     }catch(e){
       if(e.code==='ENOENT'||/checksum|Command failed: (curl|tar)\b/.test(e.message))
         throw Error('Cannot load the pinned OpenShell runtime. Check the download or the two files in SAFE_DELIVERY_CACHE.')
       throw Error('The OpenShell permission test failed. Check Docker file sharing and Linux Landlock support. No model run started.')
     }
     console.log('OpenShell ready. All nine access probes denied as expected with no desk permissions.')
+    if(values.audit){
+      const {runAudit}=await import('../snow-day/audit.mjs')
+      let file
+      try{file=await runAudit(first,!!values.live)}
+      catch{throw Error('Audit incomplete. Review the last step above, Docker and available disk space. No verified report issued.')}
+      console.log('Offline report · fictional inputs only\n'+pathToFileURL(file))
+      return
+    }
     if(owner){
       const {serveDay}=await import('../snow-day/today.mjs')
       const {url,token}=await serveDay(owner)

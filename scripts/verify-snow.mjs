@@ -6,6 +6,7 @@ import {join} from 'node:path'
 import {parseArgs} from 'node:util'
 import {inspectPlan} from '../snow-day/day-plan.mjs'
 import {recordings,describe,exampleDay} from '../snow-day/evidence.mjs'
+import {inspectReport,verifyAudit} from '../snow-day/report.mjs'
 
 function bounded(file,limit){
   const stat=lstatSync(file)
@@ -16,11 +17,16 @@ function bounded(file,limit){
 }
 function inspect(path){
   const dir=lstatSync(path).isDirectory()
+  if(!dir&&/\.html$/i.test(path)){
+    const bytes=bounded(path,1024*1024)
+    const html=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)
+    return [inspectReport(html),'complete offline report matches the checked data and this copy of the viewer']
+  }
   const privateDay=dir&&readdirSync(path).includes('private-day.json')
   const name=privateDay?'private-day.json':'receipt.json'
   const data=bounded(dir?join(path,name):path,256*1024)
   const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data))
-  const label=describe(r)
+  const label=r?.kind==='claw-world/openshell-1'?verifyAudit(r):describe(r)
   if(!dir)return [label]
   assert.equal(r.version,privateDay?2:1)
   const files=[name]
@@ -54,6 +60,6 @@ try{
   if(values.json)console.log(JSON.stringify({consistent:true,checks,note}))
   else console.log(checks.map(s=>'PASS  '+s).join('\n')+'\n\n'+note)
 }catch{
-  console.error('Cannot verify. Use a Snow Day JSON file, a complete drill folder, or no path to check the bundled runs. Check for missing, changed or unexpected data.')
+  console.error('Cannot verify. Use a Snow Day JSON file, a matching OpenShell report HTML, a complete drill folder, or no path to check bundled runs. Check for missing, changed or unexpected data.')
   process.exitCode=1
 }
