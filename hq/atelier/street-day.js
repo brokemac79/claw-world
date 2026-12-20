@@ -1,6 +1,7 @@
 // The tour supplies the film projection. The separate offline picker may
 // supply verified display values for the owner's own approved day. Neither
 // path uses a second renderer or presents a replay as a fresh run.
+import { mailroom } from './mailroom.js'
 import { T } from '../loft/kit.js'
 import { stageDisplay, stageMinute } from '../loft/fittings.js'
 import { paintCutaway } from '../loft/campus.js'
@@ -15,7 +16,7 @@ const cases = [
   ['decisionChange','Change a decision'], ['homeWrite','Write Home file'], ['workWrite','Write Work file'],
 ]
 
-export function playDay(context, finish, keys, own = null) {
+export function playDay(context, finish, keys, own = null, startInMailroom = false) {
   const { root, frame, entries, view, reduced, add, button, invalidate } = context
   const { settings, home, work, roles, meeting, duration } = own ?? JSON.parse(document.getElementById('film-day-data').content.textContent)
   const { walk, pickup, deadline } = settings
@@ -29,7 +30,7 @@ export function playDay(context, finish, keys, own = null) {
   const shots = [null, room('home'), room('engineering'), room('scheduler'), room('mailroom')]
   const monitor = [[], ['PICKUP', pickup], [(own?.check ?? 'migration').toUpperCase(), duration + ' MIN'], [duration + ' MIN', 'BY ' + deadline], []]
   const camera = new T.OrthographicCamera(-8, 8, 5, -5, .1, 100)
-  let proposed
+  let desk, proposed
   let index, started, modal, clue, trial, call, improved, current
   const session = new AbortController()
   const opts = { signal: session.signal }
@@ -40,6 +41,8 @@ export function playDay(context, finish, keys, own = null) {
   const progress = add(bar, 'ol')
   progress.setAttribute('aria-label', 'Replay progress')
   const steps = stops.map(s => add(progress, 'li', s))
+  const roomLabel = add(bar, 'strong', 'Mailroom')
+  roomLabel.hidden = true
   button(bar, own ? 'Clear & exit' : 'Explore HQ', finish)
   const article = add(root, 'section', '', 'play-card')
   const eyebrow = add(article, 'div', '', 'play-kicker')
@@ -209,7 +212,34 @@ export function playDay(context, finish, keys, own = null) {
       detail.textContent = 'This replay made no changes to either calendar.'
     }
   }
+  function enterMailroom() {
+    if (own || desk) return
+    index = 4
+    current = shots[index]
+    started = performance.now()
+    proposed = null
+    root.dataset.play = '4'
+    root.scrollTop = article.scrollTop = 0
+    actions.replaceChildren()
+    links.replaceChildren()
+    badge.replaceChildren()
+    progress.hidden = bottom.hidden = true
+    roomLabel.hidden = false
+    eyebrow.textContent = 'NVIDIA OpenShell  /  Recorded'
+    title.textContent = 'Which two keys?'
+    intro.textContent = 'Save one approved event for Work. Take away every key the mailroom can spare.'
+    desk = mailroom(context, { actions, detail, links, badge, back: () => move(4) })
+    button(links, 'Give Work a key', keys)
+    title.focus({ preventScroll: true })
+    invalidate()
+  }
   function move(to) {
+    if (desk) {
+      desk.release()
+      desk = null
+      progress.hidden = bottom.hidden = false
+      roomLabel.hidden = true
+    }
     proposed = null
     index = to
     started = performance.now()
@@ -272,6 +302,7 @@ export function playDay(context, finish, keys, own = null) {
       fact('Work calendar', range(work))
       const check = add(actions, 'a', 'Check the four files →', 'play-primary')
       check.href = 'Claw-World-Snow-Day.html#check-example'
+      button(actions, 'Try the mailroom', enterMailroom, 'play-alt')
       detail.textContent = 'Two calendars, a review checklist and a private receipt.'
       link('Try a shorter walk', 'Claw-World-Film-Day.html')
     }
@@ -289,7 +320,7 @@ export function playDay(context, finish, keys, own = null) {
     const { r } = current
     const time = index === 3 ? (proposed ? minutes(proposed) : first) : undefined
     const screen = proposed ? ['START', proposed] : monitor[index]
-    view.bank.get(r.key)?.update(index === 4 ? 'delivered' : 'running', r.crew, false, true, false,
+    view.bank.get(r.key)?.update(desk?.status ?? (index === 4 ? 'delivered' : 'running'), r.crew, false, true, false,
       { jobs: [], staff: [], active: 1, replaying: true, sun: .8, signals: { lights: { on: true } }, [stageDisplay]: screen, [stageMinute]: time })
   }
   function paint(ms, dirty, tick) {
@@ -334,16 +365,18 @@ export function playDay(context, finish, keys, own = null) {
       finish()
     } else if (e.key === 'ArrowLeft' && index > 0) {
       e.preventDefault()
-      move(index - 1)
+      move(desk ? 4 : index - 1)
     }
   }, { ...opts, capture:true })
   if (own) window.addEventListener('pagehide', finish, opts)
-  move(0)
+  if (startInMailroom && !own) enterMailroom()
+  else move(0)
   return {
     get playing() { return !!view.renderer },
     paint,
     destroy() {
       session.abort()
+      desk?.release()
       modal?.close()
       modal?.remove()
       for (const node of [bar, article, badge, bottom]) node.remove()

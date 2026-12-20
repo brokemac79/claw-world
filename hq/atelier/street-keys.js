@@ -15,7 +15,7 @@ if (trial) {
     ['files', 'Three files', 'Release notes, review rules and busy times'],
     ['minimal', 'Two files', 'Release notes and review rules'],
   ]
-  let arriving = ['#challenge', '#play', '#my-day'].includes(location.hash)
+  let arriving = ['#challenge', '#play', '#mailroom', '#my-day'].includes(location.hash)
   installGuestDirector(context => {
     const { root, rooms, entries, signal, restore, add, button } = context
     let playback, runScope, back, session, strip, sheet
@@ -94,7 +94,11 @@ if (trial) {
       add(details, 'pre', run.linesOfProof.join('\n'))
       add(box, 'p', 'The local planner handles times. Work only needs to estimate the review. Blocking the other two reads keeps both details private.')
       const actions = add(box, 'div', '', 'key-actions')
-      button(actions, 'Save all three runs', download, 'gold')
+      button(actions, 'Try the mailroom', () => {
+        leave()
+        story(back, true)
+      }, 'gold')
+      button(actions, 'Save all three runs', download)
       const next = add(actions, 'a', 'Inspect in the lab →')
       next.href = 'Claw-World-Snow-Day.html#fourth-read'
       box.showModal()
@@ -142,6 +146,13 @@ if (trial) {
       box.showModal()
       box.querySelector('h2').focus()
     }
+    function story(trigger, writer) {
+      back = trigger
+      playback = playDay(context, () => leave(), () => {
+        leave()
+        choose({ detail: { trigger } })
+      }, null, writer)
+    }
     root.addEventListener('street-keys', choose, { signal })
     // The film and Start Here land on this street. Wait for the first
     // complete frame before borrowing the room cameras, even on a slow GPU.
@@ -161,12 +172,8 @@ if (trial) {
             sheet = null
             playback = playDay(context, () => leave(), null, day)
           })
-        } else if (location.hash === '#play') {
-          back = trigger
-          playback = playDay(context, () => leave(), () => {
-            leave()
-            choose({ detail: { trigger } })
-          })
+        } else if (location.hash === '#play' || location.hash === '#mailroom') {
+          story(trigger, location.hash === '#mailroom')
         } else if (location.hash === '#challenge') choose({ detail: { trigger } })
       }
       const observer = new MutationObserver(arrived)

@@ -45,6 +45,14 @@ with sync_playwright() as pw:
     audit('keys')
     audit('trial','[data-grant=minimal]')
     audit('trialChecks','.evidence-key')
+    p.get_by_role('button',name='Try the mailroom').click()
+    audit('keysOn')
+    for bit in (16,8,4):
+        q(f'.mail-ring button[data-bit="{bit}"]').click()
+    audit('sealed')
+    audit('receipt','.play-actions .play-primary')
+    p.keyboard.press('Escape')
+    audit('locked','.mail-ring button[data-bit="1"]')
     nav('Start-Here')
     nav('Overnight#my-day')
     q('.own-pick').wait_for()
@@ -63,7 +71,7 @@ with sync_playwright() as pw:
     nav('Overnight')
     q('.rail button:visible').first.wait_for()
     audit('building')
-    print(w,h,'19 screens checked',flush=True)
+    print(w,h,'23 screens checked',flush=True)
  b.close()
 if issues:
     raise SystemExit(f'{len(issues)} accessibility findings')

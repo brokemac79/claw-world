@@ -11,6 +11,9 @@ index=Path(sys.argv[1]).resolve()
 root=index.parent
 prefix='Claw-World-'
 assert index.name=='index.html' and index.read_bytes()==(root/(prefix+'Start-Here.html')).read_bytes()
+start_html = index.read_text(encoding='utf8')
+assert 'Static demo' in start_html and 'Offline edition' not in start_html
+assert 'See what NVIDIA OpenShell blocks.' in start_html
 names={'index.html'}
 names.update(prefix+name+'.html' for name in ('Start-Here','Overnight','Film-Day','Snow-Day','Safe-Delivery'))
 names.update(prefix+name+'.png' for name in ('London','London-Plan','Tokyo','Recent','Winter-Cabin'))
