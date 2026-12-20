@@ -135,3 +135,23 @@ test('an unviewed gap stays empty, expiry is relative to now even while a read i
   assert.deepEqual(calls.slice(0,5),['health','cron list','cron runs','gateway call','gateway call'])
   assert.deepEqual(await get(),{now:now+day,samples:[{...one(now+day),sessions:0}]})
 })
+
+test('private street navigation serves the local scene with a closed client allowlist',async t=>{
+  const {base}=await fixture(t)
+  const html=async path=>{
+    const r=await fetch(base+path)
+    assert.equal(r.status,200,path)
+    assert.equal(r.headers.get('cache-control'),'no-store')
+    return r.text()
+  }
+  assert.match(await html('/atelier'),/<html data-street /)
+  assert.match(await html('/voyage/owner.js'),/\/atelier\/living\.html/)
+  const street=await html('/atelier/living.html')
+  assert.doesNotMatch(street,/data-sample/)
+  assert.match(street,/href="\/atelier"/)
+  for(const path of ['living','living-data','living-map'])await html('/atelier/'+path+'.js')
+  await html('/atelier/living.css')
+  for(const module of ['atlas','geo','sky','sim','city'])await html('/world/client/'+module+'.js')
+  for(const path of ['/world/client/app.js','/world/client/neighbours.js','/atelier/living.html?demo','/server.mjs'])
+    assert.equal((await fetch(base+path)).status,403,path)
+})

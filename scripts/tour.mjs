@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
+import { livingPage } from './living.mjs'
 import { renderShowroom } from './showroom.mjs'
 import { tourDay, filmStory } from './tour-day.mjs'
 import { snowPage, filmedComparison } from './snow.mjs'
@@ -176,6 +177,7 @@ await writeFile(prefix + 'Safe-Delivery.html', withIcon(constrainScripts(proof))
 page = page.replace('WINTERART', (await readFile('docs/tour/winter.webp')).toString('base64'))
 await writeFile(prefix + 'Snow-Day.html', withIcon(await snowPage({full:true, showroom:fresh ? await renderShowroom() : null})))
 await writeFile(prefix + 'Film-Day.html', withIcon(await tourDay()))
+await writeFile(prefix + 'Living-Street.html', await livingPage({tour:true}))
 await writeFile(prefix + 'Start-Here.html', withIcon(constrainScripts(page)) + '\n<!--' + notices + '-->\n')
 if (web) {
   await copyFile(prefix + 'Start-Here.html', folder + 'index.html')
@@ -184,14 +186,15 @@ if (web) {
   await writeFile(folder + 'OPEN FIRST.txt',
     'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
     'Keep these files together. The tour is fictional and runs offline.\n' +
-    'Choose Play Snow Day to try the 14:35 pickup, or Demo for the 72-second film.\n' +
+    'Open Living street for a day of chats and helpers. Try Just chatting, then Five helpers.\n' +
+    'Choose Play Snow Day to try the 14:35 pickup, or scroll to Plan my afternoon for the 72-second film.\n' +
     'Use Plan my afternoon then Try the film’s day to change the walk. No setup needed.\n' +
     'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
   if (!fresh) console.log('Open ' + prefix + 'Start-Here.html')
   else {
     // Report success only for the complete, closed set. The film recordings
     // and plan were independently checked above, before their HTML was built.
-    const pages = ['Start-Here', 'Overnight', 'Film-Day', 'Snow-Day', 'Safe-Delivery']
+    const pages = ['Start-Here', 'Living-Street', 'Overnight', 'Film-Day', 'Snow-Day', 'Safe-Delivery']
     const expected = [...Object.keys(assets), ...pages.map(n => n + '.html')].map(n => 'Claw-World-' + n)
     expected.push('OPEN FIRST.txt')
     const files = await readdir(folder)
@@ -205,7 +208,7 @@ if (web) {
     }
     console.log(JSON.stringify({
       start: pathToFileURL(prefix + 'Start-Here.html').href,
-      first: 'Choose Play Snow Day to try the 14:35 pickup in HQ, or Demo for the 72-second film.',
+      first: 'Choose Living street and try Just chatting, then Five helpers. Play Snow Day opens the separate calendar example.',
       files: files.length, mode:'offline', data:'fictional', proof:'recorded',
     }))
   }

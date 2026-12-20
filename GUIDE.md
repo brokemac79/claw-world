@@ -1,10 +1,22 @@
 # Claw World guide
 
-[Quick start](README.md) · [Snow Day](#try-snow-day) · [Plan my week](#plan-my-week) · [My own HQ](#give-your-openclaw-one-request) · [Several HQs](docs/PRIVATE-PROFILES.md)
+[Quick start](README.md) · [Living street](#living-street) · [Snow Day](#try-snow-day) · [Plan my week](#plan-my-week) · [My own HQ](#give-your-openclaw-one-request) · [Several HQs](docs/PRIVATE-PROFILES.md)
 
 [Yesterday in chat](#yesterday-from-chat) · [The London demo](#try-london-without-an-account) · [Manual setup](#connect-your-own-openclaw) · [Community World](#explore-the-community-world) · [Static site](#prepare-the-demo-for-a-static-site)
 
 **Start Here** is the home page for the full tour. The city is fictional. Your own HQ uses a separate local server. The community preview uses a separate service.
+
+## Living street
+
+For a fictional day, run `npm run --silent living` from a clean checkout with Node 24+ and npm. Open the file URL it prints. The file works on its own. For the full tour, run `npm run --silent tour`. Open **Start Here → Living street**. The **Start Here** button takes you back.
+
+For your own activity, open **Living street** on a private HQ running the current code. Use **Inside HQ** to go back. The street works with chat alone. The gateway must be able to report active sessions. The red Claw represents a regular active session. Blue Claws represent helpers. The tower fits six desks, smaller buildings fit four, and the numbers include everyone. A parcel indicates a queue. A pulsing light indicates a pending permission. You still handle permissions in OpenClaw.
+
+**Rewind** by dragging the timeline or choosing a labelled moment. **Latest** returns to the current reading. The local server samples active sessions on request through the same reader as HQ, at most once every ten seconds. It excludes recognised scheduled and system runs. It keeps up to 24 hours of timestamps and counts in memory. No messages, session names or activity history are written to disk by this feature. Closing the view leaves gaps. Short runs can fall between samples. After 25 seconds without a fresh reading, activity becomes unknown. Restarting HQ clears this history.
+
+**Visitor view** previews a presence-only check-in with your chosen design. Use it on your own computer. Keep your HQ link private. It hides workers, alerts, history and locally saved neighbours. It neither registers nor publishes your building. The separate [community directory](#explore-the-community-world) has its own consent and check-in settings.
+
+**Swap buildings** makes a short code from five preset choices. It includes only your sign, roof, building colour, hat and cat. Pass the code to a friend if you want them to have a copy. Add up to four saved designs on your own street. Try `CW-NOVA-2121`. Choose **My street**, select the saved design and choose **Remove this copy** to remove it. These copies receive no updates or check-ins. Your browser stores the designs locally when storage is available. Different browsers and file locations may have separate storage.
 
 ## Try Snow Day
 

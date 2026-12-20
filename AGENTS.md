@@ -2,7 +2,9 @@
 
 ## Show me Claw World
 
-For **the full offline tour**, **show me Claw World** or **try the demo**, use a clean main copy and Node 24+ with npm. Run `npm run --silent tour` once in the foreground with `yieldMs 60000` if supported. Wait for the JSON result. No other build or server is needed. Return the exact **start** link privately. Say **Play Snow Day** follows the 14:35 pickup in HQ, **Demo** shows the 72-second film, and **Can Work read the note?** lets the visitor change access. These are recorded runs with fictional data.
+For **show me Claw World**, **Living street** or **try the demo**, use a clean main checkout, Node 24+ and npm. Run `npm run --silent living` once in the foreground. Return the exact file link privately. Suggest **Just chatting** then **Five helpers**. This builds one fictional offline file. It needs no owner data, access to the OpenClaw CLI, account sign-in or World pairing. If the owner asks to see their own activity, use their private HQ instead. Choose **Living street** in the building or at the front desk.
+
+For **the full offline tour**, use a clean main copy and Node 24+ with npm. Run `npm run --silent tour` once in the foreground with `yieldMs 60000` if supported. Wait for the JSON result. No other build or server is needed. Return the exact **start** link privately. Lead with **Living street**. The separate **Play Snow Day** example follows the 14:35 pickup in HQ. **Watch Snow Day** under **Plan my afternoon** shows a recorded run with fictional data.
 
 The command installs missing locked dependencies with lifecycle scripts off, verifies the recordings and reads back the new temporary tour. It leaves existing tours alone. If dependencies differ, use a new clean copy. If blocked, report the actual failure. The **start** file opens on the computer that built it. For another computer, keep the entire folder together and transfer privately. No login, real OpenClaw readings, job changes, model, public hosting or live OpenShell run are needed to view it.
 

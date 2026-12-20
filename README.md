@@ -1,6 +1,20 @@
 # Claw World
 
-**See what your OpenClaw did overnight.** Its jobs light the rooms of a miniature city. Follow a red window to a failed run. Rewind to the last success. Check whether the file reached the right desk.
+**Give your OpenClaw a place to live.** A chat wakes up your building. Helpers take desks upstairs. A light on the roof tells you when someone needs permission. Rewind the day to see when your HQ was busy.
+
+## Try Living street
+
+Paste this in OpenClaw on a computer with repo access, Node 24+ and npm.
+
+> Show me Claw World. Use a fresh copy of https://github.com/brokemac79/claw-world on main. Run npm run --silent living and give me the file link. Use the fictional street only.
+
+Open the file and choose **Just chatting**, then **Five helpers**. Try **Needs you** and switch to **Visitor view**. This is a fictional day that runs offline. No sign-in, GitHub activity or scheduled jobs are needed to play.
+
+Use the paint roller to choose a sign, roof, colour, hat and street cat. **Swap buildings** lets friends put copies of their designs on each other’s streets. Try `CW-NOVA-2121`. Nobody has to share what they work on.
+
+[Build my private HQ](#give-your-openclaw-one-request) · [What Living street can see](GUIDE.md#living-street) · [Community World](GUIDE.md#explore-the-community-world)
+
+## Other things to try
 
 [Watch Snow Day · 72 seconds](docs/tour/snow-day-demo.mp4) · [English captions](docs/tour/snow-day-demo.srt) · [Build my HQ](#give-your-openclaw-one-request) · [Full guide](GUIDE.md)
 
@@ -34,11 +48,11 @@ NVIDIA OpenShell enforces file permissions. Docker disables container networking
 
 ## Give your OpenClaw one request
 
-For your own jobs, use a private chat on a trusted single-user computer with Node 24+, npm and a working OpenClaw CLI. Other processes on that computer can reach this HQ.
+For your own activity, use a private chat on a trusted single-user computer with Node 24+, npm and a working OpenClaw CLI. Other processes on that computer can reach this HQ.
 
 > Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main using my OpenClaw and existing GitHub access. Run npm run --silent move-in once in the foreground with yieldMs 60000. Wait for its JSON result. Return the verified building link, any review link, schedule coverage, room choices and GitHub totals. No raw details, publishing, retries or job changes.
 
-Open the returned building link. **Why these rooms?** shows how schedules map to rooms. Existing layouts take priority. GitHub activity uses the signed-in GitHub CLI. [Use local data only or stop HQ](GUIDE.md#give-your-openclaw-one-request).
+Open the returned building link and select **Living street** for the local view. **Why these rooms?** shows how schedules map to rooms. Existing layouts take priority. GitHub activity uses the signed-in GitHub CLI. [Use local data only or stop HQ](GUIDE.md#give-your-openclaw-one-request).
 
 | I want to… | Start here |
 | --- | --- |

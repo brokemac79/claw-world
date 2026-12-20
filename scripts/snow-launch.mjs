@@ -10,9 +10,9 @@ process.chdir(root)
 const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},audit:{type:'boolean'},replay:{type:'boolean'},check:{type:'boolean'},
   pr:{type:'string'},today:{type:'string'},draft:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
   earliest:{type:'string'},deadline:{type:'string'},
-  release:{type:'string'},base:{type:'string'},light:{type:'boolean'},tour:{type:'boolean'}}})
+  release:{type:'string'},base:{type:'string'},light:{type:'boolean'},tour:{type:'boolean'},living:{type:'boolean'}}})
 function command(cmd,args,opts={}) {
-  const installing=values.tour && opts.cwd
+  const installing=(values.tour||values.living) && opts.cwd
   const r=spawnSync(cmd,args,{stdio:installing?['ignore','ignore','inherit']:'inherit',windowsHide:true,...opts})
   if(r.status!==0)throw Error('Could not complete '+args[0]+'. See the message above.')
 }
@@ -44,6 +44,12 @@ async function launch(){
     install(root)
     install(join(root,'hq'))
     command(process.execPath,['scripts/tour.mjs','--film','--fresh'])
+    return
+  }
+  if(values.living){
+    if(packed||Object.keys(values).length!==1)throw Error('Use --living by itself in the full repository.')
+    install(root)
+    command(process.execPath,['scripts/living.mjs'])
     return
   }
   if(values.pr!==undefined){

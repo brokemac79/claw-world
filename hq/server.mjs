@@ -11,7 +11,7 @@ import {createServer} from 'node:http'
 import {execFile} from 'node:child_process'
 import {isAbsolute} from 'node:path'
 import {promisify} from 'node:util'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import os from 'node:os'
 import {instance} from './instance.mjs'
@@ -170,7 +170,16 @@ async function sources(){
 }
 // The private handover clock has no dependency on the World service or simulated streets.
 for(const name of ['owner','planner','hours','globe','time'])files['/voyage/'+name+'.js']='text/javascript'
-for(const name of ['atlas','geo'])files['/world/client/'+name+'.js']='text/javascript'
+const street=existsSync(new URL('../world/client/city.js',import.meta.url))
+const cityModules=['atlas','geo']
+if(street){
+ cityModules.push('city','sim','sky')
+ files['/atelier/living.html']='text/html'
+ files['/atelier/living.css']='text/css'
+ for(const name of ['living','living-map','living-data'])files['/atelier/'+name+'.js']='text/javascript'
+}
+const cityPaths=cityModules.map(name=>'/world/client/'+name+'.js')
+for(const path of cityPaths)files[path]='text/javascript'
 files['/voyage/voyage.css']='text/css'
 files['/voyage/hours.css']='text/css'
 for(const f of ['three.module.min.js','three.core.min.js'])files['/'+f]='text/javascript'
@@ -192,7 +201,7 @@ function asset(p){
  if(Object.hasOwn(fonts,p))return './node_modules/@fontsource-variable/'+fonts[p]+'/files/'+fonts[p]+'-latin-wght-normal.woff2'
  if(Object.hasOwn(routes,p))return './index.html'
  if(p==='/'||p==='/atelier')return './atelier/index.html'
- if(p==='/world/client/atlas.js'||p==='/world/client/geo.js')return '..'+p
+ if(cityPaths.includes(p))return '..'+p
  return (p.startsWith('/three.')?'./node_modules/three/build':'.')+p
 }
 function listen(host){
@@ -250,9 +259,11 @@ try{
   payload=JSON.stringify({...state,...await sources(),worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<activityFresh?activity:null})
  }else{
   payload=readFileSync(new URL(asset(p),import.meta.url))
+  if(p==='/atelier/living.html'&&target.key)payload=payload.toString().replace('<html ','<html data-hq="'+target.key+'" ')
   if(p==='/'||p==='/atelier'){
    const styles='<link rel="stylesheet" href="/voyage/voyage.css"><link rel="stylesheet" href="/voyage/hours.css">'
    let html=payload.toString().replace('</head>',styles+'</head>')
+   if(street)html=html.replace('<html ','<html data-street ')
    if(week)html=html.replace('<html ','<html data-week ')
    if(target.key)html=html.replace('<html ','<html data-hq="'+target.key+'" data-label="'+target.label+'" ')
    payload=personal?html.replace('src="/atelier/app.js"','src="/personal-entry.js"')

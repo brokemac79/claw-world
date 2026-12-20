@@ -9,6 +9,14 @@ trigger.append(label.querySelector('img'), 'Claw World')
 trigger.title = 'Plan a handover across time zones'
 trigger.setAttribute('aria-label', 'Claw World · Plan a handover')
 label.replaceWith(trigger)
+if (document.documentElement.hasAttribute('data-street')) {
+  const street = document.createElement('a')
+  street.className = 'living-link'
+  street.href = '/atelier/living.html'
+  street.textContent = 'Living street'
+  document.getElementById('address').after(street)
+  document.getElementById('away').before(street.cloneNode(true))
+}
 let clock, loading = false
 async function open(direct) {
   if (loading || document.querySelector('dialog[open]')) return

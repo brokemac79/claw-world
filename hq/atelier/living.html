@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Living street · Claw World</title>
+    <link rel="icon" href="/loft/mark.svg" />
+    <link rel="stylesheet" href="/atelier/living.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/loft/mark.svg" alt="" />Claw World</div>
+      <span class="title" id="mode">Private street</span>
+      <nav>
+        <button id="public" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+            <circle cx="12" cy="12" r="3" /></svg
+          ><span id="visitorLabel">Visitor view</span>
+        </button>
+        <button id="swap" aria-label="Swap buildings" title="Swap buildings">
+          <svg viewBox="0 0 24 24"><path d="M3 8h18l-5-5M21 16H3l5 5" /></svg><span>Swap buildings</span>
+        </button>
+        <button id="design" aria-label="Customise my HQ" title="Customise my HQ">
+          <svg viewBox="0 0 24 24"><path d="M4 4h15v7H4zM19 7h3v7H12v7" /></svg>
+        </button>
+        <button id="help" aria-label="How the street works">?</button>
+        <a class="primary" id="back" href="/atelier">Inside HQ →</a>
+      </nav>
+    </header>
+    <main>
+      <canvas
+        id="city"
+        aria-label="Your miniature street. Drag to explore or choose a building from the street directory."
+      ></canvas>
+      <div class="shade"></div>
+      <div class="top">
+        <button id="street" aria-haspopup="dialog">My street ▾</button><span id="source"></span>
+      </div>
+      <div id="controls">
+        <button aria-label="Zoom in" id="plus">+</button>
+        <button aria-label="Zoom out" id="minus">−</button>
+        <button aria-label="Centre on my HQ" id="center" title="Centre on my HQ">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+          </svg>
+        </button>
+        <button aria-label="Pause street motion" title="Pause street motion" id="still">Ⅱ</button>
+      </div>
+      <section id="dock">
+        <div class="summary">
+          <button id="owner"><img src="/loft/mark.svg" alt="" /><span id="name"></span><i>›</i></button>
+          <strong id="state"></strong><span id="clock"></span>
+        </div>
+        <div id="caption"></div>
+        <div id="timeline">
+          <div class="playback">
+            <button id="play" class="primary" aria-label="Play replay">
+              <svg viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor" /></svg>
+            </button>
+            <div id="track">
+              <canvas id="chart"></canvas
+              ><input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Rewind time" />
+            </div>
+            <button id="now">Latest</button>
+          </div>
+          <div id="moments"></div>
+        </div>
+        <div id="privateNote" hidden></div>
+      </section>
+    </main>
+    <dialog id="dialog" aria-labelledby="heading">
+      <button id="close" aria-label="Close">×</button>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="/atelier/living.js"></script>
+  </body>
+</html>

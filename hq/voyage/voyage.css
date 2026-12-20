@@ -558,3 +558,22 @@
   #panorama:has(.voyage-link) .film-key { margin-left: 7px; font-size: 12px }
   #panorama:has(.voyage-link) .vista[data-view='building'] ~ .rail { gap: 3px }
 }
+
+/* Links are installed by the private owner module only. */
+.living-link {
+  display: inline-flex; justify-content: center; align-items: center; white-space: nowrap;
+  padding: 9px 12px; border: 1px solid #82f2d35c; border-radius: 10px;
+  background: #133637; color: #9ef6d6; font: 700 14px DM; text-decoration: none;
+}
+.living-link:hover, .living-link:focus-visible { color: #091e21; background: #9ef6d6 }
+aside .living-link { display: flex; margin-top: 10px }
+@media(max-width: 1220px) {
+  .arrival:has(.living-link) #address { display: none }
+  .arrival .living-link { font-size: 12px; padding: 7px 9px }
+}
+@media(max-width: 850px) {
+  .arrival:has(.living-link) { flex-wrap: wrap }
+}
+@media(max-width: 545px) {
+  .arrival .living-link { grid-column: 1; justify-self: start }
+}
