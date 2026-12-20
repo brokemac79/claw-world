@@ -2,6 +2,10 @@
 
 Send the setup request to each OpenClaw, specifying its existing profile if they run on the same machine. A single gateway with several agents needs only one HQ. Private setup does not sign you into World or publish your building.
 
+## One command per installation
+
+Ask each existing OpenClaw to run `npm run --silent move-in` in its own normal environment. Check the returned instance, room coverage and building link. It waits for a fresh private reading and leaves the local server running. Append `-- --no-github` if activity counts were not requested. To stop the server that this command started, use `npm run --silent move-in -- --stop` in the same checkout, profile, system user and temporary directory with the same PORT. This retires the matching local session marker. It never sends a signal to another process. A manually launched server stays open.
+
 ## On one host
 
 Start one terminal per existing profile. For PowerShell in the first terminal run

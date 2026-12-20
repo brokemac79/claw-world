@@ -60,8 +60,8 @@ with sync_playwright() as pw:
         for guide in ('AGENTS.md', 'README.md'):
             assert '> ' + message in (Path(__file__).resolve().parents[1] / guide).read_text(encoding='utf8')
         assert find('#prompt').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
-        for part in ['background terminal', 'npm run setup -- --personal', 'npm run --silent brief',
-                     'fresh private reading', 'building and review links', 'existing GitHub access']:
+        for part in ['npm run --silent move-in', 'foreground', 'yieldMs 60000', 'Wait for its JSON result',
+                     'verified building link', 'any review link', 'existing GitHub access']:
             assert part in message
         # Denied clipboard access must leave the same single message selected.
         page.evaluate('()=>{navigator.clipboard.writeText=async()=>{throw Error("blocked")}}')

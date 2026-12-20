@@ -198,7 +198,12 @@ export function district(options={}){
   box(core,0,i*rise+4,.11,5.4,7,.1,0x134251)
   for(let j=-2;j<=2;j++)box(core,j,i*rise+4,.36,.097,7,.14,steel)
   const code=(options.letters||['','G','1','R'])[i]
-  if(code)sign(core,0,i*rise+4,1.4,3.3,3.05,code,'#9bf8ed','',true)
+  if(code){
+   // A solid floor plate keeps the lit lift from washing out the lettering.
+   box(core,0,i*rise+4,1.63,3.55,3.32,.15,trim)
+   box(core,0,i*rise+4,1.74,3.32,3.09,.12,night)
+   sign(core,0,i*rise+4,1.85,3.24,3,code,'#9bf8ed','',true)
+  }
  }
  const lift=group(scene,-2.64,0,-2.64);lift.rotation.y=pi/4
  for(const s of [-1,1]){

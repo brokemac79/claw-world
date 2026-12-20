@@ -52,9 +52,11 @@ Open **Claw-World-Quicklook.html** if you have the single file. In the full offl
 
 On your trusted single-user machine, paste this into a private OpenClaw chat.
 
-> Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main using my OpenClaw and existing GitHub access. Use a background terminal for npm run setup -- --personal. Leave it running. In this same environment run npm run --silent brief to verify a fresh private reading. Return my building and review links with what needs attention, schedule coverage, room choices and GitHub totals. No raw details, publishing, retries or job changes.
+> Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main using my OpenClaw and existing GitHub access. Run npm run --silent move-in once in the foreground with yieldMs 60000. Wait for its JSON result. Return the verified building link, any review link, schedule coverage, room choices and GitHub totals. No raw details, publishing, retries or job changes.
 
-Already have the source ZIP? Extract it first. Replace the first sentence with “Build my private Claw World HQ here using my OpenClaw and existing GitHub access. The source is already extracted.” Keep the other sentences. The server stays open, so the agent should check the brief in a second terminal without waiting for setup to exit.
+Already have the source ZIP? Extract it first. Replace the first sentence with “Build my private Claw World HQ here using my OpenClaw and existing GitHub access. The source is already extracted.” Keep the other sentences. Use the normal OpenClaw session that already has access to the intended gateway. A separate isolated agent may have its own empty state.
+
+**One command from a source copy.** Run `npm run --silent move-in` to start a local background process and print the verified brief. Append `-- --no-github` for local data only. An existing compatible HQ is reused. To stop the managed process use `npm run --silent move-in -- --stop` from the same checkout and profile. There is no startup service. A temporary marker stores only a random session ID. Use the manual foreground setup below if your host closes background processes.
 
 Your agent fetches main with existing access, starts a private HQ, verifies the reading and returns a building link, room choices, schedule coverage and anything needing attention. No setup wizard. Your first visit applies the rooms automatically. Existing layouts take priority. Choose **Why these rooms?** in the building or search for it with **/** to see which schedules are connected.
 
