@@ -409,6 +409,15 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 #week-copied{display:block}
 #week-return{display:none}
 .week-board{border:1px solid #446482;border-radius:18px;background:linear-gradient(155deg,#102f46,#07192d 58%);padding:17px 19px 12px;font-variant-numeric:tabular-nums}
+#casebook #week-trips{width:100%;border-collapse:collapse;margin:0 0 9px;color:var(--gold);font-size:clamp(14px,2vw,17px)}
+#week-trips :is(th,td){border:0;padding:0 0 3px;text-align:right;white-space:nowrap;font-weight:750}
+#week-trips th:first-child{text-align:left}
+#week-trips thead th{font-size:13px;color:var(--mist);font-weight:600}
+#week-trips tbody tr+tr{font-size:14px;color:var(--mist)}
+#week-trips tbody th{color:inherit;font-size:inherit}
+#week-trips tbody th:before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--gold)}
+#week-trips tbody tr+tr th:before{background:repeating-linear-gradient(90deg,#ffcf82aa 0 2px,#ffcf8244 2px 4px)}
+#week-trips tbody tr:last-child>*{padding-bottom:8px;border-bottom:1px solid var(--rule)}
 #week-totals:not(:empty){font-size:14px;font-weight:700;margin-bottom:10px;color:var(--ice)}
 .week-legend,.week-axis{display:flex;align-items:center;font-size:13px;color:var(--mist);font-weight:650}
 .week-legend{justify-content:space-between;gap:6px;flex-wrap:wrap}

@@ -182,11 +182,15 @@
             <img src="art/lit.webp" alt="">
           </div>
           <div class="week-board">
+            <table id="week-trips" aria-label="Planned pickup time" hidden>
+              <thead><tr><th scope="col">Planned</th><th scope="col">Total</th><th scope="col">In work hours</th></tr></thead>
+              <tbody></tbody>
+            </table>
             <div id="week-totals"></div>
-            <div class="week-legend"><span>Work</span><span>Pickup</span><span>Busy</span><span>Open</span></div>
+            <div class="week-legend"><span>Work</span><span id="week-reserved">Pickup</span><span>Busy</span><span>Open</span></div>
             <div id="week-bars"></div>
             <p role="status" id="week-out"></p>
-            <div id="week-scope">Totals within work hours · Open is unplanned, not saved.</div>
+            <div id="week-scope"></div>
           </div>
           <p id="release-pick" class="small" hidden>Choose an underlined time for one review. Use your own hours and busy times to adjust the options.</p>
           <div id="week-share">

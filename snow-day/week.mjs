@@ -788,9 +788,28 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
     const varied=rows.some(r=>r.first!==first||r.deadline!==deadline)
     const checked=rows.reduce((n,r)=>n+r.deadline-r.first,0)
     const busy=rows.reduce((n,r)=>n+duration(r.busy,r.first,r.deadline),0)
-    const pickup=rows.reduce((n,r)=>n+duration([[r.out,r.back]],r.first,r.deadline),0)
+    // Only complete daily plans reach here. Home starts at out, but the
+    // trip starts at leave. Clip each interval to that day's accepted hours.
+    const trips=by('week-trips')
+    function interval(label,start,end){
+      const total=rows.reduce((n,r)=>n+r[end]-r[start],0)
+      if(!total)return 0
+      const inside=rows.reduce((n,r)=>n+duration([[r[start],r[end]]],r.first,r.deadline),0)
+      const row=part(trips.tBodies[0],'tr','')
+      part(row,'th',label).scope='row'
+      part(row,'td',elapsed(total))
+      part(row,'td',elapsed(inside))
+      return inside
+    }
+    const pickup=interval(rows.length+(rows.length===1?' pickup':' pickups'),'leave','back')
+    const buffer=interval('Buffer','out','leave')
+    trips.hidden=false
+    const reserved=pickup+buffer
+    by('week-reserved').hidden=!reserved
+    if(buffer)by('week-reserved').textContent='Reserved'
     const work=rows.length*by('week-size').valueAsNumber
-    const times=[work,pickup,busy,checked-busy-pickup-work]
+    const times=[work,reserved,busy,checked-busy-reserved-work]
+    by('week-scope').textContent=(buffer?'Reserved = pickup + buffer. ':'')+'Open is unplanned work time.'
     by('week-scope').hidden=false
     by('week-totals').textContent=elapsed(checked)+' checked · '+(varied?'hours vary by day':span([first,deadline])+' × '+rows.length+(rows.length===1?' day':' days'))
     by('view-week').querySelectorAll('.week-legend span').forEach((el,i)=>{
@@ -925,6 +944,10 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
     if(!releasing)by('week-title').textContent='Plan my week'
     by('week-overlap').textContent=''
     by('week-totals').textContent=''
+    by('week-trips').hidden=true
+    by('week-trips').tBodies[0].replaceChildren()
+    by('week-reserved').hidden=false
+    by('week-reserved').textContent='Pickup'
     by('week-scope').hidden=true
     for(const el of by('view-week').querySelectorAll('.week-legend strong'))el.remove()
     by('week-downloads').replaceChildren()
