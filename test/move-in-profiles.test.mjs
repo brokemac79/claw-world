@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { instance } from '../hq/instance.mjs'
-import { account, plan } from '../scripts/move-in-profiles.mjs'
+import { account, plan, profileBrief } from '../scripts/move-in-profiles.mjs'
 
 test('reject the whole ambiguous request before setup, including stop', () => {
   const env = { HOME: tmpdir() }
@@ -78,6 +78,45 @@ test('one account: consensus per metric, not sums or majority votes', () => {
   assert.deepEqual(account([a], true), { scope: 'account', status: 'disabled' })
 })
 
+test('profile chat names only verified building and review links and reports the account once', () => {
+  const building = 'http://127.0.0.1:18810/atelier#shift'
+  const review = building.replace('#shift', '#attention')
+  const hq = { fresh: true, mode: 'private', schedules: 5, building, review, priority: 'failed run',
+    rounds: 'PRIVATE', recent: 'PRIVATE', personal: { mappedSchedules: 4, fallbackSchedules: 2, unassignedSchedules: 1 } }
+  const github = { merged7d:0, merged7dStatus:'partial', reviewRequests:null, reviewRequestsStatus:'conflict' }
+  const report = profileBrief({ hqs:[hq, { error:'profile-unavailable' }, {
+    ...hq, priority:null, partial:true, schedules:null, building:building.replace('18810','18811')
+  }], github })
+  assert.match(report, /Slot 1 · 4 of 5 schedules mapped, 2 in a default room, 1 unassigned/)
+  assert.ok(report.includes('Building ' + building + '\nReview failed run ' + review))
+  assert.match(report, /Slot 2 · Profile unavailable\.\n\nSlot 3 · Schedule coverage unknown · Partial reading/)
+  assert.equal(report.match(/#attention/g).length, 1)
+  assert.equal(report.match(/Shared GitHub account/g).length, 1)
+  assert.match(report, /Merged PRs in 7 days 0 \(partial\) · Open review requests conflicting readings/)
+  assert.doesNotMatch(report, /null|PRIVATE/)
+  const local = profileBrief({ hqs:[{ ...hq, review:'unverified' }, { ...hq, fresh:false },
+    { ...hq, building:'unverified' }], github:{ status:'disabled' } })
+  assert.doesNotMatch(local, /attention|unverified|GitHub/)
+  assert.equal(local.match(/#shift/g).length, 1)
+})
+
+test('profile brief keeps working links on exit 2 and rejects stop or repeated brief flags', async t => {
+  const { add, call } = await fixture(t)
+  const name = 'brief' + process.pid
+  await add(name)
+  const list = 'absent,' + name
+  const raw = await call(list, ['--no-github'], 2)
+  const brief = await call(list, ['--no-github', '--brief'], 2)
+  assert.equal(brief.trim(), profileBrief(raw))
+  assert.match(brief, /Slot 1 · Profile unavailable\.\n\nSlot 2 · /)
+  assert.ok(brief.includes(raw.hqs[1].building))
+  assert.ok(brief.includes(raw.hqs[1].review))
+  assert.doesNotMatch(brief, /rounds|GitHub|#recent/)
+  assert.equal(await call(name, ['--stop', '--brief'], 1), '')
+  assert.equal(await call(name, ['--brief', '--brief'], 1), '')
+  assert.equal((await call(name, ['--no-github'])).hqs[0].started, false)
+})
+
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), 'hq group '))
   const entry = join(dir, 'stub.mjs')
@@ -93,7 +132,7 @@ async function fixture(t) {
     }).catch(error => error)
     assert.equal(r.code ?? 0, code, r.stderr)
     assert.doesNotMatch(r.stdout + r.stderr, /PRIVATE_FIXTURE|sessionKey|instanceKey|\.mjs|build |digest|hq group |secret/)
-    if (!list && flags.includes('--stop')) return r.stdout
+    if (flags.includes('--brief') || !list && flags.includes('--stop')) return r.stdout
     return r.stdout ? JSON.parse(r.stdout) : null
   }
   const names = []

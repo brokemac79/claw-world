@@ -87,12 +87,15 @@ with sync_playwright() as pw:
         find('#profiles').fill('home, Work_2')
         find('#copy').press('Enter')
         expect(find('#status')).to_contain_text('Copied')
-        assert 'move-in -- --profiles home,Work_2 --no-github' in page.evaluate('window.written')
+        assert 'move-in -- --profiles home,Work_2 --no-github --brief once' in page.evaluate('window.written')
         find('#gh-choice').check()
         expect(find('#status')).to_be_empty()
         find('#copy').click()
         many = page.evaluate('window.written')
-        assert 'move-in -- --profiles home,Work_2 once' in many and 'totals once' in many
+        assert 'move-in -- --profiles home,Work_2 --brief once' in many and 'totals once' in many
+        assert 'stdout verbatim' in many and 'even on exit 2' in many
+        guide = Path(__file__).resolve().parents[1] / 'docs/PRIVATE-PROFILES.md'
+        assert '> ' + many.replace('home,Work_2','home,work') in guide.read_text(encoding='utf8')
         assert '--no-github' not in many
         assert 'Work_2' not in page.url and page.evaluate('localStorage.length===0')
         find('#profile-options').scroll_into_view_if_needed()

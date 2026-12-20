@@ -35,6 +35,8 @@ with TemporaryDirectory(prefix="HQ profiles ") as tmp, sync_playwright() as pw:
         r = subprocess.run(cmd, env=dict(env, FIXTURE=fixture), capture_output=True, text=True, timeout=45)
         assert r.returncode == 0, (r.stderr, r.stdout)
         assert not any(word in r.stdout + r.stderr for word in names + ["PRIVATE_FIXTURE", "instanceKey", "digest"])
+        if "--brief" in flags:
+            return r.stdout
         result = json.loads(r.stdout)
         assert result["status"] == "complete"
         assert [hq["slot"] for hq in result["hqs"]] == list(range(1, len(group)+1))
@@ -105,6 +107,14 @@ with TemporaryDirectory(prefix="HQ profiles ") as tmp, sync_playwright() as pw:
         assert len({hq["building"] for hq in trio["hqs"]}) == 3
         for old, new in zip(pair["hqs"], trio["hqs"]):
             assert old["building"] == new["building"]
+        chat = run(names, "--brief")
+        assert chat.count("Shared GitHub account") == 1
+        assert "Merged PRs in 7 days conflicting readings" in chat
+        assert "Open review requests 2" in chat
+        for hq in trio["hqs"]:
+            assert chat.count(hq["building"]) == chat.count(hq["review"]) == 1
+            assert hq["rounds"] not in chat and hq["recent"] not in chat
+        print("PASS chat: exact review links, one shared total, conflict preserved", flush=True)
         visit(names[2], trio["hqs"][2])
         assert not errors, errors
         assert run(["work"], "--stop")["hqs"][0]["status"] == "stop-requested"
@@ -120,6 +130,7 @@ with TemporaryDirectory(prefix="HQ profiles ") as tmp, sync_playwright() as pw:
         assert before == 6
         local = run(names, "--no-github")
         assert local["github"]["status"] == "disabled"
+        assert "GitHub" not in run(names, "--no-github", "--brief")
         for name, hq in zip(names, local["hqs"]):
             pages[name].goto(hq["building"])
             expect(pages[name].locator("#address")).to_have_text(name)

@@ -760,15 +760,16 @@ function buildRequest(){
     ownerPrompt.replaceChildren(...initialPrompt.cloneNode(true).childNodes)
     return
   }
-  const args=[...(many?['--profiles',profiles.join(',')]:[]),...(!github?['--no-github']:[])]
+  const args=[...(many?['--profiles',profiles.join(',')]:[]),...(!github?['--no-github']:[]),...(many?['--brief']:[])]
   const command=document.createElement('code')
   command.textContent='npm run --silent move-in -- '+args.join(' ')
-  const scope=many?'HQs for the listed existing profiles on this computer':'HQ for this OpenClaw'
-  const access=github?'Use existing GitHub access.':'Skip GitHub activity checks.'
-  const handoff=many?'In the listed order, return each verified building link, any review link, schedule coverage and any failed setup.':'Return the verified building link, any review link, schedule coverage and room choices.'
-  const totals=github?' Report shared GitHub account totals once.':''
-  const stop=many?' Stop on error. Never change environment settings.':''
-  ownerPrompt.replaceChildren('Build my private Claw World '+scope+' from https://github.com/brokemac79/claw-world on main. '+access+' Run ', command, ' once in the foreground with yieldMs 60000. Wait for its JSON result. '+handoff+totals+stop+' No raw details, new profiles, publishing, retries or job changes.')
+  if(many){
+    const access=github?'Use existing GitHub access.':'Skip GitHub activity checks.'
+    const totals=github?' and the shared account totals once':''
+    ownerPrompt.replaceChildren('Build private HQs for my existing OpenClaw profiles. First clone https://github.com/brokemac79/claw-world from main into a new folder using existing access. '+access+' Inside the clone run ', command, ' once in the foreground with yieldMs 60000. Wait for completion. Reply with only the command stdout verbatim, including every slot'+totals+', even on exit 2. No preface, summary or repeated links. If no output, explain the blocker. No retries, new profiles, environment changes, publishing or job changes.')
+    return
+  }
+  ownerPrompt.replaceChildren('Build my private Claw World HQ for this OpenClaw from https://github.com/brokemac79/claw-world on main. Skip GitHub activity checks. Run ', command, ' once in the foreground with yieldMs 60000. Wait for its JSON result. Return the verified building link, any review link, schedule coverage and room choices. No raw details, new profiles, publishing, retries or job changes.')
 }
 get('configure').onclick=()=>{
   const block=get('profile-options')

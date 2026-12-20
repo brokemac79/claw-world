@@ -123,10 +123,53 @@ async function member(target, options, { marker, current, launch }) {
       specificSchedules, fallbackSchedules, ambiguousSchedules, unassignedSchedules }, github }
 }
 
+// A chat agent has no need to guess which of several links means attention.
+// Limit the handoff to the verified building and an actual review, when present.
+// Slot order identifies a profile without repeating names or raw schedule data.
+const known = n => Number.isSafeInteger(n) && n >= 0
+const metric = (n, status) => {
+  if (status === 'conflict') return 'conflicting readings'
+  if (!known(n)) return 'unavailable'
+  if (status === 'partial') return n + ' (partial)'
+  return status === 'available' ? String(n) : 'unavailable'
+}
+
+function slotLines(hq, index) {
+  const slot = 'Slot ' + (index + 1) + ' · '
+  if (hq.error || !hq.fresh || hq.mode !== 'private' || !/^http:\/\/127\.0\.0\.1:\d{4,5}\/atelier#shift$/.test(hq.building))
+    return [slot + (hq.error === 'profile-unavailable' ? 'Profile unavailable.' :
+      hq.error === 'port-collision' || hq.error === 'port-in-use' ? 'Port unavailable.' : 'HQ not verified.')]
+
+  const { mappedSchedules: mapped, fallbackSchedules: fallback, unassignedSchedules: unassigned } = hq.personal
+  const coverage = known(mapped) && known(hq.schedules) && mapped <= hq.schedules
+    ? mapped + ' of ' + hq.schedules + ' schedules mapped' +
+      (known(fallback) && fallback ? ', ' + fallback + ' in a default room' : '') +
+      (known(unassigned) && unassigned ? ', ' + unassigned + ' unassigned' : '')
+    : 'Schedule coverage unknown'
+  const lines = [slot + coverage + (hq.partial ? ' · Partial reading' : ''), 'Building ' + hq.building]
+  if (['failed run', 'decision', 'gateway'].includes(hq.priority) &&
+      hq.review === hq.building.replace('#shift', '#attention'))
+    lines.push('Review ' + hq.priority + ' ' + hq.review)
+  return lines
+}
+
+export function profileBrief({ hqs, github }) {
+  const blocks = hqs.map((hq, i) => slotLines(hq, i).join('\n'))
+  if (github.status !== 'disabled')
+    blocks.push('Shared GitHub account · Merged PRs in 7 days ' + metric(github.merged7d, github.merged7dStatus) +
+      ' · Open review requests ' + metric(github.reviewRequests, github.reviewRequestsStatus))
+  return blocks.join('\n\n')
+}
+
 export async function profiles(args, helpers) {
   let options
-  try { options = plan(args) }
-  catch { options = { error: 'Use --profiles with 1–8 distinct existing names, comma-separated, and optionally --no-github or --stop.' } }
+  const brief = args.at(-1) === '--brief'
+  try {
+    options = plan(brief ? args.slice(0, -1) : args)
+    if (brief && options.stop) throw Error()
+  } catch {
+    options = { error: 'Use --profiles with 1–8 distinct names. Append --no-github if needed, then --brief for chat. Use --stop alone with the profile list.' }
+  }
   if (options.error) {
     console.error(options.error)
     process.exitCode = 1
@@ -143,6 +186,7 @@ export async function profiles(args, helpers) {
   if (hqs.some(h => h.status === 'stop-requested')) await sleep(950)
   const failures = hqs.filter(h => h.error).length
   const status = !failures ? 'complete' : failures === hqs.length ? 'failed' : 'partial'
-  console.log(JSON.stringify({ status, hqs, ...(!options.stop ? { github: account(samples, options.local) } : {}) }))
+  const report = { status, hqs, ...(!options.stop ? { github: account(samples, options.local) } : {}) }
+  console.log(brief ? profileBrief(report) : JSON.stringify(report))
   process.exitCode = !failures ? 0 : status === 'partial' ? 2 : 1
 }

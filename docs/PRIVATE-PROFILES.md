@@ -2,7 +2,7 @@
 
 ## One prompt, one computer
 
-> Build private HQs from brokemac79/claw-world main for my existing OpenClaw profiles home and work on this computer. Follow docs/PRIVATE-PROFILES.md. Run npm run --silent move-in -- --profiles home,work once. Wait for the JSON. Return the verified links, priorities and schedule coverage in that order, and my existing GitHub account totals once. No raw names, identifiers, job changes, new profiles, login or publishing.
+> Build private HQs for my existing OpenClaw profiles. First clone https://github.com/brokemac79/claw-world from main into a new folder using existing access. Use existing GitHub access. Inside the clone run npm run --silent move-in -- --profiles home,work --brief once in the foreground with yieldMs 60000. Wait for completion. Reply with only the command stdout verbatim, including every slot and the shared account totals once, even on exit 2. No preface, summary or repeated links. If no output, explain the blocker. No retries, new profiles, environment changes, publishing or job changes.
 
 Replace the example names with the owner's exact choices. Use a trusted single-user computer with the normal CLI, Node 24+ and npm. A running agent can use its standard profile. The setup recognises the matching default state directory and openclaw.json for that profile. Each child starts with only its own profile selector. The original agent keeps its settings. From the checkout root:
 
@@ -18,6 +18,10 @@ Choose **one**. Without permission for GitHub counts use the second form. Keep t
 - Invalid input or ambiguous settings (including PORT, HQ_INSTANCE, unmatched profile selectors, OpenClaw home, custom state/config, gateway or authentication overrides, shared HQ feeds or archive) stop the whole request. Do not strip settings from a running agent. For customised installations or different hosts use their own existing terminals below.
 
 ### Read the result
+
+For chat, append `--brief` last. It keeps the numbered slots, building links, schedule coverage, any actual review links and shared GitHub totals. A missing or unavailable profile gets no link. Only urgent work gets a review link. A partial reading can miss issues. `--brief` cannot be combined with `--stop`.
+
+Omit `--brief` for the detailed JSON below.
 
 - `hqs` follows input order, with one-based `slot` rather than names. For each verified private reading give `building`, the `priority` and `review` if present, plus `rounds` and any `recent` link. Use the exact URLs on this computer. Keep failed schedules separate from waiting decisions. Readings are taken in turn, not simultaneously.
 - Compare `personal.mappedSchedules` with `schedules`, including fallback and unassigned counts. This is first-open coverage, not a claim about a saved layout. Report `partial` readings and unavailable layouts. Null means unknown, never zero.
