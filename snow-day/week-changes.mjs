@@ -87,7 +87,7 @@ function periods(label,blocks){
     (blocks.length>2?' +'+(blocks.length-2)+' more':'')
 }
 
-export function installChanges({by,part,days,file,focusDay,fresh}){
+export function installChanges({by,part,days,file,focusDay,fresh,practice=false}){
   const box=part(by('view-week'),'section','','week-changes')
   box.id='week-changes'
   by('week-share').after(box)
@@ -182,10 +182,10 @@ export function installChanges({by,part,days,file,focusDay,fresh}){
     if(blocked)return
     for(const side of sides){
       if(!last[side])continue
-      const text=checklist(rows,side,example)
+      const text=checklist(rows,side,example||practice)
       if(!text)continue
       const link=part(body,'a',names[side]+' changes · .txt ↓','under')
-      link.download=(example?'Example-':'')+'Claw-World-'+side+'-changes.txt'
+      link.download=(example||practice?'Example-':'')+'Claw-World-'+side+'-changes.txt'
       link.href=file('week-diff-'+side,text,'text/plain;charset=utf-8')
       link.onclick=link.onauxclick=link.oncontextmenu=e=>{
         if(!link.isConnected||!fresh())e.preventDefault()

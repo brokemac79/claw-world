@@ -51,7 +51,9 @@ The main story uses fictional examples. Only live runs produce fresh OpenShell r
 
 > Give me a fictional Claw World practice week. Clone https://github.com/brokemac79/claw-world from main into a new folder using existing access. In that folder run npm run --silent week:practice once in the foreground with yieldMs 60000. Wait for the JSON. Return the exact week, folder and guide links and the first instruction. If blocked, say why and stop. No personal data, calendar access, imports or servers.
 
-**Try two calendars without your own data.** Run `npm run --silent week:practice` from a clean checkout. Open **week** and choose **Open saved week**. Select all three files in **Practice inputs**. Check the Monday in **guide** and confirm which file is Work. Do this in a fresh tab. Keep these fictional files out of real calendars.
+**Try two calendars without your own data.** Run `npm run --silent week:practice` from a clean checkout. Open **week** and choose **Try next week**. It builds a fresh routine and two calendars on your device using next Monday. The practice copy labels every export as an example. Keep it separate from the private planner and use only fictional data.
+
+To practise the file picker instead, choose **Open saved week**. Select all three files in **Practice inputs**. Check the Monday in **guide** and confirm which file is Work. Keep the examples out of real calendars.
 
 Can five 40-minute reviews fit around five pickups? Before replacing the week, look for two days that need different hours. Choose **Replace week & review 2 days** and try the first suggestion on Tuesday and Thursday. The first review on Tuesday starts at 12:50 and Thursday’s starts at 12:45. Wednesday has 20 minutes on both calendars. It counts once. Open the guide for all ten expected events. A new run creates fresh files for next Monday.
 

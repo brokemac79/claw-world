@@ -13,7 +13,7 @@ export const weekStyle=`
 #view-week.checking-set .week-layout{display:none}
 .week-set-sheet{max-width:792px;margin:auto;color:var(--ice);overflow-wrap:anywhere}
 .week-set-top,#week-set-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#casebook .week-set-top h3{margin:0;font-size:clamp(21px,4vw,30px);letter-spacing:-.03em}
+#casebook .week-set-top :is(h1,h2,h3){margin:0;font-size:clamp(21px,4vw,30px);letter-spacing:-.03em}
 #casebook .week-set-sheet p{font-size:14px;margin:4px 0 8px;line-height:1.4}
 #week-set-list>div{padding:5px 12px;border-bottom:1px solid var(--rule);background:#0b2036}
 #week-set-list>div>div{flex:1;min-width:0}

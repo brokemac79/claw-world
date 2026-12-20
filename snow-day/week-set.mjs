@@ -31,7 +31,7 @@ export function weekPreview(pattern,dates,pair,fit,now){
 
 // Staging never touches the editor. Discard all file labels, worker handles
 // and comparison tokens when the preview ends, even on mode or tab changes.
-export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unchanged}){
+export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unchanged,practice}){
   const view=by('view-week')
   part(document.head,'style',weekStyle)
   const box=document.createElement('section')
@@ -42,7 +42,7 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
   view.querySelector('.plan-type').after(box)
   const sheet=part(view,'section','','week-set-sheet')
   sheet.hidden=true
-  sheet.innerHTML=`<div class="week-set-top"><h3 tabindex="-1">Check your week</h3>
+  sheet.innerHTML=`<div class="week-set-top"><span></span>
       <button class="under" id="week-set-cancel">Cancel</button></div>
     <div class="week-set-dates"><label>From <input id="week-set-date" type="date" max="2099-12-31" autocomplete="off"></label>
       <span id="week-set-zone"></span><button id="week-set-refresh" hidden>Check dates</button></div>
@@ -55,7 +55,15 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
   const start=get('date'),picker=get('files'),open=by('week-open-set'),confirm=get('apply')
   const list=get('list'),pair=get('pair'),status=get('status'),message=get('message'),strip=get('days')
   const refresh=get('refresh')
-  let draft=null,selected=-1
+  let draft=null,selected=-1,opener=open
+  // In the standalone exercise the first choice is a fictional week.
+  // Keep the blank editor out of the way until a preview is approved.
+  const welcome=practice&&by('practice-welcome')
+  const layout=view.querySelector('.week-layout')
+  if(welcome){
+    by('practice-play').append(box)
+    layout.hidden=by('week-header').hidden=true
+  }
   const active=()=>!view.hidden&&!box.hidden&&by('casebook').matches('main, dialog[open]')
   function dates(){
     start.min=today()
@@ -65,6 +73,7 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
   function clear(){
     for(const item of draft?.items||[])item.cancel?.()
     draft=null
+    if(welcome&&layout.hidden)welcome.hidden=false
     selected=-1
     sheet.hidden=confirm.hidden=refresh.hidden=true
     start.value=get('zone').textContent=''
@@ -74,7 +83,7 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
   }
   function cancel(){
     clear()
-    open.focus()
+    opener.focus()
   }
   function show(){
     if(!draft)return
@@ -175,6 +184,7 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
     draft={items:[],dates:days,zone:zone(),date:start.value}
     get('zone').textContent=draft.zone
     view.classList.add('checking-set')
+    if(welcome)welcome.hidden=true
     sheet.hidden=false
     for(const [i,file] of files.entries()){
       const row=part(list,'div','')
@@ -200,11 +210,37 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
     }
     roles()
     show()
-    sheet.querySelector('h3').focus({preventScroll:true})
+    // This shared panel sits under a dialog heading, under a page heading,
+    // or on its own during the first practice choice.
+    const top=sheet.querySelector('.week-set-top')
+    const level=by('casebook').matches('main')?(welcome&&layout.hidden?'h1':'h2'):'h3'
+    const title=document.createElement(level)
+    title.tabIndex=-1
+    title.textContent='Check your week'
+    top.firstElementChild.replaceWith(title)
+    title.focus({preventScroll:true})
     const scroll=by('casebook').querySelector('.book-scroll')||document.scrollingElement
     scroll.scrollTop=0
   }
-  open.onclick=()=>{if(active()&&!draft)picker.click()}
+  if(practice){
+    const tryWeek=part(box,'button','Try next week','gold')
+    tryWeek.id='week-practice'
+    open.querySelector('small').textContent='Use three practice files'
+    tryWeek.onclick=()=>{
+      if(!active()||draft)return
+      opener=tryWeek
+      try{begin(practice())}catch{
+        clear()
+        message.textContent='Could not build a practice week. Check the local date.'
+      }
+    }
+    box.prepend(tryWeek)
+  }
+  open.onclick=()=>{
+    if(!active()||draft)return
+    opener=open
+    picker.click()
+  }
   picker.onchange=()=>{
     const files=[...picker.files]
     picker.value=''
@@ -249,6 +285,11 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
     const [routine,...cal]=current.items
     const ranges=[cal[selected].value,cal[1-selected].value]
     clear()
+    if(welcome&&layout.hidden){
+      welcome.hidden=true
+      view.querySelector('.plan-type').after(box)
+      layout.hidden=by('week-header').hidden=false
+    }
     apply(routine.value,current.date,ranges)
   }
   // Browsers can make the dialog's native cancel event non-cancellable

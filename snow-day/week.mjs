@@ -267,7 +267,7 @@ export function calendarReader(workerSource){
   }
 }
 
-export function installWeek(file,workerSource,recordings,personal,save,{startToday=false}={}) {
+export function installWeek(file,workerSource,recordings,personal,save,{startToday=false,practice=null}={}) {
   const by=id=>document.getElementById(id)
   const fields=by('week-fields')
   const output=by('week-out')
@@ -603,7 +603,7 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
   }
   const reuse=installRoutine()
   let guided=false
-  const intake=installSet({by,part,weekdays,weeklyFit,today:()=>localDate(new Date()),zone:timeZone,
+  const intake=installSet({by,part,weekdays,weeklyFit,practice,today:()=>localDate(new Date()),zone:timeZone,
     read:readCalendar,apply:replaceRoutine,unchanged:fresh})
   function replaceRoutine(value,start,pair){
     reuse.close()
@@ -921,7 +921,7 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
       by('week-return').click()
     }
   }
-  const changes=installChanges({by,part,days,file,focusDay,fresh})
+  const changes=installChanges({by,part,days,file,focusDay,fresh,practice:!!practice})
   function update(){
     clearTimeout(timer)
     const now=Date.now(),today=new Date(now)
@@ -937,11 +937,13 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
     if(releasing)releaseInfo()
     rendered=inputs()
     renderedDate=by('week-start').value
+    // Keep real clock checks in the practice kit, while marking every export as fictional.
+    const fictional=example||!!practice
     const comparison={date:renderedDate,zone,example,releasing,ready:false,now}
     reuse.sync()
     intake.sync(releasing)
     by('week-review').hidden=true
-    by('week-example-files').hidden=!example
+    by('week-example-files').hidden=!fictional
     const protect=reserves()
     by('view-week').classList.toggle('work-only',!protect)
     by('week-walk').disabled=by('week-buffer').disabled=!protect
@@ -958,7 +960,7 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
     by('week-scope').hidden=true
     for(const el of by('view-week').querySelectorAll('.week-legend strong'))el.remove()
     by('week-downloads').replaceChildren()
-    by('week-kind').textContent=(example?'Fictional example':'Your week')+' · Local time'
+    by('week-kind').textContent=(fictional?'Fictional example':'Your week')+' · Local time'
     by('week-intro').textContent=releasing?'Choose one Work slot.':reused?'Routine applied · Import current calendars.':'Select a day to edit.'
     by('week-copied').textContent=''
     file('week-home',null)
@@ -1073,12 +1075,12 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
         }
         rows.splice(0,rows.length,row)
         by('release-pick').hidden=true
-        const brief=(example?'Fictional example · not a real schedule\n\n':'')+handover(current().counts,row.date,row.work)
+        const brief=(fictional?'Fictional example · not a real schedule\n\n':'')+handover(current().counts,row.date,row.work)
         output.textContent='Selected '+row.date+' · '+row.work.start+'–'+row.work.end+' · '+options
         by('work-brief').textContent=brief
         const a=document.createElement('a')
         a.href=file('release-brief',brief+'\n','text/markdown;charset=utf-8')
-        a.download=(example?'Example-':'')+'Claw-World-review-'+row.date+'.md'
+        a.download=(fictional?'Example-':'')+'Claw-World-review-'+row.date+'.md'
         a.className='action-file'
         a.textContent='Save checklist ↓'
         by('week-downloads').append(a)
@@ -1093,12 +1095,12 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
         totals(rows)
         const n=rows.filter(r=>r.moved).length
         output.textContent=rows.length+(rows.length===1?' day fits':' days fit')+' · '+n+' moved earlier.'
-        by('work-brief').textContent=(example?'Fictional example · not a real schedule\n':'')+workBrief(rows,by('week-by').value)
+        by('work-brief').textContent=(fictional?'Fictional example · not a real schedule\n':'')+workBrief(rows,by('week-by').value)
       }
       for(const side of releasing?['work']:['home','work']){
         const a=document.createElement('a')
-        a.href=file('week-'+side,calendarSet(rows,side,example),'text/calendar;charset=utf-8')
-        a.download=(example?'Example-':'')+'Claw-World-'+side+'-'+rows[0].date+'.ics'
+        a.href=file('week-'+side,calendarSet(rows,side,fictional),'text/calendar;charset=utf-8')
+        a.download=(fictional?'Example-':'')+'Claw-World-'+side+'-'+rows[0].date+'.ics'
         a.className='action-file'
         a.textContent='Save '+(side==='work'?'Work':'Home')+' .ics ↓'
         if(!releasing)a.dataset.weekSide=side

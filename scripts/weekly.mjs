@@ -38,11 +38,11 @@ export function prepareWeek() {
   }
 }
 
-export async function privateWeek() {
+export async function privateWeek(options) {
   if (!ready()) return null
   try {
     const { weekPage } = await import('./week-page.mjs')
-    const html = await weekPage()
+    const html = await weekPage(options)
     if (typeof html !== 'string' || !html.includes('Content-Security-Policy') ||
         !html.includes("connect-src 'none'") || !html.includes("script-src 'sha256-") || !html.includes('</html>'))
       return null
