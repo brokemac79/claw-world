@@ -61,11 +61,11 @@ async function serve(tag = 'HQ') {
   })
   process.send(setup)
 }
-async function launch(args, profile) {
+async function launch(args, memberEnv) {
   const flags = ['--personal', ...args]
-  if (profile) flags.unshift('--member')
+  if (memberEnv) flags.unshift('--member')
   const child = fork(self, flags, {
-    ...(profile ? { env: { ...process.env, HQ_OPENCLAW_PROFILE: profile } } : {}),
+    ...(memberEnv ? { env: memberEnv } : {}),
     detached: true, windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     execArgv: [],
   })

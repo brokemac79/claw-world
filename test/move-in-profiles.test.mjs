@@ -25,6 +25,44 @@ test('reject the whole ambiguous request before setup, including stop', () => {
   assert.equal(plan(['--no-github', '--profiles', 'a_1,b-2'], env).local, true)
 })
 
+test('only the standard OpenClaw profile paths can accompany the request', () => {
+  const home = tmpdir()
+  const args = ['--profiles', 'home,work']
+  const standard = (name, dir) => ({ HOME: home, OPENCLAW_PROFILE: name,
+    OPENCLAW_STATE_DIR: join(home, dir), OPENCLAW_CONFIG_PATH: join(home, dir, 'openclaw.json') })
+  const env = standard('home', '.openclaw-home')
+  for (const normal of [env, standard('default', '.openclaw'), standard(undefined, '.openclaw')]) {
+    assert.deepEqual(plan(args, normal).targets.map(t => t.label), ['home', 'work'])
+  }
+  for (const conflict of [
+    { OPENCLAW_PROFILE: 'work' }, { OPENCLAW_PROFILE: '' }, { OPENCLAW_CONFIG_PATH: '' },
+    { OPENCLAW_CONFIG_PATH: join(home, '.openclaw-home', 'other.json') },
+    { OPENCLAW_STATE_DIR: join(home, '.openclaw-work') }, { OPENCLAW_GATEWAY_PORT: '18789' },
+    { OPENCLAW_GATEWAY_TOKEN: 'test' }, { OPENCLAW_GATEWAY_PASSWORD: 'test' },
+    { OPENCLAW_GATEWAY_URL: 'test' }, { HQ_OPENCLAW_PROFILE: 'home' }, { OPENCLAW_HOME: home },
+    { HQ_INSTANCE: 'office' }, { OPENCLAW_AGENT_DIR: home }, { OPENCLAW_WORKSPACE_DIR: home },
+    { OPENCLAW_PROFILE: '../other' },
+  ]) assert.ok(plan(args, { ...env, ...conflict }).error)
+})
+
+test('the running agent keeps its own profile while each child uses its assigned CLI', async t => {
+  const { dir, add, call } = await fixture(t)
+  const a = 'agent' + process.pid, b = 'other' + process.pid
+  const state = await add(a)
+  await add(b)
+  const agent = { OPENCLAW_PROFILE: a, OPENCLAW_STATE_DIR: state,
+    OPENCLAW_CONFIG_PATH: join(state, 'openclaw.json') }
+  const names = a + ',' + b
+  const result = await call(names, ['--no-github'], 0, agent)
+  assert.ok(result.hqs.every(h => h.fresh && h.started))
+  const other = await call(b, ['--no-github'], 0, agent)
+  assert.equal(other.hqs[0].building, result.hqs[1].building)
+  assert.equal(other.hqs[0].started, false)
+  const stopped = await call(names, ['--stop'], 0, agent)
+  assert.ok(stopped.hqs.every(h => h.status === 'stop-requested'))
+  assert.equal(agent.OPENCLAW_STATE_DIR, join(dir, '.openclaw-' + a))
+})
+
 test('one account: consensus per metric, not sums or majority votes', () => {
   const a = { status: 'available', merged7d: 0, reviewRequests: 2 }
   const b = { ...a, merged7d: 1, reviewRequests: null }

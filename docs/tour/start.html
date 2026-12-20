@@ -174,7 +174,19 @@ dialog[data-demo]{width:min(1080px,95vw,max(435px,calc(177.778dvh - 428px)))}
 #jump{display:none}
 .message{grid-area:1/2/3/3;align-self:start;padding:clamp(16px,2vw,28px);background:var(--ink);border:1px solid #345064;border-radius:14px}
 #prompt{margin:14px 0 0}
-#prompt code{color:var(--mint);font:600 .85em/1.5 ui-monospace,monospace;white-space:nowrap}
+#prompt code{color:var(--mint);font:600 .85em/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#owner .message{min-width:0}
+.request-actions{display:flex;flex-wrap:wrap;gap:8px}
+#owner #status:not(:empty){display:block;margin:12px 0 0}
+#copy:disabled{cursor:default;color:var(--muted);background:#162b40;border-color:var(--line)}
+#profile-options{padding-block:10px;border-bottom:1px solid var(--line)}
+#profile-options label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;min-height:44px;cursor:pointer}
+#profile-options input[type=checkbox]{flex:none;width:18px;height:18px;margin:0;accent-color:var(--mint)}
+#profiles{font:inherit;display:block;width:100%;min-width:0;min-height:44px;background:var(--card);border:1px solid #698097;border-radius:10px;padding:8px 12px;color:var(--txt)}
+#profiles::placeholder{color:var(--muted)}
+#profile-options p{font-size:14px;margin:6px 0}
+#profile-error{color:#ffb69e}
+#profiles[aria-invalid=true]{border-color:#ffb69e}
 .owner summary{cursor:pointer;color:var(--mint);font-weight:700;padding:14px 0}
 .owner details p{margin:0 0 10px;font-size:14px}
 @media(max-width:920px){.message{grid-area:auto}#jump{display:inline-block;margin-top:12px}.postcard{padding:20px}.world .picks label{font-size:15px}}
@@ -546,11 +558,26 @@ h1 span{color:#aae4ff}
 <p>Paste this into a private chat with your OpenClaw. It builds rooms for your agents and schedules and sends you a local link.</p>
 </div>
 <div class="message">
-<button id="copy" class="cta main" aria-describedby="prompt">Copy prompt</button><span id="status" role="status"></span>
+<div class="request-actions">
+<button id="copy" class="cta main" aria-describedby="prompt">Copy prompt</button>
+<button id="configure" class="cta" aria-controls="profile-options" aria-expanded="false">Profiles &amp; GitHub</button>
+</div>
+<div id="profile-options" hidden>
+<label><input id="group-choice" type="checkbox">Several profiles on this computer</label>
+<div id="group-fields" hidden>
+<label for="profiles">Existing profile names, in order</label>
+<input id="profiles" type="text" placeholder="home, work" maxlength="528" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="none" aria-describedby="profile-help profile-error">
+<p id="profile-help">Use the names you already pass to OpenClaw. Only the profiles you list will be checked.</p>
+<p aria-live="polite" id="profile-error"></p>
+</div>
+<label><input id="gh-choice" type="checkbox" checked>Include GitHub activity from my account</label>
+<p>Use existing access only. Turning this off skips activity checks. You still need access to download the project.</p>
+</div>
+<span id="status" role="status"></span>
 <p id="prompt">Build my private Claw World HQ from https://github.com/<wbr>brokemac79/<wbr>claw-world on main using my OpenClaw and existing GitHub access. Run <code>npm run --silent move-in</code> once in the foreground with yieldMs 60000. Wait for its JSON result. Return the verified building link, any review link, schedule coverage, room choices and GitHub totals. No raw details, publishing, retries or job changes.</p></div>
 <div class="requirements"><p>Your first visit applies the plan automatically. Saved rooms stay as you left them. The private server stays open. Ask the same OpenClaw to stop your managed HQ when you’re done.</p>
 <p><a class="top" href="#afternoon">Plan my afternoon →</a> &nbsp; <a class="top" href="Claw-World-Snow-Day.html#setup">Other Snow Day requests →</a></p>
-<details><summary>Can two OpenClaws share my GitHub account?</summary><p>Yes. Send this prompt to each OpenClaw. On a shared machine, name its existing profile in the message. Each gets its own local link and rooms. The GitHub counts cover the same account, so count them once.</p></details>
+<details><summary>Can two OpenClaws share my GitHub account?</summary><p>Yes. On the same computer choose <b>Profiles &amp; GitHub → Several profiles</b>. Enter their existing names and copy one prompt. Each gets its own rooms and link. GitHub activity counts once for the account. For different computers, send the single-HQ prompt on each one. If one OpenClaw has several agents you only need one HQ.</p></details>
 <details><summary>What does my agent need?</summary>
 <p>Use a trusted single-user computer with Node 24+, npm, OpenClaw and access to this repository or the source ZIP. A GitHub account needs permission to read this private repo. With GitHub CLI access, HQ can refresh merged PR and review counts while you use it. Ask for local-only setup to skip those searches. Never paste a token into chat.</p>
 <p>HQ reads health, schedules, recent runs, session metadata, host readings and available GitHub activity. Other processes on the same computer can reach HQ. Nothing is published and no jobs are changed.</p></details>
@@ -699,9 +726,56 @@ function watch(cues){
 }
 get('close').onclick=()=>dialog.close()
 dialog.onclose=()=>video.pause()
-// Only copy the fixed request. A late clipboard result must not move a
+// Only copy the request displayed next to this button. A late clipboard result must not move a
 // selection or announce success in a different section.
 let copyAttempt=0
+// Build the private request locally. Keep typed profile names out of
+// storage, URLs and the clipboard until the owner explicitly copies it.
+const ownerPrompt=get('prompt'),initialPrompt=ownerPrompt.cloneNode(true)
+const groups=get('group-choice'),names=get('profiles'),ghChoice=get('gh-choice')
+function buildRequest(){
+  const many=groups.checked, github=ghChoice.checked
+  const profiles=names.value.split(',').map(value=>value.trim())
+  const invalid=!profiles.every(name=>/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(name))
+  let error=''
+  if(many){
+    if(!names.value.trim()||profiles.length<2||profiles.length>8)error='List 2 to 8 existing names, separated by commas.'
+    else if(invalid)error='Start with a letter or number. Use only A–Z, 0–9, hyphens and underscores, up to 64 characters per name.'
+    else if(new Set(profiles.map(v=>v.toLowerCase())).size!==profiles.length)error='Enter each profile once.'
+  }
+  copyAttempt++
+  get('status').textContent=''
+  get('group-fields').hidden=!many
+  get('profile-error').textContent=error
+  names.setAttribute('aria-invalid',String(!!error))
+  get('copy').disabled=!!error
+  get('copy').textContent=many?'Copy multi-HQ prompt':'Copy prompt'
+  if(error){
+    ownerPrompt.textContent='Enter 2 to 8 profile names under Profiles & GitHub to build your prompt.'
+    return
+  }
+  if(!many&&github){
+    ownerPrompt.replaceChildren(...initialPrompt.cloneNode(true).childNodes)
+    return
+  }
+  const args=[...(many?['--profiles',profiles.join(',')]:[]),...(!github?['--no-github']:[])]
+  const command=document.createElement('code')
+  command.textContent='npm run --silent move-in -- '+args.join(' ')
+  const scope=many?'HQs for the listed existing profiles on this computer':'HQ for this OpenClaw'
+  const access=github?'Use existing GitHub access.':'Skip GitHub activity checks.'
+  const handoff=many?'In the listed order, return each verified building link, any review link, schedule coverage and any failed setup.':'Return the verified building link, any review link, schedule coverage and room choices.'
+  const totals=github?' Report shared GitHub account totals once.':''
+  const stop=many?' Stop on error. Never change environment settings.':''
+  ownerPrompt.replaceChildren('Build my private Claw World '+scope+' from https://github.com/brokemac79/claw-world on main. '+access+' Run ', command, ' once in the foreground with yieldMs 60000. Wait for its JSON result. '+handoff+totals+stop+' No raw details, new profiles, publishing, retries or job changes.')
+}
+get('configure').onclick=()=>{
+  const block=get('profile-options')
+  block.hidden=!block.hidden
+  get('configure').setAttribute('aria-expanded',String(!block.hidden))
+}
+get('profile-options').oninput=buildRequest
+groups.onchange=()=>{if(groups.checked)names.focus()}
+window.addEventListener('pageshow',buildRequest)
 window.addEventListener('hashchange',()=>{
   copyAttempt++
   for(const status of document.querySelectorAll('.owner .message [role=status]'))status.textContent=''

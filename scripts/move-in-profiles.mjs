@@ -15,6 +15,26 @@ const overrides = [
   'npm_config_port', 'npm_config_profiles', 'npm_config_stop', 'npm_config_personal', 'npm_config_demo',
 ]
 
+const selectors = new Set(['OPENCLAW_PROFILE', 'OPENCLAW_STATE_DIR', 'OPENCLAW_CONFIG_PATH'])
+
+// OpenClaw itself sets all three when executing a tool in a named
+// profile. Accept only the exact built-in paths, never a custom redirect.
+// No file or credential is read here. All other overrides still block.
+function standardProfile(env, home) {
+  const name = env.OPENCLAW_PROFILE
+  if (name && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(name)) return false
+  const dir = join(home, !name || name.toLowerCase() === 'default' ? '.openclaw' : '.openclaw-' + name)
+  return env.OPENCLAW_STATE_DIR === dir && env.OPENCLAW_CONFIG_PATH === join(dir, 'openclaw.json')
+}
+
+// Only used after the entire request passed plan(). The parent keeps
+// its own environment. Each child gets just its explicit profile selector.
+function memberEnvironment(name) {
+  const child = { ...process.env, HQ_OPENCLAW_PROFILE: name }
+  for (const key of Object.keys(child)) if (selectors.has(key.toUpperCase())) delete child[key]
+  return child
+}
+
 export function plan(args, env = process.env) {
   const flags = [...args]
   const index = flags.indexOf('--profiles')
@@ -28,8 +48,8 @@ export function plan(args, env = process.env) {
   const targets = names.map(name => instance({ HQ_OPENCLAW_PROFILE: name }))
   const home = env.HOME || env.USERPROFILE
   if (!home || !isAbsolute(home) || home !== home.trim() ||
-      overrides.some(k => env[k]) || env.npm_config_github === 'false')
-    return { error: 'Use a clean terminal without profile, gateway, path or port overrides.' }
+      overrides.some(k => env[k] && !(selectors.has(k) && standardProfile(env, home))) || env.npm_config_github === 'false')
+    return { error: 'Setup stopped. Do not retry or change the environment. Use the existing terminal for each profile separately.' }
   return { targets, home, stop: flags.includes('--stop'), local: flags.includes('--no-github') }
 }
 
@@ -91,7 +111,7 @@ async function member(target, options, { marker, current, launch }) {
   if (options.targets.some(t => t !== target && t.port === target.port)) return { error: 'port-collision' }
   const managed = () => current(path, true).startsWith(options.local ? 'LC' : 'GH')
   if (!await usable(target, managed)) return { error: 'port-in-use' }
-  const { result, started } = await launch(options.local ? ['--no-github'] : [], target.label)
+  const { result, started } = await launch(options.local ? ['--no-github'] : [], memberEnvironment(target.label))
   // Only forward fields from the verified brief. The list position, not an
   // installation identifier, associates each answer with the user's input.
   const { mode, fresh, building, review, rounds, recent, gateway, priority, partial,

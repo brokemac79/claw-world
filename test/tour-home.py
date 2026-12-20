@@ -63,6 +63,41 @@ with sync_playwright() as pw:
         for part in ['npm run --silent move-in', 'foreground', 'yieldMs 60000', 'Wait for its JSON result',
                      'verified building link', 'any review link', 'existing GitHub access']:
             assert part in message
+        find('#configure').press('Space')
+        expect(find('#profile-options')).to_be_visible()
+        find('#gh-choice').uncheck()
+        find('#copy').click()
+        local = page.evaluate('window.written')
+        assert 'move-in -- --no-github' in local and 'existing GitHub access' not in local
+        find('#group-choice').check()
+        expect(find('#profiles')).to_be_focused()
+        for invalid in ['one', 'home,Home', 'a,,b', 'name,-flag', 'a,foo;pwd', 'a,../b',
+                        '1,2,3,4,5,6,7,8,9', 'a,' + 'b'*65]:
+            find('#profiles').fill(invalid)
+            expect(find('#copy')).to_be_disabled()
+            expect(find('#profiles')).to_have_attribute('aria-invalid','true')
+            assert page.evaluate('window.written') == local
+        find('#profiles').fill('home, Work_2')
+        find('#copy').press('Enter')
+        expect(find('#status')).to_contain_text('Copied')
+        assert 'move-in -- --profiles home,Work_2 --no-github' in page.evaluate('window.written')
+        find('#gh-choice').check()
+        expect(find('#status')).to_be_empty()
+        find('#copy').click()
+        many = page.evaluate('window.written')
+        assert 'move-in -- --profiles home,Work_2 once' in many and 'totals once' in many
+        assert '--no-github' not in many
+        assert 'Work_2' not in page.url and page.evaluate('localStorage.length===0')
+        find('#profile-options').scroll_into_view_if_needed()
+        page.screenshot(path=out / f'profiles-{w}.png')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        find('#profiles').fill(','.join(('x'*63 + str(i)) for i in range(8)))
+        expect(find('#copy')).to_be_enabled()
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        find('#group-choice').uncheck()
+        find('#configure').press('Enter')
+        expect(find('#profile-options')).to_be_hidden()
+        assert find('#prompt').inner_text() == message
         # Denied clipboard access must leave the same single message selected.
         page.evaluate('()=>{navigator.clipboard.writeText=async()=>{throw Error("blocked")}}')
         find('#copy').press('Space')

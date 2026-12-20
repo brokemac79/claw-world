@@ -4,7 +4,7 @@
 
 > Build private HQs from brokemac79/claw-world main for my existing OpenClaw profiles home and work on this computer. Follow docs/PRIVATE-PROFILES.md. Run npm run --silent move-in -- --profiles home,work once. Wait for the JSON. Return the verified links, priorities and schedule coverage in that order, and my existing GitHub account totals once. No raw names, identifiers, job changes, new profiles, login or publishing.
 
-Replace the example names with the owner's exact choices. Use a trusted single-user computer and a clean terminal with the normal CLI, Node 24+ and npm. From the checkout root:
+Replace the example names with the owner's exact choices. Use a trusted single-user computer with the normal CLI, Node 24+ and npm. A running agent can use its standard profile. The setup recognises the matching default state directory and openclaw.json for that profile. Each child starts with only its own profile selector. The original agent keeps its settings. From the checkout root:
 
 ```sh
 npm run --silent move-in -- --profiles home,work
@@ -15,7 +15,7 @@ Choose **one**. Without permission for GitHub counts use the second form. Keep t
 
 - Supply 1–8 distinct existing profile names, comma-separated without spaces. Start with a letter or digit; use only ASCII letters, digits, hyphens and underscores, up to 64 characters. Duplicate names ignoring case reject the whole request. A single gateway with several agents still needs just one HQ.
 - Only the named standard locations are checked: a readable, non-empty regular `~/.openclaw-<name>/openclaw.json` (for explicit `default`, `~/.openclaw/openclaw.json`). No linked profile directories or linked configs. This checks existence, not contents. The CLI receives `--profile`; it is up to the owner to have configured distinct gateways. Never copy credentials, edit a config or guess a replacement.
-- Invalid input or ambiguous settings (including PORT, HQ_INSTANCE, existing profile selectors, OpenClaw home, state/config, gateway or authentication overrides, shared HQ feeds or archive) stop the whole request. Do not strip settings from a running agent. For customised installations or different hosts use their own existing terminals below.
+- Invalid input or ambiguous settings (including PORT, HQ_INSTANCE, unmatched profile selectors, OpenClaw home, custom state/config, gateway or authentication overrides, shared HQ feeds or archive) stop the whole request. Do not strip settings from a running agent. For customised installations or different hosts use their own existing terminals below.
 
 ### Read the result
 

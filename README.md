@@ -62,7 +62,7 @@ Your agent fetches main with existing access, starts a private HQ, verifies the 
 
 Use a trusted computer with Node 24+, npm and the OpenClaw CLI. The agent needs read access to this repository or an extracted source ZIP. Other processes on the same computer can reach HQ. If GitHub CLI is already signed in, your agent can include read-only activity counts. No posting, pairing or changes to your OpenClaw.
 
-Running two OpenClaws under one GitHub account? Ask each to build its own HQ. [Keep the profiles separate](docs/PRIVATE-PROFILES.md). Each building has its own schedules and layout. Shared GitHub figures count the same work.
+**Several OpenClaws, one GitHub account?** Choose **Profiles & GitHub** in the offline tour or [copy the multi-HQ request](docs/PRIVATE-PROFILES.md). For existing profiles on the same computer, run `npm run --silent move-in -- --profiles home,work` with your own names. Each gets its own link, schedules and layout. The shared account totals appear once. On separate computers use the single-HQ prompt on each.
 
 [Agent instructions](AGENTS.md) · [Try fictional London](#try-london-without-an-account) · [Manual setup](#connect-your-own-openclaw) · [Privacy](PRIVACY.md) · [Release checks](RELEASE-READINESS.md)
 
@@ -144,7 +144,7 @@ Personal setup reads the normal local health, schedules, recent runs, active ses
 
 **GitHub is optional.** With existing GitHub CLI access, personal setup checks your merged PRs over seven days and open review requests. The two read-only searches send no schedule or repository names. If at least one succeeds, using HQ can refresh them at most once every five minutes. Each count expires independently after ten minutes. Missing counts remain unknown. Use `npm run setup -- --personal --no-github` to skip both searches. Plain `npm run setup` keeps the manual setup without inventory, automatic layout or GitHub reads. All modes install only missing locked HQ dependencies.
 
-**Reruns keep your edits.** Rooms and source IDs stay in this browser on this port. The brief describes a fresh build. Check **Why these rooms?** for actual connections in this browser. Use Edit HQ for later changes. Stop the foreground process with Ctrl+C. Setup leaves no service behind.
+**Reruns keep your edits.** Rooms and source IDs stay in this browser on this port. The brief describes a fresh build. Open [Why these rooms?](docs/PERSONAL-ROOMS.md) to find a schedule by name, move just its link to another room or undo a move. Use Edit HQ for later changes. Stop the foreground process with Ctrl+C. Setup leaves no service behind.
 
 Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http://127.0.0.1:18774/atelier). For a remote host, forward only with SSH using the actual port, for example `ssh -N -L 127.0.0.1:18774:127.0.0.1:18774 user@your-host`. Never expose the private port. On Windows, setup recognises standard global npm installs. See [AGENTS.md](AGENTS.md) for other CLI locations, verification and shutdown.
 
