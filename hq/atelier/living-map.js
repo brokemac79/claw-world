@@ -354,11 +354,14 @@ export function makeStreet(canvas, visitors, select) {
       const w = c.measureText(label).width + 34,
         h = size + 15
       const anchor = b - (dh + (p.home ? 54 : 44)) * scale
-      const top = clamp(anchor - 18, width < 620 ? 65 : 23, height - 23)
+      const belowMenu = a - w / 2 < (width < 780 ? 245 : 300)
+      const clearance = belowMenu ? (width < 780 ? 65 : 80) : 23
+      const top = clamp(anchor - 18, clearance, height - 23)
       if (
         (a - w / 2 < 1 ||
           a + w / 2 > width - 1 ||
-          (top < 53 && a < 294) ||
+          (belowMenu && anchor < clearance - 2) ||
+          (a + w / 2 > width - 66 && top < 218) ||
           (Math.abs(a - width * 0.5) < 170 && top < 68 && id !== 0)) &&
         id !== focus
       )
