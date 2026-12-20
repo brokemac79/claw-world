@@ -2,6 +2,7 @@
 // Run the two-room cutaway on the existing street. No second renderer,
 // new recording, profile request, network call or window message.
 import { installGuestDirector } from './london.js'
+import { playFilmDay } from './street-day.js'
 import { delivery } from './snow-delivery.js'
 
 const trial = document.querySelector('html[data-tour] #key-grants')
@@ -13,7 +14,7 @@ if (trial) {
     ['files', 'Three files', 'Release notes, review rules and busy times'],
     ['minimal', 'Two files', 'Release notes and review rules'],
   ]
-  let arriving = location.hash === '#challenge'
+  let arriving = ['#challenge', '#play'].includes(location.hash)
   installGuestDirector(context => {
     const { root, rooms, entries, signal, restore, add, button } = context
     let playback, runScope, back, session, strip, sheet
@@ -148,8 +149,15 @@ if (trial) {
       const arrived = () => {
         if (root.dataset.ready !== 'yes') return
         observer.disconnect()
-        if (signal.aborted || location.hash !== '#challenge') return
-        choose({ detail: { trigger: root.querySelector('.arrival .brand') } })
+        if (signal.aborted) return
+        const trigger = root.querySelector('.arrival .brand')
+        if (location.hash === '#play') {
+          back = trigger
+          playback = playFilmDay(context, () => leave(), () => {
+            leave()
+            choose({ detail: { trigger } })
+          })
+        } else if (location.hash === '#challenge') choose({ detail: { trigger } })
       }
       const observer = new MutationObserver(arrived)
       observer.observe(root, { attributes: true, attributeFilter: ['data-ready'] })

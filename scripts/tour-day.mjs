@@ -6,11 +6,26 @@ import { fillDay } from '../snow-day/day-view.mjs'
 import { exampleDay } from '../snow-day/evidence.mjs'
 import { request } from '../snow-day/day-check.mjs'
 
+const meeting = { start:'13:43', end:'14:00' }
+
+// The full HQ gets the public sample, never the raw tool calls or output files.
+export function filmStory() {
+  const { version, settings, counts, home, work, rooms } = exampleDay()
+  assert.equal(version, 3)
+  assert.deepEqual(settings, { date:'2026-12-23', pickup:'14:35', walk:17, earliest:'09:00', deadline:'15:12' })
+  assert.deepEqual(counts, { storage:1, packages:0, delivery:0, runtime:0, tests:0, docs:1 })
+  assert.deepEqual(home, { start:'14:18', end:'14:52' })
+  assert.deepEqual(work, { start:'13:13', end:meeting.start })
+  assert.deepEqual(rooms[1].agent.answer, { check:'migration', minutes:30 })
+  const roles = rooms.map(({checks,control,trace}) => ({checks,control,reads:trace.reads.length}))
+  return { settings, home, work, meeting, roles, duration: rooms[1].agent.answer.minutes }
+}
+
 export async function tourDay() {
   const { counts, settings, home, work } = exampleDay()
   // Meeting times aren't in the receipt. Recreate the two sample commitments
   // manually, without a calendar file, and check both slots before shipping.
-  const meetings = '10:10-10:45, 13:43-14:00'
+  const meetings = '10:10-10:45, ' + meeting.start + '-' + meeting.end
   assert.deepEqual(request({...settings, meetings, imported:[]}, counts), {settings, home, work})
   assert.deepEqual(work, {start:'13:13', end:'13:43'})
   assert.equal(settings.date, '2026-12-23')

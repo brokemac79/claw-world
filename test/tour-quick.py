@@ -42,6 +42,13 @@ with sync_playwright() as pw:
         else:
             link=q(('.welcome' if dest=='play' else '#try-snow')+f' a[href$="#{dest}"]')
         link.press('Enter')
+        if dest=='play':
+            expect(p).to_have_url((folder/'Claw-World-Overnight.html').as_uri()+'#play')
+            expect(q('.play-card h1')).to_be_focused(timeout=42000)
+            q('.play-bar a').press('Enter')
+            expect(p).to_have_url(start)
+            q('#try-snow a[href="#afternoon"]').press('Enter')
+            q('#afternoon a[href$="#play"]').press('Enter')
         if dest=='challenge':
             expect(p).to_have_url((folder/'Claw-World-Overnight.html').as_uri()+'#challenge')
             expect(q('#key-heading')).to_be_focused(timeout=42000)

@@ -1,7 +1,7 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
-import { tourDay } from './tour-day.mjs'
+import { tourDay, filmStory } from './tour-day.mjs'
 import { snowPage, filmedComparison } from './snow.mjs'
 import { filmCues } from '../hq/captions.mjs'
 import { build } from 'esbuild'
@@ -67,7 +67,9 @@ if (from < 0 || to < from || !tour.includes('media-src data:;')) throw Error('Ch
 tour = (tour.slice(0,from) + '<template id="packedFilm">Claw-World-Overnight.mp4' + tour.slice(to))
   .replace('media-src data:;', "media-src data: 'self' file:;")
 const grants = JSON.stringify(await filmedComparison()).replaceAll('<', '\\u003c')
+const story = JSON.stringify(filmStory()).replaceAll('<', '\\u003c')
 tour = tour.replace('<template id="packedFilm">', () =>
+  '<template id="film-day-data">' + story + '</template>' +
   '<template id="key-grants">' + grants + '</template><template id="packedFilm">')
 await writeFile(prefix + 'Overnight.html', tour)
 let page = await read('docs/tour/start.html')

@@ -2121,7 +2121,7 @@ body:not(.quiet) .district.tall {
   display: none;
 }
 @media (max-width: 790px) {
-  #panorama:not(.still):has(.film-key):has(.vista[data-view='building']) {
+  #panorama:not(.still,.play-day):has(.film-key):has(.vista[data-view='building']) {
     grid-template-columns: auto minmax(0, 1fr);
   }
   #panorama > :is(.arrival, .vista) {

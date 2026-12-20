@@ -69,6 +69,7 @@ export async function renderShowroom({withFilm=false, plugins=[]}={}) {
   const credits = [await read('LICENSE'), await read('hq/node_modules/three/LICENSE')]
   if (withFilm) {
     css += '\n' + await read('hq/atelier/street-keys.css')
+    css += '\n' + await read('hq/atelier/street-day.css')
     css += '\n' + await read('hq/voyage/invite.css')
     css += '\n' + await read('hq/voyage/voyage.css')
     css += '\n' + await read('hq/voyage/desks.css')

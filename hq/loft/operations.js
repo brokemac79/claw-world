@@ -1,5 +1,5 @@
 import {T,small,V,pi,ink,iron,black,brass,gilt,oak,cream,teal,red,rand,choose,group,mesh,paint,light,steel,gold,lantern,mint,box,oval,cyl,ring,bar,cord,texture,sign,glow,shade,bulb,bake} from './kit.js'
-import {desk,mug,terminal,cog,readout,cabinet,dais,cyan,amber,violet} from './fittings.js'
+import {stageMinute,stageDisplay,desk,mug,terminal,cog,readout,cabinet,dais,cyan,amber,violet} from './fittings.js'
 import {plant,lamp,parcel,pendant} from './props.js'
 import {clock} from './rooms.js'
 const tau=2*pi
@@ -132,13 +132,20 @@ export function scheduler(g,stage){
  box(signal,0,1.96,0,.557,1.368,.46,ink,.084)
  for(let k=0;k<3;k++)cyl(signal,0,1.55+k*.407,.246,.145,.123,k===1?amber:iron,'z')
  plant(g,5.137,-1.298,1.86)
+ let shown
  return ({t,p,busy,data,dt,event})=>{
   const now=data.postcard?new Date(2000,11,25,9,0):new Date(event?.at??Date.now())
   const seconds=now.getSeconds(),minutes=now.getMinutes()+seconds/60
-  ;[now.getHours()/12+minutes/720,minutes/60,seconds/60].forEach((f,i)=>hands[i].rotation.z=-tau*f)
+  // In the film exercise, turn the same physical hands to the chosen start.
+  const aim=data[stageMinute]
+  if(aim===undefined||shown===undefined||!dt)shown=aim
+  else shown+=(aim-shown)*(1-Math.exp(-9*dt))
+  const turns=shown===undefined?[now.getHours()/12+minutes/720,minutes/60,seconds/60]:[shown/720,shown/60,0]
+  turns.forEach((f,i)=>hands[i].rotation.z=-tau*f)
   gears.forEach((r,i)=>r.rotation.z+=dt*(i%2?-.259:.259))
   wagon.position.x=3.76-(busy?3.56*(.5-.5*Math.cos(t*2)):p<5.6?3.56*Math.sin(pi*p/5.6)**2:0)
   const first=data.jobs.filter(j=>j.next).sort((a,b)=>a.next-b.next).slice(0,3)
+  if(data[stageDisplay])return board(...data[stageDisplay])
   board(...(data.postcard?['25 DEC','09:00']:event?['REPLAY',clock(event.at)]:data.offline?['NO FEED']:first.length?first.map((j,i)=>'0'+(i+1)+'    '+clock(j.next)):['NO QUEUE']))
  }
 }
