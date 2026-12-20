@@ -3,13 +3,13 @@ import { instance, verifyTarget } from '../hq/instance.mjs'
 import { dayBook, dayHandover } from '../hq/atelier/yesterday.js'
 import { options } from './hq-check.mjs'
 
-function settings(args) {
-  const target = instance()
-  const { port, origin } = options([])
+function settings(args, selected) {
+  const target = selected ?? instance()
+  const { port, origin } = options([], selected?.port)
   const env = process.env
   if (globalAgent.options.proxyEnv ||
       [env.PORT, env.npm_config_port].some(value => value !== undefined && value !== String(port)) ||
-      ['demo', 'rescue', 'profiles', 'profile', 'instance', 'zone'].some(k => env['npm_config_' + k]))
+      ['demo', 'rescue', 'profiles', 'profile', 'instance', 'zone', 'brief'].some(k => env['npm_config_' + k]))
     throw Error()
 
   // The UI uses local Date midnights. Change only this one-shot Node process.
@@ -46,8 +46,7 @@ function read(url, type, limit) {
   })
 }
 
-async function yesterday() {
-  const { target, origin } = settings(process.argv.slice(2))
+async function yesterday({ target, origin }) {
   const html = await read(origin + '/atelier', 'text/html', 256 * 1024)
   const root = html.match(/<html\b[^>]*>/i)?.[0]
   if (!root || !html.includes('id="panorama"') || /\bdata-(demo|rescue)\b/i.test(html) ||
@@ -90,12 +89,68 @@ function report(book) {
   }
 }
 
-try {
-  const book = await yesterday()
-  console.log(JSON.stringify(report(book)))
+// Zero visible finishes says nothing about the number of installed schedules.
+function briefLine({ slot, counts, handover, coverage, capped, unseen }) {
+  const label = slot ? 'Slot ' + slot + ' · ' : ''
+  if (!counts) return label + handover
+  if (counts.finishes) return label + handover.replaceAll('\n', ' ')
+  const lines = ['No finishes visible yesterday.']
+  if (unseen == null) lines.push('Schedule coverage unknown.')
+  else if (unseen) lines.push(unseen + ' listed ' + (unseen === 1 ? 'schedule' : 'schedules') +
+    ' with no visible finish. ' + (unseen === 1 ? 'It may not have been due.' : 'They may not have been due.'))
+  lines.push(coverage === 'partial' ? 'Partial snapshot.' : 'Snapshot only.')
+  if (capped) lines.push('Latest 100 records only.')
+  lines.push('Missing history does not prove inactivity.')
+  return label + lines.join(' ')
+}
+
+function print(data, brief) {
+  console.log(brief ? (data.hqs ?? [data]).map(briefLine).join('\n') : JSON.stringify(data))
+}
+
+// Only inspect the profiles requested by the owner. Position identifies
+// each HQ in the reply. The time zone is common to the whole reading.
+async function group(args, brief) {
+  const flags = [...args]
+  const [flag, list] = flags.splice(flags.indexOf('--profiles'), 2)
+  if (!list || list.startsWith('--')) throw Error()
+  const { plan, installedProfile } = await import('./move-in-profiles.mjs')
+  const { groupSession } = await import('./move-in.mjs')
+  const { targets, home, error } = plan([flag, list])
+  if (error || new Set(targets.map(t => t.port)).size !== targets.length) throw Error()
+  const selected = targets.map(target => settings(flags, target))
+  const hqs = await Promise.all(selected.map(async (config, index) => {
+    const slot = index + 1
+    try {
+      if (!installedProfile(home, config.target.label)) throw Error()
+      const stillRunning = groupSession(config.target)
+      const book = await yesterday(config)
+      if (!stillRunning()) throw Error()
+      return { slot, ...report(book) }
+    } catch {
+      return { slot, ...report(null) }
+    }
+  }))
+  const known = hqs.filter(h => h.status === 'fresh').length
+  const status = !known ? 'unknown' : known === hqs.length ? 'complete' : 'partial'
+  print({ status, hqs }, brief)
+  if (status !== 'complete') process.exitCode = known ? 2 : 1
+}
+
+async function main(args, brief) {
+  if (args.includes('--profiles')) return group(args, brief)
+  const book = await yesterday(settings(args))
+  print(report(book), brief)
   if (!book) process.exitCode = 2
+}
+
+const args = process.argv.slice(2)
+const brief = args.at(-1) === '--brief'
+if (brief) args.pop()
+try {
+  await main(args, brief)
 } catch {
   // Never return a URL, configuration value, exception or any part of a feed.
-  console.log(JSON.stringify(report(null)))
+  print(report(null), brief)
   process.exitCode = 1
 }

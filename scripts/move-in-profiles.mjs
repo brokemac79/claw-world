@@ -53,7 +53,7 @@ export function plan(args, env = process.env) {
   return { targets, home, stop: flags.includes('--stop'), local: flags.includes('--no-github') }
 }
 
-function exists(home, name) {
+export function installedProfile(home, name) {
   const dir = join(home, name.toLowerCase() === 'default' ? '.openclaw' : '.openclaw-' + name)
   const config = join(dir, 'openclaw.json')
   try {
@@ -107,7 +107,7 @@ async function member(target, options, { marker, current, launch }) {
     unlinkSync(path)
     return { status: 'stop-requested' }
   }
-  if (!exists(options.home, target.label)) return { error: 'profile-unavailable' }
+  if (!installedProfile(options.home, target.label)) return { error: 'profile-unavailable' }
   if (options.targets.some(t => t !== target && t.port === target.port)) return { error: 'port-collision' }
   const managed = () => current(path, true).startsWith(options.local ? 'LC' : 'GH')
   if (!await usable(target, managed)) return { error: 'port-in-use' }

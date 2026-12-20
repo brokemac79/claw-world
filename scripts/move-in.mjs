@@ -30,6 +30,14 @@ function current(path, grouped = false) {
   if (!pattern.test(value)) throw Error()
   return value
 }
+// Read-only guard for grouped handovers. Do not contact an unrelated
+// service on a profile port, or accept a replacement session mid-read.
+export function groupSession(target) {
+  const path = marker(true, target, target.port)
+  const id = current(path, true)
+  if (!id) throw Error()
+  return () => current(path, true) === id
+}
 function maintain(path, tag) {
   // A mode tag and a random instance marker, never a URL or owner data.
   const read = () => current(path, tag !== 'HQ')
@@ -116,7 +124,7 @@ async function main() {
   console.log(JSON.stringify({ ...result, started,
     ...(started ? { stop: 'npm run --silent move-in -- --stop' } : {}) }))
 }
-main().catch(() => {
+if (import.meta.main ?? process.argv[1] === self) main().catch(() => {
   console.error('Cannot verify this private HQ. Check the OpenClaw profile, npm and PORT. For diagnostics use npm run setup -- --personal with the same GitHub preference.')
   process.exitCode = 1
   if (process.send) process.exit(1)

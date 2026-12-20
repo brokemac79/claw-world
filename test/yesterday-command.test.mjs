@@ -55,6 +55,7 @@ async function call(f, { args = [], env = {}, clock = now, code = 0, reads = 2 }
   assert.equal(err, '')
   assert.deepEqual(f.paths, ['/atelier', '/state'].slice(0, reads))
   assert.doesNotMatch(out, /PRIVATE|[a-f0-9]{24}|127\.0|localhost|https?:|\/state|\d{13}|\d\d:\d\d|Error|node:/)
+  if (args.at(-1) === '--brief') return out
   const data = JSON.parse(out)
   assert.equal(out, JSON.stringify(data) + '\n')
   if (code) assert.deepEqual(data, { status: 'unknown', counts: null, handover: dayHandover(null) })
@@ -78,6 +79,8 @@ test('same UI handover, repeated failures, namesakes, skip, unknown status and s
   assert.match(data.handover, /does not confirm receipt/)
   assert.match(data.handover, /1 listed with no visible finish/)
   assert.equal(data.capped, false)
+  assert.equal(await call(f, { args: ['--brief'] }), data.handover.replaceAll('\n', ' ') + '\n')
+  assert.equal(await call(f, { args: ['--zone', 'bad', '--brief'], code: 1, reads: 0 }), dayHandover(null) + '\n')
   // Use the same local calendar for the independent UI call.
   const localMidnight = new Date(2027, 0, 12).getTime()
   const delta = localMidnight - midnight

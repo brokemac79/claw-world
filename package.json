@@ -13,6 +13,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "move-in": "node scripts/move-in.mjs",
+    "yesterday": "node scripts/yesterday.mjs",
     "brief": "node scripts/brief.mjs",
     "watch": "node scripts/watch.mjs",
     "test": "node --test test/*.test.mjs hq/test-shift.mjs",

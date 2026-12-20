@@ -108,8 +108,55 @@ async function fixture(t) {
     try { if (names.length) await call(names.join(','), ['--stop']) }
     finally { await rm(dir, { recursive: true, force: true, maxRetries: 5 }) }
   })
-  return { dir, add, call, trace: () => readFile(env.TRACE, 'utf8') }
+  return { dir, add, call, environment:env, trace: () => readFile(env.TRACE, 'utf8') }
 }
+
+test('Yesterday reads only already managed profiles, respects order and never starts or stops an HQ', async t => {
+  const { call, add, dir, environment } = await fixture(t)
+  const name = 'day' + process.pid
+  const other = 'two' + process.pid
+  await add(name)
+  await add(other)
+  const read = async (list, code = 0, flags = [], env = {}) => {
+    const r = await promisify(execFile)(process.execPath, ['scripts/yesterday.mjs', '--profiles', list, ...flags], {
+      env: { ...environment, ...env }, windowsHide: true, timeout: 15000,
+    }).catch(error => error)
+    assert.equal(r.code ?? 0, code)
+    assert.equal(r.stderr, '')
+    assert.doesNotMatch(r.stdout, /PRIVATE|stub|localhost|127\.0|\.mjs|build |digest|sessionKey|https?:|[a-f0-9]{24}/i)
+    assert.ok(!r.stdout.includes(name) && !r.stdout.includes(other))
+    return flags.includes('--brief') ? r.stdout : JSON.parse(r.stdout)
+  }
+  const both = name + ',' + other
+  const before = await readdir(dir)
+  assert.equal((await read(both, 1)).status, 'unknown')
+  assert.deepEqual(await readdir(dir), before)
+  const managed = await call(name, ['--no-github'])
+  const link = managed.hqs[0].building
+  const first = await read(other + ',' + name, 2, ['--zone','Europe/London'])
+  assert.equal(first.status, 'partial')
+  assert.deepEqual(first.hqs.map(h => [h.slot,h.status]), [[1,'unknown'],[2,'fresh']])
+  assert.equal(first.hqs[0].counts, null)
+  assert.equal(first.hqs[1].unseen, 4)
+  const brief = await read(other + ',' + name, 2, ['--zone', 'Europe/London', '--brief'])
+  assert.match(brief, /^Slot 1 · Yesterday unknown\..*\nSlot 2 · No finishes visible yesterday\. 4 listed schedules .*inactivity\.\n$/)
+  for (const [list, flags, env] of [
+    [both, ['--stop']], [both, ['--no-github']], [both, ['--zone', 'bad']],
+    [both, ['--profiles',name]], [name + ',' + name, []], [both, [], { PORT:'18888' }],
+  ]) assert.equal((await read(list, 1, flags, env)).counts, null)
+  assert.equal((await fetch(link)).status, 200)
+  await call(other, ['--no-github'])
+  const home = join(dir, '.openclaw-' + name)
+  const result = await read(both, 0, [], { OPENCLAW_PROFILE:name, OPENCLAW_STATE_DIR:home,
+    OPENCLAW_CONFIG_PATH:join(home,'openclaw.json') })
+  assert.equal(result.status, 'complete')
+  assert.deepEqual(result.hqs.map(h => [h.slot,h.status,h.unseen]), [[1,'fresh',4],[2,'fresh',4]])
+  assert.ok(result.hqs.every(h => h.handover.includes('Missing history')))
+  assert.deepEqual((await read(both, 0, ['--brief'])).trim().split('\n').map(s => s.slice(0, 6)), ['Slot 1', 'Slot 2'])
+  await call(name, ['--stop'])
+  assert.equal((await read(both, 2)).hqs[0].status, 'unknown')
+  await assert.rejects(fetch(link))
+})
 
 test('missing profiles never launch, partial setup preserves fresh links, no implicit GitHub', async t => {
   const { call, add, dir, trace } = await fixture(t)

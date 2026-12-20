@@ -69,6 +69,18 @@ Open **Claw-World-Quicklook.html** if you have the single file. In the full offl
 
 **Explore the whole building.** The separate London example traces four warning lights to one failed release. London and Tokyo are labels for fictional folders on one computer. The sample is independent of your location.
 
+### Yesterday from chat
+
+Away from the screen? Ask the OpenClaw on the same machine, in the same profile and checkout that started your private HQ.
+
+> What finished yesterday? Use my running Claw World HQ. Run only npm run --silent yesterday -- --brief once. Reply with its output verbatim. If unavailable say so and stop. No raw details or changes.
+
+For multiple HQs started together, use the same list of existing profiles as move-in. For example, with home and work in London time, ask your OpenClaw directly.
+
+> What finished yesterday across my Claw World HQs? In the same checkout run only npm run --silent yesterday -- --profiles home,work --zone Europe/London --brief once. Paste stdout verbatim inside a single plain text code block. Keep the Slot numbers. Never substitute profile names. No other text, retries, lookups or changes.
+
+Omit the final `--brief` for JSON. Each reading covers one calendar day in the machine's time zone unless you specify `--zone`. Use your browser's time zone for a like-for-like comparison with Yesterday in the building. Only running, verified HQs can answer. Missing history may mean a schedule was idle or outside the latest 100 records. A reported delivery cannot tell you whether anyone received it. The command starts no server and schedules nothing. The running HQ may refresh its normal readings.
+
 ### Give your OpenClaw one request
 
 On your trusted single-user machine, paste this into a private OpenClaw chat.
