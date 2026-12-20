@@ -355,8 +355,9 @@ summary{font-weight:700;cursor:pointer;color:var(--mint);padding:14px 0}
     <p>The browser checks the embedded report against this receipt, not a live inbox. This is not a signed attestation or a new test. The failed job was not retried.</p>
   </section>
 </dialog>
+<script type="application/json" id="delivery-data">SAFE_RECEIPTS</script>
 <script>
-const receipts=SAFE_RECEIPTS
+const receipts=JSON.parse(document.getElementById('delivery-data').textContent)
 const get=id=>document.getElementById(id)
 const names={work:'Work',home:'Home'}
 const steps=[...document.querySelectorAll('.steps button')]

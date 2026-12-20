@@ -61,7 +61,13 @@ Running two OpenClaws under one GitHub account? Ask each to build its own HQ. [K
 
 ![The 17-room demo at night with a red beacon over the entrance](docs/tour/london.png)
 
-**[Watch Room by Room · 48 seconds](docs/tour/room-by-room.mp4)** · [English captions](docs/tour/short.srt) · A quick tour of the 3D rooms and a delivery that goes to the wrong office. To build the offline tour with both films, install the locked root and HQ dependencies, run `node scripts/tour.mjs --film`, then open `screens/Claw-World/Claw-World-Start-Here.html`. Keep the folder together.
+**[Watch Room by Room · 48 seconds](docs/tour/room-by-room.mp4)** · [English captions](docs/tour/short.srt) · A quick tour of the 3D rooms and a delivery that goes to the wrong office. To build the offline tour, install the locked root and HQ dependencies, run `node scripts/tour.mjs --film`, then open `screens/Claw-World/Claw-World-Start-Here.html`. Keep the folder together.
+
+### Prepare the demo for a static site
+
+Run `node scripts/tour.mjs --film --web` from a trusted build with the same dependencies. This creates a fresh folder with an `index.html` entry point, fictional examples and the films. It does not upload anything. If your host limits individual file sizes, add `--small-video` with FFmpeg on PATH. That compresses only the older 48-second film. The 72-second Snow Day demo stays byte-for-byte identical.
+
+Use a dedicated HTTPS origin with MP4 range requests and no injected scripts. Review just the new site folder. Never publish the parent screens directory, which may also contain private planner outputs. The tour needs no account, database, server process or environment secrets on the host. The private file checker requires a local copy for your own files.
 
 **[Watch A Night in the City · 1:36](world/client/living-hq.mp4)** · For the interactive version, choose **Film → Chapters** in the lower left of London. The gold button takes you inside each scene. Inspect the recorded hashes at **0:45** or make the snow globe at **1:21**, then return to the paused film. [Walkthrough and captions](docs/FILM.md). [City Lights](OPERATIONS.md) also offers the [original 2:10 film](world/client/claw-world.mp4). Both use simulated activity.
 

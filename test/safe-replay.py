@@ -78,8 +78,9 @@ def playback(browser):
 def formats(browser, temp):
     # Exercise both shapes independently of which pair of receipts is checked in.
     source = replay.read_text(encoding='utf-8')
-    prefix, data = source.split('const receipts=', 1)
-    raw, suffix = data.split('\n', 1)
+    marker = '<script type="application/json" id="delivery-data">'
+    prefix, data = source.split(marker, 1)
+    raw, suffix = data.split('</script>', 1)
     records = json.loads(raw)
     records.pop('ambiguous', None)
     for r in records.values():
@@ -95,7 +96,9 @@ def formats(browser, temp):
 
     def load():
         target = temp / 'fixture.html'
-        target.write_text(prefix + 'const receipts=' + json.dumps(records) + '\n' + suffix, encoding='utf-8')
+        # Alternate receipt shapes are data. The protected viewer code stays identical.
+        payload = json.dumps(records).replace('<', r'\u003c')
+        target.write_text(prefix + marker + payload + '</script>' + suffix, encoding='utf-8')
         page.goto(target.as_uri())
         expect(find('#play')).to_contain_text('Replay')
         assert not page.evaluate('document.getAnimations().length')

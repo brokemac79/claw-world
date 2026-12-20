@@ -1,6 +1,6 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
 import { execFileSync } from 'node:child_process'
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tourDay } from './tour-day.mjs'
 import { snowPage } from './snow.mjs'
 import { filmCues } from '../hq/captions.mjs'
@@ -14,7 +14,11 @@ execFileSync(process.execPath, ['scripts/showroom.mjs'], {stdio:'inherit',window
 // Build the full city explicitly. Importing the renderer has no side effects,
 // and an old Claw-World.html must never leak into a new tour.
 execFileSync(process.execPath, ['scripts/showroom.mjs', '--film'], {stdio:'inherit',windowsHide:true})
-const folder = 'screens/Claw-World/'
+const web = process.argv.includes('--web')
+if (process.argv.includes('--small-video') && !web) throw Error('Use --small-video only with --web')
+// Never sweep the user's screens directory into a site. A web build only
+// writes the named fictional tour outputs into a new, empty directory.
+const folder = web ? (await mkdtemp('screens/Claw-World-Site-')) + '/' : 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'
 await mkdir(folder, { recursive: true })
 const assets = {
@@ -36,13 +40,32 @@ const assets = {
   'London-Plan.png': 'docs/tour/plan.png',
   'Winter-Cabin.png': 'docs/v9/winter-cabin.png',
 }
-for (const [file, source] of Object.entries(assets)) await copyFile(source, prefix + file)
+for (const [file, source] of Object.entries(assets)) {
+  if (web && file === 'Press-Rewind.mp4' && process.argv.includes('--small-video')) {
+    // Optional smaller copy of the older 48-second room tour. Do not
+    // transcode the challenge video or change the local master.
+    execFileSync(process.env.FFMPEG || 'ffmpeg', [
+      '-nostdin','-hide_banner','-loglevel','error','-i',source,
+      '-map','0:v:0','-map','0:a:0','-map_metadata','-1','-c:v','libx264',
+      '-threads','4','-preset','medium','-crf','24','-pix_fmt','yuvj420p',
+      '-c:a','copy','-movflags','+faststart',prefix + file,
+    ], {stdio:'inherit',windowsHide:true})
+  } else await copyFile(source, prefix + file)
+}
 
 const read = async path => (await readFile(path, 'utf8')).replaceAll('\r\n','\n')
 // Only the complete tour ships with a sibling home page.
 const standalone = await read('screens/Claw-World.html')
-const tour = standalone.replace('<html data-demo data-offline ', '<html data-demo data-offline data-tour ')
+let tour = standalone.replace('<html data-demo data-offline ', '<html data-demo data-offline data-tour ')
 if (tour === standalone) throw Error('Missing tour entry point')
+// Only the complete tour has a sibling copy of the film. Keep the portable
+// Claw-World.html intact. Avoid downloading a second base64 film to enter HQ.
+const film = '<template id="packedFilm">data:video/mp4;base64,'
+const from = tour.indexOf(film)
+const to = tour.indexOf('</template>',from)
+if (from < 0 || to < from || !tour.includes('media-src data:;')) throw Error('Check the embedded film')
+tour = (tour.slice(0,from) + '<template id="packedFilm">Claw-World-Overnight.mp4' + tour.slice(to))
+  .replace('media-src data:;', "media-src data: 'self' file:;")
 await writeFile(prefix + 'Overnight.html', tour)
 let page = await read('docs/tour/start.html')
 let proof = await read('safe-delivery/receipt.html')
@@ -117,14 +140,25 @@ for (const [slot, name] of [['DMFONT', 'dm-sans'], ['SPFONT', 'space-grotesk']])
   credits.push(await read(dir + '/LICENSE'))
 }
 const notices = credits.join('\n').replaceAll('-->', '--&gt;')
-await writeFile(prefix + 'Safe-Delivery.html', proof + '\n<!--' + notices + '-->\n')
+function constrainScripts(html) {
+  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(m => "'sha256-" + createHash('sha256').update(m[1]).digest('base64') + "'")
+  if (!hashes.length || !html.includes("script-src 'unsafe-inline'")) throw Error('Unexpected tour policy')
+  return html.replace("script-src 'unsafe-inline'",'script-src ' + hashes.join(' '))
+}
+await writeFile(prefix + 'Safe-Delivery.html', constrainScripts(proof) + '\n<!--' + notices + '-->\n')
 page = page.replace('WINTERART', (await readFile('docs/tour/winter.webp')).toString('base64'))
 await writeFile(prefix + 'Snow-Day.html', await snowPage({full: true}))
 await writeFile(prefix + 'Film-Day.html', await tourDay())
-await writeFile(prefix + 'Start-Here.html', page + '\n<!--' + notices + '-->\n')
-await writeFile(folder + 'OPEN FIRST.txt',
-  'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
-  'Keep these files together. The tour is fictional and runs offline.\n' +
-  'Watch Demo, then choose Plan my afternoon to try the film’s day offline. No setup needed.\n' +
-  'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
-console.log('Open ' + prefix + 'Start-Here.html')
+await writeFile(prefix + 'Start-Here.html', constrainScripts(page) + '\n<!--' + notices + '-->\n')
+if (web) {
+  await copyFile(prefix + 'Start-Here.html', folder + 'index.html')
+  console.log('Static demo only. Review locally before sharing. No upload performed.\n' + folder + 'index.html')
+} else {
+  await writeFile(folder + 'OPEN FIRST.txt',
+    'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
+    'Keep these files together. The tour is fictional and runs offline.\n' +
+    'Watch Demo, then choose Plan my afternoon to try the film’s day offline. No setup needed.\n' +
+    'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
+  console.log('Open ' + prefix + 'Start-Here.html')
+}
