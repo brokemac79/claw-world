@@ -235,7 +235,7 @@ function explanation({work,deadline,busy,out,leave,back,moved,clockMoved}){
       'No gap from '+work.end+' to the '+stamp(deadline)+' deadline.')}
 }
 
-export function installWeek(file,workerSource,recordings,personal,save) {
+export function installWeek(file,workerSource,recordings,personal,save,{startToday=false}={}) {
   const by=id=>document.getElementById(id)
   const fields=by('week-fields')
   const output=by('week-out')
@@ -1138,6 +1138,6 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     }
   }
   by('week-example').onclick=()=>reset(true)
-  reset(!personal)
+  reset(!personal&&!startToday)
   mode(!!personal)
 }

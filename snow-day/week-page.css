@@ -1,0 +1,45 @@
+:root{color-scheme:dark;--night:#071527;--gold:#ffcf82;--ice:#ace9ff;--mint:#82f3c7;--mist:#cedeef;--rule:#a9d4ff40}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 10% 0,#173b50,transparent 52rem),var(--night);color:#fffaf0;font:500 16px/1.4 Snow,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:0 clamp(14px,3vw,38px);overflow-wrap:anywhere}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:28px 0 22px;border-bottom:1px solid var(--rule);margin-bottom:20px}
+.tiny{color:var(--gold);text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:.13em}
+h1,h3{letter-spacing:-.045em;line-height:1.07;margin:6px 0;font-size:clamp(34px,4vw,48px)}
+h3{font-size:clamp(26px,3vw,36px)}
+p{margin:6px 0 12px;color:var(--mist)}
+header p{margin-bottom:0}
+button,summary{cursor:pointer;font:inherit;font-weight:700;color:inherit}
+button,.action-file{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;text-decoration:none}
+button:hover,.action-file:hover{background-color:#a0cfff1c;filter:brightness(1.12)}
+.under,summary{color:var(--ice);text-underline-offset:3px}
+.under{text-decoration:underline}
+#casebook header #week-edit,.gold,.action-file{display:inline-flex;flex:none;padding:10px 16px;color:var(--night);font-size:16px;font-weight:750;background:var(--gold);text-decoration:none}
+.action-file{margin-top:14px;background:var(--mint)}
+summary{padding:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);background:#051220;border-radius:10px;font:14px/1.5 ui-monospace,monospace;padding:12px;max-height:300px;overflow:auto}
+.small,#away-hint{font-size:14px;margin:10px 0 0}
+#away-hint{color:var(--gold)}
+#view-week:is(.single-release,:has(#week-example-files:not([hidden]))) #away-hint,
+main:has(.checking-set) header{display:none}
+.time-inputs{display:grid;gap:12px}
+label{display:grid;font-size:14px;color:var(--mist);font-weight:700;align-content:end;min-width:0}
+input{min-width:0;width:100%;margin-top:6px;border-radius:9px;border:1px solid #597893;background:#061324;color:white;font:600 16px Snow,sans-serif;padding:6px;height:46px}
+.underrow{display:flex;gap:6px;flex-wrap:wrap}
+.underrow button{padding:0 3px;font-size:14px}
+#casebook :focus-visible{outline:3px solid white;outline-offset:3px}
+#week-fields,.week-top,:focus{scroll-margin-block:14px}
+footer{border-top:1px solid var(--rule);margin-top:24px;padding-bottom:16px;font-size:14px}
+@media(max-width:930px){
+  main{max-width:680px}
+  header{display:block;padding:18px 0 14px;margin-bottom:12px}
+  header p{font-size:15px;margin-bottom:12px}
+}
+@media(max-width:550px){
+  #week-grid .wd{gap:4px 12px}
+  #week-grid .wd label:nth-child(3){grid-column:1/-1}
+  .time-inputs{gap:8px}
+  .underrow button{font-size:13px}
+  #casebook #week-downloads .action-file{flex:1;padding-inline:5px}
+  #casebook header #week-edit{width:100%}
+}

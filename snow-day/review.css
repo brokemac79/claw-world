@@ -7,6 +7,7 @@
  #snow .credits #setup-open{font-size:13px}
 }
 #snow #enter-week{background:#0d2036d9;border-color:#8bafcc80;font-size:16px;padding:0 16px}
+/* week:start */
 #week-grid .wd{display:grid;align-items:center;grid-template-columns:1fr 1fr 1.6fr;gap:8px 14px;padding:10px 0;border-top:1px solid var(--rule)}
 #week-grid .wd-on{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;cursor:pointer}
 #week-grid .wd-on input{width:20px;height:20px;flex:none;accent-color:var(--mint);margin:0}
@@ -41,6 +42,7 @@
 #week-grid label{font-size:14px;min-width:0}
 #week-downloads{display:flex;gap:10px;flex-wrap:wrap}
 #work-brief{user-select:all}
+/* week:end */
 @media(max-width:550px){
  #week-grid .wd{grid-template-columns:1fr 1fr;gap:4px 12px}
  #week-grid .wd label:nth-child(3){grid-column:1/-1}
@@ -375,6 +377,7 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 }
 @media(max-width:375px){#casebook .time-inputs{grid-template-columns:1fr}}
 #casebook[data-page=week]{width:min(1150px,97vw)}
+/* week:start */
 .week-layout{display:grid;grid-template-columns:0.92fr 1.08fr;gap:clamp(18px,3vw,40px);align-items:start}
 .week-layout>div{min-width:0}
 .week-result{position:sticky;top:20px}
@@ -502,6 +505,8 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
  #casebook #week-downloads .action-file{margin-top:8px;min-height:42px}
  #casebook #week-out{padding-top:6px;margin-top:4px}
 }
+
+/* week:end */
 
 /* The Keys puzzle stays intact until the owner asks for the recordings. */
 .key-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -678,6 +683,7 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
  #casebook #setup-why{font-size:14px}
 }
 
+/* week:start */
 /* Only a blocked day opens a choice. Keep the private explanation outside
    the copyable Work request and pair each action with its exact check. */
 #casebook #week-review{padding:0;color:#ffbe95;font-size:14px;min-height:44px;text-align:left}
@@ -730,3 +736,4 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 #routine-days b{color:var(--gold)}
 #routine-days small{grid-column:1/-1;color:#ffbe95;font-size:13px}
 #routine-warning:not(:empty){margin:8px 0;color:#ffcf9a}
+/* week:end */

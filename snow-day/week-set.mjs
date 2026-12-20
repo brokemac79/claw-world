@@ -56,7 +56,7 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
   const list=get('list'),pair=get('pair'),status=get('status'),message=get('message'),strip=get('days')
   const refresh=get('refresh')
   let draft=null,selected=-1
-  const active=()=>!view.hidden&&!box.hidden&&by('casebook').open
+  const active=()=>!view.hidden&&!box.hidden&&by('casebook').matches('main, dialog[open]')
   function dates(){
     start.min=today()
     if(start.value<start.min)return null
@@ -201,7 +201,8 @@ export function installSet({by,part,weekdays,weeklyFit,today,zone,read,apply,unc
     roles()
     show()
     sheet.querySelector('h3').focus({preventScroll:true})
-    by('casebook').querySelector('.book-scroll').scrollTop=0
+    const scroll=by('casebook').querySelector('.book-scroll')||document.scrollingElement
+    scroll.scrollTop=0
   }
   open.onclick=()=>{if(active()&&!draft)picker.click()}
   picker.onchange=()=>{
