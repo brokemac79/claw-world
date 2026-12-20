@@ -487,7 +487,7 @@ details p+p{margin-top:7px}
     <h2 tabindex="-1">Verified plan</h2>
     <p class="sub"><strong id="day"></strong> <span id="deadlineText"></span></p>
     <div id="timeline" role="group" aria-label="Planned times, earliest first"></div>
-    <div class="reason"><h3 id="whyTitle"></h3><p id="why"></p></div>
+    <div class="reason"><h3 id="whyTitle"></h3><p id="why"></p><!--WALK_BUTTON--></div>
     <h3>Work checklist · <span id="summary"></span></h3>
     <ol id="items"></ol>
     <section id="reviewProof" class="proof" hidden></section>
@@ -524,6 +524,7 @@ details p+p{margin-top:7px}
     <p>Your calendar stays in this browser. You can use a free/busy export (.ifb) covering the entire day. Meeting ranges stay in the local scheduler. Only after you approve can two restricted writers create separate Home and Work calendar files.</p>
   </details>
 </main>
+<!--WALK_DIALOG-->
 <!--DAY_API-->
 <script>
 (() => {
@@ -1133,6 +1134,21 @@ details p+p{margin-top:7px}
       $('timeline').append(row)
     }
     proof('reviewProof', data.proof, 2)
+    if (draft && $('compare-walk')) {
+      $('compare-walk').onclick = () => {
+        if (state !== 'review') return
+        desk.compareWalks(request, data, value => {
+          if (state !== 'review') return
+          // Discard the draft and reuse the entire validation path. Comparing
+          // times alone never replaces a plan or creates a download.
+          desk.clear()
+          $('walk').value = value
+          preview()
+          screen('edit')
+          form.requestSubmit()
+        })
+      }
+    }
     expired = uncertain = false
     $('limit').hidden = draft
     show('decline', 'Decline & edit')

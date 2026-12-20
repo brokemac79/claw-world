@@ -102,6 +102,27 @@ def exercise(browser, w, h):
     shot('first')
     key('Tab')
     expect(q('#decline')).to_be_focused()
+    activate('#compare-walk')
+    expect(q('#trip-exit')).to_be_focused()
+    expect(q('#apply-trip')).to_be_disabled()
+    assert q('#trip-limits button').evaluate_all('bs=>bs.map(b=>b.value)') == ['7','8','36']
+    activate('#trip-limits [value="7"]')
+    expect(q('#trip-result')).to_have_text('14:42–15:12 · After pickup')
+    expect(q('#trip-note')).to_contain_text('14:28–14:42')
+    expect(q('#apply-trip')).to_be_enabled()
+    assert q('#walk-test').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    shot('seven')
+    q('#trip-time').press('ArrowRight')
+    expect(q('#trip-result')).to_have_text('13:13–13:43 · Before pickup')
+    expect(q('#trip-note')).to_contain_text('14:27–14:43')
+    activate('#trip-limits [value="36"]')
+    expect(q('#apply-trip')).to_be_disabled()
+    expect(q('#trip-note')).to_contain_text('overlaps')
+    shot('collision')
+    key('Escape')
+    expect(q('#compare-walk')).to_be_focused()
+    slot('13:13','13:43')
+    expect(q('#walk')).to_have_value('17')
     assert saved == []
     assert save() == original
     shot('saved')
@@ -137,12 +158,22 @@ def exercise(browser, w, h):
     slot('13:05','13:35')
     assert save() == original.replace('13:13–13:43','13:05–13:35')
     assert len(saved) == 3
+    p.reload()
+    activate('#compare-walk')
+    activate('#trip-limits [value="7"]')
+    activate('#apply-trip')
+    expect(q('#walk-test')).to_be_hidden()
+    expect(q('#walk')).to_have_value('7')
+    expect(q('#timeline .home b')).to_have_text('14:28 – 14:42')
+    slot('14:42','15:12')
+    assert save() == original.replace('13:13–13:43','14:42–15:12')
+    assert len(saved) == 4
     activate('.start')
     expect(p).to_have_url(start)
     expect(q('#demo')).to_be_visible()
     assert not errors, errors
     p.close()
-    print('PASS', w, 'offline film → sample, 2032 clock, walk, meeting, conflict, three exports, return', flush=True)
+    print('PASS', w, 'offline film → sample, 2032 clock, walk boundaries, meeting, conflict, four exports, return', flush=True)
 
 
 with sync_playwright() as pw:

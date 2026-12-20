@@ -7,6 +7,7 @@ import {calendar} from './plan.mjs'
 import {preferences,approvalTime} from './day-check.mjs'
 import {estimate,handover} from './change-set.mjs'
 import {saveReview} from './work-review.mjs'
+import {compareWalks} from './walk-view.js'
 
 const {settings,counts}=DRAFT_INPUT
 const budget=estimate(counts)
@@ -25,7 +26,7 @@ function download(label,name,body,type){
 }
 window.dayDesk=Object.freeze({
   saveReview:sheet=>saveReview(WORK_REVIEW,sheet),
-  offline:true,importBusy,clear,
+  offline:true,importBusy,clear,compareWalks,
   open:()=>({...preferences(settings),summary:budget.summary,minutes:budget.minutes,check:budget.check}),
   plan(input){
     clear()

@@ -14,6 +14,12 @@ export async function dayTemplate(draft){
   })
   let html=(await readFile('snow-day/today.html','utf8')).replaceAll('\r\n','\n')
     .replace('<!--DAY_API-->',()=>'<script>'+script+'</script>')
+  if(draft){
+    const part=async ext=>(await readFile('snow-day/walk.'+ext,'utf8')).replaceAll('\r\n','\n')
+    html=html.replace('</style>',await part('css')+'</style>')
+      .replace('<!--WALK_DIALOG-->',await part('html'))
+      .replace('<!--WALK_BUTTON-->','<button id="compare-walk" aria-haspopup="dialog">Try a different walk →</button>')
+  }
   for(const f of new Set(Array.from(html.matchAll(/"art\/([a-z-]+\.(?:webp|woff2))"/g),m=>m[1]))){
     const data=await readFile('snow-day/art/'+f)
     const uri='"data:'+(f.endsWith('.woff2')?'font/woff2':'image/webp')+';base64,'+data.toString('base64')+'"'

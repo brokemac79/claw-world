@@ -1,0 +1,18 @@
+<dialog id="walk-test" aria-labelledby="trip-title">
+  <div class="trip-top"><h2 id="trip-title">What if the walk changes?</h2><button id="trip-exit" aria-label="Close and keep this plan" autofocus>Close</button></div>
+  <p id="trip-summary"></p>
+  <label for="trip-time">Walk each way <b id="trip-minutes"></b></label>
+  <input type="range" min="1" max="120" step="1" id="trip-time">
+  <p id="trip-caption"></p>
+  <div id="trip-limits" role="group" aria-label="Try a turning point"></div>
+  <div class="trip-scale" aria-hidden="true">
+    <div><span id="trip-from"></span><span id="trip-until"></span></div>
+    <div class="trip-track" id="trip-base"></div>
+    <div class="trip-track" id="trip-alt"></div>
+    <div><span class="work">Work</span><span class="home">Pickup + walk</span><span class="busy">Busy</span></div>
+  </div>
+  <p id="trip-original"></p>
+  <div role="status" aria-atomic="true"><strong id="trip-result"></strong><p id="trip-note"></p></div>
+  <button id="apply-trip" class="primary"></button>
+  <p class="hint">Replanning replaces this draft for review. Nothing goes to a calendar.</p>
+</dialog>

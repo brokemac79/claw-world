@@ -74,6 +74,10 @@ Replace the project path. You can leave times out and set them on the page. The 
 
 ### Offline draft
 
+**Find the tipping point.** In an offline proposal, choose **Try a different walk**. The two bars compare your current draft with a different trip to school. The blue review can move. Your meetings and pickup time stay fixed. Try the exact minute when the review moves before pickup. A collision blocks replanning. Close to keep your draft, or replan to review the changed times before creating files. This comparison stays in the browser.
+
+You can try this without a project in **Start Here → Plan my afternoon → Try the film’s day**. Seven minutes each way leaves exactly 30 minutes after pickup, with no buffer. Eight minutes leaves 29. The review moves before the meeting. At 36 minutes the walk itself overlaps that meeting.
+
 For a quick plan from your own local Git checkout, ask your OpenClaw in that project.
 
 > Use https://github.com/brokemac79/claw-world on main. Follow AGENTS.md for an offline draft of this checkout’s latest commit. I have pickup tomorrow at 14:35, 17 minutes each way. Finish work by 15:12. Give me the private file to review.
