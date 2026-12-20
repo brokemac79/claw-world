@@ -57,14 +57,21 @@ export function reportPage(data){
     .replace('REPORT_DATA',()=>content)
     +'\n<!--'+read('art/OFL.txt').replaceAll('-->','--&gt;')+'-->\n'
 }
-export function inspectReport(html){
+// Check the evidence separately. To verify an HTML artifact the caller must
+// also re-render the correct viewer and compare the entire file.
+export function reportEvidence(html){
   const marker='<script id="results" type="application/json">'
   const start=html.indexOf(marker)
   assert.ok(start>=0)
   const end=html.indexOf('</script>',start)
   assert.ok(end>start&&end-start<=256*1024)
   const data=JSON.parse(html.slice(start+marker.length,end))
-  const result=verifyAudit(data)
-  assert.ok(reportPage(data)===html)
-  return result
+  verifyAudit(data)
+  return data
 }
+export function readReport(html){
+  const data=reportEvidence(html)
+  assert.ok(reportPage(data)===html)
+  return data
+}
+export function inspectReport(html){return verifyAudit(readReport(html))}

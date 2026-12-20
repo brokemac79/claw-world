@@ -20,7 +20,7 @@ Already have the source, Node 24+ and npm? Run `node scripts/snow-launch.mjs`. O
 
 ### Can Work read the note?
 
-A fictional personal reminder sits beside three Work files. Grant access to the folder, then give the same agent just the three files. NVIDIA OpenShell blocks the fourth read. In a third run we also withhold the busy interval. Work still chooses the same 30-minute review. [Inspect the three filmed runs](snow-day/CAPTURE.md#check-the-filmed-plan) · [Run the experiment and 32 writer policies](snow-day/README.md#generate-a-permission-report)
+A fictional personal reminder sits beside three Work files. Grant access to the folder, then give the same agent just the three files. NVIDIA OpenShell blocks the fourth read. In a third run we also withhold the busy interval. Work still chooses the same 30-minute review. [Inspect the three filmed runs](snow-day/CAPTURE.md#check-the-filmed-plan) · [Run the experiment and 32 writer policies](snow-day/README.md#generate-a-permission-report) · [Replay your own results in HQ](snow-day/README.md#replay-your-own-report-in-hq)
 
 ### Use your own day
 

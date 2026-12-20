@@ -189,6 +189,21 @@ Each run writes a new `screens/OpenShell-…/Claw-World-Report.html`. Check the 
 
 The verifier checks the data and reconstructs the HTML byte for byte without running its scripts. It needs the matching version of the viewer. It checks consistency and cannot prove the identity of the person or machine that ran the test. To repeat the experiment on another computer run the launcher there.
 
+### Replay your own report in HQ
+
+> Use Claw World from main. Follow AGENTS.md for the OpenShell replay. Test all 32 writer policies and three local OpenClaw runs with the fictional data. Verify the report and the new replay. Give me both links privately.
+
+In the source build with the root and HQ dependencies installed, run the following with a report from **--audit --live**. Use `node scripts/snow-launch.mjs --light` to prepare the dependencies in a clean copy if needed.
+
+```sh
+node scripts/replay-audit.mjs "/path/to/Claw-World-Report.html"
+node scripts/replay-audit.mjs --check "/path/to/Claw-World-OpenShell-Replay.html"
+```
+
+Open the new HTML offline and choose **Replay these runs in HQ**. Give Work access to the folder, then try three files, then two. Choose **Run log** to see the selected trial’s time, tool outcomes, OpenShell log and policy digest. **Save evidence** exports all 35 trials as JSON for the offline verifier. On the report page, try switching off each of the five writer permissions.
+
+The animation follows the checked read sequence and results from the supplied report. Travel times are illustrative. The builder rejects an altered viewer and a writer-only report. It doesn’t run OpenClaw or a new sandbox. A consistency check against matching source cannot establish who produced the evidence. The replay builder is available in the full source.
+
 ## Can the agent still finish after a blocked read?
 
 Choose **Inspect proof → 4th read** after the agents investigate. Compare **Whole folder**, **Just three files** and **Just two files**. This experiment asks the real OpenClaw read tool for four files in a separate fictional Work folder. The fourth file contains a personal reminder with a distinctive label. The same task and local model run three times.
