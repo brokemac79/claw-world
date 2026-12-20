@@ -2,7 +2,8 @@
 // Run the two-room cutaway on the existing street. No second renderer,
 // new recording, profile request, network call or window message.
 import { installGuestDirector } from './london.js'
-import { playFilmDay } from './street-day.js'
+import { playDay } from './street-day.js'
+import { chooseDay } from './own-day.js'
 import { delivery } from './snow-delivery.js'
 
 const trial = document.querySelector('html[data-tour] #key-grants')
@@ -14,7 +15,7 @@ if (trial) {
     ['files', 'Three files', 'Release notes, review rules and busy times'],
     ['minimal', 'Two files', 'Release notes and review rules'],
   ]
-  let arriving = ['#challenge', '#play'].includes(location.hash)
+  let arriving = ['#challenge', '#play', '#my-day'].includes(location.hash)
   installGuestDirector(context => {
     const { root, rooms, entries, signal, restore, add, button } = context
     let playback, runScope, back, session, strip, sheet
@@ -151,9 +152,18 @@ if (trial) {
         observer.disconnect()
         if (signal.aborted) return
         const trigger = root.querySelector('.arrival .brand')
-        if (location.hash === '#play') {
+        if (location.hash === '#my-day') {
           back = trigger
-          playback = playFilmDay(context, () => leave(), () => {
+          chooseDay(context, panel, day => {
+            if (signal.aborted || !sheet?.open) return
+            sheet.close()
+            sheet.remove()
+            sheet = null
+            playback = playDay(context, () => leave(), null, day)
+          })
+        } else if (location.hash === '#play') {
+          back = trigger
+          playback = playDay(context, () => leave(), () => {
             leave()
             choose({ detail: { trigger } })
           })

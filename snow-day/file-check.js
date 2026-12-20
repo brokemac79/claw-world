@@ -1,23 +1,9 @@
 import {accessBits,accessMap} from './access-map.js'
-import {inspectDay,commitment} from './day-check.mjs'
+import {names,equal,receipt,readSet} from './day-files.js'
 import {saveReview} from './work-review.mjs'
 
-const names=['private-day.json','home.ics','work.ics','release-review.md']
 const titles=['Private receipt','Home calendar','Work calendar','Work checklist']
 const encoder=new TextEncoder()
-const equal=(b,s)=>{
-  const expected=encoder.encode(s)
-  return b.length===expected.length&&expected.every((v,i)=>b[i]===v)
-}
-async function receipt(source,rules){
-  if(!globalThis.crypto?.subtle)throw Error('No local digest')
-  const data=JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(source))
-  const files=inspectDay(data,rules)
-  const digest=await crypto.subtle.digest('SHA-256',encoder.encode(commitment(data)))
-  const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
-  if(hex!==data.approval)throw Error('Approval mismatch')
-  return {files,bits:accessBits(data.rooms),privateWork:data.version===3}
-}
 // No owner content or chosen filename is displayed, logged, persisted, copied,
 // or sent to another frame. Forget references on every navigation.
 export function installFileCheck({captured,rules,template},show,identify){
@@ -101,7 +87,7 @@ export function installFileCheck({captured,rules,template},show,identify){
     if(failed.length){
       result('bad','Check before importing',failed.join(', ')+' · The file differs from the approved version. Get a clean copy from the same run.')
     }else{
-      security.append(accessMap(checked.bits,recorded,checked.privateWork))
+      security.append(accessMap(accessBits(checked.data.rooms),recorded,checked.data.version===3))
       result('ok','All four agree',recorded?
         'The calendars and checklist match the filmed receipt. Work read two files and never got the pickup times. The check can’t prove who made the files.':
         'Both calendars and the checklist match the receipt. It records 36 baseline and 36 enforced checks. A match cannot prove who made them.')
@@ -143,10 +129,7 @@ export function installFileCheck({captured,rules,template},show,identify){
     el('file-kind').textContent='Your files · private check'
     const n=seq
     try{
-      // Browser downloads may be suffixed with " (1)".
-      const sorted=names.map(name=>files.filter(f=>f.name.replace(/ \(\d+\)(?=\.[^.]+$)/,'')===name))
-      if(files.length!==4||sorted.some((list,i)=>list.length!==1||list[0].size>(i?8192:262144)))throw Error()
-      const buffers=await Promise.all(sorted.map(async([f])=>new Uint8Array(await f.arrayBuffer())))
+      const buffers=await readSet(files)
       await check(buffers,n)
     }catch{
       if(n===seq)result('bad','Select one complete set','Use the four original My day files from one run, with the names shown. Choose all four at once.')

@@ -86,6 +86,13 @@ with sync_playwright() as pw:
         q('.film-key').click()
         expect(q('.cinema video')).to_have_js_property('duration',96,timeout=45000)
         assert prefix+'Overnight.mp4' in requests
+        page.goto(origin+prefix+'Start-Here.html')
+        expect(q('.welcome .play-snow')).to_be_visible()
+        page.goto(origin+prefix+'Overnight.html#my-day')
+        expect(q('#key-heading')).to_have_text('Open your offline tour.',timeout=60000)
+        expect(q('.own-pick input, #offline-day-rules')).to_have_count(0)
+        q('.own-pick a').click()
+        expect(q('a[href$="#my-day"]')).to_have_count(0)
         page.goto(origin+prefix+'Snow-Day.html#check-example')
         expect(q('#file-status')).to_have_text('All four agree')
         expect(q('#file-choose')).to_be_hidden()

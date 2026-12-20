@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { renderShowroom } from './showroom.mjs'
 import { tourDay, filmStory } from './tour-day.mjs'
 import { snowPage, filmedComparison } from './snow.mjs'
+import { dayRules } from '../snow-day/evidence.mjs'
 import { filmCues } from '../hq/captions.mjs'
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
@@ -75,11 +76,14 @@ tour = (tour.slice(0,from) + '<template id="packedFilm">Claw-World-Overnight.mp4
   .replace('media-src data:;', "media-src data: 'self' file:;")
 const grants = JSON.stringify(await filmedComparison()).replaceAll('<', '\\u003c')
 const story = JSON.stringify(filmStory()).replaceAll('<', '\\u003c')
+const ownRules = web ? '' : '<template id="offline-day-rules">' + JSON.stringify(dayRules).replaceAll('<', '\\u003c') + '</template>'
 tour = tour.replace('<template id="packedFilm">', () =>
-  '<template id="film-day-data">' + story + '</template>' +
+  ownRules + '<template id="film-day-data">' + story + '</template>' +
   '<template id="key-grants">' + grants + '</template><template id="packedFilm">')
 await writeFile(prefix + 'Overnight.html', tour)
 let page = await read('docs/tour/start.html')
+page = page.replace('<!--OFFLINE_REPLAY-->', web ? '' :
+  '<p><a class="top" href="Claw-World-Overnight.html#my-day">Replay my four files in HQ →</a></p>')
 let proof = await read('safe-delivery/receipt.html')
 // The film and the illustrated case use the same frozen receipts.
 if (!(await read('safe-delivery/handover.srt')).includes('--> 00:01:05,000'))
