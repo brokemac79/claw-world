@@ -39,6 +39,7 @@ A fictional personal reminder sits beside three Work files. Grant access to the 
 | Plan the school week | [Open the private week planner](#plan-my-week), [reuse your routine](snow-day/README.md#reuse-your-week) and [import busy times from two calendars](snow-day/README.md#bring-a-calendar). |
 | Plan a review for an open GitHub PR | [Give OpenClaw the link](snow-day/README.md#review-a-pull-request). No checkout needed. Work gets change counts and rules. GitHub stays read-only. |
 | Get a quick estimate from Git | [Use the one-file draft](snow-day/README.md#portable-files) with Node and Git or [build from source](snow-day/README.md#offline-draft). |
+| Check whether the work changed since approval | [Compare a saved plan with Git or an open PR](snow-day/README.md#has-the-work-changed) before relying on the old estimate. |
 | Have OpenClaw check a real plan | [Plan my day](snow-day/README.md#plan-my-day) uses local Ollama and four NVIDIA OpenShell sandboxes. A new commit invalidates approval. |
 | Use the time you found | [Work through a timed checklist](snow-day/README.md#use-the-review-slot), flag gaps and save a Markdown handover without the school details. |
 

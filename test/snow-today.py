@@ -187,7 +187,12 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             assert current['rooms'][1]['trace']['reads'] == ['release.txt','handbook.txt']
             assert 'busy.json' not in receipt
             plans = [json.loads(body)['input'] for body in sent if json.loads(body)['op']=='plan']
-            assert plans and all(plan['imported']==[[676,686],[823,840]] for plan in plans)
+            # The first conflict check happens before either calendar is chosen.
+            if not notice:
+                assert plans[0]['meetings']=='14:20-14:45' and plans[0]['imported']==[]
+                plans=plans[1:]
+            assert len(plans)==(2 if change else 1)
+            assert all(plan['meetings']=='10:10-10:45' and plan['imported']==[[676,686],[823,840]] for plan in plans)
             if change:
                 assert json.loads(receipt)['work']=={'start':'15:02','end':'15:12'}
                 assert [json.loads(body)['op'] for body in sent][-5:]==['plan','decide','adopt','plan','decide']
@@ -210,6 +215,32 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
                 assert 'source' in records[2] and 'lines' not in records[2]
                 assert all('bus' not in body for body in sent[2:])
             assert git('rev-parse','HEAD')==head and not git('status','--porcelain')
+            def recheck(code):
+                trial = subprocess.run(check+['--checkout',str(repo),'--json'],capture_output=True)
+                assert trial.returncode == code and not trial.stderr
+                result = json.loads(trial.stdout)
+                assert result['filesConsistent'] and result['consistent'] == (code == 0)
+                for token in [head, selected_day, 'HIDDEN-', 'private-example', repo.name, '14:35']:
+                    assert token not in trial.stdout.decode('utf-8')
+                return result['comparison']
+            assert recheck(0)['status']=='match'
+            # Only the isolated test writes commits. Repeat the same path
+            # categories first, then change the recommended review duration.
+            (repo/'manual.md').write_text('HIDDEN-THIRD',encoding='utf-8')
+            if not change:
+                (repo/'private-example.sql').write_text('HIDDEN-CHANGE',encoding='utf-8')
+            git('commit','-qam','HIDDEN-SAME')
+            same = recheck(2)
+            assert same['changes']==['head'] and same['then']==same['now']
+            (repo/'private-example.sql' if change else repo/'manual.md').write_text('HIDDEN-FOURTH',encoding='utf-8')
+            git('commit','-qam','HIDDEN-OTHER')
+            changed = recheck(2)
+            assert changed['changes']==['head','categories']
+            assert changed['then']['minutes']==(10 if change else 30)
+            assert changed['now']['minutes']==(30 if change else 10)
+            assert not git('status','--porcelain')
+            print('PASS saved plan matched, then stopped on a new commit with identical counts and a new estimate',
+                  changed['then']['minutes'],'to',changed['now']['minutes'],flush=True)
             (downloads/'release-review.md').write_text('changed', encoding='utf-8')
             assert subprocess.run(check, capture_output=True).returncode==1
             assert not errors,errors

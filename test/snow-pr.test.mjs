@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {parsePull,pullReader} from '../snow-day/github-pr.mjs'
+import {recheck,briefReview} from '../scripts/verify-snow.mjs'
 import {session} from '../snow-day/private-day.mjs'
 import {exampleDay} from '../snow-day/evidence.mjs'
 import {spawnSync} from 'node:child_process'
@@ -107,5 +108,59 @@ test('a new PR base, draft status, closed PR or head after approval prevents pub
       assert.equal(newChoice.pull,where==='draft'?'open':'draft')
     }
     desk.close()
+  }
+})
+
+test('saved review compares the specified PR range even when the budget is unchanged',async()=>{
+  const counts={storage:0,packages:0,delivery:0,runtime:1,tests:1,docs:1}
+  const saved={head:first,base:second,counts}
+  let calls=0
+  const compare=(snapshot,reply=mock())=>recheck(snapshot,{pr:url},async variables=>{
+    assert.deepEqual(variables,{owner:'Example',repo:'SomeProject',number:17,after:null})
+    calls++
+    return reply
+  })
+  await assert.rejects(compare({...saved,base:null}))
+  assert.equal(calls,0)
+  const ok=await compare(saved)
+  assert.equal(ok.status,'match')
+  assert.equal(ok.draftNow,true)
+  assert.equal(ok.then.minutes,20)
+  assert.deepEqual(ok.changes,[])
+  const revised=await compare({...saved,head:'c'.repeat(40)})
+  assert.deepEqual(revised.changes,['head'])
+  assert.equal(revised.status,'changed')
+  assert.match(briefReview(ok),/scope still matches.*currently a draft/)
+  assert.match(briefReview(revised),/^Plan again\. The commit changed\. The estimate is still a 20-minute regression review\./)
+  assert.deepEqual(revised.then,revised.now)
+  assert.deepEqual((await compare({...saved,base:'d'.repeat(40)})).changes,['base'])
+  const change=await compare(saved,mock(['PRIVATE.sql']))
+  assert.deepEqual(change.changes,['categories'])
+  assert.equal(change.now.minutes,30)
+  assert.match(briefReview(change),/30-minute migration review replaces the 20-minute regression review/)
+  assert.doesNotMatch(briefReview(change),/PRIVATE|tools|SomeProject|github\.com|[0-9a-f]{40}|\n/i)
+  assert.equal(change.status,'changed')
+  assert.doesNotMatch(JSON.stringify([ok,revised,change]),/PRIVATE|tools|SomeProject|github\.com|[0-9a-f]{40}/i)
+  const closed=mock()
+  closed.data.repository.pullRequest.state='CLOSED'
+  await assert.rejects(compare(saved,closed))
+})
+
+test('CLI rejects ambiguous targets and incomplete private files before a live comparison',()=>{
+  const sample='snow-day/runs/filmed/private-day.json'
+  for(const flags of [['--pr',url],['--checkout','.','--pr',url,sample],
+    ['--checkout','.','--checkout','.',sample],['--pr',url,sample],['--checkout','.',sample]]){
+    const result=spawnSync(process.execPath,['scripts/verify-snow.mjs','--json',...flags],
+      {env:{...process.env,PATH:''},encoding:'utf8',windowsHide:true})
+    assert.equal(result.status,1)
+    assert.equal(result.stdout,'')
+    assert.match(result.stderr,/one complete private day folder/)
+    assert.doesNotMatch(result.stderr,/SomeProject|filmed/)
+  }
+  for(const flags of [['--brief'],['--brief','--checkout','.',sample]]){
+    const r=spawnSync(process.execPath,['scripts/verify-snow.mjs','--json',...flags],{encoding:'utf8'})
+    assert.equal(r.status,1)
+    assert.equal(r.stdout,'')
+    assert.match(r.stderr,/Use --brief/)
   }
 })

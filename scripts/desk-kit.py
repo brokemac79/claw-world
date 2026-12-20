@@ -1,26 +1,14 @@
 """Build a deterministic ZIP without credentials, user files or an npm install at the destination."""
 from pathlib import Path
+import json
 import os
 import subprocess
 import tempfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = """
-LICENSE NOTICE.md scripts/snow-launch.mjs scripts/verify-snow.mjs
-snow-day/art/OFL.txt snow-day/art/dm-sans.woff2 snow-day/art/work.webp
-snow-day/runtime/.dockerignore snow-day/runtime/Dockerfile
-snow-day/runtime/package.json snow-day/runtime/package-lock.json
-snow-day/landlock.yaml snow-day/report.html snow-day/report.js snow-day/report-v1.html snow-day/report-v1.js
-""".split()
-MODULES = """
-audit cases change-set compare day-check day-plan day-view desk evidence git-day github-pr guest keys local-clock
-notice plan policy private-day release report routine run-room shift today week
-""".split()
-RUNS = """
-10 20 30 20-conflict 20-decline four-files four-folder four-minimal review-database
-review-manual review-revision sweep filmed/private-day
-""".split()
+manifest = json.loads((ROOT / 'scripts/desk-files.json').read_text(encoding='utf8'))
+FILES, MODULES, RUNS = (manifest[k] for k in ('files','modules','runs'))
 COMPILE = """
 import {writeFile} from 'node:fs/promises'
 import {join} from 'node:path'

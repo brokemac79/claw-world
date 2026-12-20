@@ -20,6 +20,10 @@ node scripts/snow-launch.mjs --draft "/absolute/path/to/project" --date 2026-12-
 
 The command validates Git, the date, times and revision. Read the last line of output. Verify the exact HTML file there and return that exact private link. It is under **this kit’s screens folder**. Do not look for it in the target checkout. Stop here. The owner can change the duration, add busy times, review the plan and choose downloads. This path is offline and does not run a model or OpenShell.
 
+## Recheck an approved plan
+
+Use the original four files, kept together in a separate folder. Run `node scripts/verify-snow.mjs "/path/to/folder" --checkout "/path/to/checkout" --brief`. For an explicit PR request only, replace the checkout option and its value with `--pr "https://github.com/OWNER/REPO/pull/NUMBER"` using existing gh access. Run this command once. Return its single line for a match (exit 0) or changed scope (exit 2). If unavailable (exit 1) say “Could not verify” and stop. No other tools, file reads, paths in replies or retries. A new commit requires a fresh plan even if the estimate stayed the same. This checks committed scope once. Verify the PR identity, current schedule and tests separately. Never upload the files or return private details.
+
 ## Optional live requests
 
 Use only the mode the owner requests. Check prerequisites by adding `--check` first. Stop on failure and report the missing requirement. Never install a model or switch to an offline run on someone’s behalf.

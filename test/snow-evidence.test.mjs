@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
-import {join} from 'node:path'
+import {mkdtempSync,writeFileSync,rmSync,mkdirSync,copyFileSync,readFileSync} from 'node:fs'
+import {join,dirname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {recordings,describe} from '../snow-day/evidence.mjs'
 
@@ -94,4 +94,22 @@ test('CLI checks fresh folder contents and never prints rejected input',t=>{
   bad()
   save('receipt.json','{"untrusted":"PRIVATE_INPUT"}')
   bad()
+})
+
+// Run without the checkout alongside it. A new import can pass every other
+// test and still leave the smaller portable kit unable to open its receipts.
+test('the portable Desk manifest can verify all records without the source tree',t=>{
+  const folder=mkdtempSync(join(tmpdir(),'claw desk '))
+  t.after(()=>rmSync(folder,{recursive:true,force:true,maxRetries:5}))
+  const {files,modules,runs}=JSON.parse(readFileSync('scripts/desk-files.json','utf8'))
+  for(const path of [...files,...modules.map(n=>'snow-day/'+n+'.mjs'),...runs.map(n=>'snow-day/runs/'+n+'.json')]){
+    assert.ok(/^[a-z0-9_.\/-]+$/i.test(path)&&!path.startsWith('/')&&!path.split('/').includes('..'))
+    const dest=join(folder,path)
+    mkdirSync(dirname(dest),{recursive:true})
+    copyFileSync(path,dest)
+  }
+  const result=spawnSync(process.execPath,['scripts/verify-snow.mjs','--json'],
+    {cwd:folder,encoding:'utf8',windowsHide:true})
+  assert.equal(result.status,0,result.stderr)
+  assert.equal(JSON.parse(result.stdout).checks.length,13)
 })

@@ -198,6 +198,23 @@ Compare the highlighted suggestion with the actual notice and date. Filtering ca
 
 [See a real run on a disposable Git fixture](runs/filmed/private-day.json). The test approved this synthetic case programmatically. A 14:35 pickup and 17-minute walks protected 14:18–14:52. The check needed 30 minutes, with just 20 minutes left after returning. A meeting at 13:43–14:00 moved the last available review to **13:13–13:43**. The meeting range was discarded.
 
+### Has the work changed?
+
+Before using a saved plan, check the four files against the current work. You can give your local OpenClaw one request. Replace the quoted paths with your own, without attaching any files.
+
+> Recheck the saved Claw World review in the Claw World main checkout. Only one exec call is allowed. Return the complete output paragraph verbatim, including all minutes, even on exit 2. Skip shell diagnostics. On failure without a result say “Could not verify”. No other tools, file reads, listings, paths in replies, edits or retries. Run exactly node scripts/verify-snow.mjs "/path/to/folder" --checkout "/path/to/checkout" --brief
+
+Or run one of these from Claw World with Node 24+. The first command stays offline. Only the second command reads GitHub, with existing gh access and the explicit PR link.
+
+```sh
+node scripts/verify-snow.mjs "/path/to/folder" --checkout "/path/to/checkout"
+node scripts/verify-snow.mjs "/path/to/folder" --pr "https://github.com/OWNER/REPO/pull/NUMBER"
+```
+
+**Match** means the checked revisions and six path counts agree at that moment. **Changed** means plan again, even when the old and new estimates are identical. If verification fails, check the files and the original source before relying on the plan. Add `--brief` for a single reply or `--json` for the same comparison as data. Use the terminal yourself if you don't want an agent to see the paths or have access to local files. Exit codes are 0 for a match, 2 for changed and 1 for unavailable or invalid input.
+
+Use the original source type. Local Git checks the saved base against committed HEAD, or uses the first parent if there is no saved base. It ignores working files. The PR check compares both commits and reports current draft status. The receipt omits the PR identity and earlier draft status, so confirm the link yourself. Neither check verifies code quality, current meeting availability or release readiness. No schedule or files change.
+
 ### Plan one release
 
 Open **Plan my week → One release** and choose a revision. The first example is the [calendar import change](../snow-day/runs/review-revision.json) in commit `30e29f9`. The other two use synthetic change categories. All three ran through a real OpenClaw inside NVIDIA OpenShell. Use the evidence button to see each recording. Pick one underlined time, then save the Work event and a Markdown review checklist. Changing the schedule or the revision cancels your choice. No one gets a message and no release is approved.
