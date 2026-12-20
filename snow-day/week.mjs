@@ -1,3 +1,4 @@
+import {installSet} from './week-set.mjs'
 import {routine,onDates,readRoutine} from './routine.mjs'
 import {calendar,slot,stamp} from './plan.mjs'
 import {clockRisk} from './local-clock.mjs'
@@ -270,6 +271,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     reuse.close()
     if(!releasing)routineSize=by('week-size').value
     clearChanges()
+    if(single)guided=false
     releasing=single
     selection=''
     by('plan-regular').setAttribute('aria-pressed',!single)
@@ -293,6 +295,32 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     by('release-answer').textContent='Work read '+evidence.trace.reads.join(', ')+'\n'+JSON.stringify(evidence.agent.answer)+'\nHome files · '+evidence.checks.homeRead+'\nWork calendar · '+evidence.checks.workWrite
     by('week-title').textContent=minutes+' min · '+check+' check'
     by('week-size').value=minutes
+  }
+  function readCalendar(file,dates,zone,done,pair=true){
+    let url,worker,timer,ended=false
+    function cancel(){
+      ended=true
+      clearTimeout(timer)
+      worker?.terminate()
+      if(url)URL.revokeObjectURL(url)
+    }
+    function finish(data){
+      if(ended)return
+      cancel()
+      if(data?.error||!validDays(data?.days,dates))
+        done({error:data?.error||'Incomplete calendar. Try again or clear it.'})
+      else done({ranges:data.days.map(d=>d.blocks),check:data.check})
+    }
+    try{
+      url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
+      worker=new Worker(url)
+      timer=setTimeout(()=>finish({error:'Reading timed out. Try a shorter export.'}),8000)
+      worker.onerror=e=>{e.preventDefault();finish({error:'Cannot read locally. Try again or clear it.'})}
+      worker.onmessageerror=()=>finish(null)
+      worker.onmessage=e=>finish(e.data)
+      worker.postMessage({file,dates,zone,pair})
+    }catch{finish({error:'Cannot start the local reader. Try another browser.'})}
+    return cancel
   }
   // Each reader owns one short-lived worker. Replacing one calendar never
   // cancels the other or falls back to its own previous successful reading.
@@ -329,6 +357,15 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         pause((zoneChanged?'Time zone':'Dates')+' changed. Choose '+name+' again or clear it.')
       }
     }
+    function adopt(date,blocks,replacing=false){
+      reset()
+      start=date
+      ranges=blocks
+      remove.hidden=false
+      load.textContent='Replace '+name+' · .ics'
+      const count=ranges.reduce((n,b)=>n+b.length,0)
+      feedback.textContent=(replacing?'Replaced · ':'')+(count?count+' busy block'+(count===1?'':'s'):'No busy blocks on these dates')
+    }
     function read(blob){
       if(zone!==timeZone())update()
       const replacing=!!ranges||!!active
@@ -338,38 +375,16 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       let dates
       try{dates=weekdays(start)}
       catch{pause('Choose a valid date and import again.');update();return}
-
-      let url,worker,timer
-      const request=active={cancel(){
-        clearTimeout(timer)
-        worker?.terminate()
-        if(url)URL.revokeObjectURL(url)
-      }}
+      const request=active={}
       pause('Reading '+name+' locally…')
       update()
-      function finish(data){
+      request.cancel=readCalendar(blob,dates,zone,({ranges,error})=>{
         if(request!==active)return
-        request.cancel()
         active=null
-        if(data?.error||!validDays(data?.days,dates)){
-          pause((replacing?'Previous times removed. ':'')+(data?.error||'Incomplete calendar. Try again or clear it.'))
-        }else{
-          ranges=data.days.map(d=>d.blocks)
-          paused=false
-          const count=ranges.reduce((n,blocks)=>n+blocks.length,0)
-          feedback.textContent=(replacing?'Replaced · ':'')+(count?count+' busy block'+(count===1?'':'s'):'No busy blocks on these dates')
-        }
+        if(error)pause((replacing?'Previous times removed. ':'')+error)
+        else adopt(start,ranges,replacing)
         update()
-      }
-      try{
-        url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
-        worker=new Worker(url)
-        timer=setTimeout(()=>finish({error:'Reading timed out. Try a shorter export.'}),8000)
-        worker.onerror=e=>{e.preventDefault();finish({error:'Cannot read locally. Try again or clear it.'})}
-        worker.onmessageerror=()=>finish(null)
-        worker.onmessage=e=>finish(e.data)
-        worker.postMessage({file:blob,dates,zone})
-      }catch{finish({error:'Cannot start the local reader. Try another browser.'})}
+      },false)
     }
     load.onclick=()=>input.click()
     input.onchange=()=>{
@@ -389,7 +404,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       reset()
       if(replace)pause('New week. Import current '+name+' times or clear this calendar.')
     }
-    return {name,reset,newWeek,checkDate,get paused(){return paused},get ranges(){return ranges}}
+    return {name,reset,adopt,newWeek,checkDate,get paused(){return paused},get ranges(){return ranges}}
   }
   const calendars=[calendarInput('week','Work'),calendarInput('home','Home')]
   by('week-return').onclick=()=>{
@@ -578,9 +593,14 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     }}
   }
   const reuse=installRoutine()
-  function replaceRoutine(value,start){
+  let guided=false
+  const intake=installSet({by,part,weekdays,weeklyFit,today:()=>localDate(new Date()),zone:timeZone,
+    read:readCalendar,apply:replaceRoutine,unchanged:fresh})
+  function replaceRoutine(value,start,pair){
+    reuse.close()
+    guided=!!pair
     const pickups=onDates(value,weekdays(start))
-    for(const c of calendars)c.newWeek()
+    calendars.forEach((c,i)=>pair?c.adopt(start,pair[i]):c.newWeek())
     selection=''
     example=false
     reused=true
@@ -598,7 +618,27 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       for(const el of [d.use,d.pickup,d.meetings])delete el.dataset.sample
     })
     update()
-    by('week-return').click()
+    if(!advance())by('week-return').click()
+  }
+
+  // Moving focus must not turn one held key into two approvals or a download.
+  by('view-week').addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&event.repeat&&event.target.matches('#week-set-apply,.window-choice,#week-downloads a'))
+      event.preventDefault()
+  })
+
+  function advance(){
+    if(!guided||releasing)return false
+    const issue=days.find(d=>d.preview?.error)
+    if(issue){
+      focusDay(issue)
+      return true
+    }
+    const first=by('week-downloads').querySelector('a')
+    if(!first)return false
+    first.focus({preventScroll:true})
+    by('week-share').scrollIntoView({block:'center'})
+    return true
   }
 
   // One timer for the first displayed start (including a proposed change).
@@ -649,7 +689,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     d.change=choice
     selection=''
     update()
-    focusDay(d)
+    if(!choice||!advance())focusDay(d)
   }
   function part(parent,tag,value,style){
     const node=document.createElement(tag)
@@ -869,6 +909,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     rendered=inputs()
     renderedDate=by('week-start').value
     reuse.sync()
+    intake.sync(releasing)
     by('week-review').hidden=true
     by('week-example-files').hidden=!example
     const protect=reserves()
@@ -1007,6 +1048,11 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         a.textContent='Save checklist ↓'
         by('week-downloads').append(a)
       }else{
+        if(blocked&&guided){
+          const pending=selected.filter(d=>d.preview.error)
+          output.textContent=rows.length+' ready · Review '+pending.map(d=>d.caption.textContent).join(' and ')+'.'
+          return
+        }
         if(blocked){output.textContent='Review '+blocked+(blocked===1?' day':' days')+'. Resolve or untick before exporting.';return}
         if(!rows.length){output.textContent='Choose at least one day.';return}
         totals(rows)
@@ -1042,7 +1088,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   }
   function reset(sample) {
     reuse.close()
-    reused=false
+    reused=guided=false
     const cleared=calendars.filter(c=>c.ranges||c.paused)
     for(const c of calendars)c.reset()
     by('week-buffer').value=0
