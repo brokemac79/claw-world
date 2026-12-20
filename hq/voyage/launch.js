@@ -71,6 +71,14 @@ function destination(title, go) {
 destination('Explore the atlas', () => explore())
 destination('Festival & postcards', () => explore(false, button, false, 'festival'))
 if (document.documentElement.hasAttribute('data-tour')) {
+  if (document.getElementById('key-grants')) {
+    const give = trigger => document.getElementById('panorama')
+      .dispatchEvent(new CustomEvent('street-keys', {detail: {trigger}}))
+    ticket.textContent = 'Give Work a key →'
+    ticket.title = 'Replay the three NVIDIA OpenShell tests in these rooms'
+    ticket.onclick = () => give(ticket)
+    destination('Give Work a key', () => give(button))
+  }
   destination('Safe Delivery · Work & Home', () => { location.href = 'Claw-World-Safe-Delivery.html' })
   destination('London → Tokyo replay', () => explore(true, button))
 } else destination('Check a delivery', () => explore(true, button))
@@ -98,7 +106,7 @@ links.onkeydown = event => {
 }
 button.addEventListener('atlas', () => explore())
 button.addEventListener('festival', () => explore(false, button, false, 'festival'))
-ticket.onclick = () => explore(true)
+ticket.onclick ??= () => explore(true)
 // Keep the street clear. Give the viewer a choice at the film instead.
 const cinema = document.querySelector('.cinema')
 if (cinema) {

@@ -22,7 +22,7 @@ export async function filmedDownloads(){
 }
 // These three runs were captured in the same browser session as the narrated
 // film. The separate lab and live lab keep their own examples and downloads.
-async function filmedComparison(){
+export async function filmedComparison(){
   const runs={}
   for(const grant of ['folder','files','minimal']){
     runs[grant]=JSON.parse(await read('runs/film-trials/'+grant+'.json'))

@@ -25,7 +25,7 @@ export async function renderShowroom({withFilm=false, plugins=[]}={}) {
   const { outputFiles } = await build({
     stdin: {
       contents: withFilm
-        ? "import './hq/atelier/app.js'; import './hq/voyage/launch.js';"
+        ? "import './hq/atelier/street-keys.js'; import './hq/atelier/app.js'; import './hq/voyage/launch.js';"
         : "import './hq/atelier/snow-day.js'; import './hq/atelier/app.js';",
       resolveDir: resolve('.'),
     },
@@ -58,7 +58,7 @@ export async function renderShowroom({withFilm=false, plugins=[]}={}) {
     '/atelier/windows.webp',
     art['/atelier/windows.webp'],
   )
-  if (!withFilm) {
+  {
     let snow = await read('hq/atelier/snow-day.css')
     for (const name of ['courier', 'verge']) {
       const src = await uri('snow-day/art/' + name + '.webp', 'image/webp')
@@ -68,6 +68,7 @@ export async function renderShowroom({withFilm=false, plugins=[]}={}) {
   }
   const credits = [await read('LICENSE'), await read('hq/node_modules/three/LICENSE')]
   if (withFilm) {
+    css += '\n' + await read('hq/atelier/street-keys.css')
     css += '\n' + await read('hq/voyage/invite.css')
     css += '\n' + await read('hq/voyage/voyage.css')
     css += '\n' + await read('hq/voyage/desks.css')

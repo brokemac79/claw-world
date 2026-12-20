@@ -1,11 +1,12 @@
-// Only in the compact, fictional showroom. The packager verifies these exact
-// recordings (checkComparison). Neither samples nor tool output arrive by IPC.
+// The compact showroom uses its bundled runs. The full tour supplies the
+// three verified film takes. No samples or tool output arrive by IPC.
 import files from '../../snow-day/runs/four-files.json' with { type: 'json' }
 import minimal from '../../snow-day/runs/four-minimal.json' with { type: 'json' }
 import folder from '../../snow-day/runs/four-folder.json' with { type: 'json' }
 import { schedule } from '../../snow-day/plan.mjs'
 import { cutaway } from './snow-cutaway.js'
 
+const bundled = { folder, files, minimal }
 const busy = schedule(20).busy
 // Short captions for the four fictional inputs in comparisonCase(), not a
 // transcript. The recording retains marker presence, not the reminder body.
@@ -19,7 +20,7 @@ const captions = {
 // second package to hit the gate, recoil and leave before the third departs.
 const crossing = 1450, fourth = crossing * 3, finish = fourth + 3600
 const extra = 1400
-function step(run, elapsed) {
+function step(run, elapsed, minimal) {
   const hold = run === minimal ? extra : 0
   const index = elapsed < crossing ? 0 : elapsed < crossing * 2 + hold ? 1 :
     elapsed < fourth + hold ? 2 : 3
@@ -75,7 +76,8 @@ export function railway(layer, add) {
   }
 }
 
-export function delivery({ root, frame, view, entries, add, button, reduced, signal, invalidate }, pair, initial) {
+export function delivery({ root, frame, view, entries, add, button, reduced, signal, invalidate }, pair, initial, street) {
+  const { folder, files, minimal } = street?.runs || bundled
   root.classList.add('snow-guide', 'dispatch')
   frame.inert = true
   const top = add(root, 'div', '', 'dispatch-top')
@@ -109,7 +111,9 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
     if (run === next) return
     start(next, Math.min(elapsed, next === minimal || run === minimal ? crossing : fourth))
     // Only the selected recording is returned, never any file contents.
-    parent.postMessage('claw-world:show:' + (next === folder ? 'folder' : next === files ? 'files' : 'minimal'), '*')
+    const scope = next === folder ? 'folder' : next === files ? 'files' : 'minimal'
+    if (street) street.changed(scope)
+    else parent.postMessage('claw-world:show:' + scope, '*')
   }
   function start(next, time) {
     run = next
@@ -123,7 +127,7 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
     invalidate()
   }
   function present() {
-    const { index: i, t } = step(run, elapsed)
+    const { index: i, t } = step(run, elapsed, minimal)
     const { tools, reads } = run.trace
     const denied = tools[i].denied
     const arrived = t >= (denied ? impactAt : i < 3 ? 1300 : 3110)
@@ -158,12 +162,19 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
   reduced.addEventListener('change', () => start(run, finish), { signal })
   document.addEventListener('visibilitychange', () => { previous = null }, { signal })
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') e.preventDefault()
+    if (street && document.querySelector('dialog[open]')) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      if (street) {
+        e.stopImmediatePropagation()
+        street.exit()
+      }
+    }
     if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) e.preventDefault()
   }, { signal, capture: true })
   // Finish the keystroke before the host removes this focused frame.
   document.addEventListener('keyup', e => {
-    if (e.key === 'Escape' && e.isTrusted) parent.postMessage('claw-world:four:back', '*')
+    if (!street && e.key === 'Escape' && e.isTrusted) parent.postMessage('claw-world:four:back', '*')
   }, { signal })
   start(initial === 'minimal' ? minimal : initial === 'files' ? files : folder, 0)
   return {
@@ -174,7 +185,7 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
       previous = ms
       present()
       scene.draw(ms, 0, dirty, tick, reduced.matches)
-      const { index, t, length } = step(run, elapsed)
+      const { index, t, length } = step(run, elapsed, minimal)
       move(index, t, length, run.trace.tools[index].denied)
     },
     destroy() {

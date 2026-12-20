@@ -1,0 +1,80 @@
+/* The fictional street borrows the existing rooms and keeps the exit
+   outside the comparison controls, including on a narrow phone. */
+#panorama.street-trial { grid-template-rows:auto auto auto minmax(0,1fr) auto }
+#panorama.street-trial .gate-actions { grid-row:1 }
+#panorama.street-trial .dispatch-top { grid-row:2 }
+#panorama.street-trial .frost-copy { grid-row:3 }
+#panorama.street-trial .vista { grid-row:4 }
+#panorama.street-trial .dispatch-tray { grid-row:5 }
+#panorama.street-trial :is(.tokyo-key,.rail,.arrival,.lift-keys,.landings,.window,.film-key,.lighting),
+#panorama.street-trial .vista::before,
+body:has(.street-trial) .film-key { display:none !important }
+.gate-actions { display:flex; justify-content:space-between; align-items:center; padding:7px clamp(10px,2vw,48px); gap:6px; background:#08111e; border-bottom:1px solid #7194af44 }
+.gate-actions a { color:#a0eed8; padding:10px 6px; font:700 15px DM; text-decoration:none }
+.gate-actions a:hover { text-decoration:underline }
+.gate-actions span { margin-right:auto; border-left:1px solid #6c859055; padding-left:16px; margin-left:10px }
+.gate-actions button { min-height:42px; font:700 15px DM }
+.gate-actions span { color:#b5cadd; font:600 14px DM }
+.gate-actions .evidence-key { background:#92f1d3; color:#092231; border-color:transparent }
+dialog.key-sheet {
+  position:fixed; inset:0; margin:auto; height:fit-content; padding:clamp(16px,3.3vw,32px);
+  width:min(490px,calc(100vw - 26px)); max-height:calc(100dvh - 26px);
+  overflow:auto; overscroll-behavior:contain; color:#fff6e6;
+  background:radial-gradient(ellipse at top right,#213d4b,transparent 72%),#0d1b2b;
+  border:1px solid #4a697c; border-radius:22px; box-shadow:0 32px 96px #010510c9;
+  font:500 16px/1.48 DM; text-align:left;
+}
+dialog.key-sheet::backdrop { background:#030b179e; backdrop-filter:blur(3px) }
+.key-sheet .key-heading,.key-actions { display:flex;align-items:center;justify-content:space-between;gap:10px }
+.key-sheet .key-heading button { flex:none;white-space:nowrap }
+.key-sheet .key-heading span { font:700 12px/1.45 Space;letter-spacing:.08em;color:#a1f4d8;text-transform:uppercase }
+.key-sheet h2 { font:700 clamp(25px,5vw,40px)/1.05 Space; margin:14px 0;letter-spacing:-.045em;outline:none }
+.key-sheet p { margin:0 0 15px; color:#e0eef9 }
+.key-sheet small { color:#c6d7e8; font:500 14px/1.42 DM }
+.key-sheet button { border-radius:12px; font:700 16px/1.28 DM; min-height:42px; padding:8px 14px }
+.key-sheet button:focus-visible,.key-sheet a:focus-visible,.key-sheet summary:focus-visible {outline:3px solid #b4faff;outline-offset:3px}
+.grant-choices { display:grid;gap:10px;margin:22px 0 16px }
+.grant-choices button { display:flex;align-items:center;gap:14px;padding:15px 16px; background:#14293e; color:#fff5df; border:1px solid #46607b; text-align:left }
+.grant-choices button:hover,.grant-choices button:focus-visible { background:#223c50;border-color:#ffcd83 }
+.grant-choices b,.grant-choices small { display:block }
+.grant-choices b { font:700 19px Space; margin-bottom:2px }
+.grant-choices i { position:relative;display:block;flex:0 0 43px;height:43px;border:1px solid #ffd98c5e;background:#6441246b;color:#ffce80;border-radius:50%;transform:rotate(-38deg) }
+.grant-choices i::before,.grant-choices i::after { content:''; position:absolute }
+.grant-choices i::before { width:9px; height:9px; border:3px solid currentColor; border-radius:50%; inset:13px 0 auto 6px;box-sizing:content-box }
+.grant-choices i::after { left:18px; top:19px; height:8px; width:17px; background:currentColor; clip-path:polygon(0 0,100% 0,100% 100%,80% 100%,80% 42%,62% 42%,62% 76%,43% 76%,43% 42%,0 42%) }
+dialog.key-record { width:min(610px,calc(100vw - 26px)) }
+.key-record table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:clamp(12px,2.6vw,16px);color:#c5dcf1 }
+.key-record th,.key-record td { text-align:center; padding:10px 1px; border-bottom:1px solid #54718c66 }
+.key-record th:first-child { width:30%; text-align:left;color:#fff6eb }
+.key-record [aria-current] { border-bottom:2px solid #ffd38a;color:#ffd38a }
+.key-record [data-read=no] { color:#88f0d1 }
+.key-record [data-read=extra] { color:#ff9978 }
+.key-record details { margin:10px 0 }
+.key-record summary,.key-record a { cursor:pointer;color:#97efd7;text-underline-offset:4px; padding:10px 0; font-weight:700 }
+.key-record pre { white-space:pre-wrap; overflow-wrap:anywhere; color:#b4d4eb; font-size:12px }
+.key-actions { flex-wrap:wrap }
+@media(max-width:650px) {
+  .gate-actions span { display:none }
+  .gate-actions button { padding:8px 9px;font-size:14px }
+  .gate-actions a { font-size:14px }
+  .gate-actions { gap:2px; padding-inline:6px }
+  .street-trial .dispatch-top div button { padding-inline:1px }
+  .key-sheet p,.key-sheet a { font-size:15px }
+  .grant-choices { margin:12px 0;gap:8px }
+  .grant-choices button { padding:12px; gap:10px }
+  .grant-choices b { font-size:17px }
+  .grant-choices i { flex-basis:39px; height:39px }
+  .grant-choices i::before,.grant-choices i::after { margin:-2px }
+  #panorama.street-trial .dispatch-top { padding-top:3px }
+}
+@media(max-width:380px) {
+  .gate-actions button,.gate-actions a { font-size:13px; padding-inline:6px }
+  .street-trial .dispatch-top div button { font-size:12px }
+  .key-sheet .key-heading span { font-size:11px }
+}
+@media(max-height:550px) {
+  .gate-actions { padding:3px 8px }
+  .gate-actions button { min-height:32px; padding:4px 10px; font-size:13px }
+  .key-sheet p { font-size:14px }
+  .key-sheet .grant-choices { margin:12px 0 }
+}

@@ -42,6 +42,19 @@ with sync_playwright() as pw:
         else:
             link=q(('.welcome' if dest=='play' else '#try-snow')+f' a[href$="#{dest}"]')
         link.press('Enter')
+        if dest=='challenge':
+            expect(p).to_have_url((folder/'Claw-World-Overnight.html').as_uri()+'#challenge')
+            expect(q('#key-heading')).to_be_focused(timeout=42000)
+            expect(q('.dispatch-tray')).to_be_hidden()
+            q('[data-grant=folder]').press('Enter')
+            expect(q('.frost-copy strong')).to_have_text('Reminder exposed.')
+            q('.evidence-key').click()
+            expect(q('.key-record table td')).to_have_count(12)
+            p.keyboard.press('Escape')
+            q('.gate-actions a').click()
+            expect(p).to_have_url(start)
+            # The independent Snow Day page still accepts its old direct link.
+            p.goto((folder/'Claw-World-Snow-Day.html').as_uri()+'#challenge')
         expect(p).to_have_url((folder/'Claw-World-Snow-Day.html').as_uri()+'#'+dest)
         if dest=='play':
             expect(q('#investigate')).to_be_visible()

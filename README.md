@@ -20,7 +20,7 @@ Already have the source, Node 24+ and npm? Run `node scripts/snow-launch.mjs`. O
 
 ### Can Work read the note?
 
-From **Start Here**, choose **Can Work read the note?** Pick a key and watch what reaches Work. The offline player uses real recorded runs with fictional data. In the [local lab](snow-day/README.md), you can run the tests yourself and save all three results.
+From **Start Here**, choose **Can Work read the note?** Pick a key in the winter HQ and watch the four files travel from the Library to Engineering. Choose **See the evidence** for the twelve results and **Save all three runs** to check the film recordings offline with `node scripts/verify-snow.mjs OpenShell-three-grants.json`. The files are fictional. **Back to HQ** returns to the same 17 rooms. In the [local lab](snow-day/README.md), you can run the tests yourself and save all three results.
 
 A fictional personal reminder sits beside three Work files. Grant access to the folder, then give the same agent just the three files. NVIDIA OpenShell blocks the fourth read. In a third run we also withhold the busy interval. Work still chooses the same 30-minute review. [Inspect the three filmed runs](snow-day/CAPTURE.md#check-the-filmed-plan) · [Run the experiment and 32 writer policies](snow-day/README.md#generate-a-permission-report) · [Replay your own results in HQ](snow-day/README.md#replay-your-own-report-in-hq)
 

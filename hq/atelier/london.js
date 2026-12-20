@@ -17,7 +17,7 @@ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 // renderer must never take over the owner's camera.
 let streetRenderer, modelRenderer
 
-// Only the compact fictional build installs a guest director. It borrows the
+// Only the fictional builds install a guest director. It borrows the
 // existing room bank and frame clock; the street still owns their lifetime.
 let guestDirector
 export function installGuestDirector(mount) {

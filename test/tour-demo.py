@@ -178,11 +178,13 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             choices.first.tap()
         else:
             page.keyboard.press('Enter')
-        expect(page).to_have_url((folder/'Claw-World-Snow-Day.html').as_uri()+'#challenge')
-        expect(find('#choose-title')).to_be_focused()
-        expect(find('#four-answer')).to_be_hidden()
+        expect(page).to_have_url((folder/'Claw-World-Overnight.html').as_uri()+'#challenge')
+        expect(find('#key-heading')).to_be_focused(timeout=42000)
+        expect(find('.dispatch-tray')).to_have_count(0)
         page.keyboard.press('Escape')
-        find('.back-to-tour').click()
+        expect(find('.arrival .brand')).to_be_focused()
+        find('.arrival .brand').click()
+        find('#world-links a.tour-start').click()
         expect(page).to_have_url(start.as_uri())
         for key in ['fourth-read','check-example','setup']:
             if key!='setup':
