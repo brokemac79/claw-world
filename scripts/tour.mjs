@@ -129,6 +129,13 @@ page = page.replace('DEMO_CAPTIONS', () => demo)
 const short = await filmCues('short'), long = await filmCues('long')
 page = page.replace('TOUR_CAPTIONS', () => short).replace('LONG_CAPTIONS', () => long)
 const mark = await read('hq/loft/mark.svg')
+// Firefox asks for /favicon.ico otherwise. The tour may live in any
+// subdirectory, and the planner deliberately allows only embedded images.
+function withIcon(html) {
+  if (!html.includes('<title>')) throw Error('Check tour page title')
+  const image = 'data:image/svg+xml;base64,' + Buffer.from(mark).toString('base64')
+  return html.replace('<title>', '<link rel="icon" href="' + image + '">\n<title>')
+}
 proof = proof.replace('MARKSVG', () => mark.trim())
 page = page.replace('MARKSVG', () => mark.trim())
 const credits = [await read('world/client/credits.txt')]
@@ -146,11 +153,11 @@ function constrainScripts(html) {
   if (!hashes.length || !html.includes("script-src 'unsafe-inline'")) throw Error('Unexpected tour policy')
   return html.replace("script-src 'unsafe-inline'",'script-src ' + hashes.join(' '))
 }
-await writeFile(prefix + 'Safe-Delivery.html', constrainScripts(proof) + '\n<!--' + notices + '-->\n')
+await writeFile(prefix + 'Safe-Delivery.html', withIcon(constrainScripts(proof)) + '\n<!--' + notices + '-->\n')
 page = page.replace('WINTERART', (await readFile('docs/tour/winter.webp')).toString('base64'))
-await writeFile(prefix + 'Snow-Day.html', await snowPage({full: true}))
-await writeFile(prefix + 'Film-Day.html', await tourDay())
-await writeFile(prefix + 'Start-Here.html', constrainScripts(page) + '\n<!--' + notices + '-->\n')
+await writeFile(prefix + 'Snow-Day.html', withIcon(await snowPage({full: true})))
+await writeFile(prefix + 'Film-Day.html', withIcon(await tourDay()))
+await writeFile(prefix + 'Start-Here.html', withIcon(constrainScripts(page)) + '\n<!--' + notices + '-->\n')
 if (web) {
   await copyFile(prefix + 'Start-Here.html', folder + 'index.html')
   console.log('Static demo only. Review locally before sharing. No upload performed.\n' + folder + 'index.html')

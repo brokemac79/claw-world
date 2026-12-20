@@ -24,6 +24,7 @@ for n in names:
         content=file.read_text(encoding='utf8')
         assert "script-src 'unsafe-inline'" not in content and "script-src 'sha256-" in content,n
         assert 'data:video/mp4;base64,' not in content
+        assert '<link rel="icon" href="data:image/svg+xml;base64,' in content,n
         assert not re.search(r'(?:file:///|127\.0\.0\.1:\d+/#)[A-Za-z0-9]{32}',content)
 assert (root/(prefix+'Demo.mp4')).read_bytes()==Path('docs/tour/snow-day-demo.mp4').read_bytes()
 print('Only the 23 demo assets present, correct main movie, no embedded video',flush=True)
