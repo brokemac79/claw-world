@@ -3141,3 +3141,32 @@ dialog .link-waiting {
 @media (min-width: 960px) {
   body:has(#drawer[open] .day-evidence) #panorama .vista[data-view=room] { margin-right: 470px }
 }
+
+/* The failed schedules are a compact index into the same frozen day book. */
+.day-review { margin-bottom: 18px; overflow-wrap: anywhere }
+.day-review h3 { margin: 5px 0 10px; font: 700 22px/1.13 Space; color: #fff0cf }
+.day-tally { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin: 10px 0 }
+.day-tally span { padding: 8px; border-radius: 10px; background: #193147; text-align: center }
+.day-tally b { font: 700 22px/1.2 Space; color: var(--gold) }
+.day-tally span:first-child b { color: #ffad94 }
+.day-tally span:last-child b { color: var(--mint) }
+.day-book .day-case {
+  display: block; width: 100%; margin: 6px 0; padding: 10px 24px 10px 12px; text-align: left;
+  --tone: var(--gold); border: 1px solid var(--line); border-left: 3px solid var(--tone);
+  background: linear-gradient(110deg,#152d43,#0d2034); border-radius: 5px 12px 12px 5px;
+  position: relative; font-size: 15px; font-weight: 500; white-space: normal;
+}
+.day-case.case-error { --tone: #ffad94 }
+.day-case.case-ok { --tone: var(--mint) }
+.day-case::after { content: '›'; position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 24px; color: var(--tone) }
+.day-case .case-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; justify-content: space-between }
+.day-case b { color: var(--tone); font-size: 13px }
+.day-case small { margin-top: 3px }
+.day-review small { font-size: 13px }
+.day-review .day-caution { color: #ffc592 }
+.day-book .day-copy { min-height: 44px; width: 100%; color: var(--mint); margin: 6px 0; font-size: 14px }
+.day-review textarea { width: 100%; height: 10em; font: 15px/1.4 DM; padding: 8px; box-sizing: border-box }
+.day-case:is(:hover,:focus-visible), .day-copy:focus-visible, .day-lines li:focus { outline: 2px solid var(--gold); outline-offset: 2px }
+.day-review .case-receipts { margin: 6px 0 10px; color: #ffe3b4 }
+.day-review .day-note:not(:empty) { margin-top: 8px; color: var(--gold) }
+.day-review .day-copy:disabled { color: #b9c6cc; opacity: .8 }

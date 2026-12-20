@@ -82,6 +82,15 @@ export function yesterday(state, now) {
   return finishesIn(state, now, from, until - 1)
 }
 
+// A later finish can explain yesterday even on a 25-hour local day.
+// Reuse the same identity checks across the entire reading before slicing.
+export function sinceMidnight(state, now) {
+  if (!Number.isSafeInteger(now)) return null
+  const from = new Date(now).setHours(0, 0, 0, 0)
+  if (!Number.isFinite(from) || !(state?.time >= from)) return null
+  return finishesIn(state, now, from, state.time)
+}
+
 function finishesIn(state, now, from, through) {
   const stamp = n => Number.isSafeInteger(n) && n > 0 && n <= 8640000000000000
   const to = state?.time

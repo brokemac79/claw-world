@@ -1,7 +1,7 @@
 import { firstVisit, layoutKey, ensureInstance } from './blueprint.js'
 import { folio } from './folio.js'
 import { find } from './finder.js'
-import { dayBook, dayBadge, showDay, dayEvidence } from './yesterday.js'
+import { dayBook, dayBadge, showDay, dayEvidence, refreshDay } from './yesterday.js'
 import { awayPanel } from './away.js'
 import { copyRoom } from './visual.js'
 import { give, receive, studio } from './gifts.js'
@@ -1678,7 +1678,7 @@ function openYesterday() {
   refresh()
   const book = dayBook(snapshot, readingTime(), rooms)
   showDay({
-    book, panel, add, button, open, unassigned,
+    book, panel, add, button, open, unassigned, now: readingTime,
     async visit(room, row, back) {
       close()
       const context = { day: book, row, back }
@@ -1798,6 +1798,7 @@ function refresh() {
   const key = root.querySelector('.yesterday-key')
   if (key) dayBadge(key, snapshot, readingTime())
   following?.refresh()
+  if (drawer.open) refreshDay(panel, readingTime())
   if (drawer.open) updateAway?.()
   if (drawer.open && activeRoom) paintActivity(activeRoom)
   if (!$('night').open) stage.then((engine) => engine?.update(data))
