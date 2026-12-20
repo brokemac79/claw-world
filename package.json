@@ -22,6 +22,7 @@
     "build": "node scripts/package.mjs",
     "test:package": "node test/packaged.mjs",
     "week": "node scripts/weekly.mjs",
+    "week:practice": "node scripts/week-practice.mjs",
     "tour": "node scripts/snow-launch.mjs --tour",
     "snow": "node scripts/snow-launch.mjs",
     "snow:light": "node scripts/snow-launch.mjs --light",

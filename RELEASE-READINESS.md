@@ -27,6 +27,7 @@ python3 test/tour-keys.py
 python3 test/tour-mailroom.py
 python3 test/tour-repeat.py
 python3 test/tour-home.py
+python3 test/week-practice.py
 ```
 
 For the optional accessibility check, set `AXE_PATH` to a trusted axe-core script. Run `python3 test/tour-accessibility.py`.
