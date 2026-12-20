@@ -20,7 +20,8 @@ def build(env, source, tmp):
     cmd = [shutil.which("npm.cmd" if os.name == "nt" else "npm"), "run", "--silent", "tour"]
     run = subprocess.run(cmd, cwd=source, env=env, check=True, stdout=subprocess.PIPE, timeout=180)
     result = json.loads(run.stdout)
-    assert result | {"start": ""} == dict(start="", mode="offline", files=23, data="fictional", proof="recorded")
+    assert "Play Snow Day" in result["first"] and "72-second" in result["first"]
+    assert result | {"start": "", "first": ""} == dict(start="", first="", mode="offline", files=23, data="fictional", proof="recorded")
     folder = next(d for d in tmp.glob("Claw-World-Tour-*")
                   if (d / "Claw-World-Start-Here.html").as_uri() == result["start"])
     assert len(list(folder.iterdir())) == 23

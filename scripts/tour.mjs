@@ -198,6 +198,7 @@ if (web) {
     }
     console.log(JSON.stringify({
       start: pathToFileURL(prefix + 'Start-Here.html').href,
+      first: 'Choose Play Snow Day to try the 14:35 pickup in HQ, or Demo for the 72-second film.',
       files: files.length, mode:'offline', data:'fictional', proof:'recorded',
     }))
   }

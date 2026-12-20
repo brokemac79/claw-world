@@ -12,7 +12,7 @@ School closes early. You have 18 minutes before leaving for pickup and 20 minute
 
 Give your OpenClaw one request.
 
-> Show me Claw World. Clone https://github.com/brokemac79/claw-world from main in a new folder using existing access. In that folder run npm run --silent tour in the foreground with yieldMs 60000. Wait for its JSON result. Return the exact start link and tell me what to try first. If blocked, stop and tell me why. Fictional offline tour only.
+> Show me Claw World. Clone https://github.com/brokemac79/claw-world from main in a new folder using existing access. In that folder run npm run --silent tour in the foreground with yieldMs 60000. Wait for its JSON result. Return the exact start link and the first instruction from that result. If blocked, stop and tell me why. Fictional offline tour only.
 
 This needs repository access, Node 24+ and npm. Already have a clean copy? Run `npm run --silent tour` there. The command checks the recorded runs, builds the fictional city and verifies the tour folder. Open the returned **start** link on the computer that ran the build. To move the tour, copy that entire temporary folder.
 
