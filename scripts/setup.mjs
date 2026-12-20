@@ -54,7 +54,7 @@ function cliAvailable() {
 }
 
 let launched = false
-async function main() {
+export async function start() {
   if (Number(process.versions.node.split('.')[0]) < 24) throw new SetupError('Use Node 24 or newer with npm.')
   const personal = personalMode()
   if ((!personal && (process.argv.includes('--personal') || process.argv.includes('--no-github'))) ||
@@ -78,7 +78,7 @@ async function main() {
     catch { throw new SetupError('Port ' + config.port + ' occupied. Leave the listener alone and set a free PORT for both setup and brief.') }
     console.log('HQ already running', JSON.stringify(existing))
     if (!existing.fresh) process.exitCode = 2
-    return
+    return { result: existing, started: false }
   }
   // An existing HQ can be reused even if this terminal has no CLI.
   if (!config.demo && !cliAvailable()) {
@@ -104,8 +104,9 @@ async function main() {
   const result = await verified(config, 45000)
   if (result.fresh) console.log('HQ ready', JSON.stringify(result))
   else console.warn('HQ is open but the private feed is unavailable.', result.nextStep)
+  return { result, started: true }
 }
-main().catch(error => {
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) start().catch(error => {
   // Never echo a child process, a snapshot or its environment.
   console.error(error instanceof SetupError ? error.message
     : 'Unable to verify HQ. Check the local port, Node version and CLI path.')
