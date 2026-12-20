@@ -235,6 +235,38 @@ function explanation({work,deadline,busy,out,leave,back,moved,clockMoved}){
       'No gap from '+work.end+' to the '+stamp(deadline)+' deadline.')}
 }
 
+export function overlapMinutes(slot,blocks){
+  return duration(union(blocks),minutes(slot.start),minutes(slot.end))
+}
+export function calendarReader(workerSource){
+  return function readCalendar(file,dates,zone,done,pair=true){
+    let url,worker,timer,ended=false
+    function cancel(){
+      ended=true
+      clearTimeout(timer)
+      worker?.terminate()
+      if(url)URL.revokeObjectURL(url)
+    }
+    function finish(data){
+      if(ended)return
+      cancel()
+      if(data?.error||!validDays(data?.days,dates))
+        done({error:data?.error||'Incomplete calendar. Try again or clear it.'})
+      else done({ranges:data.days.map(d=>d.blocks),check:data.check})
+    }
+    try{
+      url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
+      worker=new Worker(url)
+      timer=setTimeout(()=>finish({error:'Reading timed out. Try a shorter export.'}),8000)
+      worker.onerror=e=>{e.preventDefault();finish({error:'Cannot read locally. Try again or clear it.'})}
+      worker.onmessageerror=()=>finish(null)
+      worker.onmessage=e=>finish(e.data)
+      worker.postMessage({file,dates,zone,pair})
+    }catch{finish({error:'Cannot start the local reader. Try another browser.'})}
+    return cancel
+  }
+}
+
 export function installWeek(file,workerSource,recordings,personal,save,{startToday=false}={}) {
   const by=id=>document.getElementById(id)
   const fields=by('week-fields')
@@ -297,32 +329,7 @@ export function installWeek(file,workerSource,recordings,personal,save,{startTod
     by('week-title').textContent=minutes+' min · '+check+' check'
     by('week-size').value=minutes
   }
-  function readCalendar(file,dates,zone,done,pair=true){
-    let url,worker,timer,ended=false
-    function cancel(){
-      ended=true
-      clearTimeout(timer)
-      worker?.terminate()
-      if(url)URL.revokeObjectURL(url)
-    }
-    function finish(data){
-      if(ended)return
-      cancel()
-      if(data?.error||!validDays(data?.days,dates))
-        done({error:data?.error||'Incomplete calendar. Try again or clear it.'})
-      else done({ranges:data.days.map(d=>d.blocks),check:data.check})
-    }
-    try{
-      url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
-      worker=new Worker(url)
-      timer=setTimeout(()=>finish({error:'Reading timed out. Try a shorter export.'}),8000)
-      worker.onerror=e=>{e.preventDefault();finish({error:'Cannot read locally. Try again or clear it.'})}
-      worker.onmessageerror=()=>finish(null)
-      worker.onmessage=e=>finish(e.data)
-      worker.postMessage({file,dates,zone,pair})
-    }catch{finish({error:'Cannot start the local reader. Try another browser.'})}
-    return cancel
-  }
+  const readCalendar=calendarReader(workerSource)
   // Each reader owns one short-lived worker. Replacing one calendar never
   // cancels the other or falls back to its own previous successful reading.
   function calendarInput(prefix,name){

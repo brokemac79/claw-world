@@ -45,6 +45,7 @@ Open the returned building link. **Why these rooms?** shows how schedules map to
 | Use one GitHub account with several OpenClaws | [Build separate HQs and count shared activity once](docs/PRIVATE-PROFILES.md) |
 | Get a private summary in chat | [Ask what finished yesterday](GUIDE.md#yesterday-from-chat) |
 | Plan pickup across a school week | [Open the private planner](GUIDE.md#plan-my-week) |
+| Check a saved plan against new meetings | [Compare one or two local calendars](snow-day/README.md#does-the-plan-still-fit) |
 | Plan a review without cloning the project | [Use an open GitHub PR](snow-day/README.md#review-a-pull-request) |
 | Explore the city and meet neighbours | [Visit the fictional festival](GUIDE.md#visit-the-neighbourhood-festival) |
 

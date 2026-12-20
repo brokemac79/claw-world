@@ -1,12 +1,13 @@
 import {accessBits,accessMap} from './access-map.js'
 import {names,equal,receipt,readSet} from './day-files.js'
+import {newTimeCheck} from './check-again.js'
 import {saveReview} from './work-review.mjs'
 
 const titles=['Private receipt','Home calendar','Work calendar','Work checklist']
 const encoder=new TextEncoder()
 // No owner content or chosen filename is displayed, logged, persisted, copied,
 // or sent to another frame. Forget references on every navigation.
-export function installFileCheck({captured,rules,template},show,identify){
+export function installFileCheck({captured,rules,template},workerSource,show,identify){
   const originals=captured.map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)))
   const example=JSON.parse(new TextDecoder().decode(originals[0]))
   const el=id=>document.getElementById(id)
@@ -20,6 +21,7 @@ export function installFileCheck({captured,rules,template},show,identify){
   sheet.onclick=()=>saveReview(template,{counts:example.counts,date:example.settings.date,work:example.work},true)
   const security=el('file-security')
   security.after(sheet)
+  const again=newTimeCheck(security,workerSource)
   // Only these four fixed, fictional downloads can ever appear here.
   const archive=el('sample-files')
   const links=archive.querySelector('div')
@@ -49,6 +51,7 @@ export function installFileCheck({captured,rules,template},show,identify){
   }
   function clear(){
     seq++
+    again.clear()
     security.replaceChildren()
     sheet.hidden=true
     archive.hidden=true
@@ -87,6 +90,10 @@ export function installFileCheck({captured,rules,template},show,identify){
     if(failed.length){
       result('bad','Check before importing',failed.join(', ')+' · The file differs from the approved version. Get a clean copy from the same run.')
     }else{
+      if(recorded||local){
+        const {settings,home,work}=checked.data
+        again.offer(settings.date,home,work,recorded)
+      }
       security.append(accessMap(accessBits(checked.data.rooms),recorded,checked.data.version===3))
       result('ok','All four agree',recorded?
         'The calendars and checklist match the filmed receipt. Work read two files and never got the pickup times. The check can’t prove who made the files.':
@@ -154,5 +161,6 @@ export function installFileCheck({captured,rules,template},show,identify){
     if(el('run-index').hidden)clear()
   })
   el('casebook').addEventListener('close',clear)
+  window.addEventListener('pagehide',clear)
   return clear
 }

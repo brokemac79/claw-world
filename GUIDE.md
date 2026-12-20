@@ -43,7 +43,7 @@ A fictional personal reminder sits beside three Work files. Grant access to the 
 | Have OpenClaw check a real plan | [Plan my day](snow-day/README.md#plan-my-day) uses local Ollama and four NVIDIA OpenShell sandboxes. A new commit invalidates approval. |
 | Use the time you found | [Work through a timed checklist](snow-day/README.md#use-the-review-slot), flag gaps and save a Markdown handover without the school details. |
 
-**Replay an approved day.** In the full offline tour, open **Plan my afternoon → Replay my four files in HQ**. Select `private-day.json`, `home.ics`, `work.ics` and `release-review.md` from one approved live day. The local page checks the files before showing your date, times, change count, type of review and role permissions. **Clear & exit** returns to fictional HQ. This view stays on your computer. The static web build omits this replay picker. The replay cannot prove who prepared them, check new meetings or confirm calendar imports.
+**Replay an approved day.** In the full offline tour, open **Plan my afternoon → Replay my four files in HQ**. Select `private-day.json`, `home.ics`, `work.ics` and `release-review.md` from one approved live day. The local page checks the files before showing your date, times, change count, type of review and role permissions. **Clear & exit** returns to fictional HQ. This view stays on your computer. The static web build omits this replay picker. The replay cannot prove who prepared them or confirm calendar imports. [Check both slots against fresh calendar exports](snow-day/README.md#does-the-plan-still-fit) before importing.
 
 The main story uses fictional examples. Only live runs produce fresh OpenShell results. No calendar account is required. The owner chooses which files to import.
 

@@ -51,6 +51,7 @@ function identifyRun(page){
 }
 picker.onclick=()=>revealIndex(index.hidden)
 function show(page){
+  if(page!=='files'&&book.dataset.page==='files')clearFiles()
   const mode=views[page]
   $('guide-review').hidden=true
   $('four-back').hidden=true
@@ -70,7 +71,7 @@ function show(page){
   } else book.querySelector('[data-view="'+page+'"]')?.focus({preventScroll:true})
   scroll.scrollTop=0
 }
-const clearFiles=installFileCheck(SNOW_ASSETS.checker,show,sample=>{
+const clearFiles=installFileCheck(SNOW_ASSETS.checker,SNOW_ASSETS.calendarWorker,show,sample=>{
   if(book.dataset.page!=='files')return
   identifyRun(sample?'files':null)
   if(!sample)set('case-caption','Check my files')
@@ -79,7 +80,6 @@ for(const button of index.querySelectorAll('button')){
   button.onclick=()=>{
     if(local||index.hidden)return
     const page=button.dataset.run
-    if(book.dataset.page==='files')clearFiles()
     if(!current)inspect()
     if(page==='files'){
       document.querySelector('[data-files=audit]').click()

@@ -55,7 +55,7 @@ async function check(args){
   const overlaps=[]
   for(const {label,range:[start,end]} of slots){
     const n=busy.subarray(start,end).reduce((sum,value)=>sum+value,0)
-    if(n)overlaps.push(label+' '+n+(n===1?' minute':' minutes'))
+    if(n)overlaps.push(label+' has '+n+(n===1?' minute':' minutes')+' of possible overlap')
   }
   return overlaps
 }
@@ -63,7 +63,7 @@ async function check(args){
 try{
   const overlaps=await check(process.argv.slice(2))
   if(overlaps.length){
-    console.log('Possible overlap: '+overlaps.join('; ')+'. This may include already imported events.')
+    console.log(overlaps.join('. ')+'. This may include already imported events.')
     process.exitCode=2
   }else console.log('No overlap shown for Home or Work in the supplied exports. This is not proof of availability.')
 }catch{

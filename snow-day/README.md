@@ -198,6 +198,23 @@ Compare the highlighted suggestion with the actual notice and date. Filtering ca
 
 [See a real run on a disposable Git fixture](runs/filmed/private-day.json). The test approved this synthetic case programmatically. A 14:35 pickup and 17-minute walks protected 14:18–14:52. The check needed 30 minutes, with just 20 minutes left after returning. A meeting at 13:43–14:00 moved the last available review to **13:13–13:43**. The meeting range was discarded.
 
+### Does the plan still fit?
+
+The four approved files can match even after someone books your review slot. Check the original plan against current calendar exports before you import it.
+
+1. Open **Plan my week → Check My day files** in the offline Snow Day file.
+2. Try **Original run → Does the plan still fit?** Change the meeting end from **13:13** to **13:14**. One minute now overlaps Work. The four files still match.
+3. For a real check, choose your four approved files together. Open **Does the plan still fit?** Check that this computer uses the original time zone.
+4. Choose **Compare calendars**. Select one or two current .ics exports together. Use the [calendar limits](#bring-a-calendar) for the weekly planner. **Clear** forgets this check.
+
+Busy time from either calendar can affect either slot. The check counts each busy minute once. An event you already imported can appear as a possible overlap. Check the entries yourself. A gap in an export cannot prove availability. No appointment moves automatically.
+
+From a full checkout with Node 24+ and the locked dependencies installed, you can also ask a trusted local OpenClaw. Replace the paths and time zone. The agent sees the paths and may have access to those files. Use the browser check to keep them out of chat.
+
+> Check whether my saved Claw World day overlaps these two exports. Use the full Claw World checkout here. One exec call only. Copy the single line of stdout verbatim inside a plain text code block. Keep possible overlaps and uncertainty. Omit the process exit code. No other tools, file reads, diagnostics, edits, retries or paths in replies. Run exactly node scripts/check-time.mjs "/path/to/saved" --zone Europe/London --busy "/path/to/one.ics" --busy "/path/to/two.ics"
+
+The command needs one or two `--busy` arguments. Keep the exports outside the folder of four approved files. Exit 0 means no overlap shown, 2 means possible overlap and 1 means unknown. This checks only the supplied snapshots on the approved date. Check the date, time zone and current work separately.
+
 ### Has the work changed?
 
 Before using a saved plan, check the four files against the current work. You can give your local OpenClaw one request. Replace the quoted paths with your own, without attaching any files.

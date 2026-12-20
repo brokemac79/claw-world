@@ -65,6 +65,8 @@ with sync_playwright() as pw:
     nav('Snow-Day#check-example')
     q('#file-status').get_by_text('All four agree').wait_for()
     audit('check')
+    audit('overlap','#check-again summary')
+    audit('late','#check-again .again-actions button:last-child')
     nav('Film-Day')
     audit('walk')
     nav('Snow-Day#week')
@@ -73,7 +75,7 @@ with sync_playwright() as pw:
     nav('Overnight')
     q('.rail button:visible').first.wait_for()
     audit('building')
-    print(w,h,'25 screens checked',flush=True)
+    print(w,h,'27 screens checked',flush=True)
  b.close()
 if issues:
     raise SystemExit(f'{len(issues)} accessibility findings')

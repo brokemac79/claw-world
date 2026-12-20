@@ -11,7 +11,7 @@ const sample=new URL('../snow-day/runs/filmed/',import.meta.url)
 const zone=['--zone','Europe/London']
 const unknown='Overlap unknown. Check the four approved files, time zone and calendar exports.'
 const clear='No overlap shown for Home or Work in the supplied exports. This is not proof of availability.'
-const warning=counts=>'Possible overlap: '+counts+'. This may include already imported events.'
+const warning=counts=>counts+'. This may include already imported events.'
 
 function fixture(t){
   const cwd=mkdtempSync(join(tmpdir(),'PRIVATE check '))
@@ -51,11 +51,11 @@ test('both boundaries touch safely; one minute on either side warns; only explic
   const adjacent=calendar('edges',['120000','131300'],['134300','141800'],['145200','153000'],
     ['140000','150000','TRANSP:TRANSPARENT'],['130000','140000','STATUS:CANCELLED'])
   check([adjacent],0,clear)
-  check([calendar('work',['131200','131400'])],2,warning('Work 1 minute'))
-  check([calendar('home',['145100','145300'])],2,warning('Home 1 minute'))
+  check([calendar('work',['131200','131400'])],2,warning('Work has 1 minute of possible overlap'))
+  check([calendar('home',['145100','145300'])],2,warning('Home has 1 minute of possible overlap'))
   const utc=calendar('utc',['181300Z','181400Z'])
   check([utc],0,clear)
-  call([folder,'--zone','America/New_York','--busy',utc],2,warning('Work 1 minute'))
+  call([folder,'--zone','America/New_York','--busy',utc],2,warning('Work has 1 minute of possible overlap'))
 })
 
 test('count the union across exports once, including copies of the approved events; do not write',t=>{
@@ -65,9 +65,9 @@ test('count the union across exports once, including copies of the approved even
   const files=readdirSync(folder).map(name=>join(folder,name))
   const contents=()=>[...files,a,b].map(path=>readFileSync(path))
   const before=contents()
-  for(const pair of [[a,b],[b,a]])check(pair,2,warning('Home 12 minutes; Work 20 minutes'))
-  check([a,a],2,warning('Home 7 minutes; Work 10 minutes'))
-  check([join(folder,'home.ics'),join(folder,'work.ics')],2,warning('Home 34 minutes; Work 30 minutes'))
+  for(const pair of [[a,b],[b,a]])check(pair,2,warning('Home has 12 minutes of possible overlap. Work has 20 minutes of possible overlap'))
+  check([a,a],2,warning('Home has 7 minutes of possible overlap. Work has 10 minutes of possible overlap'))
+  check([join(folder,'home.ics'),join(folder,'work.ics')],2,warning('Home has 34 minutes of possible overlap. Work has 30 minutes of possible overlap'))
   assert.deepEqual(readdirSync(folder).map(name=>join(folder,name)),files)
   assert.deepEqual(contents(),before)
 })
