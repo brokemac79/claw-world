@@ -1,3 +1,4 @@
+import { recent } from './shift.js'
 import { scheduleName } from './incidents.js'
 
 // Local civil time in an owner's HQ. The paused showroom always uses UTC.
@@ -130,6 +131,38 @@ export function checkAway(ledger, state, now, a, b) {
   return { due, finished, missing, earlier, partial: ledger.partial, old: a < now - day }
 }
 
+// Compare observations, not invocations: a schedule ID cannot prove which
+// occurrence ran. Never keep an outcome across readings, even on a full page.
+export function compareStarts(saved, state, now) {
+  const history = state.ok === true && state.time >= (saved.through ?? saved.readAt) && recent(state, now)
+  if (!history) return { error: 'No fresh finish evidence. Comparison unavailable.' }
+  const jobs = new Map()
+  for (const job of state.jobs) jobs.set(job.id, jobs.has(job.id) ? null : job)
+  // recent() strips malformed starts. Do not confuse those with an
+  // omitted start or the server's end-as-start placeholder.
+  const invalid = new Set(state.runs.filter(r => r?.at != null &&
+    (!Number.isSafeInteger(r.at) || r.at <= 0 || r.at > r.end)).map(r => r.id))
+  const rows = saved.starts.map(({ job, name, time }) => {
+    const current = jobs.get(job)
+    const row = { name, time }
+    if (!current) return { ...row, reason: 'No unique schedule match' }
+    if (time > now) return current.next === time ? { ...row, due: true } :
+      { ...row, reason: 'Next start changed or unavailable' }
+    const finishes = history.rows.filter(r => r.job === job && r.end > time &&
+      r.end > saved.readAt && r.end < saved.until && r.end <= now && r.end >= now - day)
+    // HQ can substitute the finish time when the actual start is missing.
+    // Exclude known earlier starts. No start is not proof of a match.
+    const eligible = finishes.filter(r => !invalid.has(r.id) && (r.at == null || r.at >= time))
+    const failed = eligible.filter(r => r.result === 'error').length
+    const succeeded = eligible.filter(r => r.result === 'ok').length
+    return { ...row, failed, succeeded, multiple: finishes.length > 1,
+      repeat: Number.isSafeInteger(current.next) && current.next > now && current.next < saved.until,
+      unknownStart: eligible.some(r => r.at == null),
+      finish: eligible.length === 1 && (failed || succeeded) ? eligible[0].end : null }
+  })
+  return { rows, partial: saved.partial || history.partial }
+}
+
 export function awayPanel({ panel, add, button, demo, read, rooms, visit, image }) {
   const root = add(panel, 'section', '', 'away-panel')
   const clock = (at) => wall(at, demo).slice(11)
@@ -148,10 +181,70 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
   const note = add(root, 'div', '', 'away-note')
   note.setAttribute('role', 'status')
   const stamp = add(root, 'small', '', 'away-stamp')
+  // One closure per open panel. A rejected profile reading reaches this
+  // panel as an offline snapshot with neither a job list nor a target.
+  let saved, toggle, help, result, lastResult
+  if (!demo) {
+    const controls = add(root, 'div', '', 'away-picks')
+    toggle = button(controls, 'Remember starts', () => {
+      const capture = !saved
+      saved = null
+      note.textContent = ''
+      update(capture)
+    })
+    help = add(controls, 'small')
+    result = add(root, 'section', '', 'away-trip')
+    result.setAttribute('aria-live', 'polite')
+  }
+  function track({ state, now }, span, data, capture) {
+    const profile = document.documentElement.dataset.hq || ''
+    const sameHQ = (state.instanceKey ?? '') === profile && Array.isArray(state.jobs)
+    const today = wall(now).slice(0, 10)
+    if (saved && (!sameHQ || profile !== saved.profile || today !== saved.date ||
+      now >= saved.expires || span.a !== saved.from || span.b !== saved.until)) {
+      saved = null
+      note.textContent = 'Remembered starts cleared. Check the HQ and trip times.'
+    }
+    const available = !saved && sameHQ && data.due?.length && recent(state, now)
+    if (capture && available) {
+      saved = { profile, date: today, expires: now + day, from: span.a, until: span.b,
+        readAt: state.time, partial: data.partial,
+        starts: data.due.map(({ key, name, time }) => ({ job: key.slice(4), name, time })) }
+    }
+    if (capture && !available) note.textContent = 'No verifiable upcoming starts to remember.'
+    toggle.hidden = !saved && !available
+    toggle.textContent = saved ? 'Forget starts' : 'Remember starts'
+    help.textContent = saved ? saved.starts.length + ' expected · this panel only' :
+      available ? 'This panel only · until midnight' : data.due?.length ? 'Cannot verify schedule identity.' : ''
+    const comparison = saved && compareStarts(saved, state, now)
+    if (comparison?.rows) saved.through = state.time
+    const signature = JSON.stringify(comparison)
+    if (signature === lastResult) return
+    lastResult = signature
+    result.replaceChildren()
+    if (!comparison) return
+    if (comparison.error) add(result, 'small', comparison.error, 'warn')
+    else add(result, 'small', 'Expected times · same-job finishes before return. Not proof of a particular start or delivery.')
+    if (!profile) add(result, 'small', 'Default HQ · cannot detect a switch between unlabelled hosts.')
+    if (comparison.partial) add(result, 'small', 'Partial coverage · schedules or finishes may be missing.', 'warn')
+    for (const row of comparison.rows ?? saved.starts) {
+      const line = add(result, 'div')
+      add(line, 'time', clock(row.time))
+      const copy = add(line, 'span')
+      add(copy, 'b', row.name)
+      const status = row.due ? 'Still due' : row.failed && row.succeeded ? 'Failure and success observed' :
+        row.failed ? 'Failure observed' : row.succeeded ? 'Success observed' : 'Inconclusive'
+      const detail = [status, row.reason, row.finish && 'finished ' + clock(row.finish),
+        row.multiple && 'Multiple finishes · ambiguous', row.repeat && 'Another start listed',
+        row.unknownStart && 'Start unknown']
+      add(copy, 'small', detail.filter(Boolean).join(' · '), row.failed ? 'warn' : row.succeeded ? 'ok' : '')
+    }
+  }
   const body = add(root, 'div')
   let version = 0, previous = '', trips, select, clear, edit, hint
-  function update() {
-    const { ledger, state, now } = read()
+  function update(capture = false) {
+    const reading = read()
+    const { ledger, state, now } = reading
     zone.textContent = demo ? 'Simulated · 13 Dec 2026 · UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone
     // Refresh the labels and expiry, never switch the owner's choice on a poll.
     if (trips) {
@@ -166,6 +259,7 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
       })
     }
     if (!from.value && !to.value && note.textContent) {
+      if (!demo) track(reading, {}, {})
       previous = stamp.textContent = ''
       body.replaceChildren()
       return
@@ -173,6 +267,7 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
     stamp.textContent = ledger.ok && state.ok === true ? 'Schedule reading · ' + clock(state.time) : ''
     const span = bounds(from.value, to.value, demo)
     const data = span.error ? span : checkAway(ledger, state, now, span.a, span.b)
+    if (!demo) track(reading, span, data, capture)
     const { due, finished, partial, missing, earlier, old, error } = data
     const future = span.b > now, past = span.a < Math.floor(now / minute) * minute || finished?.length > 0
     const next = JSON.stringify([data, past, future, from.value, to.value])
@@ -223,7 +318,7 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
   }
   function forget() {
     version++
-    trips = select = null
+    saved = trips = select = null
     dayPicker?.replaceChildren()
     if (!demo) {
       clear.hidden = edit.hidden = true
@@ -280,6 +375,7 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
       if (plan.error) return reset(plan.error)
       trips = parsed
       const choose = i => {
+        saved = null
         from.value = trips[i].from
         to.value = trips[i].to
         note.textContent = ''

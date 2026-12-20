@@ -3077,6 +3077,13 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
 .away-fields input { min-width: 0; padding-inline: 6px }
 .away-note { font-size: 14px; color: var(--gold) }
 .away-stamp { margin-top: 7px }
+.away-stamp + .away-picks:not(:has(button[hidden])) { margin-top: 6px }
+.away-trip > div { display: flex; gap: 12px; border-bottom: 1px solid var(--edge); padding: 8px 0 }
+.away-trip time { color: var(--mint); font-variant-numeric: tabular-nums }
+.away-trip span { overflow-wrap: anywhere; min-width: 0 }
+.away-trip small.warn { color: #ffbc96 }
+.away-trip small.ok { color: var(--mint) }
+.away-trip > small { margin-top: 7px }
 .away-summary { background: linear-gradient(120deg,#163c44,#142531); border-radius: 14px;
   padding: 15px; margin: 14px 0; border: 1px solid #2e5259 }
 .away-summary strong { color: var(--mint); font: bold 18px Space,sans-serif }

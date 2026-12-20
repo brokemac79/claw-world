@@ -108,9 +108,15 @@ try:
             assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
             if w == 390:
                 page.locator('#drawer').screenshot(path='screens/away-mobile.png')
+        remember = panel.get_by_role('button', name='Remember starts')
+        trip = panel.locator('.away-trip')
+        def pin():
+            remember.click()
+            expect(trip.get_by_text('Still due', exact=True)).to_have_count(2)
         day = panel.get_by_role("combobox")
         clear = panel.get_by_role("button", name="Clear", exact=True)
         def empty():
+            expect(trip).to_be_empty()
             expect(day).to_have_count(0)
             expect(start).to_have_value('')
             expect(end).to_have_value('')
@@ -185,25 +191,44 @@ try:
         expect(panel).not_to_contain_text('jobs due')
         expect(panel).to_contain_text('last 24 hours')
 
+        today()
+        pin()
+        expect(trip).to_contain_text('unlabelled hosts')
+        day.select_option('2')
+        expect(trip).to_be_empty()
+        day.select_option('1')
+        expect(trip).to_be_empty()
+        pin()
+        today()  # even replacing with the identical file drops the snapshot
+        expect(trip).to_be_empty()
+        pin()
+        clear.click()
+        empty()
         for bad, why in [(work, 'Work'), (weekly.replace(b'snow-home-', b'snow-work-', 1), 'mixed'),
                          (weekly.replace(b'20261222', b'20261221'), 'Invalid'),
                          (weekly[:-18], 'Invalid'), (weekly * 2, 'Invalid'),
                          (weekly.replace(b'202612', b'202012'), 'too old')]:
             today()
+            pin()
             choose(bad)
             expect(panel).to_contain_text(why)
             empty()
         today()
+        pin()
         panel.get_by_role("button", name="Edit times").click()
         expect(start).to_be_focused()
         start.fill('2026-12-21T14:30')
+        expect(trip).to_be_empty()
         expect(day).to_have_count(0)
         expect(panel).to_contain_text('1 job due')
         today()
+        pin()
         panel.get_by_text('Next 15 min', exact=True).click()
+        expect(trip).to_be_empty()
         expect(day).to_have_count(0)
         expect(start).to_have_value('2026-12-21T14:09')
         today()
+        pin()
         # Hold a file read open. No old results during replacement; a late
         # completion cannot restore a selection that has since been cleared.
         page.evaluate("""() => {
@@ -221,12 +246,14 @@ try:
         expect(panel).to_contain_text('Home times cleared')
         empty()
         today()
+        pin()
         page.keyboard.press('Escape')
         expect(panel).to_have_count(0)
         page.keyboard.press('/')
         page.keyboard.type('away')
         page.get_by_role("option", name="While I’m away").click()
         expect(day).to_have_count(0)
+        expect(trip).to_be_empty()
         expect(start).to_have_value('2026-12-21T14:09')
         choose(home + b'URL:https://example.org')
         expect(start).to_have_value('')
@@ -236,6 +263,7 @@ try:
         panel.get_by_text("Last hour",exact=True).click()
         expect(panel).to_contain_text("1 recorded finish")
         today()
+        pin()
         state['time'] = state['serverTime'] = now + (1440 + 43) * 60000
         expect(panel).to_contain_text('too old', timeout=12000)
         empty()
@@ -259,6 +287,7 @@ try:
         expect(panel).to_contain_text("Release build failed last time.")
         expect(panel.locator('input[type=file],select')).to_have_count(0)
         expect(panel).not_to_contain_text('Use home.ics')
+        expect(panel).not_to_contain_text('Remember starts')
         page.screenshot(path='screens/away-showroom.png')
         panel.get_by_role("button", name="Check Engineering").click()
         expect(page.locator(".rail .reading")).to_have_text("Engineering · Error", timeout=45000)
