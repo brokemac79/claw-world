@@ -27,6 +27,18 @@ In **Plan my week → Daily routine**, start with your own dates. Expand **Reuse
 
 Next week, choose **Open saved week** and select the routine and both current calendar exports in one go. Check the Home and Work assignments and the first date. Review the flagged days before replacing the two calendars. You can repair a file or cancel without replacing the previous plan. When the preview is complete, download both calendars. No calendar service is changed.
 
+### When the week changes
+
+In **Daily routine**, use **Save Home** or **Save Work** as usual. **Since export** appears only after you request a calendar file. This tab remembers each side’s last request separately. The browser cannot confirm that you kept the download, imported it or later edited an event. An unrequested side is a preview, not a calendar record.
+
+Change a pickup, edit a meeting or replace a busy file. Choose **See changes since export** under the days or expand **Since export**. Select a date to fix it. Busy differences compare the combined occupied minutes with the latest request, not individual meeting names or counts. Only selected dates present in both plans have comparable busy times. Home includes the buffer and both walks; a pickup time can change without changing that reservation. “Moved earlier” on the chart is relative to the deadline, not the previous export.
+
+- **Already imported?** Check the matching date and original times first. Adjust only the affected **School pickup and return** or **Final release check** events. Add a missing event once. Remove a dropped event only if you recognise it and no longer need it. Never reimport an entire week over an existing one.
+- **Not imported?** Use the latest complete file for that calendar once. If unsure, inspect the calendar first. Existing events in a new busy export are still busy; the planner cannot identify or ignore your own reservations.
+- **Need a checklist?** Before requesting another full file, save the optional Home or Work changes as plain text. Each contains only that side’s affected dates and changes. These are instructions for you, not calendar imports. No list is offered for an unrequested side, an unchanged side or while a day needs attention.
+
+**Clear comparison** forgets the baseline without changing your plan or deleting downloaded files. Reset, different dates, a time-zone change or reloading also forget it. Clearing a calendar forgets the prior combined busy ranges, not the event times you requested. Nothing is stored between sessions or updated in your calendars.
+
 ### Which run am I looking at?
 
 Open **Which run?** in the offline security desk or in the recorded file example. Each result answers a different question.

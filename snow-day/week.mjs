@@ -1,3 +1,4 @@
+import {installChanges} from './week-changes.mjs'
 import {installSet} from './week-set.mjs'
 import {routine,onDates,readRoutine} from './routine.mjs'
 import {calendar,slot,stamp} from './plan.mjs'
@@ -393,6 +394,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       if(blob)read(blob.slice())
     }
     remove.onclick=()=>{
+      changes.forgetBusy()
       reset()
       feedback.textContent=name+' cleared.'
       update()
@@ -645,7 +647,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   // Background tabs can suspend timers: check again on resume and activation.
   let rendered,renderedDate,until=Infinity,timer
   function refresh(){
-    if(example)return
+    if(example&&zone===timeZone())return
     if(Date.now()>=until||zone!==timeZone())update()
     else armTimer()
   }
@@ -667,7 +669,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
   }
   function fresh(){
     if(rendered===inputs()){
-      if(example||Date.now()<until&&zone===timeZone())return true
+      if((example||Date.now()<until)&&zone===timeZone())return true
       update()
       return false
     }
@@ -893,6 +895,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
       by('week-return').click()
     }
   }
+  const changes=installChanges({by,part,days,file,focusDay,fresh})
   function update(){
     clearTimeout(timer)
     const now=Date.now(),today=new Date(now)
@@ -908,6 +911,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     if(releasing)releaseInfo()
     rendered=inputs()
     renderedDate=by('week-start').value
+    const comparison={date:renderedDate,zone,example,releasing,ready:false,now}
     reuse.sync()
     intake.sync(releasing)
     by('week-review').hidden=true
@@ -1013,6 +1017,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         output.textContent='Export paused. Check or clear '+paused.map(c=>c.name).join(' and ')+'.'
         return
       }
+      comparison.ready=true
       const selected=days.filter(d=>d.use.checked)
       if(blocked&&selected.every(d=>!d.preview.busy&&d.preview.error===selected[0].preview.error)){
         output.textContent=selected[0].preview.error
@@ -1066,15 +1071,25 @@ export function installWeek(file,workerSource,recordings,personal,save) {
         a.download=(example?'Example-':'')+'Claw-World-'+side+'-'+rows[0].date+'.ics'
         a.className='action-file'
         a.textContent='Save '+(side==='work'?'Work':'Home')+' .ics ↓'
+        if(!releasing)a.dataset.weekSide=side
         by('week-downloads').append(a)
       }
       for(const link of by('week-downloads').children){
-        link.onclick=link.onauxclick=link.oncontextmenu=e=>{if(!link.isConnected||!fresh())e.preventDefault()}
+        link.onclick=link.onauxclick=link.oncontextmenu=e=>{
+          if(!link.isConnected||!fresh())return e.preventDefault()
+          if(link.dataset.weekSide&&e.type==='click'&&e.button===0&&!e.defaultPrevented&&
+              !e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey)
+            changes.remember(link.dataset.weekSide,{...comparison,now:Date.now()})
+        }
       }
       by('week-copy').disabled=false
       by('week-share').hidden=false
     }catch(e){output.textContent=e.message}
-    finally{armTimer()}
+    finally{
+      changes.show(comparison)
+      until=Math.min(until,changes.expiry(now))
+      armTimer()
+    }
   }
   fields.oninput=e=>{
     if(e.target.type==='file'||reuse.box.contains(e.target))return
@@ -1087,6 +1102,7 @@ export function installWeek(file,workerSource,recordings,personal,save) {
     update()
   }
   function reset(sample) {
+    changes.forget()
     reuse.close()
     reused=guided=false
     const cleared=calendars.filter(c=>c.ranges||c.paused)

@@ -49,4 +49,18 @@ export const weekStyle=`
   #week-set-list>div{padding:5px 8px;gap:6px}
   #casebook #week-set-list button{font-size:14px}
 }
+#week-changes{margin:12px 0 6px;padding:0 14px;border:1px solid #386075;border-radius:14px;background:#0a2136;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#casebook #week-changes details{border:0;margin:0}
+#casebook #week-changes summary{padding:12px 0 6px;line-height:1.4;color:var(--mint);font-size:16px}
+#week-changes small,#week-changes .week-delta span{display:block;color:var(--ice);font-size:14px;font-weight:500;margin-top:3px}
+#casebook #week-changes p{font-size:14px;line-height:1.4;color:var(--mist);margin:6px 0 10px}
+#casebook #week-changes .week-delta{display:block;width:100%;margin:4px 0;padding:9px 28px 9px 11px;position:relative;background:#113446;border-radius:9px;font-size:15px;color:var(--mint);text-align:left;white-space:normal}
+#casebook #week-changes .week-delta:after{content:'›';position:absolute;top:8px;right:12px;font-size:20px}
+#casebook #week-changes .week-delta[data-state=off]{background:#1c3045;color:var(--mist)}
+#casebook #week-changes .week-delta[data-state=blocked]{background:#432b31;color:#ffbe96}
+#casebook #week-changes .week-delta:hover{background:#20445d}
+#casebook #week-changes .under{display:inline-flex;align-items:center;margin-right:14px;padding:0;min-height:44px;font-size:14px}
+#casebook #week-changes .under:last-child{margin-right:0}
+#casebook #week-changes :focus-visible,#casebook #week-see-changes:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#casebook #view-week:has(#week-changes:not([hidden]) details[open]) .week-result{position:static}
 `
