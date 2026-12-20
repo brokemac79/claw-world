@@ -62,6 +62,10 @@ class HQ:
         self.remember = p.get_by_role('button',name='Remember starts')
         self.forget = p.get_by_role('button',name='Forget starts')
         expect(self.panel).to_contain_text('6 jobs due')
+        # Chrome can defer the initial Scheduler thumbnail until after
+        # the job text appears. Finish that load before counting requests.
+        thumb = self.panel.locator('img[src$="/atelier/thumbs/scheduler.webp"]').first
+        thumb.evaluate('image => image.decode()')
         self.strict = True
         self.before = self.storage()
         p.get_by_label('Back by',exact=True).fill('2026-12-21T12:06')
