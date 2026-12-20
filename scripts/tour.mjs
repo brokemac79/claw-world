@@ -11,7 +11,9 @@ import { resolve } from 'node:path'
 if (!process.argv.includes('--film')) throw Error('Build the full tour with node scripts/tour.mjs --film')
 // Snow Day embeds the smaller room renderer with no nested tour or film.
 execFileSync(process.execPath, ['scripts/showroom.mjs'], {stdio:'inherit',windowsHide:true})
-await import('./showroom.mjs')
+// Build the full city explicitly. Importing the renderer has no side effects,
+// and an old Claw-World.html must never leak into a new tour.
+execFileSync(process.execPath, ['scripts/showroom.mjs', '--film'], {stdio:'inherit',windowsHide:true})
 const folder = 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'
 await mkdir(folder, { recursive: true })
