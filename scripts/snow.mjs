@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -71,7 +72,7 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const notices=[await read('art/OFL.txt'),'ical.js 2.2.1, copyright Philipp Kewisch and contributors. Unmodified source at https://registry.npmjs.org/ical.js/-/ical.js-2.2.1.tgz',await text('node_modules/ical.js/LICENSE')]
   return html+'\n<!--'+notices.join('\n').replaceAll('-->','--&gt;')+'-->\n'
 }
-if(import.meta.main){
+if(import.meta.main??process.argv[1]===fileURLToPath(import.meta.url)){
   const preview=process.argv.includes('--preview')
   const {spawnSync}=await import('node:child_process')
   const r=spawnSync(process.execPath,['scripts/showroom.mjs'],{stdio:'inherit'})

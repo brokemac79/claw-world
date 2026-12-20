@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {lstat, readFile, writeFile, mkdir, mkdtemp} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {fileURLToPath,pathToFileURL} from 'node:url'
 import {readReport, reportPage, reportEvidence} from '../snow-day/report.mjs'
 import {renderShowroom} from './showroom.mjs'
 
@@ -102,7 +102,7 @@ export async function buildPair(report) {
   return replay
 }
 
-if (import.meta.main) {
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv[2] === '--check'
   const pair = process.argv[2] === '--pair'
   try {

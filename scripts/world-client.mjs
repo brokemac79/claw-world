@@ -1,6 +1,7 @@
 // The Worker package and Wrangler preview use the same static client.
 // Only bundle the fictional browser entry and its fixed set of artwork.
 // No HQ install, server, local state, film build or pre-existing screens/.
+import {fileURLToPath} from 'node:url'
 import {build} from 'esbuild'
 import {cpSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -47,4 +48,4 @@ export async function worldClient(out){
  })
 }
 
-if(import.meta.main)await worldClient(resolve('.wrangler/world-client'))
+if(import.meta.main??process.argv[1]===fileURLToPath(import.meta.url))await worldClient(resolve('.wrangler/world-client'))

@@ -68,7 +68,7 @@ async function main() {
     }))
   } catch { throw Error('Could not save and verify a new planner in the temporary folder.') }
 }
-if (import.meta.main) main().catch(e => {
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) main().catch(e => {
   console.error(e.message)
   process.exitCode = 1
 })

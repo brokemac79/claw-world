@@ -1,5 +1,6 @@
 // Build once on Node 24; the resulting file runs in a browser without a server.
 // The film edition includes the public atlas and fictional neighbours. No server or owner inputs.
+import {fileURLToPath} from 'node:url'
 import { build } from 'esbuild'
 import { readFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -108,7 +109,7 @@ export async function renderShowroom({withFilm=false, plugins=[]}={}) {
   return html
 }
 
-if (import.meta.main) {
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
   const withFilm = process.argv.includes('--film')
   const html = await renderShowroom({withFilm})
   await mkdir('screens', { recursive: true })
