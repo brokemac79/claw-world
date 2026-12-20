@@ -36,6 +36,7 @@ export function visit({
   add,
   edit,
   activity,
+  yesterday,
   initialRoom,
   find,
   focusActivity,
@@ -196,9 +197,17 @@ export function visit({
   function draw(ms) {
     request = 0
     if (stopped || !view.city || document.hidden || !canvas.clientWidth) return
-    if (model ? !root.closest('dialog[open]') : document.querySelector('dialog[open]')) return
+    const covered = !model && document.querySelector('dialog[open]')
+    // The day drawer opens as the camera arrives. Paint the selected room
+    // after layout/wing changes, but don't animate underneath a dialog.
+    if (model && !root.closest('dialog[open]')) return
+    if (covered) {
+      if (!dirty || !covered.querySelector('.day-evidence, .day-book') ||
+          document.querySelector('dialog[open]:not(#drawer)')) return
+      view.until = 0
+    }
     if (guest?.active && !ready) return
-    const moving = ready && !reduced.matches && (guest?.active ? guest.playing : !!renderer)
+    const moving = !covered && ready && !reduced.matches && (guest?.active ? guest.playing : !!renderer)
     if (moving) request = requestAnimationFrame(draw)
     if (!dirty && (!moving || ms - last < delay)) return
     const before = performance.now()
@@ -384,6 +393,7 @@ export function visit({
     const more = button(rail, '+', () => into(), 'lens')
     more.setAttribute('aria-label', 'Zoom in')
     more.disabled = !!pick && !renderer
+    if (yesterday && !deck) yesterday(rail)
     if (rounds && !deck) {
       const key = button(rail, '☀ ', () => tour(), 'rounds-key')
       add(key, 'span', 'Morning ')
@@ -538,7 +548,10 @@ export function visit({
       initialFinishes = finishes
       try { await load(n) } catch (e) { if (!stopped) fail(e) }
     }
-    if (!stopped && view.pick === room) rail.querySelector('.accent')?.focus({ preventScroll: true })
+    if (!stopped && view.pick === room) {
+      rail.querySelector('.accent')?.focus({ preventScroll: true })
+      return true
+    }
   }
   frame.addEventListener(
     'pointerdown',

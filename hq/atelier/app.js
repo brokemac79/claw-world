@@ -1,6 +1,7 @@
 import { firstVisit, layoutKey, ensureInstance } from './blueprint.js'
 import { folio } from './folio.js'
 import { find } from './finder.js'
+import { dayBook, dayBadge, showDay, dayEvidence } from './yesterday.js'
 import { awayPanel } from './away.js'
 import { copyRoom } from './visual.js'
 import { give, receive, studio } from './gifts.js'
@@ -614,6 +615,7 @@ async function building(initialRoom = null, startRounds = false, focusActivity =
       button,
       add,
       activity,
+      yesterday: demo ? null : yesterdayKey,
       initialRoom,
       startRounds,
       backToFilm,
@@ -762,6 +764,11 @@ function activity(r, finishes) {
 function paintActivity(r) {
   const panel = document.createDocumentFragment()
   const d = data(r)
+  if (selectedFinishes?.day) {
+    dayEvidence(panel, selectedFinishes, ledger, { add, button, compare })
+    button(panel, 'All room activity', () => activity(r))
+    return updateActivity(drawer, $('panel'), panel)
+  }
   if (selectedFinishes) showSelection(panel, selectedFinishes, ledger, { add, when, demo })
   const items = histories(d, ledger, snapshot, readingTime())
   const first = items[0]
@@ -1661,6 +1668,31 @@ function showSetup() {
     })
   }
 }
+function yesterdayKey(rail) {
+  const key = button(rail, 'Yesterday', openYesterday, 'yesterday-key')
+  key.setAttribute('aria-haspopup', 'dialog')
+  add(key, 'small')
+  dayBadge(key, snapshot, readingTime())
+}
+function openYesterday() {
+  refresh()
+  const book = dayBook(snapshot, readingTime(), rooms)
+  showDay({
+    book, panel, add, button, open, unassigned,
+    async visit(room, row, back) {
+      close()
+      const context = { day: book, row, back }
+      if (!panorama) await building()
+      const camera = panorama
+      if (!camera || !visible().includes(room)) return back()
+      const arrived = await camera.review(room, context)
+      if (arrived && camera === panorama && !document.querySelector('dialog[open]')) {
+        refresh()
+        activity(room, context)
+      }
+    },
+  })
+}
 function checkWindow() {
   refresh()
   open('While I’m away')
@@ -1685,6 +1717,7 @@ function findHere() {
       'needs attention', alert.waiting ? 2 : 0])
   if (!broken && visible().length)
     actions.push(['Morning rounds', 'Walk through recent work', '☀', () => building(null, true), 'tour guide'])
+  if (!demo) actions.push(['Yesterday', 'Recorded finishes by room', '↶', openYesterday, 'calendar day failures history'])
   actions.push(['Replay last night', 'Review the Night Shift', '☾', () => $('replay').click(), 'overnight history'])
   actions.push(['While I’m away', 'Check starts and finishes during a time away', '◷',
     checkWindow, 'away pickup snow day home.ics calendar next starts out leave'])
@@ -1762,6 +1795,8 @@ export function scheduleClock(includeNext = false) {
 function refresh() {
   ledger = collect({ ...snapshot, agents: demo ? snapshot.agents : agentIds }, readingTime())
   status()
+  const key = root.querySelector('.yesterday-key')
+  if (key) dayBadge(key, snapshot, readingTime())
   following?.refresh()
   if (drawer.open) updateAway?.()
   if (drawer.open && activeRoom) paintActivity(activeRoom)

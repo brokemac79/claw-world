@@ -3089,3 +3089,55 @@ dialog .link-waiting {
   font: 650 14px/1.35 DM;
   pointer-events: none;
 }
+
+/* Yesterday · a copper timetable on the building's camera rail. */
+.rail .yesterday-key {
+  text-align: left; color: var(--gold); line-height: 1.12; padding: 5px 12px;
+  border-color: #b28652; background: linear-gradient(105deg,#332b25,#172330);
+}
+.yesterday-key small { display: block; margin-top: 3px; color: #e5edf3; font-size: 12px }
+.yesterday-key.had-failure small, .day-error time { color: #ffac97 }
+#drawer:has(.day-book,.day-evidence)::backdrop { background: #05112355; backdrop-filter: none }
+.day-book { --line: #345064; font-variant-numeric: tabular-nums }
+.day-head {
+  padding: 16px; background: linear-gradient(135deg,#213853,#112535 75%); border-block: 1px solid #557288;
+  box-shadow: inset 3px 0 var(--gold); border-radius: 4px 16px 16px 4px;
+}
+.day-book small { color: #c2d7e6; line-height: 1.35; display: block }
+.day-head h3 { font: 700 clamp(20px,4vw,25px)/1.14 Space; color: #fff0cf; margin: 8px 0 }
+.day-book p { font-size: 14px; margin: 9px 0 0; padding: 0; border: none; line-height: 1.4 }
+.day-skyline { display: flex; height: 38px; gap: 3px; align-items: end; margin: 14px 0 6px }
+.day-skyline i { flex: 1; background: linear-gradient(#8ae6d0,#418491); border-radius: 3px 3px 0 0 }
+.day-skyline .day-fault { background: repeating-linear-gradient(135deg,#ffb49b 0 3px,#ec715f 3px 6px) }
+.day-skyline .day-gap { background: #768fa3 }
+.day-book .day-coverage { color: #ffd59d; margin-block: 12px }
+.day-head .day-jump { min-height: 42px; margin-top: 12px; width: 100% }
+.day-filters { display: flex; flex-wrap: wrap; gap: 6px }
+.day-filters button { font-size: 13px; min-height: 38px; padding: 6px 10px }
+.day-filters [aria-pressed=true] { color: #062624; background: var(--mint) }
+.day-count { margin: 12px 0 }
+.day-lines { padding: 0; list-style: none; margin: 0 }
+.day-lines li { display: grid; grid-template-columns: 78px minmax(0,1fr); scroll-margin-block: 88px }
+.day-lines time { font: 600 13px/1.5 DM; padding-right: 10px }
+.day-lines li > div { position: relative; border-left: 1px solid var(--line); padding: 0 0 18px 15px }
+.day-lines li > div::before { content: ''; position: absolute; left: -5px; top: 6px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px #88f1d055 }
+.day-lines .day-error > div::before { border-radius: 1px; transform: rotate(45deg); background: #ff987e }
+.day-lines .day-skipped > div::before { background: #9faebc }
+.day-lines small { margin-top: 4px }
+.day-lines button { padding: 6px 12px; min-height: 40px; font-size: 14px; color: var(--gold); margin: 6px 5px 0 0;
+  max-width: 100%; overflow-wrap: anywhere; text-align: left }
+.day-evidence p:last-child { color: var(--gold); margin-block: 12px }
+@media (max-width: 520px) {
+  #panel:has(.day-book,.day-evidence) { padding: 12px 14px 32px }
+  .day-head { padding: 12px }
+  .day-lines li { grid-template-columns: 66px minmax(0,1fr) }
+  .rail .yesterday-key { text-align: center; padding: 5px 9px }
+  .rail .yesterday-key small { display: inline; margin-left: 6px }
+}
+
+#panel > .compare-runs.gold { color: #24170a }
+#drawer:has(.day-evidence) #title { min-width: 0; overflow-wrap: anywhere }
+@media (min-width: 960px) {
+  body:has(#drawer[open] .day-evidence) #panorama .vista[data-view=room] { margin-right: 470px }
+}

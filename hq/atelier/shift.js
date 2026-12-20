@@ -68,13 +68,27 @@ export function playbackMs(rows) {
 // A replay of available finishes, not a claim of continuous 24-hour coverage.
 // As in collect(), gateway health is separate from the freshness of the reading.
 export function recent(state, now) {
+  return finishesIn(state, now, Number.isSafeInteger(state?.time) ? state.time - 86400000 : 0, state?.time)
+}
+
+// Use two local midnights, not a 24-hour subtraction. The source timestamp
+// still bounds every accepted record, including today's conflict evidence.
+export function yesterday(state, now) {
+  if (!Number.isSafeInteger(now)) return null
+  const date = new Date(now)
+  const until = date.setHours(0, 0, 0, 0)
+  const from = date.setDate(date.getDate() - 1)
+  if (!Number.isFinite(from) || !Number.isSafeInteger(state?.time) || state.time < until) return null
+  return finishesIn(state, now, from, until - 1)
+}
+
+function finishesIn(state, now, from, through) {
   const stamp = n => Number.isSafeInteger(n) && n > 0 && n <= 8640000000000000
   const to = state?.time
   if (!stamp(now) || !stamp(to) || now - to >= 75000 || to > now + 5000 ||
       (state.offline !== undefined && state.offline !== false) || typeof state.ok !== 'boolean' ||
       !Array.isArray(state.jobs) || !Array.isArray(state.runs)) return null
 
-  const from = to - 86400000
   const key = s => typeof s === 'string' && /^[\w.-]{1,96}$/.test(s)
   const byId = new Map(), byFinish = new Map()
   // A full /state page may already have dropped older finishes.
@@ -129,10 +143,10 @@ export function recent(state, now) {
   }
 
   const rows = [...byId.values()]
-    .filter(r => r && r.end >= from && byFinish.get(r.job + ':' + r.end))
+    .filter(r => r && r.end >= from && r.end <= through && byFinish.get(r.job + ':' + r.end))
     .sort((a, b) => a.end - b.end)
     .slice(-100)
   const failed = rows.filter(r => r.result === 'error')
   const delivered = rows.filter(r => r.delivery === 'delivered').length
-  return { from, to, rows, failed, delivered, partial }
+  return { from, to: through, rows, failed, delivered, partial }
 }
