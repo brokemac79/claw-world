@@ -27,10 +27,17 @@ with sync_playwright() as pw:
             assert p.evaluate("document.querySelector('.book-scroll').scrollWidth<=document.querySelector('.book-scroll').clientWidth+1")
         choose('clean')
         result('All four agree')
+        q('#sample-files summary').click()
+        for i,(name,payload) in enumerate(filedata):
+            with p.expect_download() as item:q('#sample-files a').nth(i).click()
+            assert item.value.suggested_filename==name
+            assert item.value.path().read_bytes()==payload
+        q('#sample-files summary').click()
         review=p.get_by_role('button',name='Save the example’s interactive Work review')
         with p.expect_download() as saved: review.click()
         assert '"example":true' in saved.value.path().read_text('utf8')
         choose('time')
+        expect(q('#sample-files')).to_be_hidden()
         expect(review).to_have_count(0)
         result('Check before importing')
         expect(q('[data-check=bad]')).to_contain_text('Work calendar')
@@ -42,6 +49,9 @@ with sync_playwright() as pw:
             assert q('#file-pick').input_value()==''
         pick(filedata[::-1])
         result('All four agree')
+        expect(q('#case-caption')).to_have_text('Check my files')
+        expect(q('#which-run')).to_be_hidden()
+        expect(q('#sample-files')).to_be_hidden()
         expect(review).to_have_count(0)
         pick([('private-day (2).json',filedata[0][1])]+filedata[1:])
         result('All four agree')

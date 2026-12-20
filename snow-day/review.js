@@ -31,6 +31,24 @@ function save(name,content,type='application/json'){
   a.click()
 }
 const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq',setup:'setup',files:'files'}
+const picker=$('which-run'),index=$('run-index')
+function revealIndex(open){
+  index.hidden=!open
+  picker.setAttribute('aria-expanded',open)
+  if(open)scroll.scrollTop=0
+}
+function identifyRun(page){
+  revealIndex(false)
+  const label={files:'Planner · 14:35',four:'Read test',keys:'Writer test',audit:'Story · 14:30',path:'Story · 14:30',conflict:'Two notices'}[page]
+  picker.hidden=local||!label
+  if(!picker.hidden)set('case-caption',label)
+  for(const b of index.querySelectorAll('button')){
+    const here=b.dataset.run===page
+    if(here)b.setAttribute('aria-current','true')
+    else b.removeAttribute('aria-current')
+  }
+}
+picker.onclick=()=>revealIndex(index.hidden)
 function show(page){
   const mode=views[page]
   $('guide-review').hidden=true
@@ -39,6 +57,8 @@ function show(page){
   book.dataset.page=page
   set('case-caption',{proof:'Security desk',save:'Calendar files',film:'Snow Day · 72 seconds',hq:'Inside Claw HQ',setup:'Set up Claw World',files:'Check my files'}[mode])
   if(page==='week')set('case-caption','Private planner')
+  // A personal upload must never acquire the heading of the filmed plan.
+  identifyRun(page==='files'?null:page)
   $('save-view').querySelector('.chapters').hidden=page==='week'&&book.querySelector('[data-view=export]').hidden
   for(const name of ['proof','save','film','hq','setup','files']) $(name+'-view').hidden=mode!==name
   for(const el of all('#casebook .leaf')) el.hidden=el.id!=='view-'+page
@@ -49,7 +69,26 @@ function show(page){
   } else book.querySelector('[data-view="'+page+'"]')?.focus({preventScroll:true})
   scroll.scrollTop=0
 }
-installFileCheck(SNOW_ASSETS.checker,show)
+const clearFiles=installFileCheck(SNOW_ASSETS.checker,show,sample=>{
+  if(book.dataset.page!=='files')return
+  identifyRun(sample?'files':null)
+  if(!sample)set('case-caption','Check my files')
+})
+for(const button of index.querySelectorAll('button')){
+  button.onclick=()=>{
+    if(local||index.hidden)return
+    const page=button.dataset.run
+    if(book.dataset.page==='files')clearFiles()
+    if(!current)inspect()
+    if(page==='files'){
+      document.querySelector('[data-files=audit]').click()
+      document.querySelector('[data-alter=clean]').click()
+    }else{
+      show(page)
+      if(page==='four')document.querySelector('[data-scope=folder]').click()
+    }
+  }
+}
 book.querySelector('.case-close').onclick=()=>book.close()
 book.addEventListener('close',()=>{
   movie.pause()
@@ -98,7 +137,7 @@ function inspect(){
   set('audit-outcome',step==='declined'?'You kept the original. Neither writer starts on a decline. The evidence tab shows a separate approved rehearsal.':
    'Code calculated the times. In the recorded rehearsal, approval unlocked one writer per file. Each could write only to its own outbox and scratch space.')
   set('proof-title','Four separate sandboxes')
-  set('proof-text','Approved rehearsal · '+walk+' min each way. OpenClaw ran inside the first two. The last two created separate files. Choose a role to compare permissions.')
+  set('proof-text','Story rehearsal · 14:30 pickup · '+walk+' min each way. The two OpenClaws shared the busy interval. Two writers created the files after approval. Choose a role below.')
   if(fresh){
     set('proof-title',current.rooms.length+' separate sandboxes')
     const desc=fresh.outcome==='approved'?'Both files verified after your approval.':'Neither writer started.'
@@ -421,6 +460,12 @@ window.addEventListener('message',e=>{
   }
 })
 book.addEventListener('cancel',e=>{
+  if(!index.hidden){
+    e.preventDefault()
+    revealIndex(false)
+    picker.focus()
+    return
+  }
   if(!$('four-back').hidden){
     e.preventDefault()
     $('four-back').click()

@@ -129,6 +129,24 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
  #casebook #guide-review{font-size:14px;padding:0 10px}
 }
 #casebook .case-close{font-size:19px;background:#d3f0ff10;border-radius:50%;width:44px;flex-shrink:0}
+#casebook #which-run{flex:none;margin-left:auto;color:var(--mint);font-size:15px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
+#run-index{padding:14px 22px 19px;background:#08192b;border-bottom:1px solid var(--rule)}
+#casebook #run-index p{margin:0 0 10px;font-size:15px}
+#casebook #run-index button{display:block;text-align:left;border-radius:14px;background:#162d44;border:1px solid #415973;width:100%;padding:11px 14px;line-height:1.35;margin-top:7px}
+#casebook #run-index b{display:block;font-size:16px;color:var(--cream)}
+#casebook #run-index b:after{content:' →';color:var(--gold)}
+#casebook #run-index button[aria-current]{border-color:var(--mint);background:#103639}
+#casebook #run-index button[aria-current] b:after{content:' · Here';color:var(--mint)}
+#casebook #run-index span{color:var(--mist);font-size:14px;font-weight:500}
+#casebook #run-index button:hover{border-color:var(--gold)}
+#casebook #sample-files div{display:flex;flex-wrap:wrap;gap:0 18px}
+#casebook #sample-files a{display:inline-flex;align-items:center;min-height:44px;color:var(--ice);text-underline-offset:4px}
+@media(max-width:420px){
+ #casebook #which-run{padding:0 3px;font-size:14px}
+ #casebook .book-bar:has(#which-run:not([hidden])){gap:6px;padding-left:12px}
+ #casebook #run-index{padding:12px}
+ #casebook #run-index button{padding:8px 10px}
+}
 .book-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-color:#59798d #091728}
 #casebook .chapters{display:flex;gap:3px;border-bottom:1px solid var(--rule);padding:5px 20px;background:#0c1d30;flex-wrap:wrap}
 #casebook .chapters button{font-size:15px;color:var(--mist);font-weight:680;white-space:nowrap}
@@ -145,6 +163,7 @@ body:has(#casebook[open]),body:has(#winter-run[open]){overflow:hidden}
 #casebook .under{color:var(--ice);text-decoration:underline;text-underline-offset:3px;text-align:center}
 #file-inspect .file-hero{display:grid;grid-template-columns:1fr min(110px,20vw);align-items:center;gap:10px}
 #file-inspect .file-hero h3{margin:4px 0 10px}
+#file-heading:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:5px}
 #file-inspect .file-mascot{width:100%;aspect-ratio:1;overflow:hidden}
 #file-inspect .file-mascot img{height:100%;display:block;max-width:none}
 @media(prefers-reduced-motion:no-preference){

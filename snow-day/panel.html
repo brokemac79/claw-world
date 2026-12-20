@@ -1,6 +1,13 @@
 <dialog id="casebook" aria-labelledby="case-caption">
-  <div class="book-bar"><h2 id="case-caption"></h2><button id="four-back" hidden>← Evidence</button><button id="guide-review" hidden>Review plan →</button><button aria-label="Close window" class="case-close" autofocus>✕</button></div>
+  <div class="book-bar"><h2 id="case-caption"></h2><button id="which-run" aria-controls="run-index" aria-expanded="false" hidden>Which run?</button><button id="four-back" hidden>← Evidence</button><button id="guide-review" hidden>Review plan →</button><button aria-label="Close window" class="case-close" autofocus>✕</button></div>
   <div class="book-scroll">
+    <nav id="run-index" aria-label="Compare the recordings" hidden>
+      <p>These are separate recordings with fictional data. Exploring them here runs no agents or sandboxes.</p>
+      <button data-run="files"><b>Git planner · 14:35 pickup</b><span>Home read three files. Work read two and never received the times. Check the four original downloads.</span></button>
+      <button data-run="four"><b>Read test · One agent</b><span>Work asked for four files. Compare three policies. Did the personal reminder reach the model?</span></button>
+      <button data-run="keys"><b>Writer test · 32 policies</b><span>Eight policies let the writer save the right calendar. Find the only one that blocked all extra access tested.</span></button>
+      <button data-run="audit"><b>Story · 14:30 pickup</b><span>In this earlier design Work received the busy times. Inspect the agent and writer checks for that story.</span></button>
+    </nav>
     <div id="proof-view" hidden>
       <nav class="chapters" aria-label="Security desk">
         <button data-view="path">Handoff</button><button data-view="four">4th read</button><button data-view="keys">Keys</button><button data-view="audit">Evidence</button><button data-view="conflict">What if?</button>
@@ -10,7 +17,7 @@
           <div>
             <div class="tiny">NVIDIA OpenShell · Recorded run</div>
             <h3>Work gets a time window.</h3>
-            <p>Two OpenClaws investigated inside separate sandboxes. Only the start and end of the busy period went from Home to Work.</p>
+            <p>In the 14:30 story, Work got the start and end of the busy period. The 14:35 Git planner keeps both times out of Work.</p>
             <div class="payload" id="hand"></div>
           </div>
           <img src="art/security.webp" alt="Claw guarding the lock at the security desk">
@@ -28,7 +35,7 @@
       <div class="leaf" id="view-four" hidden>
         <div class="tiny" id="four-source"></div>
         <h3>Does Work need the fourth file?</h3>
-        <p>OpenClaw asked for four files. Protect the personal reminder, then the busy times. Can Work still choose the right check?</p>
+        <p>A separate test with one OpenClaw. Block the reminder, then the busy times. Can Work still choose the right check?</p>
         <div class="four-choices">
           <div class="plan-type" role="group" aria-label="Work documents">
             <button data-scope="folder">Whole folder</button><button data-scope="files">Just three files</button><button data-scope="minimal">Just two files</button>
@@ -258,6 +265,11 @@
             <button data-alter="time">Change start by 1 min</button>
             <button data-alter="access">Alter a permission</button>
           </div>
+          <details id="sample-files" hidden>
+            <summary>Download the four original files</summary>
+            <p class="small">Fictional 14:35 pickup. Save each file and choose all four below to check them again. Opening a calendar file may offer to import it.</p>
+            <div></div>
+          </details>
           <p id="file-where" class="small">Select all four files from <b>My day</b> in one go. They stay in this tab. The weekly planner and story files use a different format.</p>
           <input type="file" hidden multiple id="file-pick" accept=".ics,.md,.json" aria-label="Select four files from My day">
           <button id="file-choose" class="gold">Choose my files</button>

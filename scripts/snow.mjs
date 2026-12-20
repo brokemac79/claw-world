@@ -4,9 +4,22 @@ import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {workTemplate} from './work-review.mjs'
 import {recordings,verifyGit,dayRules,exampleDay} from '../snow-day/evidence.mjs'
+import {inspectDay} from '../snow-day/day-check.mjs'
 export {recordings as getEvidence}
 const text=async p=>(await readFile(p,'utf8')).replaceAll('\r\n','\n')
 const read=p=>text('snow-day/'+p)
+// Load the actual four fictional browser downloads. The files reconstructed
+// from the receipt are the reference for comparison, never the input.
+export async function filmedDownloads(){
+  const names=['private-day.json','home.ics','work.ics','release-review.md']
+  const captured=await Promise.all(names.map(n=>readFile('snow-day/runs/filmed/'+n)))
+  const example=exampleDay()
+  assert.deepEqual(JSON.parse(captured[0].toString('utf8')),example)
+  for(const [i,expected] of inspectDay(example,dayRules).entries()){
+    assert.ok(captured[i+1].equals(Buffer.from(expected)),names[i+1]+' differs from the recorded plan')
+  }
+  return captured.map(bytes=>bytes.toString('base64'))
+}
 export async function snowPage({full=false,preview=false,live=false,keysOnly=false,release=null}={}){
   const dataset=recordings()
   if(release)verifyGit(release)
@@ -24,7 +37,8 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const {outputFiles}=await build({entryPoints:['snow-day/review.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const worker=await build({entryPoints:['snow-day/import-worker.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const calendarWorker=worker.outputFiles[0].text
-  const data=JSON.stringify({...dataset,checker:{example:exampleDay(),rules:dayRules,template:await workTemplate()},live,keysOnly,full,film:clip,captions,lab,labCaptions,hq,calendarWorker,release}).replaceAll('<','\\u003c')
+  const checker={captured:await filmedDownloads(),rules:dayRules,template:await workTemplate()}
+  const data=JSON.stringify({...dataset,checker,live,keysOnly,full,film:clip,captions,lab,labCaptions,hq,calendarWorker,release}).replaceAll('<','\\u003c')
   const js='const SNOW_ASSETS='+data+';\n'+outputFiles[0].text
   html=html.replace('</head>',()=>'<style>'+style+'</style></head>')
     .replace('<script>',()=>panel+'\n<script>window.snowIntegrated=true;\n')

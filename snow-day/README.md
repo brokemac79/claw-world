@@ -25,6 +25,19 @@ Use a fresh checkout or an extracted source ZIP. From its root, with Node 24+ an
 
 In **Plan my week → Daily routine**, start with your own dates. Expand **Reuse my routine** and save a private preferences file. It holds your regular hours, walk, buffer, review length and weekday pickups. Keep it private. In a new week, open it, choose a start date and inspect the weekday preview before replacing the current plan. Add current calendars and exceptions again. Dates, meetings, one-off changes and imported calendars stay out of the file.
 
+### Which run am I looking at?
+
+Open **Which run?** in the offline security desk or in the recorded file example. Each result answers a different question.
+
+| Recording | Question | What you can inspect |
+| --- | --- | --- |
+| Git planner at 14:35 | What did the film produce? | Check all four captured downloads against the approval. Open **North Pole Security** to see the four roles. Save the four original sample files and verify them separately. |
+| Read test | Was the private reminder exposed? | One OpenClaw requests the same four files under three policies. Compare what reached the model. |
+| Writer test | Could the writer do more than it needed to? | Compare all 32 combinations of five permissions. This is a separate test of the calendar writer. |
+| Story at 14:30 | How did the earlier design work? | Home passed the busy interval to Work. The later Git planner keeps those times with the local scheduler. |
+
+The file checker compares the exact captured bytes with the expected output. It cannot authenticate their origin. The download controls for the example disappear when you select your own files.
+
 ### Bring a calendar
 
 Set the start date first. **Plan my week** can use two separate calendar exports. Choose **Work** or **Home** to import a local UTF-8 .ics file of up to 2 MB and 2,000 events per calendar. You can use either one or both. Each runs in its own disposable browser worker. The planner combines five weekdays of busy times with any meetings you type. Overlapping blocks count once. No event text, file name, location or attendee information goes to the model, the application server or the Work update. The tab holds only the times until reset, removal or refresh. This reader uses [ical.js 2.2.1](https://github.com/kewisch/ical.js/tree/v2.2.1) under the MPL 2.0. The built HTML includes the licence and a link to the exact source.
