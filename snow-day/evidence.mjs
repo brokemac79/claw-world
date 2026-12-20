@@ -117,6 +117,12 @@ export function verifyGit(r){
   return r
 }
 export function describe(r){
+  if(r?.kind==='claw-world/read-test-1'){
+    fields(r,'kind runs')
+    fields(r.runs,'folder files minimal')
+    for(const scope of ['folder','files','minimal'])verifyFourth(scope,r.runs[scope])
+    return '3 OpenClaw runs / 12 read results / 0, 1 and 2 denials / same 30-minute migration check'
+  }
   if(Array.isArray(r)){
     const {written,winners}=verifyAllTrials(r)
     return '32 policies, '+written+' write the correct file, only mask '+winners[0]+' also blocks all three extras'

@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     p.screenshot(path=out/f'quick-{w}.png')
     expect(q('#try-snow a')).to_have_count(3)
-    for dest in ['play','gate','week','setup']:
+    for dest in ['play','challenge','week','setup']:
         if dest=='setup':
             q('#try-snow a[href="#afternoon"]').press('Enter')
             expect(q('#afternoon')).to_be_focused()
@@ -49,13 +49,23 @@ with sync_playwright() as pw:
             expect(q('#approve')).to_be_hidden()
             p.screenshot(path=out/f'alert-{w}.png')
         else:
-            if dest=='gate':
+            if dest=='challenge':
+                expect(q('#choose-title')).to_be_focused()
+                expect(q('#four-answer')).to_be_hidden()
+                p.screenshot(path=out/f'choice-{w}.png')
+                q('[data-grant=folder]').press('Enter')
                 scene=p.frame_locator('#hq-view iframe')
                 expect(scene.locator('.frost-copy strong')).to_have_text('Reminder exposed.',timeout=24000)
                 scene.get_by_text('Just three files',exact=True).click()
                 expect(scene.locator('.frost-copy strong')).to_have_text('Reminder blocked.')
                 q('#four-back').click()
                 expect(q('#four-verdict')).to_have_text('Reminder blocked')
+                expect(q('#compare-heading')).to_contain_text('Three recorded runs')
+                expect(q('#compare-save')).to_be_hidden()
+                expect(q('#compare-grid > div')).to_have_count(3)
+                q('#compare-grid').scroll_into_view_if_needed()
+                p.screenshot(path=out/f'compare-{w}.png')
+                assert p.evaluate("document.querySelector('.book-scroll').scrollWidth<=document.querySelector('.book-scroll').clientWidth+1")
             elif dest=='week':
                 expect(q('#week-title')).to_be_visible()
                 expect(q('#week-example-files')).to_be_visible()

@@ -32,6 +32,19 @@
         <button class="under" data-goto="audit">See the checks</button>
         <button class="under" id="see-lab">Watch OpenShell in action</button>
       </div>
+      <div class="leaf" id="view-choose" hidden>
+        <div class="tiny">NVIDIA OpenShell · Recorded experiment</div>
+        <div class="choose-brief"><div>
+          <h3 id="choose-title" tabindex="-1">What can Work open?</h3>
+          <p>Your Work agent needs to choose a release check. A separate planner handles the timing.</p>
+        </div><img src="art/security.webp" alt=""></div>
+        <div class="pass-options" role="group" aria-label="Choose a recorded access policy">
+          <button data-grant="folder"><b>Whole folder</b><span>Release notes, review handbook, busy times and a personal reminder</span><i aria-hidden="true">→</i></button>
+          <button data-grant="files"><b>Three files</b><span>Release notes, review handbook and busy times</span><i aria-hidden="true">→</i></button>
+          <button data-grant="minimal"><b>Two files</b><span>Release notes and review handbook</span><i aria-hidden="true">→</i></button>
+        </div>
+        <p class="small">Pick a key to see what reached the agent in HQ. Each replay uses real OpenClaw results and fictional files.</p>
+      </div>
       <div class="leaf" id="view-four" hidden>
         <div class="tiny" id="four-source"></div>
         <h3>Does Work need the fourth file?</h3>
@@ -58,6 +71,13 @@
           <button class="under" data-goto="keys">Try the writer’s keys →</button>
         </div>
         <div id="four-status" role="status"></div>
+        <section id="compare-reads" aria-labelledby="compare-heading">
+          <h4 id="compare-heading"></h4>
+          <div id="compare-grid"></div>
+          <p class="small" id="compare-note"></p>
+          <button class="under" id="compare-next" hidden></button>
+          <button class="under" id="compare-save" hidden>Save all three local runs · JSON ↓</button>
+        </section>
         <details id="four-details"><summary>Read the tool results and OpenShell log</summary>
           <p class="small">Three separate tests use the same four fictional files. A fixed check confirms the account can read the reminder before OpenShell starts. The relay then checks the result of OpenClaw’s actual read call for a denial or a unique marker. No calendar writers run in this test.</p>
           <pre id="four-proof"></pre>

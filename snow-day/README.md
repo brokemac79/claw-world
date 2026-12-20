@@ -258,7 +258,9 @@ On a restricted run, OpenClaw may also mark the denied read as an unresolved too
 
 For a fresh test use `node scripts/snow-launch.mjs --live`, open **OpenShell lab**, pick a scope and select **Run live in HQ**. The two rooms show the file check before enforcement, then the read results observed by the local model relay. Each cart starts only when the corresponding reply has been observed. Several replies may arrive together. The animation can finish after the model does. The last step checks the full receipt against the selected policy. A stopped or unverified run leaves the earlier evidence labelled separately. **Evidence** takes you back without cancelling a test in progress.
 
-Inspect **Your local run** and download its JSON. Try all three scopes to compare. **Run without animation** performs the same fresh test without a visit to HQ. **Watch in HQ · Recorded** always plays saved results. The offline build offers only the recording. No custom filename or prompt can enter this test.
+Inspect **Your local run** and download its JSON. The comparison counts only verified results from this tab. Select the next policy, then start the run yourself. After all three, choose **Save all three local runs**. Run `node scripts/verify-snow.mjs "/path/to/OpenShell-three-grants.json"` to check the twelve read results, three policies, OpenShell logs and matching decisions. This checks consistency only. Keep the file before closing or refreshing the tab.
+
+**Run without animation** performs the same fresh test without a visit to HQ. **Watch in HQ · Recorded** always plays saved results. The offline build offers only the recording. No custom filename or prompt can enter this test.
 
 Once the image is built use `node snow-day/compare.mjs --scope minimal` or replace `minimal` with `files` or `folder`.
 

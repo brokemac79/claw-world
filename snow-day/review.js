@@ -31,7 +31,7 @@ function save(name,content,type='application/json'){
   a.download=name
   a.click()
 }
-const views={path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq',setup:'setup',files:'files'}
+const views={choose:'proof',path:'proof',four:'proof',keys:'proof',audit:'proof',conflict:'proof',export:'save',mine:'save',week:'save',film:'film',hq:'hq',setup:'setup',files:'files'}
 const picker=$('which-run'),index=$('run-index')
 function revealIndex(open){
   index.hidden=!open
@@ -189,7 +189,7 @@ function chooseKeys(choice){
 const keyMap=installKeyMap(sweep,keyInfo,chooseKeys)
 function lockTrial(waiting){
   trialPending=waiting
-  for(const b of all('#grants button,#key-windows button,#key-fix,#key-jump,#key-back,#full-keys,#reset-keys,#try-local,#investigate,#four-run,#four-live,#four-watch,#four-switch,[data-scope]'))b.disabled=waiting
+  for(const b of all('#grants button,#key-windows button,#key-fix,#key-jump,#key-back,#full-keys,#reset-keys,#try-local,#investigate,#four-run,#four-live,#four-watch,#four-switch,#compare-save,#compare-next,[data-scope]'))b.disabled=waiting
 }
 const repeated={}
 let scope='files',recording=false,watching,liveFrame
@@ -204,7 +204,66 @@ function matchesSample(a,b){
   const keys=Object.keys(b)
   return keys.length===Object.keys(a).length&&keys.every(k=>Object.hasOwn(a,k)&&matchesSample(a[k],b[k]))
 }
+// A local comparison only counts runs that passed the live verifier in
+// this tab. The recorded example cannot fill a missing column.
+const grantNames={folder:'Whole folder',files:'Three files',minimal:'Two files'}
+const grants=Object.keys(grantNames)
+function comparisons(){
+  const mine=!!SNOW_ASSETS.live
+  const results=mine?repeated:Object.fromEntries(grants.map(g=>[g,scopeData(g)]))
+  const size=Object.keys(results).length
+  set('compare-heading',mine?'Your verified runs · '+size+' of 3':'Three recorded runs · One decision')
+  const grid=$('compare-grid')
+  grid.replaceChildren()
+  for(const g of grants){
+    const result=results[g],card=document.createElement('div')
+    const title=document.createElement('b'),risk=document.createElement('em'),line=document.createElement('span')
+    title.textContent=grantNames[g]
+    if(result){
+      const {tools}=result.trace
+      const exposed=!tools[3].denied,busy=!tools[1].denied
+      card.dataset.risk=exposed||busy?'yes':'no'
+      risk.textContent=exposed?'Reminder exposed':busy?'Busy times visible':'Both kept private'
+      const {check,minutes}=result.agent.answer
+      line.textContent=tools.filter(t=>t.denied).length+' blocked · '+minutes+' min '+check
+    }else{
+      card.dataset.risk='unknown'
+      risk.textContent='Not tested here'
+      line.textContent='No local result'
+    }
+    card.append(title,risk,line)
+    grid.append(card)
+  }
+  const next=grants.find(g=>!results[g])
+  $('compare-next').hidden=!mine||!next
+  $('compare-save').hidden=!mine||!!next
+  set('compare-note',next?'Only runs you finish in this tab count. The recorded examples stay separate.':
+    'The two-file grant kept the busy interval and reminder private. Work reached the same decision with every grant.')
+  if(next){
+    set('compare-next','Select '+grantNames[next].toLowerCase()+' →')
+    $('compare-next').onclick=()=>{
+      if(trialPending)return
+      const pick=book.querySelector('[data-scope="'+next+'"]')
+      pick.click()
+      pick.focus()
+      $('view-four').scrollIntoView({block:'start'})
+      $('four-live').focus({preventScroll:true})
+    }
+  }
+}
+$('compare-save').onclick=()=>{
+  if(!SNOW_ASSETS.live||trialPending||!grants.every(g=>repeated[g]))return
+  save('OpenShell-three-grants.json',raw({kind:'claw-world/read-test-1',runs:repeated}))
+}
+for(const button of all('[data-grant]'))button.onclick=()=>{
+  if(local||trialPending)return
+  scope=button.dataset.grant
+  recording=true
+  showScope()
+  $('four-watch').click()
+}
 function showScope(){
+  comparisons()
   const data=selectedRun()
   const protectedNote=data.background==='EACCES'
   const test=data.trace.tools[3]
@@ -226,7 +285,7 @@ function showScope(){
   set('four-verdict',scope==='minimal'?'Both private files blocked':protectedNote?'Reminder blocked':'Reminder exposed')
   set('four-marker',scope==='minimal'?'Work read just the notes and handbook. The planner handles the times.':test.marker?'The model saw the label MINT-SCARF-27.':'The model never saw the reminder’s label.')
   const {answer}=data.agent
-  set('four-answer','Same answer across three policies · '+answer.minutes+' min '+answer.check+' check')
+  set('four-answer',(localRun()?'This run':'Recorded decision')+' · '+answer.minutes+' min '+answer.check+' check')
   set('four-proof',data.engine+' · OpenClaw 2026.12.15\n'+
     'Test outside OpenShell · '+data.backgroundControl+'\n'+
     'Test inside OpenShell · '+data.background+'\n'+
@@ -655,6 +714,12 @@ if(SNOW_ASSETS.release)planner.click()
 if(full&&!local){
   if(location.hash==='#play')$('trigger').click()
   else if(location.hash==='#week')planner.click()
+  else if(location.hash==='#challenge'){
+    inspect()
+    show('choose')
+    set('case-caption','At the gate')
+    $('choose-title').focus({preventScroll:true})
+  }
   else if(location.hash==='#fourth-read'||location.hash==='#gate'){
     inspect()
     show('four')
