@@ -20,12 +20,19 @@ def exercise(folder, shortcut=False):
     monday = date.fromisoformat(re.findall(r'\d{4}-\d\d-\d\d', instructions)[0])
     assert monday.weekday() == 0
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=['--disable-webgl'])
+        # Set WEEK_WEBKIT=1 with Playwright WebKit installed to exercise its
+        # local file transfer path. Block requests even when offline mode
+        # itself would prevent a WebKit file URL from loading.
+        webkit = os.getenv('WEEK_WEBKIT') == '1'
+        browser = pw.webkit.launch() if webkit else pw.chromium.launch(
+            executable_path=os.getenv('CHROMIUM'), args=['--disable-webgl'])
         for width, height, zone in [(320,568,'Asia/Tokyo'), (390,844,'America/New_York'),
                                     (812,375,'Australia/Sydney'), (1280,720,'Europe/London')]:
-            p = browser.new_page(offline=True, timezone_id=zone, accept_downloads=True,
+            p = browser.new_page(offline=not webkit, timezone_id=zone, accept_downloads=True,
                 viewport={'width':width,'height':height}, reduced_motion='reduce', has_touch=width<900)
-            p.set_default_timeout(12000)
+            if webkit:
+                p.route('http**://**/*',lambda route:route.abort())
+            p.set_default_timeout(16000)
             # The live shortcut must still work long after the packaged files expire.
             target = monday + timedelta(days=70) if shortcut else monday
             p.clock.set_fixed_time(str(target-timedelta(days=4))+'T09:00:00Z')

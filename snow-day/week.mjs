@@ -1,3 +1,4 @@
+import {sendCalendar} from './calendar-transfer.mjs'
 import {installChanges} from './week-changes.mjs'
 import {installSet} from './week-set.mjs'
 import {routine,onDates,readRoutine} from './routine.mjs'
@@ -261,7 +262,7 @@ export function calendarReader(workerSource){
       worker.onerror=e=>{e.preventDefault();finish({error:'Cannot read locally. Try again or clear it.'})}
       worker.onmessageerror=()=>finish(null)
       worker.onmessage=e=>finish(e.data)
-      worker.postMessage({file,dates,zone,pair})
+      sendCalendar(worker,file,{dates,zone,pair},()=>!ended,finish)
     }catch{finish({error:'Cannot start the local reader. Try another browser.'})}
     return cancel
   }

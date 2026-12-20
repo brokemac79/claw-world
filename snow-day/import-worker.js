@@ -2,10 +2,9 @@ import {readBusy,BusyError,maxBytes} from './busy.mjs'
 
 // Keep event data in this one-shot worker. Only the three-file preview
 // also asks for a temporary equality check, discarded with the preview.
-self.onmessage=async({data:{file,dates,zone,pair}})=>{
+self.onmessage=async({data:{bytes,dates,zone,pair}})=>{
   try{
-    if(file.size>maxBytes)throw new BusyError('Choose a smaller calendar, up to 2 MB.')
-    const bytes=await file.arrayBuffer()
+    if(!(bytes instanceof ArrayBuffer)||bytes.byteLength>maxBytes)throw new BusyError('Choose a smaller calendar, up to 2 MB.')
     const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
     const days=readBusy(source,dates,zone)
     if(!pair)return self.postMessage({days})

@@ -3,7 +3,8 @@
 import ICAL from 'ical.js'
 import {monthOccurrences} from './months.mjs'
 const DAY=86400000,MIN=60000
-export const maxBytes=2*1024*1024
+import {maxBytes} from './calendar-transfer.mjs'
+export {maxBytes}
 export class BusyError extends Error {}
 const stop=why=>{throw new BusyError(why)}
 const incomplete=()=>stop('This calendar has an event I can’t place. Export a simpler week or enter the busy times by hand.')
