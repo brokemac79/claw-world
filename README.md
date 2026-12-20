@@ -49,7 +49,9 @@ Open **Claw-World-Quicklook.html** if you have the single file. In the full offl
 
 On your trusted single-user machine, paste this into a private OpenClaw chat.
 
-> Build my private Claw World HQ from https://github.com/brokemac79/claw-world using my OpenClaw setup and existing GitHub access.
+> Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main using my OpenClaw and existing GitHub access. Use a background terminal for npm run setup -- --personal. Leave it running. In this same environment run npm run --silent brief to verify a fresh private reading. Return my building and review links with what needs attention, schedule coverage, room choices and GitHub totals. No raw details, publishing, retries or job changes.
+
+Already have the source ZIP? Extract it first. Replace the first sentence with “Build my private Claw World HQ here using my OpenClaw and existing GitHub access. The source is already extracted.” Keep the other sentences. The server stays open, so the agent should check the brief in a second terminal without waiting for setup to exit.
 
 Your agent fetches main with existing access, starts a private HQ, verifies the reading and returns a building link, room choices, schedule coverage and anything needing attention. No setup wizard. Your first visit applies the rooms automatically. Existing layouts take priority. Choose **Why these rooms?** in the building or search for it with **/** to see which schedules are connected.
 

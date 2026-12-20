@@ -56,6 +56,13 @@ with sync_playwright() as pw:
         find('#copy').press('Enter')
         expect(find('#status')).to_contain_text('Copied')
         assert page.evaluate('window.written') == find('#prompt').inner_text()
+        message = page.evaluate('window.written')
+        for guide in ('AGENTS.md', 'README.md'):
+            assert '> ' + message in (Path(__file__).resolve().parents[1] / guide).read_text(encoding='utf8')
+        assert find('#prompt').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        for part in ['background terminal', 'npm run setup -- --personal', 'npm run --silent brief',
+                     'fresh private reading', 'building and review links', 'existing GitHub access']:
+            assert part in message
         # Denied clipboard access must leave the same single message selected.
         page.evaluate('()=>{navigator.clipboard.writeText=async()=>{throw Error("blocked")}}')
         find('#copy').press('Space')

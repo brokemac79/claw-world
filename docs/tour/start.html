@@ -173,7 +173,8 @@ dialog[data-demo]{width:min(1080px,95vw,max(435px,calc(177.778dvh - 428px)))}
 #visitor{scroll-margin-top:16px}
 #jump{display:none}
 .message{grid-area:1/2/3/3;align-self:start;padding:clamp(16px,2vw,28px);background:var(--ink);border:1px solid #345064;border-radius:14px}
-#prompt{margin:14px 0 20px}
+#prompt{margin:14px 0 0}
+#prompt code{color:var(--mint);font:600 .85em/1.5 ui-monospace,monospace;white-space:nowrap}
 .owner summary{cursor:pointer;color:var(--mint);font-weight:700;padding:14px 0}
 .owner details p{margin:0 0 10px;font-size:14px}
 @media(max-width:920px){.message{grid-area:auto}#jump{display:inline-block;margin-top:12px}.postcard{padding:20px}.world .picks label{font-size:15px}}
@@ -544,9 +545,9 @@ h1 span{color:#aae4ff}
 <section class="owner" id="owner" tabindex="-1"><div class="instructions"><div class="kicker">Private HQ &nbsp; / &nbsp; On your computer</div><h2>One message builds your HQ</h2>
 <p>Paste this into a private chat with your OpenClaw. It builds rooms for your agents and schedules and sends you a local link.</p>
 </div>
-<div class="message"><div class="kicker">Send to OpenClaw</div>
-<p id="prompt">Build my private Claw World HQ from https://github.com/brokemac79/claw-world using my OpenClaw setup and existing GitHub access.</p>
-<button id="copy" class="cta main">Copy prompt</button><span id="status" role="status"></span></div>
+<div class="message">
+<button id="copy" class="cta main" aria-describedby="prompt">Copy prompt</button><span id="status" role="status"></span>
+<p id="prompt">Build my private Claw World HQ from https://github.com/<wbr>brokemac79/<wbr>claw-world on main using my OpenClaw and existing GitHub access. Use a background terminal for <code>npm run setup -- --personal</code>. Leave it running. In this same environment run <code>npm run --silent brief</code> to verify a fresh private reading. Return my building and review links with what needs attention, schedule coverage, room choices and GitHub totals. No raw details, publishing, retries or job changes.</p></div>
 <div class="requirements"><p>Your first visit applies the plan automatically. Saved rooms stay as you left them.</p>
 <p><a class="top" href="#afternoon">Plan my afternoon →</a> &nbsp; <a class="top" href="Claw-World-Snow-Day.html#setup">Other Snow Day requests →</a></p>
 <details><summary>Can two OpenClaws share my GitHub account?</summary><p>Yes. Send this prompt to each OpenClaw. On a shared machine, name its existing profile in the message. Each gets its own local link and rooms. The GitHub counts cover the same account, so count them once.</p></details>
