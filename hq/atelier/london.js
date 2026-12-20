@@ -9,7 +9,7 @@ import { wings } from './wings.js'
 import { give } from './gifts.js'
 import { rewindControls } from './rewind-player.js'
 import { guide } from './rounds.js'
-import { makeRenderer, illustrations, illustratedCity, miniature } from './illustrated.js'
+import { makeRenderer, illustrations, illustratedCity, miniature, winterStreet } from './illustrated.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -512,13 +512,15 @@ export function visit({
     renderer ??= makeRenderer(T, canvas, { powerPreference: 'high-performance' })
     if (model) modelRenderer = renderer
     else streetRenderer = renderer
-    const art = renderer ? null : await illustrations()
+    const [art, plate] = renderer ? [] : await Promise.all([
+      illustrations(), profile.light === 'Winter' ? winterStreet() : null,
+    ])
     if (ticket !== version) return
     frame.classList.toggle('illustrated', !renderer)
     view.renderer = renderer
     view.city = renderer
-      ? district({ ...current, name: profile.name.toUpperCase(), skyline: true })
-      : illustratedCity(art, entries, profile, extras, stateName, invalidate)
+      ? district({ ...current, name: profile.name.toUpperCase(), skyline: true, winter: profile.light === 'Winter' })
+      : illustratedCity(art, entries, profile, extras, stateName, invalidate, plate, current, frame)
     const initial = entries.get(initialRoom?.key)
     initialRoom = null
     if (initial) go(initial.d, initial.r, initialFinishes)

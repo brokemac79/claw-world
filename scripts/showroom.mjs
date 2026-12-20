@@ -17,6 +17,7 @@ export async function renderShowroom({withFilm=false, plugins=[]}={}) {
   const art = {}
   for (const path of [
     '/atelier/windows.webp',
+    '/atelier/winter.webp',
     ...catalogue.map((c) => '/atelier/thumbs/' + c.id + '.webp'),
   ])
     art[path] = await uri('hq' + path, 'image/webp')

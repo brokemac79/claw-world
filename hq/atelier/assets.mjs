@@ -3,10 +3,11 @@ import { catalogue } from './catalogue.js'
 export const assets = {
   ...Object.fromEntries(catalogue.map((d) => ['/atelier/thumbs/' + d.id + '.webp', 'image/webp'])),
   '/atelier/windows.webp': 'image/webp',
+  '/atelier/winter.webp': 'image/webp',
   '/atelier': 'text/html',
   '/atelier/style.css': 'text/css',
   ...Object.fromEntries(
-    'app away yesterday london wings visual house illustrated replay shift rewind rewind-player rounds connect blueprint folio catalogue events compare follow incidents sample workshop stage gifts postcard snow finder'
+    'app away yesterday london wings visual house illustrated winter-print replay shift rewind rewind-player rounds connect blueprint folio catalogue events compare follow incidents sample workshop stage gifts postcard snow finder'
       .split(' ')
       .map((k) => ['/atelier/' + k + '.js', 'text/javascript']),
   ),

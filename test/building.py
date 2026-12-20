@@ -48,7 +48,7 @@ try:
         a.get_by_label("Building name").fill("Lantern House")
         a.get_by_label("Resident name").fill("Scout")
         a.get_by_label("Door attendant").select_option("Robot")
-        a.get_by_label("Light ·").select_option("Night")
+        a.get_by_label("Light ·").select_option("Winter")
         click("Save appearance")
         a.reload()
         click("Street model")
@@ -79,6 +79,10 @@ try:
             assert a.evaluate("document.documentElement.scrollWidth<=innerWidth"), w
             if w == 390:
                 a.screenshot(path="screens/house-mobile.png")
+        click("House & resident")
+        assert a.get_by_label("Light ·").input_value() == "Winter"
+        a.get_by_label("Light ·").select_option("Night")
+        click("Save appearance")
         click("House & resident")
         assert a.get_by_label("Light ·").input_value() == "Night"
         a.get_by_label("Light ·").select_option("Day")

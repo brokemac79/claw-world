@@ -49,6 +49,7 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
   const night = '#08131e',
     gold = '#ffcf84',
     slate = light ? '#435b70' : '#243549'
+  const winter = profile.light === 'Winter'
   const base = top + rise * rows.length
   function box(x, y, w, h, col) {
     c.fillStyle = col
@@ -153,7 +154,7 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
     [12, night],
     [7, copper],
     [4, night],
-    [0, slate],
+    [0, winter ? '#b2cfe6' : slate],
   ])
     path(color, [75, top - 95 + dy], [550, top - 193 + dy], [1025, top - 95 + dy], [550, top + 4 + dy])
   for (const side of [-1, 1]) {
@@ -163,6 +164,15 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
     box(0, -12, 470, 2, copper)
     for (let x = 0; x < 455; x += 38) box(x, -35, 3, 26, '#101d28')
     box(0, -34, 457, 3, '#9b7148')
+    if (winter) {
+      box(0, -38, 457, 4, '#e6f5ff')
+      for (let j = 0; j < 20; j++) {
+        const x = 15 + j * 22
+        const dot = j % 2 ? gold : '#84edcc'
+        oval(x, -28, 4, 5, dot)
+        shine(x, -28, 13, dot)
+      }
+    }
     for (let x = 40; x < 455; x += 76) {
       box(x, -11, 6, 4, gold)
       shine(x + 3, -9, 14, gold)
@@ -212,6 +222,7 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
   path('#172836', [791, 37], [846, 6], [901, 37])
   path('#385371', [791, 37], [846, 6], [830, 37])
   box(794, 36, 104, 3, copper)
+  if (winter) path('#dfefff', [802, 31], [846, 4], [889, 31])
   function tree(x, y, size, amber = false) {
     oval(x + 4, y, size * 0.32, size * 0.085, '#050c19b0')
     box(x - 4, y - 27, 8, 27, '#4a2c25')
@@ -226,6 +237,7 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
         [x + 0.2 * b, h],
       )
       path(amber ? '#f5b84e' : '#52ab85', [x - b, h], [x, h - size * 0.63], [x - b * 0.6, h])
+      if (winter) path('#daedfa', [x - b * .86, h - size * .12], [x, h - size * .67], [x + b * .86, h - size * .12])
     }
   }
   for (const side of [-1, 1]) {
@@ -334,7 +346,8 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
     label(
       550,
       y + 76,
-      rows[i].floor === 0 ? 'G' : rows[i].floor === -1 ? 'B' : String(rows[i].floor),
+      (['B', 'G', '1', 'R'][rows[i].floor + 1] || String(rows[i].floor)) +
+        (rows[i].floor === rows[i - 1]?.floor || rows[i].floor === rows[i + 1]?.floor ? '·' + (rows[i].wing + 1) : ''),
       26,
       47,
     )
@@ -344,6 +357,7 @@ export function elevation(canvas, rows, profile, get, stateName, art, extras, sp
     box(x, 123, 8, 54, night)
     box(x, 123, 2, 54, copper)
   }
+  if (winter) box(383, 68, 334, 7, '#e6f2ff')
   box(385, 74, 330, 65, night)
   box(389, 78, 322, 57, copper)
   box(392, 81, 316, 51, '#130f11')

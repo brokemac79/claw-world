@@ -354,7 +354,7 @@ const profile = {
   name: 'Claw HQ',
   resident: 'Claw',
   alias: 'Pip',
-  light: demo ? 'Night' : 'Local',
+  light: document.documentElement.hasAttribute('data-tour') ? 'Winter' : demo ? 'Night' : 'Local',
   finish: 'Copper',
 }
 try {
@@ -365,7 +365,7 @@ try {
     validName(p.alias) &&
     Object.hasOwn(finishes, p.finish) &&
     ['Claw', 'Ant', 'Robot'].includes(p.resident) &&
-    ['Local', 'Day', 'Night'].includes(p.light)
+    ['Local', 'Day', 'Night', 'Winter'].includes(p.light)
   )
     Object.assign(profile, {
       name: p.name,
@@ -392,7 +392,7 @@ function customise() {
   for (const [key, label, items] of [
     ['resident', 'Door attendant', ['Claw', 'Ant', 'Robot']],
     ['finish', 'Metalwork', Object.keys(finishes)],
-    ['light', 'Light · Local follows this browser', ['Local', 'Day', 'Night']],
+    ['light', 'Light · Local follows this browser', ['Local', 'Day', 'Night', 'Winter']],
   ])
     select(panel, label, items, next[key], (v) => (next[key] = v))
   add(
@@ -421,7 +421,7 @@ let windows
 function paintStreet(canvas, force = false) {
   const rows = storeys(visible())
   const readings = new Map(visible().map((r) => [r, data(r).state]))
-  const key = [daylight(profile.light), ...readings.values()].join(':')
+  const key = [profile.light, daylight(profile.light), ...readings.values()].join(':')
   if (!force && key === canvas.dataset.paint) return
   canvas.dataset.paint = key
   const ready = windows?.naturalWidth > 0

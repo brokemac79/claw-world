@@ -1,9 +1,13 @@
 // The illustrated renderer shares the ordinary deck, controls, alert routing
 // and reading. Its artwork contains no simulated room names or activity.
+import { printedStreet } from './winter-print.js'
 import { definition, catalogue } from './catalogue.js'
 import { daylight, elevation, lamps, storeys, streetHeight } from './house.js'
 
-let sheet, limited = false
+let sheet, winter, limited = false
+export async function winterStreet() {
+  return winter ??= load('/atelier/winter.webp').catch(() => null)
+}
 
 // A single sheet of neutral renders supplies the windows and replay cues.
 // The caller owns the name, status and interaction for the actual instance.
@@ -101,7 +105,8 @@ function skyline(c, w, h, day) {
   c.fillRect(0, 0, w, h)
 }
 
-export function illustratedCity(art, entries, profile, extras, stateName, refresh) {
+export function illustratedCity(art, entries, profile, extras, stateName, refresh, plate, wing, vista) {
+  const printCity = plate && printedStreet(plate, art, wing, entries, vista, profile)
   const rooms = [...entries.values()].map(e => e.r)
   const rows = storeys(rooms)
   const height = streetHeight(rows.length)
@@ -113,6 +118,7 @@ export function illustratedCity(art, entries, profile, extras, stateName, refres
   let bounds, sig, selected, print
 
   function frame(w, h) {
+    if (printCity) return printCity.arrange(w, h)
     const scale = Math.min(w / 1060, h / (height + 10))
     const x = (w - 1280 * scale) / 2, y = (h - height * scale) / 2
     bounds = { x, y, scale }
@@ -138,6 +144,7 @@ export function illustratedCity(art, entries, profile, extras, stateName, refres
     c.clearRect(0, 0, w, h)
     if (!view.deck) {
       const day = daylight(profile.light)
+      if (printCity) return printCity.paint(c, w, h, view.alarm)
       skyline(c, w, h, day)
       const { y, scale } = bounds
       const span = Math.min(4096, Math.max(1280, Math.ceil(w / scale)))
@@ -178,5 +185,5 @@ export function illustratedCity(art, entries, profile, extras, stateName, refres
       drawRoom(c, view.pick && print ? print : art, tile.design, cx - size / 2, y, size, r.h)
     }
   }
-  return { frame, paint, dispose() { selected = print = null; house.width = house.height = 0 } }
+  return { frame, paint, dispose() { printCity?.dispose(); selected = print = null; house.width = house.height = 0 } }
 }

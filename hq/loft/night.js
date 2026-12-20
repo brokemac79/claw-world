@@ -52,6 +52,7 @@ export function night(canvas){
 import {T,group,box,cyl,oval,light,bar,ring,sign,texture,glow,shade,mesh,bake,pi,V} from './kit.js'
 import {alarmLamp} from './life.js'
 export function district(options={}){
+ const winter=options.winter===true
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,520)
  const block=group(scene),motion=[],placements=new Map()
  let seed=2718
@@ -98,7 +99,10 @@ export function district(options={}){
   const a=group(g,x,y,z);a.scale.setScalar(h)
   cyl(a,0,.29,0,.046,.58,0x462f29)
   const green=pick([[0x135151,0x227868,0x52a378],[0x273c48,0x356256,0x67835a],[0x723629,0xb8512b,0xf39139]])
-  for(let i=0;i<3;i++)cyl(a,0,.54+.16*i,0,.32-i*.052,.43,green[i],'y',.058,7)
+  for(let i=0;i<3;i++){
+   cyl(a,0,.54+.16*i,0,.32-i*.052,.43,green[i],'y',.058,7)
+   if(winter)cyl(a,0,.623+.16*i,0,.265-i*.038,.335,0xe1f3ff,'y',.033,7)
+  }
  }
  function plantBox(g,x,y,z,n){
   box(g,x,y+.52,z,n*2.6,1.05,2,slate)
@@ -108,6 +112,19 @@ export function district(options={}){
  // Floors step back to make two inhabited terraces. Model the slabs, not
  // individual boxes round the rooms: the open walls run to the central lift.
  const rise=7.8,bay=13,offset=6
+ // Solid caps and lamps share the building's existing static batches.
+ // Leave red for alarms and leave the street's seeded choices undisturbed.
+ function winterTrim(wall,y,w,dir){
+  const row=y+rise
+  box(wall,dir*w/2,row+.105,.86,w+.43,.23,.59,0xc3ddf5)
+  const colors=[ivory,ice,amber,ivory,light(0x69ecb8)]
+  for(let i=0;i<w-6;i+=2){
+   const a=dir*(6+i),b=dir*Math.min(w,8+i)
+   const drop=x=>row-.16-.54*Math.sin((x-6)*pi/bay)**2
+   bar(wall,[a,drop(6+i),1.08],[b,drop(Math.abs(b)),1.08],.041,night)
+   oval(wall,b,drop(Math.abs(b))-.12,1.1,.15,.21,.15,colors[(i/2)%colors.length])
+  }
+ }
  const plans=[
   {n:4,id:'basement',faces:[['infrastructure',null,'power',null],[null,'storage',null,'maintenance']]},
   {n:4,id:'overview',faces:[['gateway','scheduler','agents','mailroom'],['servers','library','engineering','home']]},
@@ -143,6 +160,7 @@ export function district(options={}){
   box(block,-w/2,y+.45,-w/2,w+.8,.91,w+.8,slate)
   box(block,-w/2-2.3,y+4,-w/2-2.3,w-4.8,7.6,w-4.8,night)
   box(block,-w/2,y+rise-.15,-w/2,w+.9,.32,w+.9,steel)
+  if(winter)box(block,-w/2,y+rise+.055,-w/2,w+1.02,.16,w+1.02,0xccdfea)
   for(const [side,slots] of faces.entries()){
    const wall=group(block)
    wall.rotation.y=side*pi/2
@@ -168,9 +186,10 @@ export function district(options={}){
    const cx=dir*w/2
    for(const [v,h,d,m] of [[.26,.58,1.34,night],[.6,.16,1.48,trim],[1.18,.2,1.05,steel],[7.57,.24,1.37,copper],[7.77,.1,1.56,amber]])
     box(wall,cx,y+v,0,w+.5,h,d,m)
+   if(winter)winterTrim(wall,y,w,dir)
    if(level===1||level===2){
     const t=y+rise
-    box(wall,dir*(w-6.5),t,-w/2,13,.24,w,0x536061)
+    box(wall,dir*(w-6.5),t,-w/2,13,winter ? .36 : .24,w,winter?0xc3d7ec:0x536061)
     for(let k=0;k<w;k+=2)box(wall,dir*(w-6.5),t+.125,-k,12.5,.03,.068,steel)
     for(const depth of [3,19,35])plantBox(wall,dir*(w-6.5),t,-depth,3)
     for(let k=1;k<w;k+=2.5)cyl(wall,dir*(w-.36),t+.77,-k,.075,1.54,steel)
@@ -221,6 +240,7 @@ export function district(options={}){
  pool(core,0,.24,7,14,9)
  // An illuminated roof marquee, based on the house claw mark.
  const marquee=group(core,0,35.2,-1.76)
+ if(winter)box(marquee,0,3.13,0,23.42,.35,1.75,0xc5e3ec)
  for(const x of [-8,-4,0,4,8])box(marquee,x,-2.2,-.9,.37,6.3,.44,steel)
  for(const [w,h,d,m] of [[23,6.1,1.15,slate],[22.63,5.75,1.27,trim],[22.26,5.38,1.39,night]])box(marquee,0,0,0,w,h,d,m)
  sign(marquee,2.5,0,.73,16.6,4.7,options.name||'CLAW HQ','#ffdb91','',true)
@@ -235,7 +255,7 @@ export function district(options={}){
  for(const x of [-10.68,10.68])for(let y=-2;y<=2;y++)box(marquee,x,y,.74,.14,.15,.11,amber)
  // Roof observatory: moving parabolic reflector, aviation lights and plant.
  const roof=group(block,0,31.2,0)
- box(roof,-16,0,-16,32.8,.46,32.8,steel)
+ box(roof,-16,0,-16,32.8,.46,32.8,winter?0xd5e9f6:steel)
  for(let i=0;i<2;i++){
   const edge=group(roof);edge.rotation.y=i*pi/2
   box(edge,i?16:-16,.5,0,32.7,.76,.36,copper)
@@ -271,9 +291,44 @@ export function district(options={}){
  // Keep towers in the last band of fog in their own batch. None can
  // intersect the painted horizon as the user orbits the nearer streets.
  const distant=options.skyline?group(scene):block
- streets(block,scene,{tree,beacon,pool,motion,rand,pick,distant})
+ streets(block,scene,{tree,beacon,pool,motion,rand,pick,distant,winter})
  bake(block)
  if(distant!==block)bake(distant)
+ // In camera space all flakes keep their apparent size as the building turns.
+ // Use the existing renderer clock. Paused and reduced-motion views stay still.
+ let flurry
+ const still=winter&&matchMedia('(prefers-reduced-motion: reduce)')
+ if(winter){
+  const particles=new T.BufferGeometry()
+  const flakes=new Float32Array(360*3)
+  for(let i=0;i<flakes.length;i++)flakes[i]=rand()
+  particles.setAttribute('position',new T.BufferAttribute(flakes,3))
+  const material=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,depthTest:false,
+   uniforms:{seconds:{value:0},size:{value:1}},
+   vertexShader:`
+    uniform float seconds;
+    uniform float size;
+    void main(){
+     float d=position.z;
+     float t=seconds*(0.6+d*0.75);
+     float drift=sin(t*0.73+position.y*47.0)*0.015;
+     vec2 p=fract(position.xy+vec2(drift+t*0.011,-t*(0.035+d*0.022)));
+     gl_Position=vec4(p*2.08-1.04,0.0,1.0);
+     gl_PointSize=max(1.0,(1.0+d*d*3.5)*size);
+    }`,
+   fragmentShader:`
+    void main(){
+     float a=1.0-smoothstep(0.12,0.5,length(gl_PointCoord-0.5));
+     gl_FragColor=vec4(0.85,0.94,1.0,a*0.58);
+    }`
+  })
+  flurry=new T.Points(particles,material)
+  flurry.name='winter-snow'
+  flurry.frustumCulled=false
+  flurry.renderOrder=10
+  scene.add(flurry)
+ }
  let yaw=.74,pitch=.315,horizon
  function frame(width,height,entries){
   const aspect=width/height
@@ -333,6 +388,11 @@ export function district(options={}){
   }
   if(canopy)canopy.visible=alarm
   if(alarm)pulse(ms/1000,renderer.domElement.closest('.still,.quiet,body.focus'))
+  if(flurry){
+   const uniforms=flurry.material.uniforms
+   uniforms.seconds.value=still.matches?0:ms/1000
+   uniforms.size.value=Math.min(2,renderer.domElement.height/820)
+  }
   for(const move of motion)move(ms/1000)
   const old=renderer.autoClear
   renderer.autoClear=false
@@ -358,8 +418,7 @@ export function district(options={}){
 // the upper part of the frame extends into the district's solid blue fog.
 // Paint the distant London horizon once, beyond the last visible buildings.
 // Its own seed keeps every window, street light and vehicle in place.
-function londonHorizon(scene) {
- const map = texture(1280, 640, (c,w,h) => {
+export function paintHorizon(c,w,h,moonY=151) {
   let seed=12017
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
   function dot(x,y,r,color){
@@ -388,7 +447,7 @@ function londonHorizon(scene) {
   }
   c.globalAlpha=1
   // Warm pearl moon with subtle maria and a soft band of high cirrus.
-  const x=1000,y=151,r=41
+  const x=1000,y=moonY,r=41
   haze(x,y,201,'#ffc47d55');haze(x,y,84,'#fff3c28c')
   c.save()
   const orb=c.createLinearGradient(x-r,y-r,x+r,y+r)
@@ -486,7 +545,9 @@ function londonHorizon(scene) {
   const fog=c.createLinearGradient(0,365,0,621)
   fog.addColorStop(0,'#20355000');fog.addColorStop(.55,'#20355056');fog.addColorStop(1,'#203550')
   c.fillStyle=fog;c.fillRect(0,365,w,h)
- })
+}
+function londonHorizon(scene) {
+ const map = texture(1280, 640, paintHorizon)
  map.anisotropy=1
  const plane=new T.PlaneGeometry(1,1,1,24)
  plane.setAttribute('color',new T.BufferAttribute(new Float32Array(plane.attributes.position.count*4).fill(1),4))
@@ -497,8 +558,8 @@ function londonHorizon(scene) {
  return sky
 }
 
-function streets(g,scene,{tree,beacon,pool,motion,rand,pick,distant}){
- const asphalt=0x111a2a,pave=0x414d61,curb=0x828690,iron=0x1c2c40
+function streets(g,scene,{tree,beacon,pool,motion,rand,pick,distant,winter}){
+ const asphalt=0x111a2a,pave=winter?0x607590:0x414d61,curb=winter?0xd6e5f8:0x828690,iron=0x1c2c40
  const gold=light(0xffbd68),white=light(0xfff6cb),tail=light(0xff351c),line=0xbdb99f
  box(g,-26,-1,-26,540,1.22,540,asphalt)
  box(g,-29,-.29,-29,72,.49,72,pave)
@@ -563,7 +624,7 @@ function streets(g,scene,{tree,beacon,pool,motion,rand,pick,distant}){
   const a=group(Math.hypot(x+28,z+28)>83?distant:g,x,0,z)
   box(a,0,0,0,20,.63,20,0x25364c)
   box(a,0,h/2,0,w,h,w,0x142439)
-  box(a,0,h+.24,0,w+.35,.54,w+.35,0x273955)
+  box(a,0,h+.24,0,w+.35,.54,w+.35,winter?0x4c6686:0x273955)
   box(a,0,h+1.49,0,w*.5,2.72,w*.52,iron)
   if(rand()<.31)beacon(a,0,h+3,0)
   for(let k=0;k<2;k++){
@@ -578,7 +639,7 @@ function streets(g,scene,{tree,beacon,pool,motion,rand,pick,distant}){
   const dir=i?-1:1
   box(verge,-dir*58,-.16,5,86,.44,9.8,pave)
   box(verge,-dir*58,-.16,.1,86,.49,.32,curb)
-  box(verge,-dir*58,-.26,29,86,.44,38,0x112f33)
+  box(verge,-dir*58,-.26,29,86,.44,38,winter?0x839baf:0x112f33)
   box(verge,dir*47,-.16,2.5,94,.44,5,pave)
   box(verge,dir*47,-.16,.1,94,.53,.32,curb)
   for(let x=-91;x<90;x+=7){
@@ -592,7 +653,7 @@ function streets(g,scene,{tree,beacon,pool,motion,rand,pick,distant}){
   }
   for(let x=0;x<98;x+=5)box(verge,dir*x,-.34,-7,2.5,.02,.13,line)
  }
- box(g,69,-.17,69,86,.49,86,0x122f31)
+ box(g,69,-.17,69,86,.49,86,winter?0x839baf:0x122f31)
  for(let k=0;k<122;k++){
   const x=27+rand()*83,z=27+rand()*83
   if(Math.abs(x-z)>9)tree(g,x,.08,z,3+rand()*6)

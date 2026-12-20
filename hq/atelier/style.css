@@ -1991,7 +1991,7 @@ body:not(.quiet) .district.tall {
 .vista[data-view='building'] .window.fault.priority {
   box-shadow: inset 0 0 0 2px #ff9a68, inset 0 0 22px #ff35158c, 0 0 19px #ff3218;
 }
-.vista:not(.illustrated)[data-view='building'] .window.priority::after {
+.vista:is(:not(.illustrated), .winter-print)[data-view='building'] .window.priority::after {
   content: '!';
   position: absolute;
   display: grid;
@@ -2210,7 +2210,28 @@ body:not(.quiet) .district.tall {
 .vista.illustrated,
 .vista.illustrated[data-view=room] .window,
 .detail canvas.illustration { cursor: default }
-.vista.illustrated[data-view=building] .room-sign { display: none }
+.vista.illustrated:not(.winter-print)[data-view=building] .room-sign { display: none }
+.vista.winter-alarm[data-view=building]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: var(--beacon-y);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--beacon-size);
+  aspect-ratio: 1.16;
+  border-radius: 50% 50% 16% 16%;
+  background: radial-gradient(ellipse at 50% 40%,#ffecd0 0 9%,#ff5a21 33%,#dc1e15 74%);
+  border-bottom: 2px solid #211419;
+  box-shadow: 0 0 9px 3px #ff411a, 0 0 21px 6px #ff2e0e9e;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) #panorama:not(.still) .vista.winter-alarm[data-view=building]::before {
+    animation: winter-beacon 1.5s ease-in-out infinite;
+  }
+}
+@keyframes winter-beacon { 50% { box-shadow: 0 0 4px #f5412a; filter: brightness(.66) } }
 .vista.illustrated::after {
   content: 'Illustrated view';
   position: absolute;

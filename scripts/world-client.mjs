@@ -16,7 +16,7 @@ export async function worldClient(out){
  cpSync(root,out,{recursive:true})
  cpSync('connector/beacon.mjs',out+'/beacon.mjs')
  const art={'/loft/mark.svg':'data:image/svg+xml;base64,'+readFileSync(root+'/loft/mark.svg','base64')}
- for(const path of ['/atelier/windows.webp',...catalogue.map(c=>'/atelier/thumbs/'+c.id+'.webp')]){
+ for(const path of ['/atelier/windows.webp','/atelier/winter.webp',...catalogue.map(c=>'/atelier/thumbs/'+c.id+'.webp')]){
   art[path]='data:image/webp;base64,'+readFileSync('hq'+path,'base64')
  }
  const css=['hq/atelier/style.css','hq/voyage/invite.css','hq/voyage/voyage.css',
