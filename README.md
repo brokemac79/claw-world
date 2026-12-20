@@ -30,7 +30,7 @@ A fictional personal reminder sits beside three Work files. Grant access to the 
 
 **Can you save the file with just two keys?** In the full tour choose **Try the mailroom** after the pickup story or from **See the evidence**. Take keys away from the Work calendar writer. Every combination opens a recorded NVIDIA OpenShell trial. **See this trial** shows the permissions and log. Save the 32 results and check them with `node scripts/verify-snow.mjs OpenShell-writer-trials.json`. No new run or calendar changes.
 
-**Run the experiment yourself.** In a clean full checkout, `npm run --silent snow:replay` runs the three OpenClaw trials and all 32 writer policies. It checks the report against the replay, then prints both links. Open **replay** and choose **Replay these runs in HQ**. This needs Docker with Linux containers and Landlock, Node 24+, npm, and a running local Ollama with `qwen3.5:9b` installed. [Requirements and saved reports](snow-day/README.md#replay-your-own-report-in-hq)
+**Run the experiment yourself.** Choose **How to repeat all 35 trials** below either set of recorded results for a request to copy into OpenClaw. In a clean full checkout, `npm run --silent snow:replay` runs the three OpenClaw trials and all 32 writer policies. It checks the report against the replay, then prints both links. Open **replay** and choose **Replay these runs in HQ**. This needs Docker with Linux containers and Landlock, Node 24+, npm, and a running local Ollama with `qwen3.5:9b` installed. [Requirements and saved reports](snow-day/README.md#replay-your-own-report-in-hq)
 
 ### Use your own day
 

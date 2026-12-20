@@ -1,6 +1,8 @@
 // The Work writer is a small exporter, separate from the OpenClaw reader.
 // Every setting picks one complete checked OpenShell trial. No simulated
 // outcomes, user data, browser storage or permissions on this machine.
+import { repeatTrials } from './repeat.js'
+
 const rights = [
   [4, 'Read', 'School notice', 'read the school notice'],
   [1, 'Read', 'Approved time', 'read the approved time'],
@@ -8,6 +10,26 @@ const rights = [
   [16, 'Write', 'Home outbox', 'write to the Home outbox'],
   [2, 'Write', 'Work outbox', 'write to the Work outbox'],
 ]
+
+// Each stamp represents one recorded combination, in trial order.
+function trialStrip(box, add, trials, selected) {
+  const group = add(box, 'div', '', 'mail-spread')
+  const strip = add(group, 'div', '', 'mail-stamps')
+  strip.setAttribute('aria-hidden', 'true')
+  const counts = { enough: 0, spare: 0, blocked: 0 }
+  for (const row of trials) {
+    const kind = row.result !== 'written' ? 'blocked' : row.mask === 3 ? 'enough' : 'spare'
+    counts[kind]++
+    const stamp = add(strip, 'i')
+    stamp.dataset.result = kind
+    if (row === selected) stamp.className = 'selected'
+  }
+  const legend = add(group, 'div', '', 'mail-legend')
+  for (const [kind, label] of [['enough', 'just enough'], ['spare', 'with extras'], ['blocked', 'blocked']]) {
+    const text = add(legend, 'span', counts[kind] + ' ' + label)
+    text.dataset.result = kind
+  }
+}
 
 export function mailroom({ root, add, button, invalidate }, { actions, detail, links, badge, back }) {
   const trials = JSON.parse(document.getElementById('writer-trials').content.textContent)
@@ -68,7 +90,8 @@ export function mailroom({ root, add, button, invalidate }, { actions, detail, l
     add(top, 'span', 'NVIDIA OpenShell  /  Recorded')
     const close = button(top, 'Close', () => box.close())
     add(box, 'h2', count.textContent).id = 'mail-log-title'
-    add(box, 'p', 'The Work writer saves the time you approved. It runs separately from OpenClaw. This is a different experiment from the film, with fictional files.')
+    add(box, 'p', 'A separate writer saves the approved time. Each mark is one test on fictional files. Yours has a white outline.')
+    trialStrip(box, add, trials, row)
     const table = add(box, 'table')
     const body = add(table, 'tbody')
     for (const [bit,verb,name] of rights) {
@@ -78,8 +101,11 @@ export function mailroom({ root, add, button, invalidate }, { actions, detail, l
       const allowed = row.checks[action] === 'allowed'
       add(line, 'td', allowed ? 'Allowed' : 'Blocked').dataset.read = allowed && bit > 2 ? 'extra' : 'no'
     }
-    add(box, 'p', row.result !== 'written' ? 'No Work calendar written.' :
-      row.sha256 === trials[31].sha256 ? 'This file matches the one written with all five keys. The two files have the same SHA-256.' : 'The calendar differs from the five-key file.')
+    const matches = trials.filter(r => r.result === 'written' && r.sha256 === row.sha256).length
+    const blocked = row.checks.decisionRead !== 'allowed' ? 'The approved time was locked.' : 'The Work outbox was locked.'
+    add(box, 'p', row.result === 'written'
+      ? matches + ' tests produced this exact file. Only one used just two keys.'
+      : 'No calendar saved. ' + blocked)
     const log = add(box, 'details')
     add(log, 'summary', 'Policy, checks and sandbox log')
     add(log, 'pre', ['Policy SHA-256', row.policy, ...row.linesOfProof, JSON.stringify(row.checks,null,2),
@@ -91,6 +117,7 @@ export function mailroom({ root, add, button, invalidate }, { actions, detail, l
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href),10000)
     }, 'gold')
+    repeatTrials(box, add, button)
     box.onclose = () => {
       if (box === sheet) sheet = null
       box.remove()

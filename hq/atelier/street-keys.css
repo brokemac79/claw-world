@@ -78,3 +78,14 @@ dialog.key-record { width:min(610px,calc(100vw - 26px)) }
   .key-sheet p { font-size:14px }
   .key-sheet .grant-choices { margin:12px 0 }
 }
+
+/* Keep the optional rerun request after the recorded evidence. */
+.key-record .trial-repeat { margin-top:14px; border-top:1px solid #57708a80; padding-top:6px }
+.key-record .trial-repeat > button { display:flex; align-items:center; gap:12px; width:100%; padding:8px 0; text-align:left; background:transparent; color:#9df4d9; border:0; border-radius:0; scroll-margin-top:12px }
+.key-record .trial-repeat > button::after { content:''; width:9px; height:9px; margin-right:6px; margin-left:auto; flex:none; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg) translate(-2px,-2px) }
+.key-record .trial-repeat > button[aria-expanded=true]::after { transform:rotate(225deg) translate(-2px,-2px) }
+.key-record .trial-repeat > button:hover { text-decoration:underline; text-underline-offset:4px }
+.key-record .trial-repeat p { margin:6px 0 12px; font-size:15px }
+.key-record .trial-repeat strong { font:700 20px/1.3 Space; color:#ffd590 }
+.key-record .trial-repeat .trial-request { padding:14px; border-radius:10px; background:#071223; color:#f6f6f2; overflow-wrap:anywhere; user-select:all }
+.key-record .trial-repeat small { display:block; margin-top:8px }

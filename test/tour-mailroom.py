@@ -52,8 +52,16 @@ def check(pw, flat):
         state(mask)
         control('See this trial').click()
         expect(control('Close')).to_be_focused()
-        log = q('.mail-proof pre').text_content()
+        expect(q('.mail-stamps i')).to_have_count(32)
+        assert q('.mail-stamps i').nth(mask).get_attribute('class') == 'selected'
+        assert q('.mail-legend span').all_text_contents() == ['1 just enough', '7 with extras', '24 blocked']
         row = rows[mask]
+        expected_stamp = 'blocked' if row['result'] != 'written' else ('enough' if mask == 3 else 'spare')
+        expect(q('.mail-stamps .selected')).to_have_attribute('data-result', expected_stamp)
+        reason = '8 tests produced this exact file.' if row['result'] == 'written' else (
+            'approved time was locked.' if row['checks']['decisionRead'] != 'allowed' else 'Work outbox was locked.')
+        expect(q('.mail-proof')).to_contain_text(reason)
+        log = q('.mail-proof pre').text_content()
         assert row['policy'] in log and all(s in log for s in row['linesOfProof'])
         assert ('Work calendar SHA-256' in log) == ('sha256' in row)
         if 'sha256' in row:

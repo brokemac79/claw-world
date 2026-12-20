@@ -4,6 +4,7 @@
 import { installGuestDirector } from './london.js'
 import { playDay } from './street-day.js'
 import { chooseDay } from './own-day.js'
+import { repeatTrials } from './repeat.js'
 import { delivery } from './snow-delivery.js'
 
 const trial = document.querySelector('html[data-tour] #key-grants')
@@ -101,6 +102,7 @@ if (trial) {
       button(actions, 'Save all three runs', download)
       const next = add(actions, 'a', 'Inspect in the lab →')
       next.href = 'Claw-World-Snow-Day.html#fourth-read'
+      repeatTrials(box, add, button)
       box.showModal()
       box.querySelector('h2').focus()
     }
