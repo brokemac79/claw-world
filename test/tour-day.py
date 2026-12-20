@@ -79,15 +79,15 @@ def exercise(browser, w, h):
     expect(video).to_have_js_property('duration',72)
     video.evaluate('v=>{v.currentTime=71;return v.play()}')
     expect(video).to_have_js_property('ended', True)
-    activate('#finish a')
-    expect(p).to_have_url(start+'#afternoon')
-    expect(q('#afternoon')).to_be_focused()
-    expect(q('#film-day')).to_be_in_viewport(ratio=1)
-    assert all(t in q('#draft').inner_text() for t in ('Claw-World-Draft.mjs','brokemac79/claw-world',
-               'main','existing access','outside my project','AGENTS.md','--draft'))
-    key('Tab')
-    expect(q('#film-day')).to_be_focused()
-    activate('#film-day')
+    trial = q('#finish a').first
+    expect(trial).to_contain_text('Try this afternoon')
+    expect(trial).to_be_in_viewport(ratio=1)
+    if mobile:
+        trial.tap()
+    else:
+        key('Tab')
+        expect(trial).to_be_focused()
+        key('Enter')
     expect(p).to_have_url(sample.as_uri())
     assert p.evaluate('new Date().getFullYear()') == 2032
     assert p.evaluate('window.dayDesk.offline') is True

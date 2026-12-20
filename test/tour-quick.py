@@ -1,4 +1,4 @@
-"""Full offline tour. Check the direct cases and the handoff to a personal draft."""
+"""Full offline tour. Check direct cases, the live request and the draft alternative."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
@@ -27,9 +27,15 @@ with sync_playwright() as pw:
         if dest=='setup':
             q('#try-snow a[href="#afternoon"]').press('Enter')
             expect(q('#afternoon')).to_be_focused()
-            expect(q('#draft')).to_contain_text('Claw-World-Draft.mjs')
+            expect(q('#today-request')).to_contain_text('--today')
+            expect(q('#film-day')).to_be_in_viewport(ratio=1)
+            expect(q('#copy-today')).to_be_in_viewport(ratio=1)
             p.keyboard.press('Tab')
             expect(q('#film-day')).to_be_focused()
+            p.keyboard.press('Tab')
+            expect(q('#copy-today')).to_be_focused()
+            q('#offline-option summary').press('Enter')
+            expect(q('#draft')).to_contain_text('Claw-World-Draft.mjs')
             p.keyboard.press('Tab')
             expect(q('#copy-draft')).to_be_focused()
             link=q('#afternoon a[href$="#setup"]')

@@ -327,30 +327,62 @@ h1 span{color:#aae4ff}
  #hq small{font-size:12px}
 }
 /* The last frame is a way out of the recording, not another row of controls. */
-.screen{position:relative}
-#finish{position:absolute;inset:0;isolation:isolate;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:5%;gap:10px;background:#102237;container-type:inline-size}
+.screen{display:grid;container-type:inline-size}
+.screen>*{grid-area:1/1;min-width:0}
+#finish{position:relative;isolation:isolate;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:5cqw;gap:clamp(8px,1.4cqw,16px);background:#102237}
 #finish img,#finish:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 #finish:after{content:"";background:linear-gradient(90deg,#071220fa,#071220d9 38%,#07122022 85%)}
-#finish strong{font:800 clamp(21px,5.6cqw,48px)/1.08 DM;letter-spacing:-.04em}
-#finish a{font-size:clamp(14px,2.5cqw,19px);padding:10px 16px;min-height:44px}
-#finish .kicker{font-size:clamp(10px,1.8cqw,14px)}
-#afternoon:not(:target){display:none}
+#finish .kicker{font-size:clamp(12px,1.8cqw,16px)}
+#finish a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;width:min(100%,max(340px,47cqw));min-height:44px;padding:1.2cqw 2cqw;border-radius:12px;border:1px solid #527089;background:#0b1a2bee;font-weight:750;font-size:clamp(15px,2.3cqw,22px);line-height:1.15}
+#finish a:after{content:"→";grid-area:1/2/3/3;color:var(--mint)}
+#finish small{font-size:clamp(13px,1.7cqw,16px);font-weight:500;color:var(--muted)}
+#finish a:first-of-type,#finish a:hover{background:var(--gold);color:var(--ink);border-color:#ffe1a6}
+#finish a:first-of-type small,#finish a:first-of-type:after,#finish a:hover small,#finish a:hover:after{color:inherit}
+#finish a:hover{background:#ffe3b3}
+@container (max-width:560px){
+ #finish{padding:8px;gap:6px}
+ #finish .kicker{display:none}
+ #finish a{padding:5px 10px;row-gap:1px;border-radius:9px}
+}
+/* Keep the timeline and captions visible beside the chapters on a rotated phone. */
+@media(min-width:720px) and (max-height:480px){
+ dialog[data-demo][open]:has(video:not([hidden])){display:grid;width:96vw;padding:10px;grid-template-columns:min(55vw,calc(177.778dvh - 146px)) 1fr;grid-template-rows:auto auto 1fr;column-gap:16px}
+ dialog[data-demo] .screen{grid-area:1/1/4/2;align-self:end}
+ dialog[data-demo] .player{grid-area:4/1;align-self:start}
+ dialog[data-demo] .row,dialog[data-demo] #caption,dialog[data-demo] #reel{grid-column:2;margin:0}
+ dialog[data-demo] #caption{margin-top:10px}
+ dialog[data-demo] #reel:not([hidden]){grid-row:3/5;align-content:center;justify-content:start;gap:0 14px;font-size:14px}
+}
+#afternoon:not(:target):not(:has(#today:target)){display:none}
 #afternoon{background:linear-gradient(115deg,#11293c,#0b1929);border-top:none}
-#afternoon .message{border-top:3px solid var(--gold)}
+#today{border-top:3px solid var(--gold)}
+#today:focus{outline:none}
+#afternoon .message{overflow-wrap:anywhere}
 #afternoon .message p{color:var(--txt);margin-bottom:10px;font-size:clamp(15px,1.4vw,19px)}
+#afternoon .message .needs{color:var(--muted);font-size:14px}
+#today .needs + button{margin-bottom:10px}
+#afternoon #today-request{font-size:15px;margin:0}
 #afternoon #film-day{color:#24190d;text-decoration:none;margin-bottom:12px}
 #afternoon .message .kicker{margin-bottom:8px}
 #afternoon .instructions{overflow-wrap:anywhere}
-#afternoon .requirements p{margin-bottom:8px}
-#afternoon .requirements p:last-child{display:flex;flex-wrap:wrap;gap:0 18px}
+#afternoon .requirements>p{display:flex;flex-wrap:wrap;gap:0 18px}
+#afternoon .request{border-left:2px solid #527089;padding-left:12px}
 #afternoon [role=status]{display:block;font-size:14px;color:var(--mint)}
 #afternoon [role=status]:not(:empty){margin-top:10px}
+@media(min-width:720px){
+ #afternoon{grid-template-columns:1fr 1.2fr;grid-template-rows:auto 1fr;gap:10px 4%}
+ #today{grid-area:1/2/3/3}
+}
+@media(min-width:720px) and (max-height:480px){
+ #afternoon{padding-block:10px;gap:4px 3%}
+ #afternoon h2{margin:4px 0 10px}
+ #afternoon p{font-size:14px}
+}
 @media(max-width:570px){
  #afternoon{gap:12px;padding-block:18px}
  #afternoon h2{margin:6px 0 9px}
  #afternoon .message{padding:13px}
  #afternoon p{font-size:15px}
- #finish{gap:6px}
  #afternoon [role=status]{display:inline-block;vertical-align:middle;margin-left:8px;max-width:80px}
  #afternoon [role=status]:not(:empty){margin-top:0}
 }
@@ -386,7 +418,7 @@ h1 span{color:#aae4ff}
 <nav id="try-snow" aria-label="Things to try in Snow Day">
 <a href="Claw-World-Snow-Day.html#gate">
 <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="13" width="20" height="16" rx="4"/><path d="M10 13V9a6 6 0 1 1 12 0v4M16 21v3"/><circle cx="16" cy="20" r="1"/></svg>
-<span>Can Work read the note? <b>→</b><small>Replay NVIDIA OpenShell in HQ.</small></span></a>
+<span>Can Work read the note? <b>→</b><small>Separate OpenShell test · 3 grants.</small></span></a>
 <a href="Claw-World-Snow-Day.html#week">
 <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="4"/><path d="M10 3v6M22 3v6M4 13h24M11 21l3 3 7-7"/></svg>
 <span>Plan my week <b>→</b><small>Find a gap across two calendars.</small></span></a>
@@ -397,21 +429,32 @@ h1 span{color:#aae4ff}
 </div>
 <section class="owner" id="afternoon" tabindex="-1" aria-labelledby="plan-title">
 <div class="instructions">
-<div class="kicker">Snow Day · Offline draft</div>
+<div class="kicker">Snow Day · 14:35 pickup</div>
 <h2 id="plan-title">Plan my afternoon</h2>
 <a id="film-day" class="play-snow" href="Claw-World-Film-Day.html">Try the film’s day <span aria-hidden="true">→</span></a>
-<p>Edit the walk or meetings and save a sample checklist. No setup needed.</p>
+<p>Edit the sample offline, without agents. <b>Play Snow Day</b> is a separate 14:30 pickup story.</p>
 </div>
-<div class="message">
-<div class="kicker">For my own project</div>
-<p id="draft">Fit a review of this project’s latest commit around pickup. Use my trusted Claw-World-Draft.mjs (Node) or separate source (AGENTS.md, --draft). If neither is available, fetch brokemac79/claw-world main outside my project with existing access. Return the private file link. No project or calendar changes.</p>
-<button class="cta main" id="copy-draft">Copy for OpenClaw</button>
+<div class="message" id="today" tabindex="-1" role="region" aria-labelledby="today-title">
+<div class="kicker" id="today-title">My project · Two live agents</div>
+<p>NVIDIA OpenShell separates Home (pickup and walk) from Work (Git counts and rules). You approve the files.</p>
+<p class="needs" id="today-needs">Git history · Node 24+ and npm · Docker (Linux containers) · local Ollama with qwen3.5:9b installed.</p>
+<button class="cta main" id="copy-today">Copy for OpenClaw</button>
 <span role="status"></span>
+<p class="needs">Paste in a private OpenClaw chat in your project. Nothing runs or is sent here.</p>
+<p class="request" id="today-request">Fit a review of this project’s latest commit around pickup. In a separate copy of https://github.com/brokemac79/claw-world on main, follow AGENTS.md for --today. Open the private planner here. If blocked, stop and tell me why. Leave times and approval to me. No edits, calendar changes or messages.</p>
 </div>
 <div class="requirements">
-<p>The draft doesn’t run the two agents or test permissions. You choose what to save.</p>
-<p>For your project, paste the request into a private OpenClaw chat. It needs Git, Node 24+ and either the trusted portable file or source (also npm). Neither is in this tour. Nothing is sent here.</p>
 <p><a class="top" href="#top">↑ Start Here</a><a class="top" href="Claw-World-Snow-Day.html#setup">More requests →</a></p>
+<details id="offline-option">
+<summary>Use an offline draft instead · No model</summary>
+<div class="message">
+<p class="needs">The draft doesn’t run the two agents or test permissions. It needs Git, Node 24+ and either the trusted portable file or source (also npm). Neither is in this tour.</p>
+<p class="request" id="draft">Fit a review of this project’s latest commit around pickup. Use my trusted Claw-World-Draft.mjs (Node) or separate source (AGENTS.md, --draft). If neither is available, fetch brokemac79/claw-world main outside my project with existing access. Return the private file link. No project or calendar changes.</p>
+<p class="needs">Paste in a private OpenClaw chat in your project.</p>
+<button class="cta main" id="copy-draft">Copy draft request</button>
+<span role="status"></span>
+</div>
+</details>
 </div>
 </section>
 <section class="strip" id="explore">
@@ -520,8 +563,9 @@ h1 span{color:#aae4ff}
 <div id="finish" hidden>
 <img alt="">
 <span class="kicker">Your turn</span>
-<strong>Try the film’s day<br>or plan your own</strong>
-<a class="play-snow" href="#afternoon">Plan my afternoon →</a>
+<a href="Claw-World-Film-Day.html">Try this afternoon<small>14:35 pickup · Sample, no agents</small></a>
+<a href="#today">Plan my day with two agents<small>Get the OpenClaw request</small></a>
+<a href="Claw-World-Snow-Day.html#check-example">Inspect this recording<small>Four files and recorded permissions</small></a>
 </div>
 </div>
 <div class="player" role="group" aria-label="Film controls">
@@ -537,8 +581,8 @@ h1 span{color:#aae4ff}
   <button data-seek="22">0:22 Why 13:13?</button>
   <button data-seek="45">0:45 Fourth read</button>
   <button data-seek="65.2">1:05 One minute off</button>
-  <a class="top" href="Claw-World-Snow-Day.html#fourth-read">Compare access →</a>
-  <a class="top" href="Claw-World-Snow-Day.html#check-example">Test the four files →</a>
+  <a class="top" href="Claw-World-Snow-Day.html#fourth-read">Fourth read · 3 grants →</a>
+  <a class="top" href="Claw-World-Snow-Day.html#check-example">Film · 4 files →</a>
 </div>
 <p id="city-links">Try it yourself. <a class="top" href="Claw-World-Overnight.html#example">Rewind the three runs →</a> · <a class="top" href="Claw-World-Overnight.html#neighbours">Visit the festival →</a></p></dialog>
 <script>
@@ -567,7 +611,7 @@ function caption(){
 }
 const finish=get('finish')
 finish.querySelector('img').src=document.querySelector('.scene img').src
-finish.querySelector('a').onclick=event=>{
+for(const link of finish.querySelectorAll('a'))link.onclick=event=>{
   if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)dialog.close()
 }
 // Keep the timeline below the picture so the built-in gradient never covers the titles.
@@ -632,7 +676,7 @@ function watch(cues){
   get('city-links').hidden=demo
   if(captions!==cues||video.error){
     captions=cues
-    get('short-title').textContent=demo?'Recorded · Sample data':long?'A Night in the City · 1:36':'Room by room · 0:48'
+    get('short-title').textContent=demo?'Recorded · 14:35 pickup':long?'A Night in the City · 1:36':'Room by room · 0:48'
     get('film-error').hidden=true
     for(const b of dialog.querySelectorAll('[data-seek],.player,video,#caption'))b.hidden=false
     video.src=demo?'Claw-World-Demo.mp4':long?'Claw-World-Overnight.mp4':'Claw-World-Press-Rewind.mp4'
@@ -654,7 +698,7 @@ function watch(cues){
 }
 get('close').onclick=()=>dialog.close()
 dialog.onclose=()=>video.pause()
-// Both requests are fixed text. A late clipboard result must not move a
+// Only copy the fixed request. A late clipboard result must not move a
 // selection or announce success in a different section.
 let copyAttempt=0
 window.addEventListener('hashchange',()=>{
@@ -662,18 +706,18 @@ window.addEventListener('hashchange',()=>{
   for(const status of document.querySelectorAll('.owner .message [role=status]'))status.textContent=''
 })
 for(const panel of document.querySelectorAll('.owner .message')){
-  const prompt=panel.querySelector('p'),status=panel.querySelector('[role=status]')
+  const prompt=panel.querySelector('.request, #prompt'),status=panel.querySelector('[role=status]')
   panel.querySelector('button').onclick=async()=>{
     const attempt=++copyAttempt
     status.textContent=''
     try{
       await navigator.clipboard.writeText(prompt.textContent)
-      if(attempt===copyAttempt)status.textContent=prompt.id==='draft'?'Copied.':'Copied. Paste it in your private chat.'
+      if(attempt===copyAttempt)status.textContent=prompt.id==='prompt'?'Copied. Paste it in your private chat.':'Copied.'
     }catch{
-      if(attempt!==copyAttempt)return
+      if(attempt!==copyAttempt||!prompt.getClientRects().length)return
       const r=document.createRange();r.selectNodeContents(prompt)
       const s=getSelection();s.removeAllRanges();s.addRange(r)
-      status.textContent=prompt.id==='draft'?'Selected. Use Copy.':'Selected. Use Copy on your device.'
+      status.textContent=prompt.id==='prompt'?'Selected. Use Copy on your device.':'Selected. Use Copy.'
     }
   }
 }
