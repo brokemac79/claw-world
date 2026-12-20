@@ -1259,6 +1259,7 @@ input[type='checkbox'] {
 .quiet-description {
   display: none;
 }
+.arrival .building-title,
 .quiet .quiet-description {
   display: block;
   position: absolute;

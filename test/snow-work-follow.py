@@ -51,10 +51,11 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
 
     def preview(expected):
         expect(request).to_be_visible()
+        expect(q('#privacy')).to_contain_text('Verify test results separately')
         text = request.input_value()
         assert re.findall(r'^- (\w+):', text, re.M) == expected, text
         assert not re.search(r'\d|PRIVATE|pickup|home|\.md|\.html|sheet', text, re.I)
-        for part in ['current local project', 'read-only', 'revision inspected', 'For each flag',
+        for part in ['current local project', 'read-only', 'revision inspected', 'For each question', 'git show --stat --no-ext-diff --no-textconv HEAD', 'git status --short',
                      'concrete local evidence', 'gaps', 'inspection from execution', 'not run',
                      'Do not run project code', 'no changes', 'messages', 'credentials', 'network']:
             assert part in text, part
@@ -137,8 +138,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     expect(request).to_have_value('')
     assert p.evaluate('storage') == 0
 
-    for width in [320,390,812,1280]:
-        p.set_viewport_size(dict(width=width,height=640 if width<500 else 720))
+    for width,height in [(320,568),(390,640),(568,320),(812,375),(1280,720)]:
+        p.set_viewport_size(dict(width=width,height=height))
         for flag in flags.all():
             flag.tap()
         prepare.tap()
@@ -156,6 +157,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         else:
             p.evaluate('finish()')
             expect(q('#copied')).to_contain_text('Copied')
+        expect(q('#copied')).to_be_in_viewport(ratio=1)
+        expect(copy).to_be_in_viewport(ratio=1)
         assert p.evaluate('writes.at(-1)') == all_flags
         q('#done').tap()
     assert not p.evaluate('storage')
@@ -179,4 +182,4 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert not p.evaluate('writes.length || storage')
     assert not errors, errors
     browser.close()
-    print('PASS · nine topics, exact preview, mark changes, resume, stale copies, fallback, keyboard, four widths, example and privacy')
+    print('PASS · nine topics, exact preview, mark changes, resume, stale copies, fallback, keyboard, five widths, example and privacy')

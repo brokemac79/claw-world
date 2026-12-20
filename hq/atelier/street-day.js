@@ -50,7 +50,7 @@ export function playDay(context, finish, keys, own = null) {
   const detail = add(article, 'div', '', 'play-hint')
   detail.setAttribute('role', 'status')
   const links = add(article, 'div', '', 'play-links')
-  const badge = add(root, 'aside', '', 'play-slate')
+  const badge = add(root, 'div', '', 'play-slate')
   const bottom = add(root, 'section', '', 'play-clock')
   bottom.setAttribute('aria-label', 'The afternoon, in local time')
   const heading = add(bottom, 'div', '', 'plot-caption')

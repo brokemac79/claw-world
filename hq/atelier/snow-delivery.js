@@ -92,7 +92,12 @@ export function delivery({ root, frame, view, entries, add, button, reduced, sig
   const copy = add(root, 'div', '', 'frost-copy')
   copy.setAttribute('role', 'status')
   copy.setAttribute('aria-atomic', 'true')
-  const title = add(copy, 'strong'), detail = add(copy, 'span')
+  const headline = street ? add(copy, 'div') : copy
+  if (street) {
+    headline.setAttribute('role', 'heading')
+    headline.setAttribute('aria-level', '1')
+  }
+  const title = add(headline, 'strong'), detail = add(copy, 'span')
   const snow = add(root, 'div', '', 'frost-bank')
   const layer = add(frame, 'div', '', 'frost-layer')
   const scene = cutaway({ layer, view, entries, pair, add, freight: true })

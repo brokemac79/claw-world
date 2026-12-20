@@ -9,8 +9,9 @@
     <script type="module" src="/atelier/app.js"></script>
   </head>
   <body>
-    <section id="panorama" hidden aria-label="Whole building">
+    <div id="panorama" role="main" hidden aria-label="Whole building">
       <div class="arrival">
+        <h1 class="building-title">Claw World headquarters</h1>
         <span class="brand"><img src="/loft/mark.svg" alt="" />Claw HQ</span>
         <span id="address"></span>
         <span id="source"><span id="mode"></span><button id="priority" hidden></button></span>
@@ -20,7 +21,7 @@
       <div class="vista"></div>
       <div class="lighting" role="status">Lighting the rooms…</div>
       <div class="rail" role="group" aria-label="Camera level"></div>
-    </section>
+    </div>
     <header>
       <a class="brand" href="/atelier"><img src="/loft/mark.svg" alt="" />Claw HQ</a
       ><span id="badge"></span>
