@@ -1,0 +1,128 @@
+// Only explicit targets. Never enumerate a home directory or invoke the CLI
+// to find out whether a profile exists.
+import { once } from 'node:events'
+import { accessSync, constants, lstatSync, unlinkSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { isAbsolute, join } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { instance } from '../hq/instance.mjs'
+
+const overrides = [
+  'HQ_OPENCLAW_PROFILE', 'HQ_INSTANCE', 'PORT', 'HQ_ARCHIVE_DIR', 'HQ_FEEDS',
+  'OPENCLAW_PROFILE', 'OPENCLAW_HOME', 'OPENCLAW_STATE_DIR', 'OPENCLAW_CONFIG_PATH',
+  'OPENCLAW_GATEWAY_URL', 'OPENCLAW_GATEWAY_PORT', 'OPENCLAW_GATEWAY_TOKEN',
+  'OPENCLAW_GATEWAY_PASSWORD', 'OPENCLAW_AGENT_DIR', 'OPENCLAW_WORKSPACE_DIR',
+  'npm_config_port', 'npm_config_profiles', 'npm_config_stop', 'npm_config_personal', 'npm_config_demo',
+]
+
+export function plan(args, env = process.env) {
+  const flags = [...args]
+  const index = flags.indexOf('--profiles')
+  if (index < 0) throw Error()
+  const [, list] = flags.splice(index, 2)
+  if (!list || flags.length > 1 || flags.length && !['--stop', '--no-github'].includes(flags[0])) throw Error()
+  const names = list.split(',')
+  if (names.length > 8 || names.some(name => !name) ||
+      new Set(names.map(name => name.toLowerCase())).size !== names.length) throw Error()
+  // Validate the entire request before the first filesystem check or launch.
+  const targets = names.map(name => instance({ HQ_OPENCLAW_PROFILE: name }))
+  const home = env.HOME || env.USERPROFILE
+  if (!home || !isAbsolute(home) || home !== home.trim() ||
+      overrides.some(k => env[k]) || env.npm_config_github === 'false')
+    return { error: 'Use a clean terminal without profile, gateway, path or port overrides.' }
+  return { targets, home, stop: flags.includes('--stop'), local: flags.includes('--no-github') }
+}
+
+function exists(home, name) {
+  const dir = join(home, name.toLowerCase() === 'default' ? '.openclaw' : '.openclaw-' + name)
+  const config = join(dir, 'openclaw.json')
+  try {
+    if (!lstatSync(dir).isDirectory()) return false
+    const file = lstatSync(config)
+    if (!file.isFile() || file.nlink !== 1 || !file.size) return false
+    accessSync(config, constants.R_OK)
+    return true
+  } catch { return false }
+}
+
+// Don't ask an unknown listener for /state: that can refresh private data
+// or trigger a GitHub read. Only reuse our own matching mode and target.
+// setup still checks the assets, private mode, instance key and fresh state.
+async function usable(target, managed) {
+  const probe = createServer()
+  try {
+    probe.listen(target.port, '127.0.0.1')
+    await once(probe, 'listening')
+    await new Promise(resolve => probe.close(resolve))
+    return true
+  } catch (error) {
+    if (error.code !== 'EADDRINUSE' || !managed()) return false
+    const res = await fetch('http://127.0.0.1:' + target.port + '/atelier',
+      { redirect: 'error', signal: AbortSignal.timeout(4000) })
+    return res.ok && (await res.text()).includes('data-hq="' + target.key + '" data-label="' + target.label + '"')
+  }
+}
+
+// A count is an observation of the account, not a contribution. Resolve
+// each metric independently; never discard a genuine zero or vote on a tie.
+export function account(samples, local) {
+  if (local) return { scope: 'account', status: 'disabled' }
+  const result = { scope: 'account' }
+  for (const key of ['merged7d', 'reviewRequests']) {
+    const values = samples.filter(s => s?.status === 'available' && s.stale !== key &&
+      Number.isSafeInteger(s[key]) && s[key] >= 0).map(s => s[key])
+    const distinct = new Set(values)
+    result[key] = distinct.size === 1 ? values[0] : null
+    result[key + 'Status'] = distinct.size > 1 ? 'conflict' :
+      !values.length ? 'unavailable' : values.length < samples.length ? 'partial' : 'available'
+  }
+  return result
+}
+
+async function member(target, options, { marker, current, launch }) {
+  const path = marker(true, target, target.port)
+  if (options.stop) {
+    // No CLI, config or network needed, even if the profile has gone away.
+    if (!current(path, true)) return { status: 'not-managed' }
+    unlinkSync(path)
+    return { status: 'stop-requested' }
+  }
+  if (!exists(options.home, target.label)) return { error: 'profile-unavailable' }
+  if (options.targets.some(t => t !== target && t.port === target.port)) return { error: 'port-collision' }
+  const managed = () => current(path, true).startsWith(options.local ? 'LC' : 'GH')
+  if (!await usable(target, managed)) return { error: 'port-in-use' }
+  const { result, started } = await launch(options.local ? ['--no-github'] : [], target.label)
+  // Only forward fields from the verified brief. The list position, not an
+  // installation identifier, associates each answer with the user's input.
+  const { mode, fresh, building, review, rounds, recent, gateway, priority, partial,
+    schedules, failedLastRuns24h, waitingSessions, personal } = result
+  const { layout, mappedSchedules, specificSchedules, fallbackSchedules, ambiguousSchedules,
+    unassignedSchedules, github } = personal
+  return { mode, fresh, started, building, review, rounds, recent, gateway, priority, partial,
+    schedules, failedLastRuns24h, waitingSessions, personal: { layout, mappedSchedules,
+      specificSchedules, fallbackSchedules, ambiguousSchedules, unassignedSchedules }, github }
+}
+
+export async function profiles(args, helpers) {
+  let options
+  try { options = plan(args) }
+  catch { options = { error: 'Use --profiles with 1–8 distinct existing names, comma-separated, and optionally --no-github or --stop.' } }
+  if (options.error) {
+    console.error(options.error)
+    process.exitCode = 1
+    return
+  }
+  // Sequential: the first setup may be installing the same locked packages.
+  const hqs = [], samples = []
+  for (const target of options.targets) {
+    const { github, ...hq } = await member(target, options, helpers)
+      .catch(() => ({ error: options.stop ? 'stop-failed' : 'not-verified' }))
+    hqs.push({ slot: hqs.length + 1, ...hq })
+    if (hq.fresh) samples.push(github)
+  }
+  if (hqs.some(h => h.status === 'stop-requested')) await sleep(950)
+  const failures = hqs.filter(h => h.error).length
+  const status = !failures ? 'complete' : failures === hqs.length ? 'failed' : 'partial'
+  console.log(JSON.stringify({ status, hqs, ...(!options.stop ? { github: account(samples, options.local) } : {}) }))
+  process.exitCode = !failures ? 0 : status === 'partial' ? 2 : 1
+}

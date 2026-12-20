@@ -1,6 +1,37 @@
 # One GitHub account, several OpenClaws
 
-Send the setup request to each OpenClaw, specifying its existing profile if they run on the same machine. A single gateway with several agents needs only one HQ. Private setup does not sign you into World or publish your building.
+## One prompt, one computer
+
+> Build private HQs from brokemac79/claw-world main for my existing OpenClaw profiles home and work on this computer. Follow docs/PRIVATE-PROFILES.md. Run npm run --silent move-in -- --profiles home,work once. Wait for the JSON. Return the verified links, priorities and schedule coverage in that order, and my existing GitHub account totals once. No raw names, identifiers, job changes, new profiles, login or publishing.
+
+Replace the example names with the owner's exact choices. Use a trusted single-user computer and a clean terminal with the normal CLI, Node 24+ and npm. From the checkout root:
+
+```sh
+npm run --silent move-in -- --profiles home,work
+npm run --silent move-in -- --profiles home,work --no-github
+```
+
+Choose **one**. Without permission for GitHub counts use the second form. Keep the npm separator `--`. Run in the foreground and collect the same process if it takes time. This runs ordinary private personal setup sequentially, including locked HQ dependencies if missing. Each verified HQ stays open on its own stable loopback port. No registry, discovery, onboarding or configuration writes.
+
+- Supply 1–8 distinct existing profile names, comma-separated without spaces. Start with a letter or digit; use only ASCII letters, digits, hyphens and underscores, up to 64 characters. Duplicate names ignoring case reject the whole request. A single gateway with several agents still needs just one HQ.
+- Only the named standard locations are checked: a readable, non-empty regular `~/.openclaw-<name>/openclaw.json` (for explicit `default`, `~/.openclaw/openclaw.json`). No linked profile directories or linked configs. This checks existence, not contents. The CLI receives `--profile`; it is up to the owner to have configured distinct gateways. Never copy credentials, edit a config or guess a replacement.
+- Invalid input or ambiguous settings (including PORT, HQ_INSTANCE, existing profile selectors, OpenClaw home, state/config, gateway or authentication overrides, shared HQ feeds or archive) stop the whole request. Do not strip settings from a running agent. For customised installations or different hosts use their own existing terminals below.
+
+### Read the result
+
+- `hqs` follows input order, with one-based `slot` rather than names. For each verified private reading give `building`, the `priority` and `review` if present, plus `rounds` and any `recent` link. Use the exact URLs on this computer. Keep failed schedules separate from waiting decisions. Readings are taken in turn, not simultaneously.
+- Compare `personal.mappedSchedules` with `schedules`, including fallback and unassigned counts. This is first-open coverage, not a claim about a saved layout. Report `partial` readings and unavailable layouts. Null means unknown, never zero.
+- Only the top-level `github` describes the shared account. Each HQ can read and refresh through the existing GitHub CLI independently. Do not add counts, assign them to profiles or assume account identity was checked. For each of `merged7d` and `reviewRequests`, its Status field is `available` for agreement, `partial` for one agreed value with gaps among verified HQs, `conflict` for different fresh values (null), or `unavailable` for no fresh value (null). Local-only reports `disabled`. No sign-in or change to access.
+- Exit 0: all requested slots handled. Exit 2: partial setup; keep the working links. Exit 1: rejected request or no successes. Missing profiles, busy ports or failed verification get no link. Two requested names hashing to the same port both fail setup. Do not move or kill another listener. Use individual terminals with separate free ports when necessary.
+
+### Stop just the requested HQs
+
+```sh
+npm run --silent move-in -- --profiles work --stop
+npm run --silent move-in -- --profiles home,work --stop
+```
+
+Use the same checkout, user, home and temporary directory. Only a matching group session marker is withdrawn; no process signals, CLI reads or login. `stop-requested` is a request, not proof an arbitrary port is free. `not-managed` leaves the listener alone. No wildcard. Repeating setup reuses only a matching group session with the same GitHub preference (`started: false`). To change that preference, explicitly stop the matching session first. Single-HQ and manual sessions remain separate.
 
 ## One command per installation
 
@@ -25,6 +56,6 @@ Run setup on each host in its normal CLI environment. Set HQ_INSTANCE to a uniqu
 
 ## What belongs to whom
 
-- The active GitHub CLI account supplies merged PR and open review counts. The same account shows the same totals across HQs. Count once. GitHub cannot say which OpenClaw did that work. For no GitHub activity use `--personal --no-github`.
+- The active GitHub CLI account supplies merged PR and open review counts. Readings can differ in time. Count once and flag disagreements. GitHub cannot say which OpenClaw did that work. For no GitHub activity use `--personal --no-github`.
 - Schedules, sessions and activity come from the specific OpenClaw. Saved rooms stay in the local browser. Profile checks help prevent accidental mix-ups. They do not authenticate local processes or isolate other users on a shared OS account.
 - Each instance refreshes independently. Use different local OS users or hosts when installations need a security boundary.

@@ -1,0 +1,168 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+import { instance } from '../hq/instance.mjs'
+import { account, plan } from '../scripts/move-in-profiles.mjs'
+
+test('reject the whole ambiguous request before setup, including stop', () => {
+  const env = { HOME: tmpdir() }
+  for (const list of ['', ',', 'work,', 'a,,b', 'x, work', 'x,y/z', 'x,..', '-demo', 'a,$HOME',
+    'work,work', 'work,WORK', 'a'.repeat(65), 'a,b,c,d,e,f,g,h,i'])
+    assert.throws(() => plan(['--profiles', list], env))
+  for (const args of [[], ['--profiles'], ['--profiles', 'a', '--profiles', 'b'],
+    ['--stop', '--profiles', 'a', '--no-github'], ['--profiles', 'a', '--demo']])
+    assert.throws(() => plan(args, env))
+  for (const name of ['OPENCLAW_PROFILE', 'HQ_OPENCLAW_PROFILE', 'OPENCLAW_STATE_DIR',
+    'OPENCLAW_HOME', 'HQ_ARCHIVE_DIR', 'OPENCLAW_GATEWAY_URL', 'OPENCLAW_GATEWAY_PORT',
+    'OPENCLAW_CONFIG_PATH', 'OPENCLAW_GATEWAY_TOKEN', 'HQ_INSTANCE', 'PORT', 'npm_config_port', 'HQ_FEEDS'])
+    assert.ok(plan(['--profiles', 'work,home', '--stop'], { ...env, [name]: 'override' }).error)
+  assert.equal(plan(['--no-github', '--profiles', 'a_1,b-2'], env).local, true)
+})
+
+test('one account: consensus per metric, not sums or majority votes', () => {
+  const a = { status: 'available', merged7d: 0, reviewRequests: 2 }
+  const b = { ...a, merged7d: 1, reviewRequests: null }
+  assert.deepEqual(account([a, a]), { scope: 'account', merged7d: 0, merged7dStatus: 'available',
+    reviewRequests: 2, reviewRequestsStatus: 'available' })
+  assert.deepEqual(account([a, b, a]), { scope: 'account', merged7d: null, merged7dStatus: 'conflict',
+    reviewRequests: 2, reviewRequestsStatus: 'partial' })
+  for (const samples of [[], [null], [{ ...a, status: 'stale' }], [{ ...a, stale: 'merged7d' }],
+    [{ ...a, merged7d: '1' }], [{ ...a, merged7d: -1 }]]) {
+    assert.equal(account(samples).merged7d, null)
+    assert.equal(account(samples).merged7dStatus, 'unavailable')
+  }
+  assert.deepEqual(account([a], true), { scope: 'account', status: 'disabled' })
+})
+
+async function fixture(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'hq group '))
+  const entry = join(dir, 'stub.mjs')
+  await writeFile(entry, 'process.exit(1)')
+  const env = { HOME: dir, USERPROFILE: dir, PATH: dir, TMPDIR: dir, TEMP: dir, TMP: dir,
+    TRACE: join(dir, 'trace'), HQ_OPENCLAW_ENTRY: entry,
+    NODE_OPTIONS: '--import=' + new URL('personal-fixture.mjs', import.meta.url).href }
+  if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot
+  const call = async (list, flags = [], code = 0, extra = {}) => {
+    const args = ['scripts/move-in.mjs', ...(list ? ['--profiles', list] : []), ...flags]
+    const r = await promisify(execFile)(process.execPath, args, {
+      env: { ...env, ...extra }, windowsHide: true, timeout: 25000,
+    }).catch(error => error)
+    assert.equal(r.code ?? 0, code, r.stderr)
+    assert.doesNotMatch(r.stdout + r.stderr, /PRIVATE_FIXTURE|sessionKey|instanceKey|\.mjs|build |digest|hq group |secret/)
+    if (!list && flags.includes('--stop')) return r.stdout
+    return r.stdout ? JSON.parse(r.stdout) : null
+  }
+  const names = []
+  const add = async name => {
+    const folder = join(dir, '.openclaw-' + name)
+    await mkdir(folder)
+    await writeFile(join(folder, 'openclaw.json'), '{}')
+    names.push(name)
+    return folder
+  }
+  t.after(async () => {
+    try { if (names.length) await call(names.join(','), ['--stop']) }
+    finally { await rm(dir, { recursive: true, force: true, maxRetries: 5 }) }
+  })
+  return { dir, add, call, trace: () => readFile(env.TRACE, 'utf8') }
+}
+
+test('missing profiles never launch, partial setup preserves fresh links, no implicit GitHub', async t => {
+  const { call, add, dir, trace } = await fixture(t)
+  const name = 'fixture' + process.pid
+  const folder = await add(name)
+  const before = await readdir(dir)
+  assert.equal(await call(name + ',../secret', [], 1), null)
+  assert.equal(await call(name + ',absent', [], 1, { OPENCLAW_PROFILE: 'secret' }), null)
+  assert.equal((await call('absent', [], 1)).hqs[0].error, 'profile-unavailable')
+  assert.deepEqual(await readdir(dir), before)
+  const r = await call('absent,' + name, ['--no-github'], 2)
+  assert.equal(r.status, 'partial')
+  assert.equal(r.github.status, 'disabled')
+  assert.deepEqual(r.hqs[0], { slot: 1, error: 'profile-unavailable' })
+  const hq = r.hqs[1]
+  assert.equal(hq.slot, 2)
+  assert.equal(hq.fresh, true)
+  assert.equal(hq.personal.mappedSchedules, hq.schedules)
+  assert.ok(!JSON.stringify(r).includes(name))
+  assert.equal((await call(name, [], 1)).hqs[0].error, 'port-in-use')
+  assert.equal((await call(name, ['--no-github'])).hqs[0].started, false)
+  assert.doesNotMatch(await trace(), /^gh$/m)
+  assert.deepEqual(await readdir(folder), ['openclaw.json'])
+  await rm(folder, { recursive: true })
+  assert.equal((await call(name, ['--stop'])).hqs[0].status, 'stop-requested')
+  await assert.rejects(fetch(hq.building))
+  assert.equal((await call(name, ['--stop'])).hqs[0].status, 'not-managed')
+  assert.deepEqual((await readdir(dir)).sort(), ['stub.mjs', 'trace'])
+})
+
+test('real equal-port profiles cannot adopt or stop one another or an unrelated listener', async t => {
+  const { call, add } = await fixture(t)
+  const ports = new Map()
+  let first, second, port
+  for (let i = 0; !first; i++) {
+    second = 'collision' + process.pid + '_' + i
+    port = instance({ HQ_OPENCLAW_PROFILE: second }).port
+    first = ports.get(port)
+    ports.set(port, second)
+  }
+  await add(first)
+  await add(second)
+  const r = await call(first + ',' + second, [], 1)
+  assert.deepEqual(r.hqs.map(h => h.error), ['port-collision', 'port-collision'])
+  let connections = 0
+  const listener = createServer(socket => { connections++; socket.destroy() })
+  listener.listen(port, '127.0.0.1')
+  await once(listener, 'listening')
+  try {
+    assert.equal((await call(first, [], 1)).hqs[0].error, 'port-in-use')
+    assert.equal((await call(first, ['--stop'])).hqs[0].status, 'not-managed')
+    assert.ok(listener.listening)
+    assert.equal(connections, 0)
+  } finally { await new Promise(resolve => listener.close(resolve)) }
+  const { hqs: [hq], github } = await call(first, [], 0, { FIXTURE: 'missing' })
+  assert.equal(github.merged7dStatus, 'unavailable')
+  assert.equal((await call(second, [], 1)).hqs[0].error, 'port-in-use')
+  assert.equal((await call(second, ['--stop'])).hqs[0].status, 'not-managed')
+  assert.equal((await fetch(hq.building)).status, 200)
+})
+
+test('single HQ and grouped setup cannot stop each other; stale mode is replaced after binding', async t => {
+  const { call, add, dir } = await fixture(t)
+  const name = 'single' + process.pid
+  await add(name)
+  const env = { HQ_OPENCLAW_PROFILE: name }
+  const single = await call(null, [], 0, env)
+  try {
+    assert.equal(single.instance, name)
+    assert.equal((await call(name, ['--stop'])).hqs[0].status, 'not-managed')
+    assert.equal((await call(name, ['--no-github'], 1)).hqs[0].error, 'port-in-use')
+    assert.equal((await fetch(single.building)).status, 200)
+  } finally { await call(null, ['--stop'], 0, env) }
+
+  const partial = await call(name, [], 0, { FIXTURE: 'partial' })
+  const [hq] = partial.hqs
+  assert.equal(hq.partial, true)
+  assert.equal(hq.schedules, null)
+  assert.equal(hq.personal.mappedSchedules, null)
+  assert.equal(hq.personal.layout, 'unavailable')
+  assert.match(await call(null, ['--stop'], 0, env), /No managed/)
+  assert.equal((await fetch(hq.building)).status, 200)
+  const path = join(dir, (await readdir(dir)).find(file => file.endsWith('.session')))
+  const old = await readFile(path)
+  await call(name, ['--stop'])
+  // Simulate a marker left behind by a power loss, not a live listener.
+  await writeFile(path, old, { flag: 'wx' })
+  const fresh = await call(name, ['--no-github'])
+  assert.equal(fresh.hqs[0].started, true)
+  assert.notDeepEqual(await readFile(path), old)
+  assert.equal((await call(name, ['--no-github'])).hqs[0].started, false)
+  await call(name, ['--stop'])
+  await assert.rejects(fetch(hq.building))
+})

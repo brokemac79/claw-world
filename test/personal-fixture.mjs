@@ -38,7 +38,7 @@ stub[promisify.custom] = async (file, args, options) => {
       return { stdout: '[7,false]' }
     }
     if (query.endsWith('is:open review-requested:@me')) return { stdout: '[2,false]' }
-    if (query.includes('author:@me is:merged merged:>=')) return { stdout: '[4,false]' }
+    if (query.includes('author:@me is:merged merged:>=')) return { stdout: mode === 'later-reading' ? '[7,false]' : '[4,false]' }
     throw Error('Unexpected query')
   }
   if (file !== process.execPath || args[0] !== process.env.HQ_OPENCLAW_ENTRY ||
@@ -61,6 +61,7 @@ stub[promisify.custom] = async (file, args, options) => {
   }[cmd]
   if (profile && cmd === 'cron list') result.jobs[0].name = profile + ' build'
   if (!result || mode === 'missing' && /^(agents|skills)/.test(cmd)) throw Error(marker)
+  if (mode === 'later-reading' && cmd === 'cron list') result.jobs.pop()
   if (mode === 'partial' && cmd === 'cron list') result.hasMore = true
   return { stdout: JSON.stringify(result), stderr: marker }
 }

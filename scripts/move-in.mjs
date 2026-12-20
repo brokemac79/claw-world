@@ -12,43 +12,48 @@ import { request } from './brief.mjs'
 import { start } from './setup.mjs'
 
 const self = fileURLToPath(import.meta.url)
-function marker() {
+function marker(grouped = false, target = instance(), port = request([]).port) {
+  const fields = [self, homedir(), target.key, port]
+  if (grouped) fields.push('profiles')
   const id = createHash('sha256')
-    .update(JSON.stringify([self, homedir(), instance().key, request([]).port]))
+    .update(JSON.stringify(fields))
     .digest('hex').slice(0, 32)
   return join(tmpdir(), 'claw-world-hq-' + id + '.session')
 }
-function current(path) {
+function current(path, grouped = false) {
   if (!existsSync(path)) return ''
   const info = lstatSync(path)
   if (!info.isFile() || info.size !== 39 || info.isSymbolicLink() ||
       (process.getuid && info.uid !== process.getuid())) throw Error()
   const value = readFileSync(path, 'utf8')
-  if (!/^HQ [0-9a-f-]{36}$/.test(value)) throw Error()
+  const pattern = grouped ? /^(GH|LC) [0-9a-f-]{36}$/ : /^HQ [0-9a-f-]{36}$/
+  if (!pattern.test(value)) throw Error()
   return value
 }
-function maintain(path) {
-  // File contains only a random instance marker, never a URL or owner data.
-  if (current(path)) unlinkSync(path) // stale only after binding this port ourselves
-  const value = 'HQ ' + randomUUID()
+function maintain(path, tag) {
+  // A mode tag and a random instance marker, never a URL or owner data.
+  const read = () => current(path, tag !== 'HQ')
+  if (read()) unlinkSync(path) // stale only after binding this port ourselves
+  const value = tag + ' ' + randomUUID()
   writeFileSync(path, value, { flag: 'wx', mode: 0o600 })
   process.once('exit', () => {
-    try { if (current(path) === value) unlinkSync(path) } catch {}
+    try { if (read() === value) unlinkSync(path) } catch {}
   })
   setInterval(() => {
-    try { if (current(path) === value) return } catch {}
+    try { if (read() === value) return } catch {}
     process.exit(0)
   }, 650).unref()
 }
-async function serve() {
+async function serve(tag = 'HQ') {
   // If the starting command goes away before verification, drop this server.
   let accepted = false
   process.on('disconnect', () => { if (!accepted) process.exit(1) })
-  const path = marker()
+  const path = marker(tag !== 'HQ')
   const setup = await start()
   if (!setup?.result.fresh || setup.result.mode !== 'private' || !setup.result.personal)
     return process.exit(2)
-  if (setup.started) maintain(path)
+  if (setup.started) maintain(path, tag)
+  else if (tag !== 'HQ' && !current(path, true).startsWith(tag)) return process.exit(2)
   process.once('message', message => {
     if (message !== 'keep') return process.exit(1)
     accepted = true
@@ -56,8 +61,11 @@ async function serve() {
   })
   process.send(setup)
 }
-async function launch(args) {
-  const child = fork(self, ['--personal', ...args], {
+async function launch(args, profile) {
+  const flags = ['--personal', ...args]
+  if (profile) flags.unshift('--member')
+  const child = fork(self, flags, {
+    ...(profile ? { env: { ...process.env, HQ_OPENCLAW_PROFILE: profile } } : {}),
     detached: true, windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     execArgv: [],
   })
@@ -80,6 +88,14 @@ async function launch(args) {
 async function main() {
   const args = process.argv.slice(2)
   if (process.send && args[0] === '--personal') return serve()
+  if (process.send && args[0] === '--member') {
+    process.argv.splice(2, 1) // start() expects the normal personal flags
+    return serve(args.includes('--no-github') ? 'LC' : 'GH')
+  }
+  if (args.includes('--profiles') || process.env.npm_config_profiles || process.env.npm_config_stop) {
+    const { profiles } = await import('./move-in-profiles.mjs')
+    return profiles(args, { marker, current, launch })
+  }
   const path = marker()
   if (args.length === 1 && args[0] === '--stop') {
     if (!current(path)) {
