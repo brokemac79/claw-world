@@ -20,7 +20,7 @@ function bounded(file,limit){
   assert.equal(b.length,stat.size)
   return b
 }
-function inspect(path){
+export function inspect(path){
   const dir=lstatSync(path).isDirectory()
   if(!dir&&/\.html$/i.test(path)){
     const bytes=bounded(path,1024*1024)
