@@ -36,7 +36,7 @@ A fictional personal reminder sits beside three Work files. Grant access to the 
 
 | What you need | Where to start |
 | --- | --- |
-| Plan the school week | [Reuse your routine](snow-day/README.md#reuse-your-week) and [import busy times from two calendars](snow-day/README.md#bring-a-calendar). |
+| Plan the school week | [Open the private week planner](#plan-my-week), [reuse your routine](snow-day/README.md#reuse-your-week) and [import busy times from two calendars](snow-day/README.md#bring-a-calendar). |
 | Plan a review for an open GitHub PR | [Give OpenClaw the link](snow-day/README.md#review-a-pull-request). No checkout needed. Work gets change counts and rules. GitHub stays read-only. |
 | Get a quick estimate from Git | [Use the one-file draft](snow-day/README.md#portable-files) with Node and Git or [build from source](snow-day/README.md#offline-draft). |
 | Have OpenClaw check a real plan | [Plan my day](snow-day/README.md#plan-my-day) uses local Ollama and four NVIDIA OpenShell sandboxes. A new commit invalidates approval. |
@@ -45,6 +45,16 @@ A fictional personal reminder sits beside three Work files. Grant access to the 
 **Replay an approved day.** In the full offline tour, open **Plan my afternoon → Replay my four files in HQ**. Select `private-day.json`, `home.ics`, `work.ics` and `release-review.md` from one approved live day. The local page checks the files before showing your date, times, change count, type of review and role permissions. **Clear & exit** returns to fictional HQ. This view stays on your computer. The static web build omits this replay picker. The replay cannot prove who prepared them, check new meetings or confirm calendar imports.
 
 The main story uses fictional examples. Only live runs produce fresh OpenShell results. No calendar account is required. The owner chooses which files to import.
+
+### Plan my week
+
+In a new personal HQ choose **Find → Plan my week** or open **While I’m away → Plan my week**. A blank planner opens in a new tab. Choose the date and import busy times there. Save Home and Work separately. Bring the Home calendar back to **While I’m away → Use home.ics** to check jobs due during each trip.
+
+To use the planner by itself, run `npm run --silent week` in the full source or give OpenClaw this request.
+
+> Give me the private Claw World week planner. Clone https://github.com/brokemac79/claw-world from main into a new folder using existing access. In that folder run npm run --silent week in the foreground with yieldMs 60000. Wait for the JSON result. Return its exact week link and first instruction. Stop if blocked. Do not read calendars or start a server.
+
+Open the returned HTML file on the machine where it was built. It needs no other files, model, account or local server. Keep your calendars private. No appointments are added automatically.
 
 ## Inside the building
 

@@ -1728,6 +1728,9 @@ function findHere() {
   actions.push(['Replay last night', 'Review the Night Shift', '☾', () => $('replay').click(), 'overnight history'])
   actions.push(['While I’m away', 'Check starts and finishes during a time away', '◷',
     checkWindow, 'away pickup snow day home.ics calendar next starts out leave'])
+  if (!demo && document.documentElement.hasAttribute('data-week'))
+    actions.push(['Plan my week', 'Open the private calendar planner in a new tab', '◷',
+      () => window.open('/week', '_blank', 'noopener,noreferrer'), 'weekly home work ics pickup schedule'])
   actions.push(['Recent runs', 'Rewind up to 24 hours on the building', '↶',
     () => compare.recent(), 'today schedule rewind daytime history'])
   if (firstVisit.plan) actions.push(['Why these rooms?', 'Private setup and connected schedules', '✧',

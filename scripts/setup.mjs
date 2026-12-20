@@ -93,6 +93,14 @@ export async function start() {
     catch { throw new SetupError('HQ install failed. Check npm access and run npm --prefix hq ci --ignore-scripts.') }
     if (!installed()) throw new SetupError('Incomplete HQ dependency install.')
   }
+  if (personal && existsSync(join(root, '../scripts/weekly.mjs'))) {
+    try {
+      const { prepareWeek } = await import('./weekly.mjs')
+      prepareWeek()
+    } catch {
+      console.warn('Optional weekly planner unavailable. Run npm run --silent week in a clean copy. HQ setup will continue.')
+    }
+  }
   process.env.PORT = String(config.port)
   launched = true
   if (config.demo) {

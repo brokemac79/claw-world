@@ -3072,6 +3072,8 @@ aside .row:has(#find) h1 { font-size: 21px; white-space: nowrap }
 .away-panel .away-zone { color: var(--mint); font-weight: 700 }
 .away-picks { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
 .away-picks button { font-size: 14px; padding-inline: 11px }
+.away-picks a { display:inline-flex; align-items:center; min-height:42px; padding-inline:6px; font:700 14px DM; color:#9debd6; text-underline-offset:4px }
+.away-picks a:focus-visible { outline:2px solid var(--mint);outline-offset:2px }
 .away-picks small { margin-top: 4px }
 .away-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,196px),1fr)); gap: 0 10px }
 .away-fields input { min-width: 0; padding-inline: 6px }

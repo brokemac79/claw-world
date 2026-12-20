@@ -215,7 +215,7 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
     toggle.hidden = !saved && !available
     toggle.textContent = saved ? 'Forget starts' : 'Remember starts'
     help.textContent = saved ? saved.starts.length + ' expected · this panel only' :
-      available ? 'This panel only · until midnight' : data.due?.length ? 'Cannot verify schedule identity.' : ''
+      available ? 'Keep this panel open to compare finishes until midnight.' : data.due?.length ? 'Cannot verify schedule identity.' : ''
     const comparison = saved && compareStarts(saved, state, now)
     if (comparison?.rows) saved.through = state.time
     const signature = JSON.stringify(comparison)
@@ -224,7 +224,7 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
     result.replaceChildren()
     if (!comparison) return
     if (comparison.error) add(result, 'small', comparison.error, 'warn')
-    else add(result, 'small', 'Expected times · same-job finishes before return. Not proof of a particular start or delivery.')
+    else add(result, 'small', 'Times on the left are expected starts. A finish belongs to the same schedule, but can’t confirm an exact start or delivery.')
     if (!profile) add(result, 'small', 'Default HQ · cannot detect a switch between unlabelled hosts.')
     if (comparison.partial) add(result, 'small', 'Partial coverage · schedules or finishes may be missing.', 'warn')
     for (const row of comparison.rows ?? saved.starts) {
@@ -348,6 +348,13 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
     picker.accept = '.ics'
     picker.hidden = true
     const load = button(picks, 'Use home.ics', () => picker.click())
+    if (document.documentElement.hasAttribute('data-week')) {
+      const link = add(picks, 'a', 'Plan my week ↗')
+      link.href = '/week'
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.setAttribute('aria-label', 'Plan my week in a new tab')
+    }
     edit = button(picks, 'Edit', () => {
       fields.hidden = false
       edit.hidden = true

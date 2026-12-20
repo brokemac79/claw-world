@@ -131,6 +131,10 @@ const fonts={'/dm.woff2':'dm-sans','/space.woff2':'space-grotesk'}
 for(const name of Object.keys(fonts))files[name]='font/woff2'
 const routes=Object.fromEntries('upper basement roof research studio comms infrastructure power storage maintenance satellite weather overview gateway scheduler agents mailroom servers library engineering home'.split(' ').map(id=>['/'+id,'text/html']))
 Object.assign(files,routes)
+// Prepare a blank planner once, before listening. No HTTP request can
+// supply data to this build. HQ also works from the smaller HQ-only kit.
+const week = personal ? await import('../scripts/weekly.mjs').then(m=>m.privateWeek()).catch(()=>null) : null
+if(week)files['/week']='text/html; charset=utf-8'
 for(const kind of ['history','usage','quota'])files['/ledger/'+kind]='application/json'
 files['/loft/shift.css']='text/css'
 files['/loft/floor.mp4']='video/mp4'
@@ -166,6 +170,12 @@ if(req.headers.host!==host+':'+port)return res.writeHead(403).end()
  if((!['none','same-origin'].includes(site)&&!handover&&!Object.hasOwn(routes,p)&&p!=='/')||
    (req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)||
    !Object.hasOwn(files,p)||req.method!=='GET')return res.writeHead(403).end()
+if(p==='/week'){
+  res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+    'Cross-Origin-Opener-Policy':'same-origin','Content-Type':files[p],'Cache-Control':'no-store',
+    'Content-Security-Policy':"frame-ancestors 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'"})
+  return res.end(week)
+}
 if(p==='/loft/floor.mp4'){
   const clip=readFileSync(new URL(asset(p),import.meta.url))
   const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
@@ -191,6 +201,7 @@ try{
   if(p==='/'||p==='/atelier'){
    const styles='<link rel="stylesheet" href="/voyage/voyage.css"><link rel="stylesheet" href="/voyage/hours.css">'
    let html=payload.toString().replace('</head>',styles+'</head>')
+   if(week)html=html.replace('<html ','<html data-week ')
    if(target.key)html=html.replace('<html ','<html data-hq="'+target.key+'" data-label="'+target.label+'" ')
    payload=personal?html.replace('src="/atelier/app.js"','src="/personal-entry.js"')
      :html.replace('</head>','<script type="module" src="/voyage/owner.js"></script></head>')

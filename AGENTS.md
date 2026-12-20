@@ -6,6 +6,10 @@ For **the full offline tour**, **show me Claw World** or **try the demo**, use a
 
 The command installs missing locked dependencies with lifecycle scripts off, verifies the recordings and reads back the new temporary tour. It leaves existing tours alone. If dependencies differ, use a new clean copy. If blocked, report the actual failure. The **start** file opens on the computer that built it. For another computer, keep the entire folder together and transfer privately. No login, real OpenClaw readings, job changes, model, public hosting or live OpenShell run are needed to view it.
 
+## Private week planner
+
+For **the week planner** or **plan my week**, the owner can already use **Find → Plan my week** if available in a running private HQ. For a standalone copy use clean full source from main with Node 24+ and npm. Run `npm run --silent week` once in the foreground with `yieldMs 60000` if supported. Wait for JSON, then return the exact **week** file link privately and its first instruction. The blank file works alone offline on the machine that opens it. Do not ask for calendars in chat, inspect calendar files, create events or start a server. The owner chooses any imports and exports in the local browser.
+
 ## Snow Day requests
 
 If the owner supplies **Claw-World-Draft.mjs** for an offline draft, use the trusted file in place with Node 24+ and Git. Run `node "<path to Claw-World-Draft.mjs>" --help` and then the draft command with their absolute Git project and times. Return the exact temporary local file link privately. It needs no download, extraction, npm install or service. Never use an offline draft as proof of OpenShell. Keep the file, temporary directory and any separate Claw World source outside the project under review. Never put a file into the project or change its contents to set up the planner.
