@@ -59,6 +59,12 @@ stub[promisify.custom] = async (file, args, options) => {
       { name: 'trello-' + marker, eligible: true }, { name: 'weather', eligible: true, disabled: true },
     ] },
   }[cmd]
+  if (mode === 'busy' && cmd === 'cron list') {
+    const rows = JSON.parse(readFileSync(new URL('./personal-busy.json', import.meta.url)))
+    result.jobs = rows.map(([name], i) => ({
+      id: i ? 'fictional' + i : 'a', name, state: { nextRunAtMs: now + (i + 1) * 3600000 },
+    }))
+  }
   if (profile && cmd === 'cron list') result.jobs[0].name = profile + ' build'
   if (!result || mode === 'missing' && /^(agents|skills)/.test(cmd)) throw Error(marker)
   if (mode === 'later-reading' && cmd === 'cron list') result.jobs.pop()

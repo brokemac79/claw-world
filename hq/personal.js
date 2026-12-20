@@ -26,33 +26,33 @@ export function githubFeeds(data) {
 // First-open vocabulary only. Don't widen discovery, the manual designer or
 // skill hints. Generic words like check, digest, report and sync are not topics.
 const topics = {
-  engineering: /\b(git|repositories|repository|repo (issues?|activity|releases?)|merge requests?|pull requests?|pr (reviews?|checks?|triage)|code reviews?|issue triage|ci cd|unit tests?|release notes?|changelogs?|dependabot|npm|docker|kubernetes|codebase)\b/,
-  infrastructure: /\b(dns|ssl|tls|network latency|certificate expiry|firewall|vpn|connectivity|security (audits?|scans?|patches?)|vulnerabilit(?:y|ies))\b/,
+  engineering: /\b(git|repositories|repository|repo (issues?|activity|releases?)|merge requests?|pull requests?|pr (reviews?|checks?|triage)|code reviews?|issue triage|ci cd|ci pipelines?|continuous integration|container registr(?:y|ies)|dependency updates?|unit tests?|release notes?|changelogs?|dependabot|npm|docker|kubernetes|codebase)\b/,
+  infrastructure: /\b(dns|ssl|tls|network latency|packet loss|domain (expiration|expiry|renewals?)|certificate expiry|firewall|vpn|connectivity|security (audits?|scans?|patches?)|vulnerabilit(?:y|ies))\b/,
   servers: /\b(servers?|uptime|cpu|ram usage|memory pressure|memory usage|service health|system health|system load|host health|vps)\b/,
   storage: /\b(disk|filesystem|storage (space|usage|capacity)|free space)\b/,
   archives: /\b(backups?|archiving|database snapshots?|file snapshots?|memory (cleanup|consolidation|maintenance)|retention policy)\b/,
   library: /\b(reading list|bookmarks?|documentation|notebooks?|knowledge base|books?|reading queue)\b/,
   research: /\b(journal articles?|publications?|preprints?|literature review|pubmed|citations?|scholar)\b/,
-  post: /\b(e mail|emails|unread mail|outlook mail|mail box|mail digest|mailboxes|newsletters?|spam|mailing list)\b/,
+  post: /\b(e mail|emails|unread mail|outlook mail|mail box|mail digest|mailboxes|newsletters?|spam|mailing list|dmarc|smtp bounce rates?)\b/,
   reception: /\b(calendars|appointments|diary entries|birthdays?|anniversar(?:y|ies))\b/,
   project: /\b(backlogs?|sprints?|deadlines?|milestones?|task (lists?|boards?)|asana|linear issues?)\b/,
   board: /\b(standups?|stand ups?|meeting notes|transcripts|conference calls?)\b/,
-  treasury: /\b(payroll|vat|receipts? reconciliation|bookkeeping|accounting|bank (balance|statements?)|payments?|budgets?|tax returns?|cash flow|bills?|expense reports?)\b/,
+  treasury: /\b(payroll|vat|receipts? reconciliation|bookkeeping|accounting|bank (balance|statements?)|credit card statements?|direct debits?|payments?|budgets?|tax returns?|cash flow|bills?|expense reports?)\b/,
   trading: /\b(portfolio (valuation|balance|performance)|equities|crypto(?:currency)?|bitcoin|ethereum|share prices?|stock prices?|exchange rates?|forex|dividends?)\b/,
   news: /\b(headlines?|rss|press coverage|briefings|current affairs|bulletins|newswire)\b/,
-  weather: /\b(pollen count|air quality|temperatures?|snowfall|wind speed|meteo|storm alerts?|uv index)\b/,
+  weather: /\b(pollen count|air quality|temperatures?|snowfall|wind speed|wind gusts?|rain (forecast|radar)|meteo|storm alerts?|uv index)\b/,
   power: /\b(electricity|kwh|solar (generation|output)|energy (costs?|prices?|tariffs?|usage|consumption)|power consumption|smart meter)\b/,
   home: /\b(smart home|doorbell|heating|housekeeping|household|chores?|pet care|grocery delivery|recycling|bin collection)\b/,
-  travel: /\b(ferr(?:y|ies)|train (times?|delays?|tickets?|departures?)|rail delays?|commute|traffic delays?|boarding pass|airfares?|hotels?|itineraries)\b/,
+  travel: /\b(ferr(?:y|ies)|(train|rail|bus) (times?|delays?|tickets?|departures?|cancellations?)|commute|traffic delays?|boarding pass|airfares?|hotels?|itineraries)\b/,
   social: /\b(instagram|mastodon|bluesky|facebook|reddit|social posts?|social mentions?|engagement metrics)\b/,
-  recording: /\b(podcasts|audio recording|voiceovers?|audio editing|mixdown)\b/,
+  recording: /\b(podcasts|audio recording|voiceovers?|audio (editing|mastering|transcription)|mixdown)\b/,
   studio: /\b(videos|youtube|photography|thumbnails?|subtitles?|illustrations?)\b/,
   sales: /\b(sales (pipeline|leads|forecast)|customer contacts?|quotations?)\b/,
   support: /\b(customer (support|care|enquiries|inquiries)|help desk|service desk|zendesk)\b/,
   gym: /\b(exercise|step count|hydration|training plan|running distance)\b/,
-  shopping: /\b(grocery list|coupons?|retail prices?|price (alerts?|drops?|tracker|tracking|comparison)|discounts?)\b/,
+  shopping: /\b(grocery list|coupons?|parcel tracking|shipment tracking|retail prices?|price (alerts?|drops?|tracker|tracking|comparison)|discounts?)\b/,
   kitchen: /\b(meal prep|menus?|meal plans|ingredients)\b/,
-  classroom: /\b(homework|flashcards?|coursework|curriculum|exams?|quizzes)\b/,
+  classroom: /\b(homework|flashcards?|coursework|spaced repetition|spelling practice|curriculum|exams?|quizzes)\b/,
 }
 
 function suggestion(name) {
@@ -62,7 +62,7 @@ function suggestion(name) {
     if (label !== name) for (const type of matches(label)) types.add(type)
     for (const [type, pattern] of Object.entries(topics)) if (pattern.test(label)) types.add(type)
   }
-  return { type: types.size === 1 ? [...types][0] : 'automation', ambiguous: types.size > 1 }
+  return { type: types.size === 1 ? [...types][0] : 'automation', ambiguous: types.size > 1, topics: [...types] }
 }
 
 // A schedule has one destination even if several clues agree. Never infer from
@@ -120,11 +120,11 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
     if (sources) rooms.get(type).sources.push(...sources)
   }
   const choices = assignments(ledger)
-  for (const { key, type, failed, ambiguous, specific } of choices) {
+  for (const { key, type, failed, ambiguous, specific, topics } of choices) {
     const reason = specific ? 'schedule topic' : ambiguous ? 'multiple topics · review' : 'no clear topic · review'
     add(type, reason, [key])
     if (failed) reasons.get(type).add('failed schedule')
-    suggestions.set(key, { type, ambiguous })
+    suggestions.set(key, { type, ambiguous, topics })
   }
   summary.mappedSchedules = suggestions.size
   summary.specificSchedules = choices.filter(c => c.specific).length
@@ -162,7 +162,8 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
   const all = [...rooms.values()]
   all.forEach((r, i) => {
     r.floor = Math.floor(i / 4)
-    summary.rooms.push({ name: r.name, reason: [...reasons.get(r.type)].join(' + ') })
+    const schedules = r.sources.filter(key => key.startsWith('job:')).length
+    summary.rooms.push({ name: r.name, reason: [...reasons.get(r.type)].join(' + '), schedules })
   })
   summary.layout = 'first open only'
   return { summary, suggestions, layout: { version: 1, rooms: all, extras: [] } }
