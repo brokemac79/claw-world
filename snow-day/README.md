@@ -138,6 +138,10 @@ The sheet uses only the Work date and slot and the six change counts. The sugges
 
 Mark each step **Checked** or **Follow up** as you go. **Save work update** downloads Markdown with the review status, suggested checks and a random sheet identifier. Use **Resume from update** in that same HTML file and confirm before replacing your marks. Keep the saved Markdown unedited for this. The random identifier prevents accidentally mixing up similar reviews. It cannot authenticate the author. Neither file includes the personal schedule, file names or Git ID. Check the revision yourself before relying on an earlier review.
 
+On your own sheet, mark a step **Follow up**, then choose **Prepare OpenClaw follow-up** under **Work update**. Review the exact request before choosing **Copy request**. If copying fails, copy the selected text manually. Paste only into a trusted private chat for the right local project. Nothing is sent by the sheet.
+
+The request includes fixed questions for flagged steps only, not the schedule, identifiers, filenames or saved update. It asks for read-only evidence and gaps at the inspected revision, not a test run. Reopen and copy again after changing or restoring marks. Recorded examples cannot prepare a real request.
+
 ### Review a pull request
 
 Give OpenClaw one message with the link to your PR.

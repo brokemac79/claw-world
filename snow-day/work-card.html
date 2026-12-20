@@ -68,6 +68,16 @@ summary{padding:12px 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Snow,system-ui;margin:4px 0}
 footer{font-size:15px;padding:16px 0 32px;border-top:1px solid var(--rule)}
 #jump{display:none}
+#prepare{margin-top:0;background:#fff3e9;color:var(--amber);border-color:#ddac87}
+#prepare:hover{background:#ffe6d2}
+dialog{width:min(670px,94%);padding:clamp(16px,3vw,28px);border:0;border-radius:18px;color:var(--ink)}
+dialog::backdrop{background:#0b2034ad}
+dialog p{margin:10px 0;font-size:15px}
+#request{display:block;width:100%;field-sizing:content;max-height:clamp(9rem,100dvh - 290px,32rem);resize:vertical;background:#f1f7f8;color:inherit;border:1px solid var(--rule);border-radius:10px;padding:12px;font:15px/1.45 Snow,system-ui}
+#follow .line{margin-top:14px}
+#copy{background:var(--green);color:#fff;border-color:transparent}
+#copied{margin-bottom:0;font-weight:650}
+#copied:empty{margin:0}
 @media(max-width:850px){
   main{grid-template-columns:minmax(0,1fr);gap:17px;padding-top:19px}
   aside{position:static;max-height:none}
@@ -117,6 +127,8 @@ footer{font-size:15px;padding:16px 0 32px;border-top:1px solid var(--rule)}
       <p id="totals"></p>
       <p id="next"></p>
     </div>
+    <button id="prepare" aria-haspopup="dialog" hidden>Prepare OpenClaw follow-up</button>
+    <small id="sample" hidden>Recorded example only. Prepare an OpenClaw follow-up from your own Work sheet.</small>
     <button id="save">Save work update ↓</button>
     <button id="resume">Resume from update</button>
     <input type="file" id="pick" accept=".md,text/markdown" hidden>
@@ -126,6 +138,13 @@ footer{font-size:15px;padding:16px 0 32px;border-top:1px solid var(--rule)}
     <details><summary>Preview the update</summary><pre id="preview"></pre></details>
   </aside>
 </main>
+<dialog id="follow" aria-labelledby="follow-title" aria-describedby="privacy">
+  <h2 id="follow-title">Private OpenClaw follow-up</h2>
+  <p id="privacy">Flagged topics only. Nothing is sent. Paste only in a trusted private chat for the right local project.</p>
+  <textarea id="request" aria-label="Exact request" readonly rows="14" autocomplete="off" spellcheck="false"></textarea>
+  <div class="line"><button id="copy">Copy request</button><button id="done">Close</button></div>
+  <p id="copied" role="status"></p>
+</dialog>
 <footer class="wrap"><p>These are your own marks on a snapshot of changed path counts. Check the revision before you begin. This file cannot see later commits, run tests or authorise a release. Keep the update with the matching project.</p></footer>
 <script id="input" type="application/json">WORK_INPUT</script>
 <script>WORK_SCRIPT</script>
