@@ -28,23 +28,73 @@ export function bounds(from, to, demo = false) {
   return { a, b }
 }
 
-// Accept only the exact single-event Home export. Extract two floating times,
-// never event titles, calendar URLs or arbitrary .ics properties.
+// Only Snow Day's fixed Home schema, not a general calendar reader.
+// Keep the two floating times per trip, never the file or its metadata.
+const maxHome = 2048
+function validStamp(line) {
+  const m = /^DTSTAMP:(20\d\d)(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(line)
+  if (!m) return false
+  const iso = m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + m[6] + '.000Z'
+  return Number.isFinite(Date.parse(iso)) && new Date(iso).toISOString() === iso
+}
+export function homeTrips(raw) {
+  if (typeof raw !== 'string' || raw.length > maxHome) return
+  const lines = raw.split(raw.includes('\r') ? '\r\n' : '\n')
+  // Three header and two footer lines; exactly nine per VEVENT.
+  const count = (lines.length - 5) / 9
+  if (!Number.isInteger(count) || count < 1 || count > 5 || !validStamp(lines[5])) return
+  const expected = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Claw World//Snow Day//EN']
+  const trips = []
+  let firstDate, previousDate = 0
+  for (let i = 0; i < count; i++) {
+    const offset = 6 + 9 * i
+    const [, date, start] = /^DTSTART:(20\d{6})T(\d{4})00$/.exec(lines[offset]) || []
+    const [, endDate, end] = /^DTEND:(20\d{6})T(\d{4})00$/.exec(lines[offset + 1]) || []
+    if (!date || date !== endDate || start >= end) return
+    expected.push('BEGIN:VEVENT', 'UID:snow-home-' + date + 'T' + start + '00-' + end + '@claw.world.invalid',
+      lines[5], lines[offset], lines[offset + 1], 'SUMMARY:School pickup and return',
+      'CLASS:PRIVATE', 'TRANSP:OPAQUE', 'END:VEVENT')
+    const iso = date.slice(0,4) + '-' + date.slice(4,6) + '-' + date.slice(6)
+    const local = s => iso + 'T' + s.slice(0,2) + ':' + s.slice(2)
+    const from = local(start), to = local(end)
+    if (bounds(from, to, true).error) return
+    // A week can skip days and cross a weekend, but cannot repeat a date.
+    const dateMs = Date.parse(iso)
+    firstDate ??= dateMs
+    if (count > 1 && (new Date(dateMs).getUTCDay() % 6 === 0 ||
+      dateMs <= previousDate || dateMs - firstDate >= 7 * day)) return
+    previousDate = dateMs
+    trips.push({ from, to })
+  }
+  expected.push('END:VCALENDAR', '')
+  if (lines.every((s, i) => s === expected[i])) return trips
+}
 export function homeTimes(raw) {
-  if (typeof raw !== 'string' || raw.length > 512) return
-  const lines = raw.replaceAll('\r\n', '\n').split('\n')
-  const [, date, start] = /^DTSTART:(20\d{6})T(\d{4})00$/.exec(lines[6]) || []
-  const [, endDate, end] = /^DTEND:(20\d{6})T(\d{4})00$/.exec(lines[7]) || []
-  if (!date || date !== endDate || start >= end || !/^DTSTAMP:20\d{6}T\d{6}Z$/.test(lines[5])) return
-  const expected = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Claw World//Snow Day//EN', 'BEGIN:VEVENT',
-    'UID:snow-home-' + date + 'T' + start + '00-' + end + '@claw.world.invalid',
-    lines[5], lines[6], lines[7], 'SUMMARY:School pickup and return', 'CLASS:PRIVATE', 'TRANSP:OPAQUE',
-    'END:VEVENT', 'END:VCALENDAR', '']
-  if (lines.length !== expected.length || lines.some((s, i) => s !== expected[i])) return
-  const local = s => date.slice(0,4) + '-' + date.slice(4,6) + '-' + date.slice(6) + 'T' +
-    s.slice(0,2) + ':' + s.slice(2)
-  const from = local(start), to = local(end)
-  if (!bounds(from, to, true).error) return { from, to }
+  const trips = homeTrips(raw)
+  if (trips?.length === 1) return trips[0]
+}
+
+// DTSTAMP can be fixed by the exporter. Judge relevance by the local
+// window instead, including a recent return with finish evidence to inspect.
+export function homeDays(trips, now) {
+  const today = wall(now).slice(0,10)
+  const spans = trips.map(t => bounds(t.from, t.to))
+  if (spans.some(s => s.error)) return { error: 'Check the local dates and times. Avoid clock changes.' }
+  const next = spans.findIndex(s => s.b > now)
+  const index = next < 0 ? trips.length - 1 : next
+  if (spans[index].b <= now - day) return { error: 'These trips are too old. Choose a current Home export.' }
+  const days = spans.map(({ a, b }, i) => {
+    const old = b <= now - day
+    const { from, to } = trips[i]
+    const tag = old ? 'Too old' : from.startsWith(today) ? 'Today' : i === next ? 'Next' : ''
+    const date = new Date(a).toLocaleDateString('en-GB', {
+      weekday: tag ? undefined : 'short', day: 'numeric', month: 'short',
+      year: from.slice(0,4) === today.slice(0,4) ? undefined : 'numeric',
+    })
+    const label = (tag ? tag + ' · ' : '') + date + ' · ' + from.slice(11) + '–' + to.slice(11)
+    return { old, label }
+  })
+  return { index, days }
 }
 
 // One row per observed next start, irrespective of how many rooms show it.
@@ -83,10 +133,10 @@ export function checkAway(ledger, state, now, a, b) {
 export function awayPanel({ panel, add, button, demo, read, rooms, visit, image }) {
   const root = add(panel, 'section', '', 'away-panel')
   const clock = (at) => wall(at, demo).slice(11)
-  const zone = demo ? 'Simulated · 13 Dec 2026 · UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone
-  add(root, 'small', zone, 'away-zone')
-  add(root, 'p', 'Which jobs are due while you’re out? Look back when you return to see what finished.')
+  const zone = add(root, 'small', '', 'away-zone')
+  if (demo) add(root, 'p', 'Which jobs are due while you’re out? Look back when you return to see what finished.')
   const picks = add(root, 'div', '', 'away-picks')
+  const dayPicker = demo ? null : add(root, 'div')
   const fields = add(root, 'div', '', 'away-fields')
   const input = label => {
     const field = add(add(fields, 'label', label), 'input')
@@ -99,9 +149,27 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
   note.setAttribute('role', 'status')
   const stamp = add(root, 'small', '', 'away-stamp')
   const body = add(root, 'div')
-  let version = 0, previous = ''
+  let version = 0, previous = '', trips, select, clear, edit, hint
   function update() {
     const { ledger, state, now } = read()
+    zone.textContent = demo ? 'Simulated · 13 Dec 2026 · UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone
+    // Refresh the labels and expiry, never switch the owner's choice on a poll.
+    if (trips) {
+      const plan = homeDays(trips, now)
+      const index = select ? select.selectedIndex : 0
+      if (plan.error || !plan.days[index] || plan.days[index].old)
+        return reset(plan.error || 'This trip is too old. Choose the Home file again.')
+      if (select) plan.days.forEach(({ old, label }, i) => {
+        const option = select.options[i]
+        if (option.text !== label) option.text = label
+        option.disabled = old
+      })
+    }
+    if (!from.value && !to.value && note.textContent) {
+      previous = stamp.textContent = ''
+      body.replaceChildren()
+      return
+    }
     stamp.textContent = ledger.ok && state.ok === true ? 'Schedule reading · ' + clock(state.time) : ''
     const span = bounds(from.value, to.value, demo)
     const data = span.error ? span : checkAway(ledger, state, now, span.a, span.b)
@@ -139,7 +207,9 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
         const target = item.key && rooms(item.key)
         const row = target ? button(body, '', () => visit(target)) : add(body, 'div')
         row.className = 'away-job' + (item.failed ? ' away-alert' : '')
-        add(row, 'time', clock(item.time)).dateTime = new Date(item.time).toISOString()
+        const time = add(row, 'time', clock(item.time))
+        time.dateTime = new Date(item.time).toISOString()
+        time.style.flexShrink = '0'
         if (target) image(row, target)
         const copy = add(row, 'span')
         add(copy, 'strong', item.name)
@@ -151,20 +221,30 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
     list('Due to start', due)
     list('Finished in this window', finished)
   }
-  function set(start, end, description = '') {
+  function forget() {
     version++
-    from.value = start
-    to.value = end
-    note.textContent = description
+    trips = select = null
+    dayPicker?.replaceChildren()
+    if (!demo) {
+      clear.hidden = edit.hidden = true
+      fields.hidden = hint.hidden = false
+    }
+  }
+  function reset(message) {
+    forget()
+    from.value = to.value = ''
+    note.textContent = message
     update()
   }
   function preset(before) {
-    const { now } = read()
-    const t = Math.floor(now / minute) * minute
-    const start = t - (before ? 60 * minute : 0)
-    set(wall(start, demo), wall(before ? t : t + 15 * minute, demo))
+    forget()
+    const t = Math.floor(read().now / minute) * minute
+    from.value = wall(before ? t - 60 * minute : t, demo)
+    to.value = wall(before ? t : t + 15 * minute, demo)
+    note.textContent = ''
+    update()
   }
-  from.oninput = to.oninput = () => { version++; note.textContent = ''; update() }
+  from.oninput = to.oninput = () => { forget(); note.textContent = ''; update() }
   button(picks, 'Next 15 min', () => preset(false))
   button(picks, 'Last hour', () => preset(true))
   if (!demo) {
@@ -172,18 +252,51 @@ export function awayPanel({ panel, add, button, demo, read, rooms, visit, image 
     picker.type = 'file'
     picker.accept = '.ics'
     picker.hidden = true
-    button(picks, 'Use home.ics', () => picker.click())
-    add(picks, 'small', 'Use a Snow Day pickup file or type local times. Nothing is saved, sent or rescheduled.')
+    const load = button(picks, 'Use home.ics', () => picker.click())
+    edit = button(picks, 'Edit', () => {
+      fields.hidden = false
+      edit.hidden = true
+      from.focus()
+    })
+    edit.setAttribute('aria-label', 'Edit times')
+    clear = button(picks, 'Clear', () => { reset('Home times cleared.'); load.focus() })
+    hint = add(picks, 'small', 'Snow Day Home · one trip or a week. Local to this tab. Nothing saved or sent.')
     picker.onchange = async () => {
-      const file = picker.files[0]
-      if (!file) return
+      if (!picker.files.length) return
+      const file = picker.files.length === 1 ? picker.files[0] : null
       picker.value = ''
-      const ticket = ++version
-      let times
-      try { if (file.size <= 512) times = homeTimes(await file.text()) } catch {}
+      reset('Checking Home times…')
+      clear.hidden = false
+      const ticket = version
+      let raw = ''
+      try { if (file && file.size <= maxHome) raw = await file.text() } catch {}
       if (!root.isConnected || ticket !== version) return
-      if (times) set(times.from, times.to, 'Pickup times loaded. Check the date and local time.')
-      else set('', '', 'Choose an original Snow Day home.ics file or enter the times yourself.')
+      const parsed = homeTrips(raw)
+      if (!parsed) {
+        if (raw.includes('UID:snow-work-')) return reset('Work or mixed calendar. Choose Save Home .ics in Plan my week.')
+        return reset('Invalid Home file. Use the original export, not an example. One trip per day, in date order.')
+      }
+      const plan = homeDays(parsed, read().now)
+      if (plan.error) return reset(plan.error)
+      trips = parsed
+      const choose = i => {
+        from.value = trips[i].from
+        to.value = trips[i].to
+        note.textContent = ''
+        update()
+      }
+      if (trips.length > 1) {
+        fields.hidden = hint.hidden = true
+        edit.hidden = false
+        const field = add(dayPicker, 'label', 'Home trip · ' + trips.length + ' days · this tab only')
+        select = add(field, 'select')
+        select.autocomplete = 'off'
+        for (const [i, day] of plan.days.entries()) add(select, 'option', day.label).value = i
+        select.selectedIndex = plan.index
+        select.onchange = () => choose(select.selectedIndex)
+        select.focus()
+      }
+      choose(plan.index)
     }
   }
   preset(false)

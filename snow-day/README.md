@@ -121,8 +121,11 @@ Adjust the estimated review time to 1–240 minutes and inspect the plan. In eit
 
 ### While I’m away
 
-In your private HQ use **Find → While I’m away** or open `/atelier#away`. Choose **Use home.ics** and select the original Snow Day Home calendar you saved, or enter a start and return up to 24 hours apart. Confirm both times in your browser’s local time zone. Readings update as HQ refreshes. The file stays in the browser. Closing the panel clears the selection. No schedule changes, retries, uploads or calendar connections.
+In **Plan my week**, choose **Save Home .ics**. In your private HQ open **Find → While I’m away** (or `/atelier#away`) and choose **Use home.ics**. Select that weekly file or the original single-day **home.ics**. Check the browser’s local time zone. You can also type a window up to 24 hours long.
 
+- The day picker opens the trip in progress or the next trip. If all have ended, it opens the latest recent return. Pick another day to check its jobs. Trips ending at least 24 hours ago are too old for the available history.
+- Use one unedited Home export, not Work, examples or a merged calendar. A week can skip days, with one trip per day in date order across five weekdays. HQ checks the format and dates, not whether this is your latest revision.
+- **Clear**, replacing the file (even if invalid) or closing the panel discards the selection. Editing a time or using a preset switches to manual times. The file is read in this tab only. No calendar data is saved or sent. HQ refreshes job readings, not the calendar. Nothing is rescheduled or retried.
 - Before leaving, look for a job that failed last time. Follow its room link to inspect it. HQ knows **one next start per schedule**. A job that starts earlier may still be running or repeat. An empty list cannot rule that out.
 - On return, choose the same window again. HQ shows successful or failed finishes in the available recent runs, up to 100 over the last 24 hours. The window includes departure and excludes return. A completed run alone doesn’t prove delivery.
 - In the offline **Claw World** showroom, press `/` and search for **away**. The sample clock is paused in UTC. Check the release build due at 08:22, then visit Engineering. The sample never reads a personal file.
