@@ -28,27 +28,74 @@ const hash=id=>createHash('sha256').update(String(id)).digest('hex').slice(0,12)
 let state={...(target.key?{instanceKey:target.key}:{}),theme:process.env.CLAW_THEME||'Claw',jobs:[],runs:[]}
 // Only ask for direct active work. Keep session keys, titles and content off the wire.
 const sessionQuery='{"activeOnly":true,"excludeCron":true,"excludeSystem":true,"rowMode":"compact","limit":100,"includeDerivedTitles":false,"includeLastMessage":false,"includeActivitySummary":true}'
-let activity=null,reading=false,lastRead=0
+const activityInterval=10000, activityFresh=25000
+let activity=null,reading=false,lastRead=-Infinity
+// Only completed observations, never the staff objects or copies of cached data.
+// Ten seconds between retained finishes bounds a rolling day to 8,640 entries.
+const pulse=[]
+function trimPulse(now){
+ if(pulse.at(-1)?.at>now)pulse.length=0 // clock moved backwards
+ let expired=0
+ while(pulse[expired]?.at<=now-86400000)expired++
+ if(expired)pulse.splice(0,expired)
+}
+function recordPulse(at){
+ trimPulse(at)
+ if(at-pulse.at(-1)?.at<activityInterval)pulse.pop()
+ if(!activity)return pulse.push({at,unknown:true})
+ const {sessions,helpers,staff,queued}=activity
+ pulse.push({at,sessions,helpers,waiting:staff.filter(p=>p.waiting).length,queued})
+}
+// Check provenance even when an older gateway ignores the query filters.
+// systemSent is also set on ordinary chats; never infer provenance from text.
+function automated(row){
+ const internal=/^(cron|system|heartbeat)$/i
+ return /(^|:)(cron|system|heartbeat|boot|internal-session-effects)(:|$)/i.test(row.key??row.sessionId)||
+  [row.kind,row.classification,row.type,row.channel,row.createdVia].some(v=>internal.test(v))||
+  row.isCron===true||row.isSystem===true||row.createdActor?.type==='system'||
+  (['run','internal'].includes(row.createdVia)&&row.createdActor?.type!=='human'&&
+   ![row.label,row.displayName,row.subject].some(v=>typeof v==='string'&&v.trim()))
+}
+const statuses=new Set(['queued','running','done','failed','interrupted','killed','timeout','idle'])
+function currentStamp(stamp,now){
+ return stamp===undefined||(Number.isSafeInteger(stamp)&&stamp<=now+5000&&now-stamp<activityFresh)
+}
 async function readActivity(){
- if(reading||Date.now()-lastRead<10000)return
- reading=true;lastRead=Date.now()
+ const start=Date.now()
+ if(reading||(start>=lastRead&&start-lastRead<activityInterval))return
+ reading=true;lastRead=start
  try{
   const result=await cli('gateway','call','sessions.list','--params',sessionQuery)
-  const rows=result.sessions
-  if(!Array.isArray(rows)||result.hasMore)throw Error('Incomplete activity')
+  const rows=result.sessions,now=Date.now()
+  if(!Array.isArray(rows)||rows.length>100||partialPage(result,rows.length)||
+     [result.count,result.totalCount].some(n=>n!==undefined&&n!==rows.length)||
+     (rows.length===100&&result.hasMore!==false&&result.totalCount===undefined&&result.total===undefined)||
+     [result.partial,result.truncated,result.stale,result.incomplete].some(v=>v!==undefined&&v!==false)||
+     [result.complete,result.ok].some(v=>v!==undefined&&v!==true)||result.error||
+     ![start,result.ts,result.snapshotAt].every(t=>currentStamp(t,now)))throw Error('Incomplete activity')
+  const seen=new Set()
   const staff=[];let sessions=0,helpers=0,queued=0
   for(const row of rows){
+   if(automated(row))continue
+   const key=row.key??row.sessionId
+   if(typeof key!=='string'||!key.trim()||seen.has(key)||!currentStamp(row.snapshotAt,now)||
+      (row.status===undefined?row.hasActiveRun===undefined:!statuses.has(row.status))||
+      (row.hasActiveRun!==undefined&&typeof row.hasActiveRun!=='boolean')||
+      (row.permissionModePending!==undefined&&typeof row.permissionModePending!=='boolean')||
+      (row.spawnDepth!==undefined&&(!Number.isSafeInteger(row.spawnDepth)||row.spawnDepth<0)))
+    throw Error('Invalid activity')
+   seen.add(key)
    if(row.status==='queued'){queued++;continue}
    if(!row.hasActiveRun&&row.status!=='running')continue
-   const helper=!!(row.spawnDepth>0||row.key?.includes(':subagent:'))
+   const helper=row.spawnDepth>0||row.classification==='subagent'||/(^|:)subagent:/i.test(key)
    const role=row.agentId==='codex'?'Codex':helper?'Helper':row.agentId==='main'?('Main'):'Operator'
    staff.push({agent:row.agentId,id:hash(row.key||row.sessionId),helper,role,waiting:row.permissionModePending===true,updated:Number.isFinite(row.activitySummary?.updatedAt)?row.activitySummary.updatedAt:row.lastActivityAt,model:/^[a-z0-9_.:/-]{1,72}$/i.test(row.model)?row.model:null,since:Number.isFinite(row.startedAt)?row.startedAt:null})
    if(helper)helpers++
    else sessions++
   }
-  activity={sessions,helpers,queued,staff,time:Date.now()}
+  activity={sessions,helpers,queued,staff,time:now}
  }catch{activity=null}
- finally{reading=false}
+ finally{reading=false;recordPulse(activity?.time??Date.now())}
 }
 async function health(){
  try{
@@ -104,7 +151,7 @@ if(personal)channels=channelCount(h)
 state={...state,jobsPartial,runsPartial,jobs,runs:runs.sort((a,b)=>b.end-a.end),ok:h.ok,gatewayDownAt:undefined,time:Date.now(),offline:false,host:{cores:os.cpus().length,load:os.loadavg()[0].toFixed(2),ram:Math.round(100*(1-os.freemem()/os.totalmem())),uptime:Math.floor(os.uptime()/3600)}}}catch{state.offline=true;console.warn('Snapshot unavailable')}
 if(Date.now()-viewed<20000)setTimeout(sample,14000);else polling=false
 }
-const files={...assets,'/':'text/html','/state':'application/json'}
+const files={...assets,'/':'text/html','/state':'application/json','/pulse':'application/json'}
 if(personal){
  files['/personal.js']=files['/personal-entry.js']='text/javascript'
 }
@@ -191,11 +238,16 @@ try{
   const data=p==='/ledger/history'&&process.env.HQ_ARCHIVE_DIR?await weeklyArchive():await report(p.slice(8))
   if(!data)return res.writeHead(503,{'Cache-Control':'no-store'}).end()
   payload=JSON.stringify(data)
+ }else if(p==='/pulse'){
+  void readActivity()
+  const now=Date.now()
+  trimPulse(now)
+  payload=JSON.stringify({now,samples:pulse})
  }else if(p==='/state'){
   // Sample only while HQ is in use; a slow activity lookup never blocks the feed.
   viewed=Date.now();void readActivity();if(!polling){polling=true;void sample()}
   const now=Date.now()
-  payload=JSON.stringify({...state,...await sources(),worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<25000?activity:null})
+  payload=JSON.stringify({...state,...await sources(),worldPort:/^[1-9]\d{3,4}$/.test(process.env.HQ_WORLD_PORT)?Number(process.env.HQ_WORLD_PORT):null,signals:signals(),serverTime:now,activity:activity&&now-activity.time<activityFresh?activity:null})
  }else{
   payload=readFileSync(new URL(asset(p),import.meta.url))
   if(p==='/'||p==='/atelier'){
