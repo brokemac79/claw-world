@@ -1510,6 +1510,72 @@ function scheduleEvidence(key) {
   })
   showHistory(panel, [item], { add, when, demo, compare })
 }
+// Personal HQ only. Review the saved connections, never rebuild from a new plan.
+function reviewSchedules(entries) {
+  open('Review schedules')
+  button(panel, 'Back to room choices', showSetup)
+  add(panel, 'p', 'Suggestions use schedule titles on this device, not their contents. A move changes only this browser’s layout.')
+  if (temporary) add(panel, 'p', temporaryNote)
+  const destinations = visible()
+  const names = destinations.map((r, i) => (i + 1) + ' · ' + r.name)
+  const labels = entries.map(({ title, reason }, i) => (i + 1) + ' · ' + title + ' — ' + reason)
+  const choose = select(panel, 'Linked schedule', labels, labels[0], show)
+  const detail = add(panel, 'div')
+  function show() {
+    detail.replaceChildren()
+    const { key, title, reason, original } = entries[choose.selectedIndex]
+    const linked = rooms.filter(r => r.sources.includes(key))
+    const from = linked[0]
+    add(detail, 'h3', title).style.overflowWrap = 'anywhere'
+    add(detail, 'p', reason)
+    if (linked.length !== 1 || from.sources.filter(k => k === key).length !== 1) {
+      add(detail, 'p', 'Shared connection. Use Edit HQ to change individual links, including hidden rooms.')
+      return
+    }
+    const current = names[destinations.indexOf(from)]
+    add(detail, 'p', 'Currently in ' + current)
+    if (names.length < 2) return
+    const target = select(detail, 'Move to room', names, current, () => {
+      move.disabled = target.value === current
+    })
+    const result = add(detail, 'p')
+    result.setAttribute('role', 'status')
+    const move = button(detail, 'Move schedule', () => {
+      refresh()
+      const to = destinations[target.selectedIndex]
+      const matches = ledger.jobs.filter(j => 'job:' + j.id === key)
+      if (!ledger.ok || ledger.jobsPartial || matches.length !== 1 || matches[0].name !== original ||
+          !to || to === from || to.hidden || !from.sources.includes(key) || to.sources.includes(key)) {
+        result.textContent = 'Check the current connections again. Nothing moved.'
+        return
+      }
+      const next = rooms.map(r => r === from ? { ...r, sources: r.sources.filter(k => k !== key) }
+        : r === to ? { ...r, sources: [...r.sources, key] } : r)
+      try {
+        const value = JSON.stringify({ version: 1, rooms: next, extras })
+        restore(JSON.parse(value))
+        if (store.getItem(storage) !== baseline) {
+          result.textContent = conflict
+          return
+        }
+        store.setItem(storage, value)
+        baseline = value
+      } catch {
+        result.textContent = 'Could not save. Nothing moved.'
+        return
+      }
+      endUndo()
+      // Keep the references the live building holds.
+      rooms.forEach((r, i) => { r.sources = next[i].sources })
+      refresh()
+      show()
+      choose.focus()
+    }, 'gold')
+    move.disabled = true
+  }
+  show()
+  choose.focus()
+}
 function showSetup() {
   refresh()
   open('Why these rooms?')
@@ -1523,15 +1589,37 @@ function showSetup() {
   if (firstVisit.status === 'saved') add(panel, 'p', 'Your saved layout took priority. These are its current connections.')
   else if (firstVisit.status === 'built') add(panel, 'p', 'OpenClaw selected rooms for your setup. You can change any connection in Edit HQ.')
   else add(panel, 'p', 'Setup could not verify a full reading. Check your feed and reload to try again.')
+  const info = snapshot.personal
+  const plan = info && firstVisit.plan(snapshot, ledger)
   const keys = new Set(visible().flatMap(r => r.sources))
   if (ledger.ok && !ledger.jobsPartial) {
-    const mapped = ledger.jobs.filter(j => keys.has('job:' + j.id)).length
-    add(panel, 'h3', mapped + ' of ' + ledger.jobs.length + ' schedules linked')
-    add(panel, 'p', 'Direct connections to visible rooms. Open a room to see its activity.')
+    const jobs = new Map()
+    for (const j of ledger.jobs) {
+      const key = 'job:' + j.id
+      jobs.set(key, jobs.has(key) ? null : j)
+    }
+    const entries = []
+    for (const [key, job] of jobs) {
+      if (!job || !keys.has(key)) continue
+      const match = plan?.suggestions.get(key)
+      const clear = match && match.type !== 'automation'
+      const reason = clear ? 'Title suggests ' + definition(match.type).name
+        : match?.ambiguous ? 'Multiple topics · check room' : match ? 'No clear topic' : 'No suggestion'
+      const title = typeof job.name === 'string' && job.name.trim() && !/[<>\p{Cc}\p{Cf}]/u.test(job.name)
+        ? job.name.slice(0, 200) : 'Untitled schedule'
+      entries.push({ key, title, reason, original: job.name, clear: !!clear })
+    }
+    add(panel, 'h3', entries.length + ' of ' + ledger.jobs.length + ' schedules linked')
+    add(panel, 'p', 'Direct links to visible rooms, counted once. Repeated schedule IDs are excluded.')
+    if (entries.length) {
+      entries.sort((a, b) => a.clear - b.clear)
+      const unclear = entries.filter(e => !e.clear).length
+      option(panel, 'Review schedules', (entries.length - unclear) + ' clear title matches · ' +
+        unclear + ' to check. Move a link here.', () => reviewSchedules(entries))
+    }
   } else add(panel, 'p', 'Full schedule coverage is unknown.')
-  const info = snapshot.personal
   if (info) {
-    const gh = firstVisit.plan(snapshot, ledger).summary.github
+    const gh = plan.summary.github
     const tag = gh.status === 'available'
       ? 'GitHub · ' + when(info.github.observed) : 'GitHub · ' + gh.status
     add(panel, 'h3', tag)
@@ -1551,7 +1639,7 @@ function showSetup() {
     const details = []
     if (jobs.length) {
       const count = jobs.length + (jobs.length === 1 ? ' schedule' : ' schedules')
-      details.push(r.type === 'automation' ? count + ' without a clear room match' : count)
+      details.push(count)
     }
     const sources = r.sources.filter(k => !k.startsWith('job:'))
     const other = new Set(sources.map(k => {

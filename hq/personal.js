@@ -1,6 +1,5 @@
 // Shared by the verified agent handover and the private first-open hook.
 // Never echo snapshot text or source IDs in the agent summary.
-import { blueprint } from './atelier/blueprint.js'
 import { catalogue, room } from './atelier/catalogue.js'
 import { matches } from './atelier/connect.js'
 import { collect } from './atelier/events.js'
@@ -24,6 +23,69 @@ export function githubFeeds(data) {
   return list.every(f => f.name.length <= 42) ? list : []
 }
 
+// First-open vocabulary only. Don't widen discovery, the manual designer or
+// skill hints. Generic words like check, digest, report and sync are not topics.
+const topics = {
+  engineering: /\b(git|repositories|repository|repo (issues?|activity|releases?)|merge requests?|pull requests?|pr (reviews?|checks?|triage)|code reviews?|issue triage|ci cd|unit tests?|release notes?|changelogs?|dependabot|npm|docker|kubernetes|codebase)\b/,
+  infrastructure: /\b(dns|ssl|tls|network latency|certificate expiry|firewall|vpn|connectivity|security (audits?|scans?|patches?)|vulnerabilit(?:y|ies))\b/,
+  servers: /\b(servers?|uptime|cpu|ram usage|memory pressure|memory usage|service health|system health|system load|host health|vps)\b/,
+  storage: /\b(disk|filesystem|storage (space|usage|capacity)|free space)\b/,
+  archives: /\b(backups?|archiving|database snapshots?|file snapshots?|memory (cleanup|consolidation|maintenance)|retention policy)\b/,
+  library: /\b(reading list|bookmarks?|documentation|notebooks?|knowledge base|books?|reading queue)\b/,
+  research: /\b(journal articles?|publications?|preprints?|literature review|pubmed|citations?|scholar)\b/,
+  post: /\b(e mail|emails|unread mail|outlook mail|mail box|mail digest|mailboxes|newsletters?|spam|mailing list)\b/,
+  reception: /\b(calendars|appointments|diary entries|birthdays?|anniversar(?:y|ies))\b/,
+  project: /\b(backlogs?|sprints?|deadlines?|milestones?|task (lists?|boards?)|asana|linear issues?)\b/,
+  board: /\b(standups?|stand ups?|meeting notes|transcripts|conference calls?)\b/,
+  treasury: /\b(payroll|vat|receipts? reconciliation|bookkeeping|accounting|bank (balance|statements?)|payments?|budgets?|tax returns?|cash flow|bills?|expense reports?)\b/,
+  trading: /\b(portfolio (valuation|balance|performance)|equities|crypto(?:currency)?|bitcoin|ethereum|share prices?|stock prices?|exchange rates?|forex|dividends?)\b/,
+  news: /\b(headlines?|rss|press coverage|briefings|current affairs|bulletins|newswire)\b/,
+  weather: /\b(pollen count|air quality|temperatures?|snowfall|wind speed|meteo|storm alerts?|uv index)\b/,
+  power: /\b(electricity|kwh|solar (generation|output)|energy (costs?|prices?|tariffs?|usage|consumption)|power consumption|smart meter)\b/,
+  home: /\b(smart home|doorbell|heating|housekeeping|household|chores?|pet care|grocery delivery|recycling|bin collection)\b/,
+  travel: /\b(ferr(?:y|ies)|train (times?|delays?|tickets?|departures?)|rail delays?|commute|traffic delays?|boarding pass|airfares?|hotels?|itineraries)\b/,
+  social: /\b(instagram|mastodon|bluesky|facebook|reddit|social posts?|social mentions?|engagement metrics)\b/,
+  recording: /\b(podcasts|audio recording|voiceovers?|audio editing|mixdown)\b/,
+  studio: /\b(videos|youtube|photography|thumbnails?|subtitles?|illustrations?)\b/,
+  sales: /\b(sales (pipeline|leads|forecast)|customer contacts?|quotations?)\b/,
+  support: /\b(customer (support|care|enquiries|inquiries)|help desk|service desk|zendesk)\b/,
+  gym: /\b(exercise|step count|hydration|training plan|running distance)\b/,
+  shopping: /\b(grocery list|coupons?|retail prices?|price (alerts?|drops?|tracker|tracking|comparison)|discounts?)\b/,
+  kitchen: /\b(meal prep|menus?|meal plans|ingredients)\b/,
+  classroom: /\b(homework|flashcards?|coursework|curriculum|exams?|quizzes)\b/,
+}
+
+function suggestion(name) {
+  const types = new Set(matches(name))
+  if (typeof name === 'string' && name.length <= 200 && !/[<>\p{Cc}\p{Cf}]/u.test(name)) {
+    const label = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[_\s/-]+/g, ' ')
+    if (label !== name) for (const type of matches(label)) types.add(type)
+    for (const [type, pattern] of Object.entries(topics)) if (pattern.test(label)) types.add(type)
+  }
+  return { type: types.size === 1 ? [...types][0] : 'automation', ambiguous: types.size > 1 }
+}
+
+// A schedule has one destination even if several clues agree. Never infer from
+// old runs, agents, skills or contents. Only use evidence to order the rooms.
+function assignments(ledger) {
+  const seen = new Set(), duplicates = new Set(), faults = new Set()
+  for (const j of ledger.jobs) {
+    if (seen.has(j.id)) duplicates.add(j.id)
+    seen.add(j.id)
+  }
+  for (const event of ledger.events) {
+    if (event.keys.includes('faults')) faults.add(event.keys.find(k => k.startsWith('job:')))
+  }
+  const choices = []
+  for (const j of ledger.jobs) {
+    const key = 'job:' + j.id
+    if (duplicates.has(j.id) || !/^[\w.-]{1,96}$/.test(j.id) || !ledger.sources.get(key)?.available) continue
+    const choice = suggestion(j.name)
+    choices.push({ ...choice, key, failed: faults.has(key), specific: choice.type !== 'automation', active: !!j.active })
+  }
+  return choices.sort((a, b) => b.failed - a.failed || b.specific - a.specific || b.active - a.active).slice(0, 100)
+}
+
 export function personalPlan(state, ledger = collect(state, state.serverTime || Date.now())) {
   const info = state.personal
   const agents = count(info.agents)
@@ -41,9 +103,10 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
       github.stale = github.merged7d === null ? 'merged7d' : 'reviewRequests'
   }
   const summary = { agents, eligibleSkills, channels, github, rooms: [], mappedSchedules: null,
+    specificSchedules: null, fallbackSchedules: null, ambiguousSchedules: null,
     unassignedSchedules: null, linkedFeeds: 0, layout: 'unavailable' }
-  const plan = blueprint(ledger)
-  if (!plan.fresh) return { summary }
+  const suggestions = new Map()
+  if (!ledger.ok || ledger.jobsPartial) return { summary, suggestions }
 
   const rooms = new Map(), reasons = new Map()
   function add(type, reason, sources) {
@@ -56,30 +119,18 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
     reasons.get(type).add(reason)
     if (sources) rooms.get(type).sources.push(...sources)
   }
-  const linked = new Set()
-  for (const group of plan.groups) {
-    if (group.pending || group.active) continue
-    const keys = group.items.map(i => i.key)
-    add(group.type, group.failed ? 'failed schedule' : 'schedule match', keys)
-    for (const key of keys) linked.add(key)
+  const choices = assignments(ledger)
+  for (const { key, type, failed, ambiguous, specific } of choices) {
+    const reason = specific ? 'schedule topic' : ambiguous ? 'multiple topics · review' : 'no clear topic · review'
+    add(type, reason, [key])
+    if (failed) reasons.get(type).add('failed schedule')
+    suggestions.set(key, { type, ambiguous })
   }
-  // A neutral workbench still lets the owner inspect ambiguous labels. Never
-  // manufacture an assignment from an invalid or repeated ID.
-  const seen = new Set(), duplicates = new Set()
-  for (const j of ledger.jobs) {
-    if (seen.has(j.id)) duplicates.add(j.id)
-    seen.add(j.id)
-  }
-  for (const j of ledger.jobs) {
-    if (linked.size >= 100) break
-    const key = 'job:' + j.id
-    if (!linked.has(key) && !duplicates.has(j.id) && /^[\w.-]{1,96}$/.test(j.id)) {
-      add('automation', 'other schedules', [key])
-      linked.add(key)
-    }
-  }
-  summary.mappedSchedules = linked.size
-  summary.unassignedSchedules = plan.total - linked.size
+  summary.mappedSchedules = suggestions.size
+  summary.specificSchedules = choices.filter(c => c.specific).length
+  summary.fallbackSchedules = suggestions.size - summary.specificSchedules
+  summary.ambiguousSchedules = choices.filter(c => c.ambiguous).length
+  summary.unassignedSchedules = ledger.jobs.length - suggestions.size
   if (summary.unassignedSchedules) add('maintenance', 'unassigned work · latest faults')
   if (github.status === 'available' || github.status === 'stale')
     add('engineering', github.status === 'stale' ? 'older GitHub snapshot' : 'GitHub activity', keys)
@@ -98,7 +149,7 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
   if (channels || ledger.events.some(e => e.keys.includes('receipts')))
     add(channels ? 'comms' : 'mailroom', channels ? 'configured channels · run receipts only' : 'run receipts')
   add('gateway', 'gateway health')
-  if (ledger.sources.get('host')?.available) add('servers', 'host memory')
+  if (ledger.sources.get('host')?.available) add('servers', 'host memory', ['host'])
 
   // A skill is not an authenticated connection. Keep a couple of useful
   // unlinked spaces, never add an entire catalogue from an installed bundle.
@@ -114,5 +165,5 @@ export function personalPlan(state, ledger = collect(state, state.serverTime || 
     summary.rooms.push({ name: r.name, reason: [...reasons.get(r.type)].join(' + ') })
   })
   summary.layout = 'first open only'
-  return { summary, layout: { version: 1, rooms: all, extras: [] } }
+  return { summary, suggestions, layout: { version: 1, rooms: all, extras: [] } }
 }

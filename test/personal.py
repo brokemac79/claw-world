@@ -68,6 +68,60 @@ with TemporaryDirectory() as directory, sync_playwright() as pw:
             assert [r["name"] for r in layout["rooms"]] == [r["name"] for r in report["personal"]["rooms"]]
             expect(page.locator(".rail .reading")).to_have_text(str(len(layout["rooms"])) + " rooms")
             expect(page.locator("#welcome")).to_be_hidden()
+            # Correct one suggestion; review never adds a second binding.
+            page.locator(".arrival .setup-info").click()
+            review = page.get_by_role("button", name="Review schedules")
+            expect(review).to_contain_text("3 clear title matches · 1 to check")
+            review.click()
+            choose = page.get_by_label("Linked schedule")
+            expect(choose).to_be_focused()
+            options = choose.locator("option").all_text_contents()
+            twins = [o for o in options if "Inbox digest" in o]
+            assert len(twins) == len(set(twins)) == 2
+            expect(page.locator("#panel")).to_contain_text("Multiple topics")
+            page.set_viewport_size({"width": 320, "height": 640})
+            assert page.locator("#drawer").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+            target = page.get_by_label("Move to room")
+            move = page.get_by_role("button", name="Move schedule", exact=True)
+            expect(move).to_be_disabled()
+            dest = next(t for t in target.locator("option").all_text_contents() if "Post Office" in t)
+            target.select_option(label=dest)
+            assert json.loads(page.evaluate(stored)) == layout
+            move.press("Enter")
+            expect(move).to_be_disabled()
+            changed = json.loads(page.evaluate(stored))
+            by_type = {r["type"]: r for r in changed["rooms"]}
+            source = next(r for r in layout["rooms"] if r["type"] == "automation")["sources"][0]
+            assert source in by_type["post"]["sources"] and not by_type["automation"]["sources"]
+            assert sum(r["sources"].count(source) for r in changed["rooms"]) == 1
+            page.set_viewport_size({"width": 1280, "height": 720})
+            page.reload()
+            page.locator('#panorama[data-ready="yes"]').wait_for()
+            assert json.loads(page.evaluate(stored)) == changed
+            page.locator(".arrival .setup-info").click()
+            review.click()
+            expect(target).to_have_value(dest)
+            # A stale tab cannot commit, even in memory.
+            target.select_option(index=0)
+            elsewhere = page.evaluate(stored) + " "
+            page.evaluate("v=>localStorage.setItem('atelier:local:v1',v)", elsewhere)
+            move.click()
+            expect(page.get_by_role("status").filter(has_text="another tab")).to_be_visible()
+            assert page.evaluate(stored) == elsewhere
+            page.keyboard.press("Escape")
+            # Keep the owner's deliberate hidden overlap, and count only once.
+            by_type["project"]["hidden"] = True
+            by_type["project"]["sources"] = [source]
+            page.evaluate("v=>localStorage.setItem('atelier:local:v1',JSON.stringify(v))", changed)
+            page.reload()
+            page.locator('#panorama[data-ready="yes"]').wait_for()
+            page.locator(".arrival .setup-info").click()
+            expect(page.locator("#panel")).to_contain_text("4 of 4 schedules linked")
+            review.click()
+            expect(page.locator("#panel")).to_contain_text("Shared connection")
+            expect(move).to_have_count(0)
+            assert json.loads(page.evaluate(stored)) == changed
+            page.keyboard.press("Escape")
             page.goto(report["review"])
             expect(page.locator(".rail .reading")).to_have_text("Engineering · Error", timeout=60000)
             page.get_by_role("button", name="Activity", exact=True).click()
