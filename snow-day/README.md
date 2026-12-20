@@ -25,6 +25,8 @@ Use a fresh checkout or an extracted source ZIP. From its root, with Node 24+ an
 
 In **Plan my week → Daily routine**, start with your own dates. Expand **Reuse my routine** and save a private preferences file. It holds your regular hours, walk, buffer, review length and weekday pickups. Keep it private. In a new week, open it, choose a start date and inspect the weekday preview before replacing the current plan. Add current calendars and exceptions again. Dates, meetings, one-off changes and imported calendars stay out of the file.
 
+Next week, choose **Open saved week** and select the routine and both current calendar exports in one go. Check the Home and Work assignments and the first date. Review the flagged days before replacing the two calendars. You can repair a file or cancel without replacing the previous plan. When the preview is complete, download both calendars. No calendar service is changed.
+
 ### Which run am I looking at?
 
 Open **Which run?** in the offline security desk or in the recorded file example. Each result answers a different question.
@@ -32,7 +34,7 @@ Open **Which run?** in the offline security desk or in the recorded file example
 | Recording | Question | What you can inspect |
 | --- | --- | --- |
 | Git planner at 14:35 | What did the film produce? | Check all four captured downloads against the approval. Open **North Pole Security** to see the four roles. Save the four original sample files and verify them separately. |
-| Read test | Was the private reminder exposed? | One OpenClaw requests the same four files under three policies. Compare what reached the model. |
+| Read test | Was the private reminder exposed? | One OpenClaw requests the same four files under three policies. Compare what reached the model. The full tour's **Fourth read** view lets you save the three trials in the narrated film together. |
 | Writer test | Could the writer do more than it needed to? | Compare all 32 combinations of five permissions. This is a separate test of the calendar writer. |
 | Story at 14:30 | How did the earlier design work? | Home passed the busy interval to Work. The later Git planner keeps those times with the local scheduler. |
 

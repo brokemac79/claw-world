@@ -56,6 +56,7 @@ try:
         wait(1700)
         q('#enter-week').click()
         expect(q('#compare-heading')).to_contain_text('0 of 3')
+        expect(q('#compare-film')).to_be_hidden()
         expect(q('#compare-save')).to_be_hidden()
         for n, scope in enumerate(('folder', 'files', 'minimal')):
             expect(q('#compare-save')).to_be_hidden()

@@ -79,12 +79,14 @@ def exercise(browser, w, h):
     expect(video).to_have_js_property('duration',72)
     video.evaluate('v=>{v.currentTime=71;return v.play()}')
     expect(video).to_have_js_property('ended', True)
-    trial = q('#finish a').first
+    trial = q('#finish a').nth(1)
     expect(trial).to_contain_text('Try this afternoon')
     expect(trial).to_be_in_viewport(ratio=1)
     if mobile:
         trial.tap()
     else:
+        key('Tab')
+        expect(q('#finish a').first).to_be_focused()
         key('Tab')
         expect(trial).to_be_focused()
         key('Enter')

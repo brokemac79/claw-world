@@ -1,5 +1,6 @@
 """Drive the offline film, compare the actual recorded outcomes, then break a copy."""
 from pathlib import Path
+import json
 import os
 import re
 import tempfile
@@ -72,7 +73,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             expect(find('#caption')).to_contain_text('All four original files agree')
             expect(finish).to_be_in_viewport(ratio=1)
             expect(find('#seek')).to_be_in_viewport(ratio=1)
-            for choice, name in zip(choices.all(), ['Try this afternoon','Plan my day with two agents','Inspect this recording']):
+            for choice, name in zip(choices.all(), ['Give Work a key','Try this afternoon','Plan my day with two agents']):
                 expect(choice).to_contain_text(name)
                 expect(choice).to_be_in_viewport(ratio=1)
                 assert choice.bounding_box()['height'] >= 44
@@ -93,8 +94,10 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(choices.first).to_be_focused()
         page.keyboard.press('Tab')
         expect(choices.nth(1)).to_be_focused()
+        page.keyboard.press('Tab')
+        expect(choices.last).to_be_focused()
         if w<=812:
-            choices.nth(1).tap()
+            choices.last.tap()
         else:
             page.keyboard.press('Enter')
         expect(find('dialog')).to_be_hidden()
@@ -169,15 +172,15 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(find('#toggle')).to_have_accessible_name('Pause')
         expect(finish).to_be_hidden()
         end_film()
-        for choice in choices.all():
-            page.keyboard.press('Tab')
-            expect(choice).to_be_focused()
+        page.keyboard.press('Tab')
+        expect(choices.first).to_be_focused()
         if w<=812:
-            choices.last.tap()
+            choices.first.tap()
         else:
             page.keyboard.press('Enter')
-        expect(page).to_have_url((folder/'Claw-World-Snow-Day.html').as_uri()+'#check-example')
-        expect(find('#file-status')).to_contain_text('All four agree')
+        expect(page).to_have_url((folder/'Claw-World-Snow-Day.html').as_uri()+'#challenge')
+        expect(find('#choose-title')).to_be_focused()
+        expect(find('#four-answer')).to_be_hidden()
         page.keyboard.press('Escape')
         find('.back-to-tour').click()
         expect(page).to_have_url(start.as_uri())
@@ -192,6 +195,14 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
                 expect(find('#four-verdict')).to_contain_text('blocked')
                 find('[data-scope=minimal]').click()
                 expect(find('#four-verdict')).to_have_text('Both private files blocked')
+                expect(find('#four-source')).to_contain_text('from the 72s demo')
+                expect(find('#compare-save')).to_be_hidden()
+                with page.expect_download() as dl:
+                    find('#compare-film').press('Enter')
+                filmed=json.loads(dl.value.path().read_bytes())
+                assert filmed=={'kind':'claw-world/read-test-1','runs':{
+                    key:json.loads(Path(f'snow-day/runs/film-trials/{key}.json').read_bytes())
+                    for key in ['folder','files','minimal']}}
             elif key=='check-example':
                 expect(find('#file-status')).to_contain_text('All four agree')
                 find('[data-alter=time]').click()

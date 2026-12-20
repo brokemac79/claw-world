@@ -1,64 +1,61 @@
 1
 00:00:00,000 --> 00:00:04,800
-[Music] Snow closes school early.
-Pickup at 14:35. Release due by 15:12.
+[Music] Snow. School’s closing early.
+Pickup’s at 14:35.
 
 2
-00:00:04,800 --> 00:00:10,800
-I pick a Git project and import a calendar.
-Meeting titles stay in this browser.
+00:00:04,800 --> 00:00:10,000
+Can my work agent fit in a release check
+without knowing where I’m going?
 
 3
-00:00:10,800 --> 00:00:15,600
-Two OpenClaws in NVIDIA OpenShell.
-Home checks pickup and the walk.
+00:00:10,000 --> 00:00:15,600
+In Claw World, two OpenClaws get
+separate NVIDIA OpenShell sandboxes.
 
 4
 00:00:15,600 --> 00:00:21,600
-Work reads Git counts and rules only.
-It picks a 30-minute migration review.
+Home checks the walk. Work sees change
+counts and rules. It needs 30 minutes.
 
 5
 00:00:21,600 --> 00:00:28,800
-The gaps are 18 and 20 minutes.
-We can fit 13:13–13:43 before a meeting.
+18 minutes before I leave. 20 after.
+But look, there’s a gap at 13:13, before my meeting.
 
 6
 00:00:28,800 --> 00:00:33,600
-I approve. Two writers can create files.
-Neither can read the Home inbox.
+I approve. Two writers can now
+make one calendar file each.
 
 7
 00:00:33,600 --> 00:00:39,600
-Two calendars, a work checklist and
-a private receipt. I choose what to import.
+I get both files, a checklist and a private
+receipt. I choose what to import.
 
 8
 00:00:39,600 --> 00:00:44,400
-All 36 probes passed before OpenShell.
-With four policies, only six passed.
+But what if I’d given Work the whole folder?
 
 9
-00:00:44,400 --> 00:00:51,600
-In a separate test, folder access lets
-Work read a personal reminder's label.
+00:00:44,400 --> 00:00:51,530
+Watch the fourth file. In this test, the label
+on a personal reminder goes straight to the model.
 
 10
-00:00:51,600 --> 00:00:58,800
-With three files the reminder is blocked.
-Work still picks the right check.
+00:00:51,530 --> 00:00:58,800
+Same agent. Three files this time. OpenShell blocks
+that reminder, but Work still sees when I’m busy.
 
 11
 00:00:58,800 --> 00:01:04,800
-With two files, busy times are blocked too.
-Work still picks the same 30-minute check.
+Two files. Both private reads are blocked.
+Same 30-minute check.
 
 12
-00:01:04,800 --> 00:01:08,400
-Back to my plan. A copy is a minute off.
-The offline checker flags the Work file.
+00:01:04,800 --> 00:01:08,050
+Back to my plan. One minute off. Caught.
 
 13
-00:01:08,400 --> 00:01:12,000
-All four original files agree.
-Try it offline in Snow Day. [Music ends]
+00:01:08,050 --> 00:01:12,000
+All four original files agree. Your turn. [Music ends]

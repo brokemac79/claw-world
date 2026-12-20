@@ -194,7 +194,8 @@ function lockTrial(waiting){
 const repeated={}
 let scope='files',recording=false,watching,liveFrame
 const localRun=()=>!recording&&repeated[scope]
-const scopeData=name=>name==='minimal'?SNOW_ASSETS.minimal:SNOW_ASSETS.comparison[name]
+const filmedGrants=SNOW_ASSETS.filmedGrants
+const scopeData=name=>filmedGrants?.runs[name]??(name==='minimal'?SNOW_ASSETS.minimal:SNOW_ASSETS.comparison[name])
 const selectedRun=()=>localRun()||scopeData(scope)
 // These are JSON responses. A change of property order in OpenClaw's tool
 // summary should not invalidate a run, but extra fields or reordered reads do.
@@ -251,6 +252,10 @@ function comparisons(){
     }
   }
 }
+if(filmedGrants){
+  $('compare-film').hidden=false
+  $('compare-film').onclick=()=>save('OpenShell-film-grants.json',raw(filmedGrants))
+}
 $('compare-save').onclick=()=>{
   if(!SNOW_ASSETS.live||trialPending||!grants.every(g=>repeated[g]))return
   save('OpenShell-three-grants.json',raw({kind:'claw-world/read-test-1',runs:repeated}))
@@ -270,7 +275,7 @@ function showScope(){
   for(const b of all('[data-scope]'))b.setAttribute('aria-pressed',b.dataset.scope===scope)
   const section=$('view-four')
   section.dataset.result=protectedNote?'blocked':'exposed'
-  set('four-source','NVIDIA OpenShell · '+(localRun()?'Your local run':'Recorded test')+' · '+data.linesOfProof[0].split('T')[0])
+  set('four-source','NVIDIA OpenShell · '+(localRun()?'Your local run':filmedGrants?'Recorded test from the 72s demo':'Recorded test')+' · '+data.linesOfProof[0].split('T')[0])
   $('four-switch').hidden=!repeated[scope]
   set('four-switch',localRun()?'View recording':'View my local run')
   const list=section.querySelector('ol')

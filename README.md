@@ -2,7 +2,7 @@
 
 Your OpenClaw’s jobs become rooms in a miniature city. A red window leads to the run that needs you. In **Snow Day**, the Home and Work agents have to rescue the same afternoon with different information.
 
-[Watch a real run · 72 seconds](docs/tour/snow-day-demo.mp4) · [Captions](docs/tour/snow-day-demo.srt) · [Check the four files](snow-day/CAPTURE.md#check-the-filmed-plan) · [Build your own HQ](#give-your-openclaw-one-request)
+[Watch a real run · narrated · 72 seconds](docs/tour/snow-day-demo.mp4) · [Captions](docs/tour/snow-day-demo.srt) · [Check the four files](snow-day/CAPTURE.md#check-the-filmed-plan) · [Build your own HQ](#give-your-openclaw-one-request)
 
 [![Claw HQ in the snow with Home and Work at the gate](docs/tour/winter.webp)](docs/tour/snow-day-demo.mp4)
 
@@ -150,6 +150,7 @@ Open [your building](http://127.0.0.1:18774/atelier#shift) or the [editor](http:
 ### Ask your agent in the morning
 
 - **What needs me now?** Run `npm run --silent brief` in another terminal. The review link checks the latest reading when opened. Mapped jobs lead to their own rooms. Unassigned failures go to Repairs or Scheduler if available. The rounds link plans a tour with the highest priority last. Press **Esc** to leave or **Next** for reduced motion.
+- **What still needs me from yesterday?** Open **Yesterday** in a private HQ. Start with one row per schedule that failed. Choose a row to see that failure, then check the later finish and its delivery separately. **Copy handover · counts only** leaves out names, links and identifiers. The latest 100 records can leave gaps. A later success does not prove the earlier output reached anyone.
 - **Show me today’s runs.** The same brief can return a [recent link](NIGHT.md#recent-runs). A single schedule can light several windows. Follow it from finish to finish, even if it shares a room or name with another schedule.
 - **What happened overnight?** Run `node scripts/night.mjs`. [Night Shift](NIGHT.md) separates historical finishes, reported delivery and current priority. Reading history can update daily counts if local archiving is already enabled.
 - **Did the fix work?** Select **Activity → Follow this schedule** on a failed schedule. Leave the room and see whether its next run passed and whether delivery was reported. Stop, edit HQ or reload to end it. For a snapshot comparison across schedules, have OpenClaw run `npm run --silent watch` before you make the change. It compares two private readings 20 seconds apart, then exits. Neither tool retries work or establishes what caused a recovery.

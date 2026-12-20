@@ -2,6 +2,7 @@
 // A music-box figure passes from Home to Work. --lab scores the 60-second capture.
 import {writeFileSync} from 'node:fs'
 const lab=process.argv.includes('--lab')
+const narrated=!lab && process.argv.includes('--narrated')
 const rate=48000, frames=(lab?60:72)*rate, beat=.6, tau=2*Math.PI
 const left=new Float32Array(frames),right=new Float32Array(frames)
 let seed=21
@@ -83,7 +84,7 @@ bars.forEach((name,n)=>{
       if(n>=3 && n<28 && j%2)brush(s,.017+(j===3?.013:0),j<4?.41:-.22)
     }
   }
-  tune[n].forEach((m,i)=>{if(m)box(t+i*beat+(i%2?.025:0),m,tension?.118:.146,n<10?-.24:.22,true)})
+  tune[n].forEach((m,i)=>{if(m)box(t+i*beat+(i%2?.025:0),m,narrated ? (tension ? .061 : .085) : (tension ? .118 : .146),n<10?-.24:.22,true)})
 })
 for(const t of lab?[4.8,12,18,23.4,28.8,36,43.2,48,55.2]:[5,10.4,22.6,35.4,43.6,47.1,52.3,58.7,66.2]){
   let z=0
@@ -91,6 +92,50 @@ for(const t of lab?[4.8,12,18,23.4,28.8,36,43.2,48,55.2]:[5,10.4,22.6,35.4,43.6,
 }
 for(const [at,notes] of lab?[[2.4,[86,83]],[12,[76,79,83]],[19.2,[74,78,81]],[36,[74,79]],[43.2,[78,81,83]],[55.2,[79,83,86]],[57.6,[74,81,86]]]:[[5,[86,81]],[22.8,[76,78,81]],[47.1,[74,78,81]],[55.5,[83,86]],[66.2,[78,81,86]],[69.6,[74,81,86]]])
   notes.forEach((n,j)=>box(at+j*.134,n,.12,j*.42-.42,true))
+// The narrated edit keeps the same theme, leaving space for the spoken line.
+// Clockwork in the low register for the meeting, three distinct gate sounds,
+// then the two desks answer each other across the stereo field.
+if (narrated) {
+  function tick(at, note, side, level, damp) {
+    const w=tau*pitch(note)
+    place(at,.42,level,side,t=>{
+      const hit=sin(w*t+.34*sin(w*1.7*t))+.5*sin(1.51*w*t)+.2*noise()
+      return hit*exp(-damp*t)
+    })
+  }
+  for(const [bar,label] of bars.entries()) {
+    const start=bar*beat*4
+    const [bass,one,two,three,four]=chords[label]
+    if (bar<4 || bar===16 || bar===17 || bar===29) continue
+    const driving=bar>=18 && bar<27
+    const keys=driving?[one,two,three,one]:[one,three,bass+12,two]
+    for (const [i,key] of keys.entries()) {
+      const at=start+i*beat
+      const f=tau*pitch(key-12)
+      place(at,.55,driving?.093:.072,.2,t=>{
+        const v=f*t+.16*sin(12*t)
+        return (1-exp(-130*t))*exp(-8*t)*(sin(v)+.7*sin(2*v)+.26*sin(3.01*v)+.11*sin(4.01*v))
+      })
+      if (driving || bar===9 || bar===10) tick(at+.302,83+2*(i%2),i%2?.53:-.51,.037,43)
+    }
+    if (bar%2===0) string(start,four+12,3.32,.024,.54)
+  }
+  for (const [at,notes] of [[.05,[86,93,90]],[4.25,[86,83]],[15.22,[90,93]],[26.7,[81,85,88]],[33.6,[88,91,95]],[43.82,[83,88]],[69.55,[86,90,93,98]]]) {
+    notes.forEach((key,i)=>box(at+i*.097,key,.069,i%2?.73:-.73,true))
+  }
+  for(const at of [30.76,34.64,35.54,36.39,37.24,48.62,55.94,60.65,62.83,66.99,68.39]) {
+    tick(at,61,-.33,.134,32)
+    tick(at+.061,73,.25,.102,31)
+  }
+  for(const at of [4.72,9.91,21.55,28.73,39.56,44.33,51.5,58.7,64.74,69.9]){
+    let a=0,b=0
+    place(at-.51,.88,.23,.12,t=>{
+      a=a*.975+.025*noise()
+      b=b*.995+.005*a
+      return (a-b)*sin(Math.PI*t/.88)**2
+    })
+  }
+}
 for(let n=0;n<4;n++) {
   const lag=Math.floor(rate*[.191,.293,.417,.530][n])
   for(let i=lag;i<frames;i++){

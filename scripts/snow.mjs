@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {workTemplate} from './work-review.mjs'
-import {recordings,verifyGit,dayRules,exampleDay} from '../snow-day/evidence.mjs'
+import {recordings,verifyGit,dayRules,exampleDay,describe} from '../snow-day/evidence.mjs'
 import {inspectDay} from '../snow-day/day-check.mjs'
 export {recordings as getEvidence}
 const text=async p=>(await readFile(p,'utf8')).replaceAll('\r\n','\n')
@@ -20,8 +20,21 @@ export async function filmedDownloads(){
   }
   return captured.map(bytes=>bytes.toString('base64'))
 }
+// These three runs were captured in the same browser session as the narrated
+// film. The separate lab and live lab keep their own examples and downloads.
+async function filmedComparison(){
+  const runs={}
+  for(const grant of ['folder','files','minimal']){
+    runs[grant]=JSON.parse(await read('runs/film-trials/'+grant+'.json'))
+  }
+  const report={kind:'claw-world/read-test-1',runs}
+  describe(report)
+  assert.equal(new Set(Object.values(runs).map(r=>r.linesOfProof[0].split(' ')[0])).size,3)
+  return report
+}
 export async function snowPage({full=false,preview=false,live=false,keysOnly=false,release=null}={}){
   const dataset=recordings()
+  if(full&&!live&&!keysOnly)dataset.filmedGrants=await filmedComparison()
   if(release)verifyGit(release)
   let html=await read('scene.html')
   const style=await read('review.css'),panel=await read('panel.html')
