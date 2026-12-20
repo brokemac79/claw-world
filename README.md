@@ -28,6 +28,8 @@ From **Start Here**, choose **Can Work read the note?** Pick a key in the winter
 
 A fictional personal reminder sits beside three Work files. Grant access to the folder, then give the same agent just the three files. NVIDIA OpenShell blocks the fourth read. In a third run we also withhold the busy interval. Work still chooses the same 30-minute review. [Inspect the three filmed runs](snow-day/CAPTURE.md#check-the-filmed-plan) · [Run the experiment and 32 writer policies](snow-day/README.md#generate-a-permission-report) · [Replay your own results in HQ](snow-day/README.md#replay-your-own-report-in-hq)
 
+**Run the experiment yourself.** In a clean full checkout, `npm run --silent snow:replay` runs the three OpenClaw trials and all 32 writer policies. It checks the report against the replay, then prints both links. Open **replay** and choose **Replay these runs in HQ**. This needs Docker with Linux containers and Landlock, Node 24+, npm, and a running local Ollama with `qwen3.5:9b` installed. [Requirements and saved reports](snow-day/README.md#replay-your-own-report-in-hq)
+
 ### Use your own day
 
 | What you need | Where to start |

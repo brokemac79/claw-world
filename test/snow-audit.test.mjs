@@ -84,9 +84,17 @@ test('verify without running HTML, including the precise viewer, CSP, UTF-8 and 
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
 test('audit mode never accepts any owner parameters or starts an interactive mode',()=>{
-  for(const args of [['--today','.'],['--date','2026-12-20'],['--keys'],['--release','.'],['--draft','.'],['--light'],['--live','--walk','10']]){
+  for(const args of [['--today','.'],['--date','2026-12-20'],['--keys'],['--release','.'],['--draft','.'],['--light'],['--live','--walk','10'],['--live','--replay','--date','2031-02-04']]){
     const r=spawnSync(process.execPath,['scripts/snow-launch.mjs','--check','--audit',...args],{encoding:'utf8',windowsHide:true})
     assert.equal(r.status,1)
     assert.match(r.stderr,/No personal inputs/)
+  }
+})
+test('a fresh replay requires both an explicit audit and live model use',()=>{
+  for(const args of [[],['--live'],['--audit'],['--draft','.'],['--tour']]){
+    const r=spawnSync(process.execPath,['scripts/snow-launch.mjs','--replay','--check',...args],{encoding:'utf8',windowsHide:true})
+    assert.equal(r.status,1)
+    assert.match(r.stderr,/--audit --live --replay together/)
+    assert.equal(r.stdout,'')
   }
 })

@@ -48,10 +48,24 @@ with tempfile.TemporaryDirectory() as tmp:
     def check(path):
         return subprocess.run(['node','scripts/replay-audit.mjs','--check',str(path)],capture_output=True)
     assert check(replay).returncode==0
+    def check_pair(report_path,replay_path,valid):
+        result=subprocess.run(['node','scripts/replay-audit.mjs','--pair',str(report_path),str(replay_path)],capture_output=True)
+        assert result.returncode==(0 if valid else 1)
+        assert b'PRIVATE' not in result.stderr
+        if valid:
+            assert b'same 35 trials' in result.stdout
+        else:
+            assert not result.stdout
+    check_pair(src,replay,True)
+    check_pair(altered,replay,False)
+    if sample.read_bytes()!=original:
+        check_pair(sample,replay,False)
+        print('PASS another complete recording cannot stand in for these trials')
     altered.write_bytes(replay.read_bytes().replace(b'Run shown in HQ',b'PRIVATE',1))
     rejection=check(altered)
     assert rejection.returncode==1 and b'PRIVATE' not in rejection.stderr
-    print('PASS complete replay verification and changed viewer rejection')
+    check_pair(src,altered,False)
+    print('PASS complete report and replay verification and changed viewer rejection')
     print('Built',replay)
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None,args=['--disable-webgl'])

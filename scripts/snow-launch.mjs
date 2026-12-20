@@ -7,7 +7,7 @@ import {parseArgs} from 'node:util'
 import {packed} from './day-template.mjs'
 const cwd=process.cwd(),root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
-const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},audit:{type:'boolean'},check:{type:'boolean'},
+const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},audit:{type:'boolean'},replay:{type:'boolean'},check:{type:'boolean'},
   pr:{type:'string'},today:{type:'string'},draft:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
   earliest:{type:'string'},deadline:{type:'string'},
   release:{type:'string'},base:{type:'string'},light:{type:'boolean'},tour:{type:'boolean'}}})
@@ -36,6 +36,8 @@ function install(dir){
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
+  if(values.replay&&(packed||!values.audit||!values.live))
+    throw Error('Use --audit --live --replay together from the full repository. A saved report only needs scripts/replay-audit.mjs.')
   if(values.tour){
     if(packed)throw Error('The full offline tour needs the main repository.')
     if(Object.keys(values).length!==1)throw Error('Use --tour by itself. No personal settings are needed.')
@@ -51,7 +53,7 @@ async function launch(){
   }
   if(packed&&!values.audit&&!values.today&&!values.draft&&!values.pr)
     throw Error('This private kit supports --draft <folder>, --today <folder>, --pr <URL> and --audit with optional --live. For the full city use the main repository.')
-  if(values.audit&&Object.keys(values).some(k=>!['audit','live','check'].includes(k)))throw Error('Use --audit alone for the writer or add --live for three OpenClaw runs. No personal inputs are accepted.')
+  if(values.audit&&Object.keys(values).some(k=>!['audit','live','check','replay'].includes(k)))throw Error('Use --audit alone for the writer or add --live for three OpenClaw runs. No personal inputs are accepted.')
   if([values.live,values.keys,values.release!==undefined,values.today!==undefined,values.draft!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder>, --draft <folder> or --release <folder>.')
   if(values.light&&(values.live||values.keys||values.release||values.today||values.draft))throw Error('Use --light by itself to build the smaller offline edition.')
   if(values.release===''||values.today===''||values.draft===''||(!values.release&&!values.today&&!values.draft&&values.base!==undefined))throw Error('Use --release <folder>, --draft <folder> or --today <folder> with an optional --base <full commit ID>.')
@@ -113,6 +115,14 @@ async function launch(){
     if(!res?.ok || !(await res.json()).models?.some(m=>m.name==='qwen3.5:9b'))throw Error('Need an existing local Ollama with qwen3.5:9b. No model download attempted.')
   }
   if(values.check){console.log('Local prerequisite check passed.');return}
+  // Resolve the replay viewer before starting any trials. Keep --audit
+  // without the replay flag usable in the small kit without npm.
+  let buildPair
+  if(values.replay){
+    install(root)
+    install(join(root,'hq'))
+    buildPair=(await import('./replay-audit.mjs')).buildPair
+  }
   // The single report uses only Node builtins. No UI package install or local server.
   if(!packed&&!values.audit)install(root)
   if(!owner&&!values.audit){
@@ -140,6 +150,21 @@ async function launch(){
       let file
       try{file=await runAudit(first,!!values.live)}
       catch{throw Error('Audit incomplete. Review the last step above, Docker and available disk space. No verified report issued.')}
+      if(values.replay){
+        let replay
+        try{replay=await buildPair(file)}
+        catch{
+          console.error('Trials finished. Keep this report for separate verification or recovery.\n'+pathToFileURL(file))
+          throw Error('Could not verify a matching replay. Check disk space and the viewer dependencies. Use scripts/replay-audit.mjs with the saved report to try again without new trials.')
+        }
+        console.log('PASS  Both files match these 35 trials and this build. Origin is not authenticated.')
+        console.log(JSON.stringify({
+          replay:pathToFileURL(replay).href,report:pathToFileURL(file).href,
+          first:'Open the replay and choose Replay these runs in HQ. Try the folder, three files, then two.',
+          inputs:'fictional',writerPolicies:32,openClawRuns:3,source:'fresh',pairChecked:true
+        }))
+        return
+      }
       console.log('Offline report · fictional inputs only\n'+pathToFileURL(file))
       return
     }

@@ -25,6 +25,7 @@
     "snow:light": "node scripts/snow-launch.mjs --light",
     "snow:keys": "node scripts/snow-launch.mjs --keys",
     "snow:live": "node scripts/snow-launch.mjs --live",
+    "snow:replay": "node scripts/snow-launch.mjs --audit --live --replay",
     "snow:proof": "node --test test/snow-*.test.mjs"
   },
   "license": "MIT"

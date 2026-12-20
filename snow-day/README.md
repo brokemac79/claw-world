@@ -252,11 +252,13 @@ The verifier checks the data and reconstructs the HTML byte for byte without run
 
 > Use Claw World from main. Follow AGENTS.md for the OpenShell replay. Test all 32 writer policies and three local OpenClaw runs with the fictional data. Verify the report and the new replay. Give me both links privately.
 
-In the source build with the root and HQ dependencies installed, run the following with a report from **--audit --live**. Use `node scripts/snow-launch.mjs --light` to prepare the dependencies in a clean copy if needed.
+For a fresh comparison and replay in the full source, run `npm run --silent snow:replay` once. This needs Node 24+, npm, Docker running Linux containers with Landlock, and a running local Ollama with `qwen3.5:9b` installed. It prepares the locked viewer dependencies in a clean checkout, runs all 35 trials and checks both files from disk against the same results. Allow several minutes. Open the **replay** link in the last line, then choose **Replay these runs in HQ**. The other link contains the original **report**. The inputs are fictional. No calendar is connected.
+
+**Already have a report?** Keep it. The commands below rebuild just the replay and compare it to that report, without Docker or another model run. Use a report from **--audit --live** and matching source. Use `node scripts/snow-launch.mjs --light` to prepare the dependencies in a clean copy if needed.
 
 ```sh
 node scripts/replay-audit.mjs "/path/to/Claw-World-Report.html"
-node scripts/replay-audit.mjs --check "/path/to/Claw-World-OpenShell-Replay.html"
+node scripts/replay-audit.mjs --pair "/path/to/Claw-World-Report.html" "/path/to/Claw-World-OpenShell-Replay.html"
 ```
 
 Open the new HTML offline and choose **Replay these runs in HQ**. Give Work access to the folder, then try three files, then two. Choose **Run log** to see the selected trial’s time, tool outcomes, OpenShell log and policy digest. **Save evidence** exports all 35 trials as JSON for the offline verifier. On the report page, try switching off each of the five writer permissions.

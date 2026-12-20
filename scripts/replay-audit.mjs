@@ -66,33 +66,65 @@ async function renderReplay(data) {
   return view
 }
 
+async function readView(file,limit) {
+  const info = await lstat(file)
+  assert.ok(info.isFile() && info.size <= limit*1024*1024)
+  const buffer = await readFile(file)
+  assert.equal(buffer.length,info.size)
+  return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer)
+}
+
+async function save(view) {
+  const root = resolve('screens')
+  await mkdir(root,{recursive:true})
+  const out = join(await mkdtemp(join(root,'Replay-')),'Claw-World-OpenShell-Replay.html')
+  await writeFile(out,view,{flag:'wx',mode:0o600})
+  return out
+}
+
+async function checkReplay(file) {
+  const html = await readView(file,12)
+  const data = reportEvidence(html)
+  assert.ok(await renderReplay(data) === html)
+  return data
+}
+
+// Read both files from disk before handing either to an owner. A valid replay
+// of a different run is not evidence for this report.
+export async function checkPair(report,replay) {
+  const data = await checkReplay(replay)
+  assert.ok(reportPage(data) === await readView(report,1))
+}
+
+export async function buildPair(report) {
+  const replay = await save(await auditReplay(await readView(report,1)))
+  await checkPair(report,replay)
+  return replay
+}
+
 if (import.meta.main) {
   const check = process.argv[2] === '--check'
+  const pair = process.argv[2] === '--pair'
   try {
-    assert.equal(process.argv.length,check?4:3)
-    const file = process.argv.at(-1)
-    const info = await lstat(file)
-    assert.ok(info.isFile() && info.size <= (check?12:1)*1024*1024)
-    const buffer = await readFile(file)
-    assert.equal(buffer.length,info.size)
-    const html = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer)
-    if(check) {
-      assert.ok(await renderReplay(reportEvidence(html)) === html)
-      console.log('PASS  All 35 trials and the complete replay match this build. Origin is not authenticated.')
+    if (pair) {
+      assert.equal(process.argv.length,5)
+      await checkPair(process.argv[3],process.argv[4])
+      console.log('PASS  Report and replay match the same 35 trials and this build. Origin is not authenticated.')
     } else {
-      await save(await auditReplay(html))
+      assert.equal(process.argv.length,check?4:3)
+      const file = process.argv.at(-1)
+      if(check) {
+        await checkReplay(file)
+        console.log('PASS  All 35 trials and the complete replay match this build. Origin is not authenticated.')
+      } else {
+        const out = await save(await auditReplay(await readView(file,1)))
+        console.log('Rebuilt from three checked OpenClaw trials and 32 writer tests. No new run.')
+        console.log(pathToFileURL(out).href)
+      }
     }
   } catch {
-    console.error(check?'Replay check failed. Use a complete replay and the matching source build.':
+    console.error(pair?'Pair check failed. Use a report and replay from the same trials and matching source.':check?'Replay check failed. Use a complete replay and the matching source build.':
       'Use a complete, unmodified --audit --live HTML report with this source build. No replay created.')
     process.exitCode = 1
-  }
-  async function save(view) {
-    const root = resolve('screens')
-    await mkdir(root,{recursive:true})
-    const out = join(await mkdtemp(join(root,'Replay-')),'Claw-World-OpenShell-Replay.html')
-    await writeFile(out,view,{flag:'wx',mode:0o600})
-    console.log('Rebuilt from three checked OpenClaw trials and 32 writer tests. No new run.')
-    console.log(pathToFileURL(out).href)
   }
 }
