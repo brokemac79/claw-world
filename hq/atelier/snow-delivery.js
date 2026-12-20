@@ -32,7 +32,7 @@ const ease = t => .5 - .5 * Math.cos(Math.PI * clamp(t))
 
 // A foreground funicular shares the cutaway's clock, including in illustrated
 // mode. No new renderer. Distances are relative to the two station centres.
-function railway(layer, add) {
+export function railway(layer, add) {
   const line = add(layer, 'div', '', 'dispatch-line')
   const gate = add(line, 'div', '', 'dispatch-gate')
   const shutter = add(gate, 'div')

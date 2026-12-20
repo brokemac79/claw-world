@@ -2,6 +2,8 @@
 // that point the fonts and the 17 models may still be loading.
 import { installGuestDirector } from './london.js'
 import { schedule, walks } from '../../snow-day/plan.mjs'
+import { liveRail } from './watch-reads.js'
+import { readSignal } from './watch-signal.js'
 import { delivery } from './snow-delivery.js'
 import { cutaway } from './snow-cutaway.js'
 
@@ -19,8 +21,14 @@ if (window !== parent && location.href === 'about:srcdoc' && window.origin === '
   let current, update, exploring = false, stop = 0
   window.addEventListener('message', event => {
     if (event.source !== parent || !event.isTrusted) return
-    // One kind of show per frame. Only the original walk accepts updates.
-    if (current?.delivery) return
+    // The live frame accepts only progress for its original fixture.
+    const watch = readSignal(event.data)
+    if (watch && (!current || current.watch?.scope === watch.scope)) {
+      current = {watch}
+      update?.()
+      return
+    }
+    if (current?.watch || current?.delivery) return
     if (!current && ['claw-world:four:files','claw-world:four:folder','claw-world:four:minimal'].includes(event.data)) {
       current = { delivery: event.data.split(':').at(-1) }
       update?.()
@@ -39,8 +47,13 @@ if (window !== parent && location.href === 'about:srcdoc' && window.origin === '
     const room = type => rooms.find(r => r.type === type && !r.hidden)
     function refresh() {
       if (!current) return
-      const pair = [room(current.delivery ? 'library' : 'home'), room('engineering')]
+      const pair = [room(current.delivery || current.watch ? 'library' : 'home'), room('engineering')]
       if (pair.includes(undefined)) return
+      if (current.watch) {
+        if (tour) tour.receive(current.watch)
+        else tour = liveRail(context, pair, current.watch)
+        return
+      }
       if (current.delivery) {
         tour ??= delivery(context, pair, current.delivery)
         return

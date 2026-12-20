@@ -237,7 +237,11 @@ The disposable test account can read the reminder before all three runs. Inside 
 
 On a restricted run, OpenClaw may also mark the denied read as an unresolved tool error. The receipt preserves that flag. A successful review still requires all four attempts in order, the exact denials and the expected answer. A rejected run leaves the earlier evidence visible with its source label.
 
-For a fresh test use `node scripts/snow-launch.mjs --live`, open **OpenShell lab**, pick a scope and select **Run this in OpenShell**. Inspect **Your local run** and download its JSON. Try all three scopes to compare. Once the image is built use `node snow-day/compare.mjs --scope minimal` or replace `minimal` with `files` or `folder`.
+For a fresh test use `node scripts/snow-launch.mjs --live`, open **OpenShell lab**, pick a scope and select **Run live in HQ**. The two rooms show the file check before enforcement, then the read results observed by the local model relay. Each cart starts only when the corresponding reply has been observed. Several replies may arrive together. The animation can finish after the model does. The last step checks the full receipt against the selected policy. A stopped or unverified run leaves the earlier evidence labelled separately. **Evidence** takes you back without cancelling a test in progress.
+
+Inspect **Your local run** and download its JSON. Try all three scopes to compare. **Run without animation** performs the same fresh test without a visit to HQ. **Watch in HQ · Recorded** always plays saved results. The offline build offers only the recording. No custom filename or prompt can enter this test.
+
+Once the image is built use `node snow-day/compare.mjs --scope minimal` or replace `minimal` with `files` or `folder`.
 
 The comparison starts an isolated OpenClaw in empty scratch space and gives its read tool absolute paths in the fixture folder. The agent needs to list its working directory on startup, so making the input folder its working directory would require a wider grant. All three tests leave the file decision to OpenShell. The fictional rehearsal readers retain their separate workspace-only tool restriction. The private day uses named files and a scratch working directory. The comparison cannot accept arbitrary paths, calendar data or commands, and cannot approve a plan.
 

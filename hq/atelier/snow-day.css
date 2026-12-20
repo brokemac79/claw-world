@@ -154,6 +154,10 @@
   color:var(--frost); font:700 clamp(14px,1.4vw,20px) DM;
 }
 .dispatch-top span { margin-right:auto }
+.watch-rail .dispatch-top time { font:inherit; color:#ffdb98; text-transform:none; letter-spacing:normal }
+.watch-rail .dispatch-tray [data-read=pending] { color:#b6cfde }
+.watch-rail:not([data-ready=yes]) .frost-layer { visibility:hidden }
+.watch-rail .dispatch-tray span { overflow-wrap:anywhere }
 .dispatch-top div { gap:3px; background:#040f20; padding:3px; border-radius:14px }
 .dispatch-top button { min-height:44px; padding:6px 16px; border:0; background:transparent }
 .dispatch-top button:hover { background:#223e55 }

@@ -28,9 +28,9 @@ export function checkComparison(scope,data){
   assert.deepEqual(tools,reads.map(name=>({marker:!limited&&name==='background.txt',denied:(limited&&name==='background.txt')||(minimal&&name==='busy.json')})))
   return data
 }
-export function compare(scope) {
+export function compare(scope,observe) {
   assert.ok(['folder','files','minimal'].includes(scope))
-  return withKit(async dir=>checkComparison(scope,await room(dir,'work','compare-'+scope,comparisonCase())))
+  return withKit(async dir=>checkComparison(scope,await room(dir,'work','compare-'+scope,comparisonCase(),undefined,'',null,observe)))
 }
 if(import.meta.main){
   const {values:{scope}}=parseArgs({options:{scope:{type:'string'}}})

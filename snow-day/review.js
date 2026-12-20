@@ -2,6 +2,7 @@ import {installFileCheck} from './file-check.js'
 import {installKeyMap} from './key-map.js'
 import {installWeek} from './week.mjs'
 import {installLive} from './live-ui.js'
+import {watchComparison} from './watch.js'
 import {calendar,schedule,day} from './plan.mjs'
 const $=id=>document.getElementById(id)
 const all=q=>[...document.querySelectorAll(q)]
@@ -188,10 +189,10 @@ function chooseKeys(choice){
 const keyMap=installKeyMap(sweep,keyInfo,chooseKeys)
 function lockTrial(waiting){
   trialPending=waiting
-  for(const b of all('#grants button,#key-windows button,#key-fix,#key-jump,#key-back,#full-keys,#reset-keys,#try-local,#investigate,#four-run,#four-watch,#four-switch,[data-scope]'))b.disabled=waiting
+  for(const b of all('#grants button,#key-windows button,#key-fix,#key-jump,#key-back,#full-keys,#reset-keys,#try-local,#investigate,#four-run,#four-live,#four-watch,#four-switch,[data-scope]'))b.disabled=waiting
 }
 const repeated={}
-let scope='files',recording=false,watching
+let scope='files',recording=false,watching,liveFrame
 const localRun=()=>!recording&&repeated[scope]
 const scopeData=name=>name==='minimal'?SNOW_ASSETS.minimal:SNOW_ASSETS.comparison[name]
 const selectedRun=()=>localRun()||scopeData(scope)
@@ -239,6 +240,39 @@ $('four-switch').onclick=()=>{recording=!recording;set('four-status','');showSco
 $('four-save').onclick=()=>save('OpenShell-'+scope+(localRun()?'-local':'-recorded')+'.json',raw(selectedRun()))
 showScope()
 if(SNOW_ASSETS.live){
+  // A real run is the primary action only in the authenticated local lab.
+  const liveButton=$('four-live'), replayButton=$('four-watch')
+  replayButton.before(liveButton)
+  replayButton.className='under'
+  $('four-run').before(replayButton)
+  liveButton.hidden=false
+  $('view-four').querySelector('h3').textContent='Which files should Work see?'
+  $('view-four').querySelector('p').textContent='Pick a policy, then run OpenClaw in a fresh OpenShell sandbox. Four sample files, one release decision. Allow a few minutes.'
+  $('four-live').onclick=async()=>{
+    if(trialPending)return
+    const choice=scope
+    lockTrial(true)
+    show('hq')
+    watching=choice
+    set('case-caption','Live read test')
+    $('four-back').hidden=false
+    const message=stage=>'claw-world:watch:'+choice+':'+stage
+    let latest=message('starting:')
+    const frame=liveFrame=embedHQ(()=>latest)
+    const post=(stage,marks='')=>{
+      latest=message(stage+':'+marks)
+      if(frame.isConnected)frame.contentWindow.postMessage(latest,'*')
+    }
+    set('four-status','Local run in progress. Previous evidence stays here until verification.')
+    try{
+      const result=await watchComparison(secret,choice,post)
+      acceptRun(choice,result)
+      post('verified',result.trace.tools.map(r=>r.denied?'D':'R').join(''))
+    }catch(e){
+      post('failed')
+      set('four-status','No new result. '+(e.reason||'The live result could not be verified.')+' Previous evidence unchanged.')
+    }finally{lockTrial(false)}
+  }
   $('four-run').hidden=false
   $('four-run').onclick=async()=>{
     if(trialPending)return
@@ -259,7 +293,15 @@ if(SNOW_ASSETS.live){
         return set('four-status','No new result. '+reason+' '+unchanged)
       }
       reason='The returned evidence didn’t match this test.'
-      const result=await response.json(), recorded=scopeData(choice)
+      acceptRun(choice,await response.json())
+    }catch(error){
+      if(error?.name==='TimeoutError')reason='The wait timed out. Let the current test finish before trying again.'
+      set('four-status','No new result. '+reason+' '+unchanged)
+    }finally{lockTrial(false)}
+  }
+}
+function acceptRun(choice,result){
+      const recorded=scopeData(choice)
       const expectedAgent=structuredClone(recorded.agent)
       delete expectedAgent.tools.unresolvedError
       if(choice!=='folder'&&Object.hasOwn(result.agent.tools,'unresolvedError'))expectedAgent.tools.unresolvedError={toolName:'read'}
@@ -272,11 +314,6 @@ if(SNOW_ASSETS.live){
       recording=false
       showScope()
       set('four-status','Local run verified · '+result.linesOfProof[0].split(' ')[0])
-    }catch(error){
-      if(error?.name==='TimeoutError')reason='The wait timed out. Let the current test finish before trying again.'
-      set('four-status','No new result. '+reason+' '+unchanged)
-    }finally{lockTrial(false)}
-  }
 }
 function drawKeys(verified){
   const row=verified||sweep[mask], extra=keyInfo.filter(([bit])=>bit>2&&(mask&bit)).map(([,label])=>label)
@@ -437,13 +474,16 @@ $('four-watch').onclick=()=>{
   embedHQ('claw-world:four:'+scope)
 }
 $('four-back').onclick=()=>{
+  const wasLive=!!liveFrame?.isConnected
   $('hq-view').replaceChildren()
   scope=watching
-  recording=true
-  set('four-status','')
+  if(!wasLive){
+    recording=true
+    set('four-status','')
+  }
   showScope()
   show('four')
-  $('four-watch').focus()
+  $(wasLive?(trialPending?'four-save':'four-live'):'four-watch').focus()
 }
 // An opaque frame may name one of the three recordings or dismiss this view.
 // Neither signal can start a test, save data or change any permissions.
@@ -451,6 +491,7 @@ window.addEventListener('message',e=>{
   if(!e.isTrusted||e.origin!=='null'||!book.open||book.dataset.page!=='hq'||$('four-back').hidden)return
   const frame=$('hq-view').querySelector('iframe')
   if(!frame||e.source!==frame.contentWindow)return
+  if(frame===liveFrame&&e.data!=='claw-world:four:back')return
   if(e.data==='claw-world:show:folder')watching='folder'
   if(e.data==='claw-world:show:files')watching='files'
   if(e.data==='claw-world:show:minimal')watching='minimal'
@@ -479,13 +520,14 @@ function embedHQ(example){
   // owner data, parent URLs, tokens or the contents of a calendar.
   frame.addEventListener('load',()=>{
     if(frame.isConnected&&book.open&&book.dataset.page==='hq'){
-      frame.contentWindow.postMessage(example,'*')
+      frame.contentWindow.postMessage(typeof example==='function'?example():example,'*')
     }
   },{once:true})
   frame.setAttribute('sandbox','allow-scripts allow-downloads')
   frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(hq),v=>v.charCodeAt(0)))
   $('hq-view').replaceChildren(frame)
   book.querySelector('.case-close').focus()
+  return frame
 }
 $('explore-hq').onclick=()=>{
   const {walk,step}=window.snowState()

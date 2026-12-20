@@ -165,7 +165,7 @@ if (web) {
   await writeFile(folder + 'OPEN FIRST.txt',
     'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
     'Keep these files together. The tour is fictional and runs offline.\n' +
-    'Watch Demo, then choose Plan my afternoon to try the film’s day offline. No setup needed.\n' +
+    'Watch Demo, then choose Try this afternoon to change the walk. No setup needed.\n' +
     'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
   console.log('Open ' + prefix + 'Start-Here.html')
 }

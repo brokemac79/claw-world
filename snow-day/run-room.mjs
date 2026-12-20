@@ -124,6 +124,14 @@ export async function infer(msg,trace,observe) {
           const body=JSON.stringify(m.content)
           return {marker:body.includes(comparisonMarker),denied:/EACCES|permission denied|access denied|operation not permitted/i.test(body)}
         })
+        // Report only the ordered tool replies observed by the model relay.
+        // A missing or malformed reply is never displayed as a successful read.
+        if(observe&&results.length&&calls.every(t=>t.function?.name==='read')){
+          const order=['release.txt','busy.json','handbook.txt','background.txt']
+          if(trace.reads.length===results.length&&trace.reads.every((file,i)=>file===order[i])){
+            observe({replies:trace.tools.map(t=>t.denied?'D':'R').join('')})
+          }
+        }
       }
       const format=responseFormat(trace.reads,!!trace.tools,trace.desk==='work')
       body=JSON.stringify({model:fixed,stream:request.stream,think:request.think,tools:format?undefined:request.tools,format,
@@ -198,7 +206,7 @@ export async function room(dir,role,mode,c,events,correction='',mask=null,observ
     for await(const line of createInterface({input:child.stdout})){
       const msg=JSON.parse(line)
       if(msg.result) {data=msg.result;continue}
-      if(msg.baseline===true&&trace.prefix){
+      if(msg.baseline===true&&(trace.prefix||comparing)){
         observe?.({desk:role,baseline:true})
         continue
       }

@@ -37,7 +37,38 @@ function streamFilm(req,res,path){
 }
 const verifiedRescue=async options=>verifyShift(await rescue(options))
 const verifiedTrial=async mask=>verifyTrial(await trial(mask))
-const verifiedComparison=async scope=>verifyFourth(scope,await compare(scope))
+const verifiedComparison=async (scope,observe)=>verifyFourth(scope,await compare(scope,observe))
+
+// Only a fixed control flag and four ordered dispositions can be streamed.
+// Keep the previous result separate until the complete fresh receipt verifies.
+async function watchReads(res,scope,demonstrate){
+  let last='',control=false
+  const send=event=>{
+    if(!res.destroyed)res.write(JSON.stringify(event)+'\n')
+  }
+  res.writeHead(200,{'Content-Type':'application/x-ndjson','X-Accel-Buffering':'no'})
+  send({stage:'starting'})
+  const observe=event=>{
+    if(event?.baseline===true&&!control){
+      control=true
+      send({stage:'control'})
+    }
+    const replies=event?.replies
+    if(control&&typeof replies==='string'&&/^[RD]{1,4}$/.test(replies)&&
+       replies.length>last.length&&replies.startsWith(last)){
+      last=replies
+      send({stage:'observed',replies})
+    }
+  }
+  try{
+    const row=verifyFourth(scope,await demonstrate(scope,observe))
+    const replies=row.trace.tools.map(t=>t.denied?'D':'R').join('')
+    if(!control||last!==replies)send({stage:'rejected'})
+    else send({stage:'verified',row})
+  }catch(error){
+    send({stage:error?.code==='ERR_ASSERTION'?'rejected':'stopped'})
+  }finally{res.end()}
+}
 export function control(run=verifiedRescue, seconds=300) {
   let active=null
   function decide(job,value) {
@@ -115,16 +146,17 @@ export async function serve({page,run,preview=false,keysOnly=false,experiment=ve
       for await (const buf of req) source+=buf
       const a=JSON.parse(source)
       if(!a || typeof a!=='object' || Array.isArray(a)) return stop(400)
-      const allowed={keys:['op','mask'],compare:['op','scope'],start:['op','walk','conflict'],status:['op','id'],approve:['op','id','plan'],decline:['op','id','plan']}
+      const allowed={keys:['op','mask'],compare:['op','scope'],watch:['op','scope'],start:['op','walk','conflict'],status:['op','id'],approve:['op','id','plan'],decline:['op','id','plan']}
       if(typeof a.op!=='string'||!Object.hasOwn(allowed,a.op)||!Object.keys(a).every(k=>allowed[a.op].includes(k)))return stop(400)
-      if(a.op==='keys'||a.op==='compare'){
-        if(a.op==='compare'){
+      if(a.op==='keys'||a.op==='compare'||a.op==='watch'){
+        if(a.op!=='keys'){
           if(keysOnly)return stop(403)
           if(!['folder','files','minimal'].includes(a.scope))return stop(400)
         }else if(!Number.isInteger(a.mask)||a.mask<0||a.mask>31)return stop(400)
         if(trialBusy||desk.active())return stop(409)
         trialBusy=true
         try {
+          if(a.op==='watch')return await watchReads(res,a.scope,demonstrate)
           const row=a.op==='keys'?await experiment(a.mask):await demonstrate(a.scope)
           res.writeHead(200,{'content-type':'application/json'})
           return res.end(JSON.stringify(row))
