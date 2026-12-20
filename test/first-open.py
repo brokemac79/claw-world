@@ -1,6 +1,7 @@
 """Check the setup explanation, real saved links and memory fallback with synthetic data."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import socket
@@ -54,7 +55,10 @@ with TemporaryDirectory() as directory, sync_playwright() as pw:
             expect(find('#panel')).to_contain_text('eligible skill')
             assert find('#drawer').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             page.screenshot(path=out / f'setup-{width}.png')
-            find('#panel button').filter(has_text='Engineering').click()
+            # The schedule reason also mentions Engineering. Check it separately
+            # and follow the actual room link, regardless of the order of rooms.
+            expect(find('#panel')).to_contain_text('Title suggests Engineering')
+            find('#panel').get_by_role('button', name=re.compile(r'^Engineering 1 schedule\b')).click()
             expect(find('.rail .reading')).to_contain_text('Engineering')
             if not blocked:
                 page.goto(report['building'])

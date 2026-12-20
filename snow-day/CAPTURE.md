@@ -24,7 +24,7 @@ The three gate crossings are a separate screen recording from 20 December. The c
 
 In the [full tour](../README.md), open **Start Here → Demo**. Jump to **Fourth read** or **One minute off**. Choose **Give Work a key** at the end, or open **Fourth read · 3 grants** under the film. Return from HQ to **Evidence** to inspect each log. **Save the three filmed runs** downloads the twelve read results. From a checkout, run `node scripts/verify-snow.mjs path/to/OpenShell-film-grants.json`. A fresh trial in the local lab keeps its own results separate.
 
-**Check the 4 files** opens the example plan. Its 36 permission checks are deliberate probes. Each succeeded in the control. OpenShell allowed six. The five OpenClaw reads (three by Home, two by Work) are counted separately. The separate **Play Snow Day** story uses a different day with a 14:30 pickup.
+**Check the 4 files** opens the example plan. Its 36 permission checks are deliberate probes. Each succeeded in the control. OpenShell allowed six. The five OpenClaw reads (three by Home, two by Work) are counted separately. In the full tour, **Play Snow Day** follows the film’s 14:35 pickup. **Earlier rehearsal** opens the separate 14:30 story.
 
 In the single-file version choose **Plan my week → Check my day files** in the offline copy. Try **Change start by 1 min**, then **Original run**. Or choose all four files from [the filmed download folder](runs/filmed) in a local checkout. You can also check from the repository root with Node 24+ and no package install.
 

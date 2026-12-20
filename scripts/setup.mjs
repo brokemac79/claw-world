@@ -114,7 +114,8 @@ export async function start() {
   else console.warn('HQ is open but the private feed is unavailable.', result.nextStep)
   return { result, started: true }
 }
-if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) start().catch(error => {
+// The setup command and the rescue launcher share foreground shutdown behaviour.
+function reportFailure(error) {
   // Never echo a child process, a snapshot or its environment.
   console.error(error instanceof SetupError ? error.message
     : 'Unable to verify HQ. Check the local port, Node version and CLI path.')
@@ -123,4 +124,10 @@ if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) star
   // must still stop if its own verification failed.
   process.exitCode = 1
   if (launched) setImmediate(() => process.exit(1))
-})
+}
+
+export function foreground() {
+  return start().catch(reportFailure)
+}
+
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) await foreground()

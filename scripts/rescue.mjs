@@ -14,7 +14,8 @@ async function handoff() {
   }
   // The foreground setup and preview entry points both read process.argv.
   process.argv.splice(2, process.argv.length - 2, ...flags)
-  await import('./setup.mjs')
+  const { foreground } = await import('./setup.mjs')
+  await foreground()
 }
 
 function project() {

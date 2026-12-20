@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { createInterface } from 'node:readline'
 import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -111,7 +112,7 @@ test('rescue entry points refuse missing or extra arguments without suggesting p
   }
 })
 
-test('opt-in loopback rehearsal only; case, paths, manifest and storage never served', async (t) => {
+for (const entry of ['setup', 'rescue']) test(`${entry} starts a loopback rehearsal without serving the case, paths, manifest or storage`, {timeout: 30000}, async (t) => {
   const id = fixture(t),
     other = fixture(t)
   for (const args of [
@@ -127,7 +128,9 @@ test('opt-in loopback rehearsal only; case, paths, manifest and storage never se
   const args = ['--demo', '--rescue', id],
     config = options(args, port)
   const { origin } = config
-  const child = spawn(process.execPath, ['scripts/setup.mjs', ...args], {
+  const command = entry === 'setup' ? ['scripts/setup.mjs', ...args] : ['scripts/rescue.mjs', 'serve', id]
+  const child = spawn(process.execPath, command, {
+    windowsHide: true,
     env: {
       PORT: port,
       TMPDIR: tmpdir(),
@@ -144,7 +147,10 @@ test('opt-in loopback rehearsal only; case, paths, manifest and storage never se
       await stop
     }
   })
-  await once(child.stdout, 'data')
+  const lines = createInterface({input: child.stdout, crlfDelay: Infinity})
+  t.after(() => lines.close())
+  const { value: banner } = await lines[Symbol.asyncIterator]().next()
+  assert.equal(banner, 'Fictional showroom ' + origin, 'Expected the rehearsal to start')
   const initial = await check(config)
   // A link from the owner's chat is navigation; data is same-origin only.
   const cross = { headers: { 'Sec-Fetch-Site': 'cross-site' } }
