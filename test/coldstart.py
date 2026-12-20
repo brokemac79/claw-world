@@ -162,9 +162,16 @@ def server(args):
     finally:
         if process.poll() is None:
             if windows:
-                subprocess.run([Path(env["SystemRoot"]) / "System32/taskkill.exe",
-                                "/PID", str(process.pid), "/T", "/F"], check=True,
-                               capture_output=True, timeout=15)
+                stopped = subprocess.run([Path(env["SystemRoot"]) / "System32/taskkill.exe",
+                                          "/PID", str(process.pid), "/T", "/F"],
+                                         capture_output=True, timeout=15)
+                # A short-lived CLI child can disappear while taskkill walks
+                # the process tree (128). Still require the parent to exit and
+                # verify below that the server no longer accepts connections.
+                if stopped.returncode == 128:
+                    process.wait(timeout=5)
+                else:
+                    stopped.check_returncode()
             else:
                 os.killpg(process.pid, signal.SIGTERM)
         process.wait(timeout=15)

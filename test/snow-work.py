@@ -53,6 +53,10 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
         q('button[value=checked]').nth(2).click()
         expect(q('#restore')).to_be_hidden()
         load(update.replace(b'\n',b'\r\n'))
+        # File decoding and validation finish asynchronously. Wait for the
+        # replacement prompt before pressing Enter on its focused button.
+        expect(q('#restore')).to_be_focused()
+        expect(q('#message')).to_contain_text('1 checked · 1 flagged · 3 open')
         expect(q('#totals')).to_have_text('1 checked · 0 flagged · 4 open')
         q('#restore').press('Enter')
         expect(q('#totals')).to_have_text('1 checked · 1 flagged · 3 open')
