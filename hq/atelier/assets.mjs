@@ -7,7 +7,7 @@ export const assets = {
   '/atelier': 'text/html',
   '/atelier/style.css': 'text/css',
   ...Object.fromEntries(
-    'app away yesterday london wings visual house illustrated winter-print replay shift rewind rewind-player rounds connect blueprint folio catalogue events compare follow incidents sample workshop stage gifts postcard snow finder'
+    'app away yesterday london wings visual house illustrated horizon winter-print replay shift rewind rewind-player rounds connect blueprint folio catalogue events compare follow incidents sample workshop stage gifts postcard snow finder'
       .split(' ')
       .map((k) => ['/atelier/' + k + '.js', 'text/javascript']),
   ),

@@ -3,7 +3,7 @@
 // The camera faces the corner at 45 degrees, pitch .315. Measurements are
 // in the same units as loft/night.js, centred on (-28, 11.9, -28).
 import { definition } from './catalogue.js'
-import { paintHorizon } from '../loft/night.js'
+import { paintHorizon } from './horizon.js'
 
 const slope = Math.sin(.315), lift = Math.cos(.315)
 const diagonal = Math.SQRT1_2, centre = 56 * diagonal
