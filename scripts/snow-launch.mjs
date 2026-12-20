@@ -10,9 +10,10 @@ process.chdir(root)
 const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},audit:{type:'boolean'},check:{type:'boolean'},
   pr:{type:'string'},today:{type:'string'},draft:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
   earliest:{type:'string'},deadline:{type:'string'},
-  release:{type:'string'},base:{type:'string'},light:{type:'boolean'}}})
+  release:{type:'string'},base:{type:'string'},light:{type:'boolean'},tour:{type:'boolean'}}})
 function command(cmd,args,opts={}) {
-  const r=spawnSync(cmd,args,{stdio:'inherit',windowsHide:true,...opts})
+  const installing=values.tour && opts.cwd
+  const r=spawnSync(cmd,args,{stdio:installing?['ignore','ignore','inherit']:'inherit',windowsHide:true,...opts})
   if(r.status!==0)throw Error('Could not complete '+args[0]+'. See the message above.')
 }
 function install(dir){
@@ -35,6 +36,14 @@ function install(dir){
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
+  if(values.tour){
+    if(packed)throw Error('The full offline tour needs the main repository.')
+    if(Object.keys(values).length!==1)throw Error('Use --tour by itself. No personal settings are needed.')
+    install(root)
+    install(join(root,'hq'))
+    command(process.execPath,['scripts/tour.mjs','--film','--fresh'])
+    return
+  }
   if(values.pr!==undefined){
     const options=['pr','check','date','pickup','walk','earliest','deadline']
     if(!values.pr||Object.keys(values).some(k=>!options.includes(k)))

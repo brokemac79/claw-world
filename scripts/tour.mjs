@@ -1,6 +1,9 @@
 // Build the portable tour using only fictional assets. Run from the repository root.
 import { execFileSync } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
+import { renderShowroom } from './showroom.mjs'
 import { tourDay, filmStory } from './tour-day.mjs'
 import { snowPage, filmedComparison } from './snow.mjs'
 import { filmCues } from '../hq/captions.mjs'
@@ -9,16 +12,20 @@ import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 
 if (!process.argv.includes('--film')) throw Error('Build the full tour with node scripts/tour.mjs --film')
-// Snow Day embeds the smaller room renderer with no nested tour or film.
-execFileSync(process.execPath, ['scripts/showroom.mjs'], {stdio:'inherit',windowsHide:true})
-// Build the full city explicitly. Importing the renderer has no side effects,
-// and an old Claw-World.html must never leak into a new tour.
-execFileSync(process.execPath, ['scripts/showroom.mjs', '--film'], {stdio:'inherit',windowsHide:true})
 const web = process.argv.includes('--web')
+const fresh = process.argv.includes('--fresh')
+if (fresh && web) throw Error('Choose a fresh offline tour or a static demo.')
+// The one-command tour builds both renderers in memory. A second build cannot
+// replace an open tour or pick up another build's partially written files.
+if (!fresh) {
+  execFileSync(process.execPath, ['scripts/showroom.mjs'], {stdio:'inherit',windowsHide:true})
+  execFileSync(process.execPath, ['scripts/showroom.mjs', '--film'], {stdio:'inherit',windowsHide:true})
+}
 if (process.argv.includes('--small-video') && !web) throw Error('Use --small-video only with --web')
 // Never sweep the user's screens directory into a site. A web build only
 // writes the named fictional tour outputs into a new, empty directory.
-const folder = web ? (await mkdtemp('screens/Claw-World-Site-')) + '/' : 'screens/Claw-World/'
+const folder = fresh ? (await mkdtemp(resolve(tmpdir(), 'Claw-World-Tour-'))) + '/' :
+  web ? (await mkdtemp('screens/Claw-World-Site-')) + '/' : 'screens/Claw-World/'
 const prefix = folder + 'Claw-World-'
 await mkdir(folder, { recursive: true })
 const assets = {
@@ -55,7 +62,7 @@ for (const [file, source] of Object.entries(assets)) {
 
 const read = async path => (await readFile(path, 'utf8')).replaceAll('\r\n','\n')
 // Only the complete tour ships with a sibling home page.
-const standalone = await read('screens/Claw-World.html')
+const standalone = fresh ? await renderShowroom({withFilm:true}) : await read('screens/Claw-World.html')
 let tour = standalone.replace('<html data-demo data-offline ', '<html data-demo data-offline data-tour ')
 if (tour === standalone) throw Error('Missing tour entry point')
 // Only the complete tour has a sibling copy of the film. Keep the portable
@@ -160,7 +167,7 @@ function constrainScripts(html) {
 }
 await writeFile(prefix + 'Safe-Delivery.html', withIcon(constrainScripts(proof)) + '\n<!--' + notices + '-->\n')
 page = page.replace('WINTERART', (await readFile('docs/tour/winter.webp')).toString('base64'))
-await writeFile(prefix + 'Snow-Day.html', withIcon(await snowPage({full: true})))
+await writeFile(prefix + 'Snow-Day.html', withIcon(await snowPage({full:true, showroom:fresh ? await renderShowroom() : null})))
 await writeFile(prefix + 'Film-Day.html', withIcon(await tourDay()))
 await writeFile(prefix + 'Start-Here.html', withIcon(constrainScripts(page)) + '\n<!--' + notices + '-->\n')
 if (web) {
@@ -170,7 +177,28 @@ if (web) {
   await writeFile(folder + 'OPEN FIRST.txt',
     'Extract this entire folder. Open Claw-World-Start-Here.html in a modern browser.\n' +
     'Keep these files together. The tour is fictional and runs offline.\n' +
-    'Watch Demo, then choose Try this afternoon to change the walk. No setup needed.\n' +
+    'Choose Play Snow Day to try the 14:35 pickup, or Demo for the 72-second film.\n' +
+    'Use Plan my afternoon then Try the film’s day to change the walk. No setup needed.\n' +
     'Snow Day and Safe Delivery use recorded runs with fictional data. Each MP4 has matching English SRT captions.\n')
-  console.log('Open ' + prefix + 'Start-Here.html')
+  if (!fresh) console.log('Open ' + prefix + 'Start-Here.html')
+  else {
+    // Report success only for the complete, closed set. The film recordings
+    // and plan were independently checked above, before their HTML was built.
+    const pages = ['Start-Here', 'Overnight', 'Film-Day', 'Snow-Day', 'Safe-Delivery']
+    const expected = [...Object.keys(assets), ...pages.map(n => n + '.html')].map(n => 'Claw-World-' + n)
+    expected.push('OPEN FIRST.txt')
+    const files = await readdir(folder)
+    if (files.length !== expected.length || files.some(n => !expected.includes(n))) throw Error('Incomplete tour directory')
+    for (const [name, path] of Object.entries(assets)) {
+      if (!(await readFile(prefix + name)).equals(await readFile(path))) throw Error('Incomplete tour file ' + name)
+    }
+    for (const name of pages) {
+      const html = await read(prefix + name + '.html')
+      if (!html.includes('</html>') || !html.includes('Content-Security-Policy')) throw Error('Incomplete tour page ' + name)
+    }
+    console.log(JSON.stringify({
+      start: pathToFileURL(prefix + 'Start-Here.html').href,
+      files: files.length, mode:'offline', data:'fictional', proof:'recorded',
+    }))
+  }
 }

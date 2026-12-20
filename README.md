@@ -12,13 +12,15 @@ School closes early. You have 18 minutes before leaving for pickup and 20 minute
 
 Give your OpenClaw one request.
 
-> Get https://github.com/brokemac79/claw-world from main using existing access. Build Snow Day offline, verify its recorded runs and give me the local file to open.
+> Show me Claw World. Clone https://github.com/brokemac79/claw-world from main in a new folder using existing access. In that folder run npm run --silent tour in the foreground with yieldMs 60000. Wait for its JSON result. Return the exact start link and tell me what to try first. If blocked, stop and tell me why. Fictional offline tour only.
+
+This needs repository access, Node 24+ and npm. Already have a clean copy? Run `npm run --silent tour` there. The command checks the recorded runs, builds the fictional city and verifies the tour folder. Open the returned **start** link on the computer that ran the build. To move the tour, copy that entire temporary folder.
 
 **In the full tour**, choose **Play Snow Day** to follow the film’s 14:35 pickup through HQ. Pick a review slot, inspect the four OpenShell roles and check what was delivered. **Earlier rehearsal** opens the separate 14:30 example.
 
 Then choose **Plan my afternoon → Try the film’s day**. Change the walk from 17 minutes to 5. Can the review now fit after pickup? Save the sample checklist. The example works offline with no setup.
 
-Already have the source, Node 24+ and npm? Run `node scripts/snow-launch.mjs`. Open **Claw-World-Snow-Day.html** and choose **Let it snow**. The full offline tour starts at **Claw-World-Start-Here.html**.
+For just the earlier standalone example, use `node scripts/snow-launch.mjs`. Open **Claw-World-Snow-Day.html** and choose **Let it snow**.
 
 ### Can Work read the note?
 

@@ -32,7 +32,7 @@ export async function filmedComparison(){
   assert.equal(new Set(Object.values(runs).map(r=>r.linesOfProof[0].split(' ')[0])).size,3)
   return report
 }
-export async function snowPage({full=false,preview=false,live=false,keysOnly=false,release=null}={}){
+export async function snowPage({full=false,preview=false,live=false,keysOnly=false,release=null,showroom=null}={}){
   const dataset=recordings()
   if(full&&!live&&!keysOnly)dataset.filmedGrants=await filmedComparison()
   if(release)verifyGit(release)
@@ -46,7 +46,7 @@ export async function snowPage({full=false,preview=false,live=false,keysOnly=fal
   const clip=await movie('Snow-Day','snow'),lab=await movie('OpenShell','lab')
   const subtitles=async name=>preview?'':'data:text/vtt;base64,'+Buffer.from('WEBVTT\n\n'+(await read(name+'.srt')).replace(/(\d\d:\d\d:\d\d),(\d{3})/g,'$1.$2')).toString('base64')
   const captions=await subtitles('film'),labCaptions=await subtitles('lab')
-  const hq=(await readFile('screens/Claw-HQ.html')).toString('base64')
+  const hq=(showroom===null?await readFile('screens/Claw-HQ.html'):Buffer.from(showroom)).toString('base64')
   const {outputFiles}=await build({entryPoints:['snow-day/review.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const worker=await build({entryPoints:['snow-day/import-worker.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2021'})
   const calendarWorker=worker.outputFiles[0].text
