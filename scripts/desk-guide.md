@@ -1,6 +1,6 @@
 # Claw World private planner
 
-This package runs locally with Node 24+. It includes prebuilt pages. No npm install, GitHub login or separate Claw World checkout is needed. The full city lives at https://github.com/brokemac79/claw-world.
+This package runs locally with Node 24+. It includes prebuilt pages. Local Git inputs need no npm install, GitHub login or separate Claw World checkout. The full city lives at https://github.com/brokemac79/claw-world.
 
 ## One prompt for your OpenClaw
 
@@ -25,6 +25,7 @@ The command validates Git, the date, times and revision. Read the last line of o
 Use only the mode the owner requests. Check prerequisites by adding `--check` first. Stop on failure and report the missing requirement. Never install a model or switch to an offline run on someone’s behalf.
 
 - For a **live private plan**, use `--today` instead of `--draft` with the same project and timing options. Present the original private link on this computer. It expires in one hour. The owner enters meeting times and decides on approval in the browser. Ctrl+C stops the server.
+- For a **live plan for a GitHub pull request**, replace `--today "/absolute/path/to/project"` with `--pr "https://github.com/OWNER/REPO/pull/NUMBER"` using the owner's exact link and existing gh access. The link can appear in shell history. Use open GitHub.com PRs with 1–500 files, including drafts. Only PR metadata and changed paths are fetched. Work receives counts and review rules. Recheck and approve any changes. Never request credentials, download code or post to GitHub.
 - For a **fresh permission report**, run `node scripts/snow-launch.mjs --audit` with fictional inputs. Add `--live` only to include all three OpenClaw trials. Check the result with `node scripts/verify-snow.mjs "/absolute/path/to/report.html"` before returning it. Verification checks contents and cannot authenticate their origin.
 
 All live modes require Docker running Linux containers with Landlock, curl and tar. The first build downloads the pinned runtime and agent dependencies. Each agent run also requires Ollama running locally with qwen3.5:9b. The host and local model are trusted. Docker denies external networking to the guest. A dedicated relay carries model requests. For a private plan, Home reads the timing and route details. Work reads only the work categories and review rules. The local scheduler finds the slot. No test or release is run.

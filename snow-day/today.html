@@ -391,6 +391,7 @@ details p+p{margin-top:7px}
   <div id="draftNote" hidden><b>Offline draft · Git snapshot</b>No agents or OpenShell ran. Rebuild after changing the commit.</div>
   <section id="edit" hidden>
     <h2 tabindex="-1">Plan around pickup</h2>
+    <p class="sub" id="pull-source" hidden></p>
     <p class="sub">Git changes: <strong id="changes"></strong><span id="updated" role="status"></span></p>
     <section hidden id="revision" aria-labelledby="changedTitle">
       <h3 id="changedTitle" tabindex="-1">The commit changed</h3>
@@ -888,6 +889,7 @@ details p+p{margin-top:7px}
     try {
       if (!desk) throw Error('This page needs your local OpenClaw. Ask it to open Snow Day for this release.')
       const data = await desk.open()
+      describePull(data)
       if (draft) {
         document.title = 'Snow Day · Offline draft'
         $('draftNote').hidden = $('draftDuration').hidden = false
@@ -1042,6 +1044,14 @@ details p+p{margin-top:7px}
       return {free, longest, open, busy, occupied:to-from-free}
     }
   }
+  function describePull(data) {
+    if (!data.pull) return
+    const el = $('pull-source')
+    el.hidden = false
+    el.textContent = (data.pull === 'draft' ? 'Draft' : 'Open') + ' GitHub PR · ' + data.total +
+      ' changed files. GitHub is checked during planning and again when you approve. Only category counts go to Work.' +
+      (data.total > 10 ? ' The slot covers a first pass. Allow more time for a full review.' : '')
+  }
   const rangeText = ([a,b]) => stamp(a) + '–' + stamp(b)
 
   function explain({home, work, minutes}, request, gap) {
@@ -1192,7 +1202,7 @@ details p+p{margin-top:7px}
       show(key + 'Cost', budget.minutes + ' min · ' + budget.check)
       show(key + 'Scope', budget.summary)
     }
-    const scope = range === 'base' ? 'Changes from your chosen base.' : 'Only the latest commit counts. Earlier commits are excluded.'
+    const scope = range === 'pull' ? 'The pull request changed. These counts cover the full pull request.' : range === 'base' ? 'Changes from your chosen base.' : 'Only the latest commit counts. Earlier commits are excluded.'
     show('range', scope + ' Find a fresh slot and review it before approving.')
     $('revision').hidden = false
     edit('')
@@ -1201,7 +1211,7 @@ details p+p{margin-top:7px}
   }
   $('old').onclick = () => {
     $('revision').hidden = true
-    edit('Previous selection kept. The checkout must match before you can continue.')
+    edit('Previous selection kept. The revision must match before you can continue.')
   }
   $('adopt').onclick = async () => {
     if (state !== 'edit' || $('revision').hidden) return
@@ -1211,6 +1221,7 @@ details p+p{margin-top:7px}
       const data = await desk.adopt()
       $('revision').hidden = true
       if (data.status !== 'updated') return stopped(data,'Selection unchanged')
+      describePull(data)
       show('changes',data.summary)
       screen('edit')
       show('updated', ' · Latest commit selected. Check your times and find a new slot.')

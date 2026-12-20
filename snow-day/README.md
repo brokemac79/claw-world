@@ -64,7 +64,7 @@ If you have **Claw-World-Draft.mjs** from a trusted build, use Node 24+ and Git.
 
 The HTML goes into a new private subfolder of the system or agent temporary directory. It may disappear on cleanup. Keep a copy outside your project if needed. If your temporary directory is inside the reviewed project, run the command from a separate workspace with an external temporary directory.
 
-For **live runs**, the optional **Claw-World-Desk.zip** includes the two prebuilt pages, launcher, verifier and sandbox definitions. Extract into a fresh folder outside the project. The [included guide](../scripts/desk-guide.md) covers `--today`, `--draft` and `--audit`. The live prerequisites below still apply. Neither file includes the full city.
+For **live runs**, the optional **Claw-World-Desk.zip** includes the two prebuilt pages, launcher, verifier and sandbox definitions. Extract into a fresh folder outside the project. The [included guide](../scripts/desk-guide.md) covers `--today`, `--pr`, `--draft` and `--audit`. The live prerequisites below still apply. Neither file includes the full city.
 
 To create both files from the repository on a development machine, first install the locked root dependencies with `npm ci --ignore-scripts`. Use Node 24+ and Python 3.10+.
 
@@ -121,7 +121,26 @@ The sheet uses only the Work date and slot and the six change counts. The sugges
 
 Mark each step **Checked** or **Follow up** as you go. **Save work update** downloads Markdown with the review status, suggested checks and a random sheet identifier. Use **Resume from update** in that same HTML file and confirm before replacing your marks. Keep the saved Markdown unedited for this. The random identifier prevents accidentally mixing up similar reviews. It cannot authenticate the author. Neither file includes the personal schedule, file names or Git ID. Check the revision yourself before relying on an earlier review.
 
-### Plan my day
+### Review a pull request
+
+Give OpenClaw one message with the link to your PR.
+
+> Use https://github.com/brokemac79/claw-world from main. Follow AGENTS.md for --pr. Plan a review of https://github.com/OWNER/REPO/pull/NUMBER tomorrow around pickup at 14:30, 20 minutes each way. Use my existing gh access. Open the private planner and leave approval to me.
+
+Replace the example URL. You can also start it yourself from a separate copy of Claw World or the extracted Desk kit.
+
+```sh
+node scripts/snow-launch.mjs --pr "https://github.com/OWNER/REPO/pull/NUMBER" --check
+node scripts/snow-launch.mjs --pr "https://github.com/OWNER/REPO/pull/NUMBER"
+```
+
+This uses the [live planner](#plan-my-day) with the same date and time options. It also needs a signed-in GitHub CLI and an open GitHub.com PR with 1–500 changed files. Draft PRs are marked. Use the main PR link without tabs or tracking parameters. The URL can appear in shell history and process listings.
+
+GitHub receives a read-only request for PR metadata and changed paths. The local planner counts files by category. Work gets those counts and review rules. No source, patches, PR titles or comments are fetched. No checkout, review comment or merge occurs. The suggested slot covers a first pass. Check whether the change needs a longer review before you approve.
+
+If either revision or draft status changes before files are released, review the new comparison and decide again. An incomplete response or a closed PR stops the plan. The private receipt contains both commit IDs. Downloaded snapshots do not track future updates.
+
+## Plan my day
 
 Ask your OpenClaw in a private local chat from the project you want to review.
 

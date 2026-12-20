@@ -33,9 +33,12 @@ export function revision(dir,base){
 
 export function readDay(values,cwd){
   const dir=resolve(cwd,values.today??values.draft),base=values.base
+  return {dir,base,initial:revision(dir,base),settings:dayDefaults(values)}
+}
+export function dayDefaults(values){
   const t=new Date()
   const local=new Date(t.getTime()-60000*t.getTimezoneOffset()).toISOString().slice(0,10)
   const settings=preferences({date:values.date??local,pickup:values.pickup??'14:30',walk:Number(values.walk??20),
     earliest:values.earliest??'09:00',deadline:values.deadline??'15:00'})
-  return {dir,base,initial:revision(dir,base),settings}
+  return settings
 }

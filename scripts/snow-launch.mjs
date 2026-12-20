@@ -8,7 +8,7 @@ import {packed} from './day-template.mjs'
 const cwd=process.cwd(),root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
 const {values}=parseArgs({options:{keys:{type:'boolean'},live:{type:'boolean'},audit:{type:'boolean'},check:{type:'boolean'},
-  today:{type:'string'},draft:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
+  pr:{type:'string'},today:{type:'string'},draft:{type:'string'},date:{type:'string'},pickup:{type:'string'},walk:{type:'string'},
   earliest:{type:'string'},deadline:{type:'string'},
   release:{type:'string'},base:{type:'string'},light:{type:'boolean'}}})
 function command(cmd,args,opts={}) {
@@ -35,14 +35,29 @@ function install(dir){
 }
 async function launch(){
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Use Node 24 or newer.')
-  if(packed&&!values.audit&&!values.today&&!values.draft)
-    throw Error('This private kit supports --draft <folder>, --today <folder> and --audit with optional --live. For the full city use the main repository.')
+  if(values.pr!==undefined){
+    const options=['pr','check','date','pickup','walk','earliest','deadline']
+    if(!values.pr||Object.keys(values).some(k=>!options.includes(k)))
+      throw Error('Use --pr with one GitHub pull request URL and optional scheduling flags or --check.')
+  }
+  if(packed&&!values.audit&&!values.today&&!values.draft&&!values.pr)
+    throw Error('This private kit supports --draft <folder>, --today <folder>, --pr <URL> and --audit with optional --live. For the full city use the main repository.')
   if(values.audit&&Object.keys(values).some(k=>!['audit','live','check'].includes(k)))throw Error('Use --audit alone for the writer or add --live for three OpenClaw runs. No personal inputs are accepted.')
   if([values.live,values.keys,values.release!==undefined,values.today!==undefined,values.draft!==undefined].filter(Boolean).length>1)throw Error('Choose --live, --keys, --today <folder>, --draft <folder> or --release <folder>.')
   if(values.light&&(values.live||values.keys||values.release||values.today||values.draft))throw Error('Use --light by itself to build the smaller offline edition.')
   if(values.release===''||values.today===''||values.draft===''||(!values.release&&!values.today&&!values.draft&&values.base!==undefined))throw Error('Use --release <folder>, --draft <folder> or --today <folder> with an optional --base <full commit ID>.')
   let counts,owner
-  if(values.today||values.draft){
+  if(values.pr){
+    const {dayDefaults}=await import('../snow-day/git-day.mjs')
+    const {pullReader}=await import('../snow-day/github-pr.mjs')
+    const settings=dayDefaults(values)
+    const read=pullReader(values.pr)
+    console.log('Using existing gh access for this pull request. Reading revisions and changed paths only.')
+    const initial=await read()
+    owner={read,initial,settings,pull:true}
+    counts=initial.counts
+    console.log((initial.draft?'Draft':'Open')+' PR · '+initial.total+' changed files. GitHub will be checked again during planning and approval. No checkout or GitHub changes.')
+  }else if(values.today||values.draft){
     const {readDay}=await import('../snow-day/git-day.mjs')
     owner=readDay(values,cwd)
     if(packed){

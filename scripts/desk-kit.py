@@ -14,7 +14,7 @@ snow-day/runtime/package.json snow-day/runtime/package-lock.json
 snow-day/landlock.yaml snow-day/report.html snow-day/report.js snow-day/report-v1.html snow-day/report-v1.js
 """.split()
 MODULES = """
-audit cases change-set compare day-check day-plan day-view desk evidence git-day guest keys local-clock
+audit cases change-set compare day-check day-plan day-view desk evidence git-day github-pr guest keys local-clock
 notice plan policy private-day release report routine run-room shift today week
 """.split()
 RUNS = """

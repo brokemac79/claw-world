@@ -23,19 +23,22 @@ function proof(rooms){
   })
 }
 const live=fn=>withKit(dir=>fn((...args)=>room(dir,...args)))
-export function session({dir,base,initial,settings,read=()=>revision(dir,base),run=live,now=Date.now}){
-  const defaults={...preferences(settings),summary:estimate(initial.counts).summary}
+export function session({dir,base,initial,settings,pull=false,read=()=>revision(dir,base),run=live,now=Date.now}){
+  const source=next=>pull?{pull:next.draft?'draft':'open',total:next.total}:{}
+  const defaults={...preferences(settings),summary:estimate(initial.counts).summary,...source(initial)}
   let pending,suggestion,offer,selection,busy=false,closed=false
   const outline=({counts})=>{
     const {summary,check,minutes}=estimate(counts)
     return {summary,check,minutes}
   }
-  const readable=()=>{
+  const readable=async()=>{
+    let next
     try{
-      const next=read()
+      next=await read()
       outline(next)
-      return next
-    }catch{throw new Stop(changed)}
+    }catch{throw new Stop(pull?'Could not recheck this open pull request. Confirm GitHub access and try again. No files released.':changed)}
+    if(closed)throw new Stop('Disconnected. Restart your review.')
+    return next
   }
   const offerChange=(snapshot,next)=>{
     // The browser receives only categories and a one-use choice. Never
@@ -43,11 +46,12 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
     const error=new Stop('Git revision changed. No files released.')
     const id=key()
     offer={id,next,at:now(),before:snapshot}
-    error.change={id,before:outline(snapshot),after:outline(next),range:base?'base':'last'}
+    error.change={id,before:outline(snapshot),after:outline(next),range:pull?'pull':base?'base':'last'}
     throw error
   }
-  const fresh=snapshot=>{
-    const next=readable()
+  const fresh=async(snapshot,cancelled)=>{
+    const next=await readable()
+    if(cancelled())throw new Stop('Disconnected. Restart your review.')
     if(!isDeepStrictEqual(next,snapshot))offerChange(snapshot,next)
   }
   const upcoming=({settings,home,work})=>{
@@ -81,13 +85,14 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         report('Checking the selected Git revision…')
         // If HEAD has moved again, compare the new value with what the
         // user started from, even if it has returned to the original commit.
-        const next=readable()
+        const next=await readable()
+        if(cancelled()||now()<current.at||now()-current.at>=300000)return blocked('Git preview expired. Check for changes again.')
         if(!isDeepStrictEqual(next,current.next)){
           if(isDeepStrictEqual(next,current.before))return blocked('Git returned to the original revision. Find a new slot.')
           return offerChange(current.before,next)
         }
         selection={id:key(),snapshot:next}
-        return {status:'updated',revision:selection.id,...outline(next)}
+        return {status:'updated',revision:selection.id,...outline(next),...source(next)}
       }
       if(a.op==='notice'){
         // A different source invalidates any older review. Retain only the
@@ -122,8 +127,8 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
         try{fit=request(a.input,counts)}catch(e){return blocked(e.message)}
         if(fit.reason)return blocked(fit.reason)
         report('Checking the selected Git revision…')
-        fresh(snapshot)
-        const plan={version:3,head,base:base??null,counts,...fit,rooms:[],attempts:[]}
+        await fresh(snapshot,cancelled)
+        const plan={version:3,head,base:pull?snapshot.base:(base??null),counts,...fit,rooms:[],attempts:[]}
         const expected=inspectPlan(plan)
         upcoming(plan)
         const selected=suggestion
@@ -153,7 +158,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
           }
         })
         report('Checking the two proposals against your available time…')
-        fresh(snapshot)
+        await fresh(snapshot,cancelled)
         upcoming(plan)
         plan.reviewed=iso()
         const id=key()
@@ -165,7 +170,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       discard()
       if(!a.approve)return {status:'declined'}
       report('Confirming the Git revision and approval…')
-      fresh(snapshot)
+      await fresh(snapshot,cancelled)
       plan.approved=iso()
       const elapsed=Date.parse(plan.approved)-Date.parse(plan.reviewed)
       if(elapsed<0||elapsed>=300000)return blocked(expired)
@@ -182,7 +187,7 @@ export function session({dir,base,initial,settings,read=()=>revision(dir,base),r
       })
       report('Verifying the calendars and permission checks…')
       verifyPrivateDay(plan)
-      fresh(snapshot)
+      await fresh(snapshot,cancelled)
       upcoming(plan)
       const file=(label,download,body)=>({label,download,body})
       const sheet={date:plan.settings.date,work:plan.work,counts:plan.counts}
