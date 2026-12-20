@@ -60,7 +60,17 @@ node scripts/pack-draft.mjs
 python scripts/desk-kit.py
 ```
 
-Look under **screens**. Run `python test/snow-desk.py` to build twice, check the recordings and compare draft bytes across all three paths using a disposable Git project.
+Look under **screens**. Run `python test/snow-desk.py` to build twice, check the recordings and compare draft bytes across all four paths using a disposable Git project.
+
+### A reusable OpenClaw skill
+
+For one draft, use the single file above. For repeated requests in the same private agent workspace, run `python scripts/pack-afternoon.py` from a development copy with the root dependencies installed. It produces **screens/Claw-World-Afternoon.zip**. It contains only the guide and that same Node helper.
+
+Review [the instructions](../scripts/afternoon-skill.md) and [helper source](../scripts/draft-command.mjs) first. To make it available to one OpenClaw, extract the **claw-afternoon** directory under that agent’s `skills` folder in its workspace. Keep it outside the project being reviewed. Skip an existing directory instead of overwriting it. Start a new private session in that workspace. The skill needs permission to run Node and Git. [OpenClaw’s skill guide](https://docs.openclaw.ai/tools/skills) explains how workspace skills are discovered.
+
+> Use $claw-afternoon in ./skills/claw-afternoon. Run the helper once to fit a review of /path/to/my-project around pickup tomorrow at 14:35. The walk is 17 minutes each way. Finish by 15:12. Give me the private link.
+
+Replace the project path. You can leave times out and set them on the page. The agent should run one command from its workspace. Confirm the date, both working hours and travel time on the page. The skill needs no GitHub login. It does not start a sandbox. To remove it, move the skill directory out of that workspace’s skills folder.
 
 ### Offline draft
 
@@ -76,7 +86,7 @@ node scripts/snow-launch.mjs --draft "/path/to/project"
 
 Open the resulting **Claw-World-Draft-….html** on your computer. Its only project data is a snapshot of counts by category. Keep the file private because it also contains the initial date and times. It uses the same Git scope and optional time flags as **Plan my day**. It works offline after the build. It uses fixed planning rules and makes no model calls. It does not run OpenShell, check for newer commits or issue a permission receipt.
 
-Adjust the estimated review time to 1–240 minutes, add meetings or import a calendar and inspect the plan. Decline to keep editing. Approval prepares two .ics files and a work-only checklist in your browser. Review them before importing. Rebuild after a commit change.
+Adjust the estimated review time to 1–240 minutes and inspect the plan. In either the draft or the live day, use **Add calendar**, then **Add a second calendar** to combine two .ics or .ifb exports with manual meetings. Each file stays in its own browser worker. The page merges overlapping ranges. Replacing a file with an invalid one blocks planning until you replace or remove that calendar. Decline to keep editing. Approval prepares two .ics files and a work-only checklist in your browser. Review them before importing. Rebuild after a commit change.
 
 ### While I’m away
 

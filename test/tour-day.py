@@ -110,6 +110,8 @@ def exercise(browser, w, h):
     expect(q('#date')).to_have_attribute('readonly','')
     expect(q('#choose')).to_be_hidden()
     expect(q('#calendar')).to_be_disabled()
+    expect(q('#chooseExtra')).to_be_hidden()
+    expect(q('#extraCalendar')).to_be_disabled()
     for name, value in receipt['settings'].items():
         expect(q('#'+name)).to_have_value(str(value))
     expect(q('#length')).to_have_value('30')

@@ -109,6 +109,9 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
                 'SUMMARY:HIDDEN-TITLE',f'DTSTART:{stamp}T134300',f'DTEND:{stamp}T140000','END:VEVENT','END:VCALENDAR',''])
             q('#calendar').set_input_files(dict(name='HIDDEN-FILE.ics',mimeType='text/calendar',buffer=ics.encode()))
             expect(q('#busyNote')).to_contain_text('13:43')
+            extra = ics.replace('HIDDEN-ID','HIDDEN-EXTRA').replace('134300','111600').replace('140000','112600')
+            q('#extraCalendar').set_input_files(dict(name='HIDDEN-SECOND.ics',mimeType='text/calendar',buffer=extra.encode()))
+            expect(q('#extraNote')).to_contain_text('11:16')
             p.screenshot(path=out/'today-times.png',full_page=True)
             q('#find').click()
             expect(q('#progress')).to_contain_text('Work' if notice else 'Home',timeout=30000)
@@ -147,6 +150,7 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
                 expect(q('#changes')).to_have_text('1 × documentation')
                 expect(q('#meetings')).to_have_value('10:10-10:45')
                 expect(q('#busyNote')).to_contain_text('13:43')
+                expect(q('#extraNote')).to_contain_text('11:16')
                 expect(q('#links a')).to_have_count(0)
                 print('PASS approval stopped at changed HEAD, latest chosen, import retained',flush=True)
                 q('#find').click()
@@ -182,6 +186,8 @@ with tempfile.TemporaryDirectory(prefix='snow-owner-') as temp:
             assert current['version'] == 3
             assert current['rooms'][1]['trace']['reads'] == ['release.txt','handbook.txt']
             assert 'busy.json' not in receipt
+            plans = [json.loads(body)['input'] for body in sent if json.loads(body)['op']=='plan']
+            assert plans and all(plan['imported']==[[676,686],[823,840]] for plan in plans)
             if change:
                 assert json.loads(receipt)['work']=={'start':'15:02','end':'15:12'}
                 assert [json.loads(body)['op'] for body in sent][-5:]==['plan','decide','adopt','plan','decide']

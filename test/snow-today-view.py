@@ -489,6 +489,45 @@ def gaps(b):
     print('PASS reduced motion, deadline inside walk, disjoint gaps, touching meetings, fully busy gap')
 
 
+def two_sources(b):
+    p = page(b)
+    p.set_viewport_size(dict(width=320, height=568))
+    q = p.locator
+    expect(q('#chooseExtra')).to_be_hidden()
+    p.set_input_files('#calendar', calendar)
+    p.evaluate('flags.ranges=[[610,640],[800,820]]')
+    p.set_input_files('#extraCalendar', dict(calendar, name='SECOND.ifb'))
+    expect(q('#extraNote')).to_contain_text('10:10')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.click('#find')
+    payload=p.evaluate('calls.at(-1)')
+    assert payload['imported']==[[610,690],[800,820]]
+    assert 'SECOND' not in str(payload) and 'synthetic' not in str(payload)
+    p.click('#decline')
+    expect(q('#extraNote')).to_contain_text('10:10')
+    p.evaluate("flags.hold='read'")
+    p.set_input_files('#extraCalendar', calendar)
+    expect(q('#find')).to_be_disabled()
+    p.fill('#date', '2031-01-09')
+    p.evaluate("flags.hold='';resume()")
+    for note in ['#extraNote','#busyNote']:
+        expect(q(note)).to_contain_text('Date changed')
+    p.set_input_files('#calendar', calendar)
+    expect(q('#find')).to_be_disabled()
+    p.set_input_files('#extraCalendar', dict(calendar, name='not-calendar.csv'))
+    expect(q('#extraNote')).to_contain_text('Reimport')
+    expect(q('#find')).to_be_disabled()
+    p.set_input_files('#extraCalendar', calendar)
+    expect(q('#find')).to_be_enabled()
+    p.click('#remove')
+    expect(q('#extraNote')).to_contain_text('10:10')
+    p.click('#removeExtra')
+    expect(q('#choose')).to_be_focused()
+    expect(q('#chooseExtra')).to_be_hidden()
+    p.close()
+    print('PASS two independent calendars, union, failure, expiry, removal and privacy')
+
+
 def run():
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
@@ -497,6 +536,7 @@ def run():
             gaps(b)
             journey(b)
             imports(b)
+            two_sources(b)
             validation(b)
             decisions(b)
             failures(b)

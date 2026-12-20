@@ -40,7 +40,9 @@ ${scripts[0]}
   change('type="date" id="date"', 'type="date" id="date" readonly')
   change('id="choose"', 'id="choose" hidden')
   change('id="calendar"', 'id="calendar" disabled')
-  change('Separate ranges with commas. The file stays in your browser.', 'Sample meetings · Separate ranges with commas.')
+  change('id="chooseExtra"', 'id="chooseExtra" hidden')
+  change('id="extraCalendar"', 'id="extraCalendar" disabled')
+  change('Separate ranges with commas. Up to two .ics or .ifb files stay in this browser.', 'Sample meetings · Separate ranges with commas.')
   // Submit the ordinary form once, never the decision. Subsequent edits use
   // the draft's own event handlers and recompute from the visible inputs.
   change('  open()\n})()', `  open().then(() => {

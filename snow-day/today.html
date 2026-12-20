@@ -77,11 +77,17 @@ input[aria-invalid=true]{border-color:#b51b2d}
 .units span{position:absolute;right:14px;bottom:13px;color:var(--muted);font-size:15px}
 .meet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:5px}
 .meet input{margin:0;font-size:16px}
-#choose{font-size:15px}
-#busyNote{font-size:14px;margin-top:8px}
-#busyNote:empty{display:none}
-#busyNote.invalid{color:#83171c;font-weight:700}
-#remove{display:inline;padding:0 4px;font-size:14px;min-height:36px;text-decoration:underline;background:none;border:none}
+#choose:not(.calendar-change){font-size:15px}
+.busy-note{font-size:14px;color:var(--muted);overflow-wrap:anywhere;flex:1 0 160px}
+.busy-note:empty{display:none}
+.busy-note.invalid{color:#83171c;font-weight:700}
+.calendar-change{padding:0 3px;font-size:14px;min-height:42px;text-decoration:underline;background:none;border:none}
+.calendar-row,.calendar-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.calendar-row:has(.busy-note:not(:empty)){background:#fff;border:1px solid #c2d4e5;border-radius:12px;margin-top:8px;padding:4px 10px}
+.calendar-row:has(.busy-note.invalid){border-color:#ab4542}
+.calendar-row .busy-note:not(:empty){padding:6px 0}
+.calendar-row .busy-note b{display:block;color:var(--ink)}
+.calendar-actions{margin-left:auto}
 #find{width:100%;margin:24px 0 6px}
 #draftNote{color:#694008;background:#ffedc9;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:18px}
 #draftNote b{display:block;font-size:15px}
@@ -240,7 +246,7 @@ details p+p{margin-top:7px}
  .steps li{gap:5px}
  .steps li+li:before{margin:0 3px 0 8px}
  .steps b{width:23px;height:23px;line-height:23px}
- #choose{padding:8px 11px}
+ #choose:not(.calendar-change){padding:8px 11px}
  .actions{flex-direction:column}
  #timeline article{grid-template-columns:54px 1fr;gap:7px;padding:13px 9px 13px 5px}
  #gap{margin-left:31px;font-size:13px}
@@ -436,12 +442,24 @@ details p+p{margin-top:7px}
           <label for="meetings">Meetings <small>· Optional</small></label>
           <div class="meet">
             <input id="meetings" placeholder="HH:MM-HH:MM, …" spellcheck="false" aria-describedby="format">
-            <button type="button" id="choose">+ Add .ics</button>
+            <button type="button" id="choose">+ Add calendar</button>
             <input id="calendar" type="file" accept=".ics,.ifb,text/calendar" hidden>
           </div>
-          <small id="format">Separate ranges with commas. The file stays in your browser.</small>
-          <div id="busyNote" role="status"></div>
-          <button type="button" id="remove" hidden>Remove calendar</button>
+          <small id="format">Separate ranges with commas. Up to two .ics or .ifb files stay in this browser.</small>
+          <div class="calendar-row">
+            <div id="busyNote" class="busy-note" role="status"></div>
+            <div id="firstActions" class="calendar-actions">
+              <button type="button" id="remove" class="calendar-change" aria-label="Remove calendar 1" hidden>Remove</button>
+            </div>
+          </div>
+          <div id="extraImport" class="calendar-row" hidden>
+            <div id="extraNote" class="busy-note" role="status"></div>
+            <input id="extraCalendar" type="file" accept=".ics,.ifb,text/calendar" hidden>
+            <div class="calendar-actions">
+              <button type="button" id="chooseExtra" class="calendar-change">+ Add a second calendar</button>
+              <button type="button" id="removeExtra" class="calendar-change" aria-label="Remove calendar 2" hidden>Remove</button>
+            </div>
+          </div>
         </div>
       </fieldset>
       <button class="primary" id="find">Find a release slot <span class="arrow" aria-hidden="true"></span></button>
@@ -523,7 +541,12 @@ details p+p{margin-top:7px}
   const stamp = n => pad(Math.floor(n / 60)) + ':' + pad(n % 60)
   const span = slot => slot.start + ' – ' + slot.end
   const dateLabel = date => new Intl.DateTimeFormat('en-GB', {dateStyle:'full'}).format(new Date(date + 'T12:00'))
-  let state = 'opening', operation = 0, reading = 0, calendar = null, timer
+  let state = 'opening', operation = 0, timer
+  const calendars = [
+    {file:'calendar', choose:'choose', remove:'remove', note:'busyNote', label:'Calendar 1', reading:0},
+    {file:'extraCalendar', choose:'chooseExtra', remove:'removeExtra', note:'extraNote', label:'Calendar 2', reading:0}
+  ]
+  const incompleteCalendar = () => calendars.some(c => c.value && !c.value.ranges)
   let expires, started, expired, uncertain
 
   function notice(text = '', field) {
@@ -543,7 +566,7 @@ details p+p{margin-top:7px}
 
   function controls() {
     fields.disabled = state !== 'edit' || !$('revision').hidden
-    $('find').disabled = fields.disabled || !!(calendar && !calendar.ranges) || !$('schoolBody').hidden
+    $('find').disabled = fields.disabled || incompleteCalendar() || !$('schoolBody').hidden
     $('approve').disabled = state !== 'review' || expired || uncertain
     $('decline').disabled = state !== 'review'
   }
@@ -886,20 +909,32 @@ details p+p{margin-top:7px}
     }
   }
 
-  function importState(value, text) {
-    calendar = value
-    $('busyNote').classList.toggle('invalid', !!calendar && !calendar.date)
-    $('remove').hidden = !calendar
-    show('choose', calendar ? 'Reimport .ics' : '+ Add .ics')
-    show('busyNote', text)
+  function importState(c, value, text) {
+    c.value = value
+    $(c.note).classList.toggle('invalid', !!value && !value.date)
+    $(c.remove).hidden = !value
+    const [first, second] = calendars
+    $('extraImport').hidden = !first.value && !second.value
+    const parent = first.value ? $('firstActions') : $('calendar').parentElement
+    if ($('choose').parentElement !== parent) parent.insertBefore($('choose'), first.value ? $('remove') : $('calendar'))
+    $('choose').classList.toggle('calendar-change', !!first.value)
+    show('choose', first.value ? 'Replace' : '+ Add calendar')
+    $('choose').setAttribute('aria-label', first.value ? 'Replace calendar 1' : 'Add calendar 1')
+    show('chooseExtra', second.value ? 'Replace' : '+ Add a second calendar')
+    $('chooseExtra').setAttribute('aria-label', second.value ? 'Replace calendar 2' : 'Add a second calendar')
+    const heading = document.createElement('b')
+    heading.textContent = c.label + (value?.date ? ' · ' + value.date : '')
+    $(c.note).replaceChildren(...(value ? [heading, text] : [text]))
     controls()
   }
-  function invalidate(reason) {
-    reading++
-    importState({}, reason + ' Reimport or remove the calendar before planning.')
+  function invalidate(c, reason) {
+    c.reading++
+    importState(c, {}, reason + ' Reimport or remove the calendar before planning.')
   }
   function checkDate() {
-    if (calendar?.date && calendar.date !== $('date').value) invalidate('Date changed. Imported times discarded.')
+    for (const c of calendars) {
+      if (c.value?.date && c.value.date !== $('date').value) invalidate(c, 'Date changed. Imported times discarded.')
+    }
   }
   $('date').addEventListener('change', checkDate)
   form.addEventListener('input', event => {
@@ -912,38 +947,53 @@ details p+p{margin-top:7px}
     }
     preview()
   })
-  $('choose').addEventListener('click', () => $('calendar').click())
-  $('remove').addEventListener('click', () => {
-    reading++
-    importState(null, 'Calendar removed.')
-    $('choose').focus()
-  })
-  $('calendar').addEventListener('change', async () => {
-    const file = $('calendar').files[0], date = $('date').value
-    $('calendar').value = ''
+  for (const c of calendars) {
+    $(c.choose).addEventListener('click', () => $(c.file).click())
+    $(c.remove).addEventListener('click', () => {
+      c.reading++
+      importState(c, null, c.label + ' removed.')
+      $($('extraImport').hidden ? 'choose' : c.choose).focus()
+    })
+    $(c.file).addEventListener('change', () => readCalendar(c))
+  }
+  async function readCalendar(c) {
+    const file = $(c.file).files[0], date = $('date').value
+    $(c.file).value = ''
     if (!file || state !== 'edit') return
-    const id = ++reading
-    importState({date}, 'Reading busy times in this browser…')
+    const id = ++c.reading
+    importState(c, {date}, 'Reading busy times in this browser…')
     try {
       if (!date) throw Error('Choose a date first.')
-      if (!/\.ics$/i.test(file.name)) throw Error('Choose an .ics file.')
+      if (!/\.(ics|ifb)$/i.test(file.name)) throw Error('Choose an .ics or .ifb file.')
       const ranges = await desk.importBusy(file, date)
-      if (id !== reading) return
-      if (date !== $('date').value) return invalidate('Date changed.')
+      if (id !== c.reading) return
+      if (date !== $('date').value) return invalidate(c, 'Date changed.')
       if (!Array.isArray(ranges) || !ranges.every(pair => Array.isArray(pair) && pair.length === 2 &&
           pair.every(Number.isInteger) && pair[0] >= 0 && pair[0] < pair[1] && pair[1] <= 1440)) {
         throw Error('Could not verify calendar times.')
       }
       const list = ranges.map(([a,b]) => stamp(a) + '–' + stamp(b)).join(', ')
-      importState({date, ranges}, dateLabel(date) + ' · ' + (list || 'No busy times found.'))
+      importState(c, {date, ranges}, list || 'No busy times found.')
     } catch (e) {
-      if (id === reading) invalidate(message(e))
+      if (id === c.reading) invalidate(c, message(e))
     }
-  })
+  }
+
+  // Send a union of intervals only. The scheduler doesn't need to know which
+  // file each block came from, or how many meetings cover the same minutes.
+  function mergeRanges(ranges) {
+    const union = []
+    for (const [a,b] of ranges.sort((x,y) => x[0] - y[0])) {
+      const last = union.at(-1)
+      if (last && a <= last[1]) last[1] = Math.max(last[1], b)
+      else union.push([a,b])
+    }
+    return union
+  }
 
   function inputs() {
     checkDate()
-    if (calendar && !calendar.ranges) return
+    if (incompleteCalendar()) return
     const {date, pickup, earliest, deadline, meetings} = Object.fromEntries(
       ['date','pickup','earliest','deadline','meetings'].map(key => [key, $(key).value.trim()]))
     const walk = $('walk').valueAsNumber
@@ -960,7 +1010,8 @@ details p+p{margin-top:7px}
         return notice('Use HH:MM-HH:MM for each meeting, end after start. Separate meetings with commas.', 'meetings')
       }
     }
-    const request = {date, pickup, walk, earliest, deadline, meetings:manual.join(','), imported:calendar?.ranges || []}
+    const imported = mergeRanges(calendars.flatMap(c => c.value?.ranges || []))
+    const request = {date, pickup, walk, earliest, deadline, meetings:manual.join(','), imported}
     if (draft) {
       request.length = $('length').valueAsNumber
       if (!Number.isInteger(request.length) || request.length < 1 || request.length > 240)
@@ -974,12 +1025,7 @@ details p+p{margin-top:7px}
   function availability(request) {
     const ranges = request.meetings ? request.meetings.split(',').map(s => s.split('-').map(minute)) : []
     ranges.push(...request.imported)
-    const union = []
-    for (const [a,b] of ranges.sort((x,y) => x[0] - y[0])) {
-      const last = union.at(-1)
-      if (last && a <= last[1]) last[1] = Math.max(last[1], b)
-      else union.push([a,b])
-    }
+    const union = mergeRanges(ranges)
     return (from,to) => {
       const busy = [], open = []
       let cursor = from

@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
         for w,h in [(1280,800),(320,568),(812,390),(390,844)]:
-            p=b.new_page(viewport={'width':w,'height':h},accept_downloads=True,offline=True)
+            p=b.new_page(viewport={'width':w,'height':h},timezone_id='UTC',accept_downloads=True,offline=True)
             errors=[]
             p.on('pageerror',lambda e:errors.append(str(e)[:100]))
             p.on('console',lambda m:errors.append(m.text[:160]) if m.type=='error' else None)
@@ -80,6 +80,22 @@ with tempfile.TemporaryDirectory(prefix='snow-draft-') as temp:
             ics='\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:Z-PRIVATE-ID',
                 'SUMMARY:Z-PRIVATE-TITLE',f'DTSTART:{stamp}T134300',f'DTEND:{stamp}T140000','END:VEVENT','END:VCALENDAR',''])
             q('#calendar').set_input_files(dict(name='Z-PRIVATE-FILE.ics',mimeType='text/calendar',buffer=ics.encode()))
+            expect(q('#busyNote')).to_contain_text('13:43')
+            tomorrow = (date.fromisoformat(selected_day) + timedelta(days=1)).strftime('%Y%m%d')
+            freebusy = '\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','METHOD:PUBLISH','BEGIN:VFREEBUSY',
+                'UID:Z-PRIVATE-BUSY', f'DTSTAMP:{stamp}T070000Z', f'DTSTART:{stamp}T000000Z',
+                f'DTEND:{tomorrow}T000000Z','ORGANIZER:mailto:Z-PRIVATE@example.invalid',
+                f'FREEBUSY:{stamp}T131000Z/PT40M','END:VFREEBUSY','END:VCALENDAR',''])
+            with p.expect_file_chooser() as choose:
+                q('#chooseExtra').click()
+            choose.value.set_files(dict(name='Z-PRIVATE-EXTRA.ifb', mimeType='text/calendar',buffer=freebusy.encode()))
+            expect(q('#extraNote')).to_contain_text('13:10')
+            assert 'Z-PRIVATE' not in p.locator('body').inner_text()
+            check_screen('both')
+            q('#find').click()
+            expect(q('#timeline')).to_contain_text('12:40')
+            q('#decline').click()
+            q('#removeExtra').click()
             expect(q('#busyNote')).to_contain_text('13:43')
             q('#find').click()
             expect(q('#timeline')).to_contain_text('13:13')

@@ -79,6 +79,29 @@ with tempfile.TemporaryDirectory(prefix='desk kit ') as temp:
     page = Path(url2pathname(urlparse(result.stdout.strip().splitlines()[-1]).path))
     assert page.parent.parent.resolve() == base.resolve()
     assert page.read_text(encoding='utf8') == source
+    # A workspace skill should produce the identical draft, even with spaces
+    # in its base directory and with no project-local files or npm install.
+    skill = base / 'OpenClaw workspace' / 'skills'
+    pack = [sys.executable, 'scripts/pack-afternoon.py']
+    bundle = root / 'screens/Claw-World-Afternoon.zip'
+    subprocess.run(pack, cwd=root, check=True)
+    first_skill = bundle.read_bytes()
+    subprocess.run(pack, cwd=root, check=True)
+    assert first_skill == bundle.read_bytes()
+    with ZipFile(bundle) as z:
+        assert sorted(z.namelist()) == ['claw-afternoon/Claw-World-Draft.mjs', 'claw-afternoon/SKILL.md']
+        assert z.read('claw-afternoon/Claw-World-Draft.mjs') == portable.read_bytes()
+        z.extractall(skill)
+    skill = skill / 'claw-afternoon'
+    manual = (skill / 'SKILL.md').read_text(encoding='utf8')
+    assert manual.startswith('---\nname: claw-afternoon\n')
+    assert 'node "./skills/claw-afternoon/Claw-World-Draft.mjs"' in manual
+    portable = skill / 'Claw-World-Draft.mjs'
+    again = one()
+    assert again.returncode == 0, again.stderr
+    second = Path(url2pathname(urlparse(again.stdout.strip().splitlines()[-1]).path))
+    assert second != page and second.parent.parent.resolve() == base.resolve()
+    assert second.read_text(encoding='utf8') == source
     if os.name == 'posix':
         assert not page.stat().st_mode & 0o077
         assert not page.parent.stat().st_mode & 0o077
@@ -95,4 +118,4 @@ with tempfile.TemporaryDirectory(prefix='desk kit ') as temp:
     denied = launch(nested / 'Claw-World-Desk', '--draft', str(nested))
     assert denied.returncode != 0 and 'outside' in denied.stderr
     assert not (nested / 'Claw-World-Desk/screens').exists()
-    print('PASS deterministic kit, sample proof, three equivalent drafts, no project edits, relative target, nested kit and temp blocked')
+    print('PASS deterministic kit, workspace skill, sample proof, four equivalent drafts, no project edits, relative target, nested kit and temp blocked')

@@ -14,6 +14,8 @@ Give your OpenClaw one request.
 
 > Get https://github.com/brokemac79/claw-world from main using existing access. Build Snow Day offline, verify its recorded runs and give me the local file to open.
 
+**In the full tour**, choose **Plan my afternoon → Try the film’s day**. Change the walk from 17 minutes to 5. Can the review now fit after pickup? Save the sample checklist. The example works offline with no setup.
+
 Already have the source, Node 24+ and npm? Run `node scripts/snow-launch.mjs`. Open **Claw-World-Snow-Day.html** and choose **Let it snow**. The full offline tour starts at **Claw-World-Start-Here.html**.
 
 ### Can Work read the note?
