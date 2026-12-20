@@ -1,5 +1,40 @@
 # Local release checks
 
+## Private builds and the offline tour · 20 December 2026
+
+[First visit](README.md) · [Operator guide](GUIDE.md) · [Film and records](snow-day/CAPTURE.md) · [Repeat the OpenShell trials](snow-day/README.md#replay-your-own-report-in-hq)
+
+**Local checks passed. Public registration remains closed.** The tests used disposable installations. They do not establish hosted reliability or independent owner adoption.
+
+| Check | What it covered | Limit |
+| --- | --- | --- |
+| One request, two HQs | Two local OpenClaw 2026.12.15 gateways, five synthetic schedules and a local model. The agent returned both links. Yesterday kept the two readings separate. | The shared GitHub account was simulated. The test did not run the schedules. |
+| Private planning | A read-only PR check supplied counts of changed files. A changed revision invalidated approval even when the estimate stayed the same. | A matching receipt cannot prove the review took place or that someone imported the calendar. |
+| Recorded permissions | Three OpenClaw runs with different file permissions. Thirty-two writer trials. Eight wrote identical calendar files. | The tour replays these results. Run the command below for fresh evidence. |
+| Keyboard and narrow screens | Browser checks covered the story, both evidence panels, denied clipboard access and return to HQ. | Automated checks cannot certify accessibility. |
+
+### Repeat the local checks
+
+Use a fresh checkout, Node 24+ and npm. For browser checks, install Python Playwright and Chromium. Set `CHROMIUM` to the executable if needed.
+
+```sh
+npm ci --ignore-scripts
+npm --prefix hq ci --ignore-scripts
+npm test
+node scripts/tour.mjs --film
+python3 test/tour-play.py
+python3 test/tour-keys.py
+python3 test/tour-mailroom.py
+python3 test/tour-repeat.py
+python3 test/tour-home.py
+```
+
+For the optional accessibility check, set `AXE_PATH` to a trusted axe-core script. Run `python3 test/tour-accessibility.py`.
+
+For fresh permissions evidence, use a separate clean checkout with the [live prerequisites](snow-day/README.md#replay-your-own-report-in-hq). Run `npm run --silent snow:replay` once. Expect a successful exit and `pairChecked: true` in the final JSON. Keep both files together. This check compares their contents. It cannot authenticate their origin.
+
+The older checks below describe their own builds. The World trial uses separate services from private HQ.
+
 ## Snow Day · 19 December 2026
 
 [Reproduction guide](snow-day/README.md) · [Agent and writer records](snow-day/runs/20.json) · [Grant matrix](snow-day/runs/sweep.json)
@@ -10,7 +45,7 @@ The offline player includes the interactive story, films, security desk, separat
 
 **Local rehearsal passed. Public registration remains closed.** Synthetic owners,
 no deployment. Reviewed London baseline `50b7d90`,
-privacy `68d5d16`; Worker, recovery and packaged checks `306576b`.
+privacy `68d5d16`, Worker, recovery and packaged checks `306576b`.
 
 ## Repeat from the repository root
 
@@ -26,8 +61,8 @@ python3 test/follow.py --no-webgl
 python3 test/coldstart.py
 ```
 
-Use Python Playwright and Chromium (set CHROMIUM and, if needed, PYTHON; for Snap
-set TMPDIR as in [Operations](OPERATIONS.md)). Omit `--browser` for the package/API
+Use Python Playwright and Chromium. Set CHROMIUM and, if needed, PYTHON. For Snap,
+set TMPDIR as in [Operations](OPERATIONS.md). Omit `--browser` for the package/API
 and load checks alone. No credentials or running preview needed.
 
 The cold-start check takes a ZIP of the current Git commit and uses a temporary
@@ -92,6 +127,6 @@ without requiring an owner's OpenClaw installation.
    real cookies, device connectivity, pause, revocation and sustained expiry.
 3. Rehearse provider-native D1 restore and separate key recovery, set recovery targets,
    test alerts and sustained mixed traffic, contention, latency and cost. The browser
-   still collects up to 2,000 rows; do not open at scale on that assumption.
+   still collects up to 2,000 rows. Do not open at scale on that assumption.
 
 [Health, limits, migration and restore runbook](OPERATIONS.md) · [Privacy](PRIVACY.md)

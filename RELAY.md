@@ -8,7 +8,7 @@ Optional companion to [the rescue](RESCUE.md). The same fictional **Claw Desk 1.
 
 ### In the London showroom
 
-Choose **Tokyo rescue** in the showroom or open [the replay](http://127.0.0.1:18818/#tokyo) with the [demo](README.md#try-london-without-an-account) running. At **08:14**, choose **Review the note for reception**. A browser with Web Crypto can open the desks after it has checked the recorded files. The offline film edition works too.
+Choose **Tokyo rescue** in the showroom or open [the replay](http://127.0.0.1:18818/#tokyo) with the [demo](GUIDE.md#try-london-without-an-account) running. At **08:14**, choose **Review the note for reception**. A browser with Web Crypto can open the desks after it has checked the recorded files. The offline film edition works too.
 
 You have a caller on the line. Which time would you give them? Try **Which record?**, read the objection in London and compare drafts. Pick one, send it back across the globe and answer as Tokyo. Your decision stands, even if the two desks never agree. **Ask OpenClaw for an opinion** prepares a question for you to copy. The question contains the fictional brief and wording, with no file references or identifiers. You make the decision. Nothing is sent by the page.
 
