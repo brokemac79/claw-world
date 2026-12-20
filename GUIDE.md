@@ -49,7 +49,7 @@ The main story uses fictional examples. Only live runs produce fresh OpenShell r
 
 ### Plan my week
 
-> Give me a fictional Claw World practice week. Clone https://github.com/brokemac79/claw-world from main into a new folder using existing access. In that folder run npm run --silent week:practice once in the foreground with yieldMs 60000. Wait for the JSON. Return the exact week, folder and guide links and the first instruction. If blocked, say why and stop. No personal data, calendar access, imports or servers.
+> Give me a fictional Claw World practice week. Clone https://github.com/brokemac79/claw-world from main into a new folder using existing access. In that folder run npm run --silent week:practice -- --brief once in the foreground with yieldMs 60000. Wait for completion. Paste stdout verbatim, including every line from Practice week to the final folder link. Include the full Choose Try next week instruction, date, calendar warning and all three exact links. Do not summarise. If blocked, say why and stop. No personal data, calendar access, imports or servers.
 
 **Try two calendars without your own data.** Run `npm run --silent week:practice` from a clean checkout. Open **week** and choose **Try next week**. It builds a fresh routine and two calendars on your device using next Monday. The practice copy labels every export as an example. Keep it separate from the private planner and use only fictional data.
 

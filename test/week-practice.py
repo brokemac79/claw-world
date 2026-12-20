@@ -101,5 +101,13 @@ if __name__ == '__main__':
             assert local(report['guide'])==folder/'OPEN FIRST.txt'
             assert report['monday'] in report['first']
             assert report['first'] in local(report['guide']).read_text('utf8')
+            brief = subprocess.check_output([*cmd,'--','--brief'],env=env,timeout=120).decode('utf8')
+            links = [s for s in brief.splitlines() if s.startswith('file:')]
+            assert len(links)==3 and links[1].endswith('/OPEN%20FIRST.txt')
+            week, guide, second = map(local, links)
+            assert second.parent==folder.parent and second!=folder and second.is_dir()
+            assert week==second/'Claw-World-Week.html' and week.is_file()
+            assert guide==second/'OPEN FIRST.txt' and guide.is_file()
+            assert 'Try next week' in brief and 'out of your calendar' in brief
             for shortcut in (True, False):
                 exercise(folder, shortcut)

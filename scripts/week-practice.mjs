@@ -8,8 +8,13 @@ import { prepareWeek, privateWeek } from './weekly.mjs'
 import { exampleWeek } from '../snow-day/practice-week.mjs'
 export { exampleWeek }
 
+export function practiceBrief({ week, guide, folder, first }) {
+  return ['Practice week', week, first, '', 'Guide', guide, '', 'Sample folder', folder].join('\n')
+}
+
 async function main() {
-  if (process.argv.length !== 2) throw Error('Practice takes no arguments. Keep real files in the browser.')
+  const brief = process.argv.length === 3 && process.argv[2] === '--brief'
+  if (process.argv.length !== 2 && !brief) throw Error('Use only --brief for chat. Keep real files in the browser.')
   if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Use Node 24 or newer.')
   prepareWeek()
   const page = await privateWeek({ practice:true })
@@ -47,8 +52,9 @@ async function main() {
     for (const [name, value] of Object.entries(inputs)) await save(join(samples, name), value)
     const week = await save(join(dir, 'Claw-World-Week.html'), page)
     const guide = await save(join(dir, 'OPEN FIRST.txt'), instructions)
-    console.log(JSON.stringify({ week, guide, folder:pathToFileURL(dir).href, first,
-      monday:dates[0], mode:'offline', inputs:'fictional' }))
+    const report = { week, guide, folder:pathToFileURL(dir).href, first,
+      monday:dates[0], mode:'offline', inputs:'fictional' }
+    console.log(brief ? practiceBrief(report) : JSON.stringify(report))
   } catch {
     throw Error('Could not save and verify the practice week. Check your temporary directory.')
   }

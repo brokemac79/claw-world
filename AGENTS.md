@@ -12,7 +12,7 @@ For a private handover of yesterday's finishes from an **already running** HQ, r
 
 ## Private week planner
 
-For a **practice week** with fictional files, run `npm run --silent week:practice` once from clean full source, using Node 24+ and npm. Return the **week**, **folder** and **guide** links plus **first**. Keep the folder together. The owner can choose **Try next week** without opening any files. The three sample inputs also support a manual check. Do not request real files, import events or change a private plan.
+For a **practice week** with fictional files, run `npm run --silent week:practice -- --brief` once from clean full source, using Node 24+ and npm. Paste stdout verbatim, preserving all three file URLs and encoded spaces. Without `--brief`, the same command returns JSON. Keep the folder together. The owner can choose **Try next week** without opening any files. The three sample inputs also support a manual check. Do not request real files, import events or change a private plan.
 
 For **the week planner** or **plan my week**, the owner can already use **Find → Plan my week** if available in a running private HQ. For a standalone copy use clean full source from main with Node 24+ and npm. Run `npm run --silent week` once in the foreground with `yieldMs 60000` if supported. Wait for JSON, then return the exact **week** file link privately and its first instruction. The blank file works alone offline on the machine that opens it. Do not ask for calendars in chat, inspect calendar files, create events or start a server. The owner chooses any imports and exports in the local browser.
 

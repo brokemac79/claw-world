@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { exampleWeek } from '../scripts/week-practice.mjs'
+import { exampleWeek, practiceBrief } from '../scripts/week-practice.mjs'
 import { readRoutine } from '../snow-day/routine.mjs'
 import { workIndex } from '../snow-day/week-set.mjs'
 
@@ -25,11 +25,22 @@ test('practice kit uses a new local Monday and imports as one routine and two na
   }
 })
 
+test('practice brief includes each URL on its own line, preserving encoded spaces', () => {
+  const folder = 'file:///temp/Local%20example'
+  const week = folder + '/Claw-World-Week.html'
+  const guide = folder + '/OPEN%20FIRST.txt'
+  const first = 'Choose Try next week.'
+  const text = practiceBrief({ week, guide, folder, first, other: 'unrelated' })
+  assert.deepEqual(text.split('\n').filter(line => line.startsWith('file:')), [week, guide, folder])
+  assert.ok(text.includes(first))
+  assert.doesNotMatch(text, /undefined|unrelated|OPEN FIRST/)
+})
+
 test('practice command rejects personal arguments before building or installing anything', () => {
   const result = spawnSync(process.execPath, ['scripts/week-practice.mjs', 'private-meeting.ics'],
     { encoding:'utf8', windowsHide:true, env:{SystemRoot:process.env.SystemRoot}, timeout:10000 })
   assert.equal(result.status, 1)
   assert.equal(result.stdout, '')
-  assert.match(result.stderr, /no arguments/)
+  assert.match(result.stderr, /only --brief/)
   assert.doesNotMatch(result.stderr, /private-meeting/)
 })
