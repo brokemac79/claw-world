@@ -18,13 +18,24 @@ export function options(args = process.argv.slice(2), port = process.env.PORT) {
   return { demo, rescue, port: number, origin: 'http://127.0.0.1:' + number }
 }
 
-export async function check({ demo, origin, rescue, personal }, wait = 0) {
+export async function check({ demo, origin, rescue, personal, startupMs = 0 }, wait = 0) {
   const read = async path => {
     const res = await fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(4000) })
     if (!res.ok) throw Error('Unavailable')
     return res
   }
-  const html = await (await read('/atelier')).text()
+  const deadline = Date.now() + startupMs
+  let first
+  for (;;) {
+    try {
+      first = await read('/atelier')
+      break
+    } catch (error) {
+      if (!startupMs || error.cause?.code !== 'ECONNREFUSED' || Date.now() >= deadline) throw error
+      await sleep(350)
+    }
+  }
+  const html = await first.text()
   if (!html.includes('id="panorama"') || html.includes('<html data-demo') !== demo)
     throw Error('Unexpected server')
   if (html.includes('data-rescue=') !== !!rescue) throw Error('Unexpected server')

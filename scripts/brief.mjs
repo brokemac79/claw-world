@@ -31,11 +31,18 @@ export async function verified(config, wait = 30000) {
   return result
 }
 
+// A background setup may still be installing the locked HQ packages when
+// the agent checks the link. Wait only for a missing private listener.
+// Once a server responds, any mode, profile or response error is final.
+function startupBrief(config) {
+  return verified({ ...config, startupMs: config.demo ? 0 : 12000 })
+}
+
 // import.meta.main was added in Node 24.2.
 if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
   const config = request()
   try {
-    const result = await verified(config)
+    const result = await startupBrief(config)
     console.log(JSON.stringify(result))
     if (!result.fresh) process.exitCode = 2
   } catch {

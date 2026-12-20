@@ -39,6 +39,31 @@ async function run(script, port, args = [], settings = {}) {
   return { code, out, err }
 }
 
+test('private verification can start while setup is still installing packages', async t => {
+  const server = createServer((req, res) => {
+    if (req.url === '/atelier') return res.end('<html><section id="panorama">')
+    if (req.url === '/state') {
+      const time = Date.now()
+      return res.end(JSON.stringify({ time, ok: true, jobs: [], runs: [], activity: { time, staff: [] } }))
+    }
+    res.writeHead(200, { 'Content-Type': 'text/javascript' }).end('')
+  })
+  const probe = createServer().listen(0, host)
+  await once(probe, 'listening')
+  const port = probe.address().port
+  await new Promise(resolve => probe.close(resolve))
+  const result = run('brief', String(port))
+  await new Promise(resolve => setTimeout(resolve, 1100))
+  server.listen(port, host)
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const { code, out } = await result
+  assert.equal(code, 0)
+  const report = JSON.parse(out)
+  assert.equal(report.mode, 'private')
+  assert.equal(report.fresh, true)
+})
+
 test('missing CLI or invalid explicit entry does not start a dead private listener', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'missing cli '))
   t.after(() => rm(dir, { recursive: true, force: true }))
