@@ -135,7 +135,7 @@ export function building(s) {
     const bay = (k) => entries.get(k).tile.getBoundingClientRect()
     const root = $('frame').getBoundingClientRect()
     for (const [marker, k] of [
-      ['where', s.view?.focus ?? 'engineering'],
+      ['where', s.threadRoom ?? s.view?.focus ?? 'engineering'],
       ['issue', s.view?.alert?.id ?? 'mailroom'],
     ]) {
       const tip = $(marker)

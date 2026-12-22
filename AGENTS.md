@@ -14,6 +14,10 @@ For **the full offline tour**, use a clean main copy and Node 24+ with npm. Run 
 
 The command installs missing locked dependencies with lifecycle scripts off, verifies the recordings and reads back the new temporary tour. It leaves existing tours alone. If dependencies differ, use a new clean copy. If blocked, report the actual failure. The **start** file opens on the computer that built it. For another computer, keep the entire folder together and transfer privately. No login, real OpenClaw readings, job changes, model, public hosting or live OpenShell run are needed to view it.
 
+## Threads and team review
+
+Include the checkout folder with the private town link so the owner can find it. If asked to connect Threads, point them to **Threads** at that URL and give the command `npm run --silent threads` for their own interactive terminal in that folder. For a named profile append `-- --profile NAME`, using the same profile as the town. Leave pairing to the owner. Never put the one-use code into a message, tool output or log. Setup alone does not authorise reading conversations, sending prompts or inviting reviewers. The owner reviews each message and controls each temporary invitation. See [Threads](docs/THREADS.md).
+
 ## Yesterday in chat
 
 For a private handover of yesterday's finishes from an **already running** HQ, run only `npm run --silent yesterday` once in the same checkout and profile. If the owner specified a time zone, append `-- --zone Europe/London` with their IANA zone. If they explicitly named a group already started together, append `-- --profiles home,work` with the requested names in order and optionally `--zone Europe/London` after the names. Never invent names or assume a location. For human-readable output, include `--brief` last (use `-- --brief` when there are no other flags). Return those lines verbatim, retaining all coverage and delivery limitations. Keep any verified slots on partial results. Report unknown readings as unknown. Do not add profiles, GitHub totals or raw data. No discovery, changes, retries or new processes to start HQ.

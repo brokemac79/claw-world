@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Claw World · Team review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #081522;
+        color: #fff5de;
+        font: 16px/1.5 system-ui;
+      }
+      header {
+        border-bottom: 1px solid #294257;
+        padding: 18px 6%;
+        font-weight: 850;
+        background: #06101b;
+      }
+      header span {
+        color: #ff8562;
+      }
+      main {
+        max-width: 750px;
+        margin: auto;
+        padding: 7vh 20px;
+      }
+      h1 {
+        letter-spacing: -1px;
+        line-height: 1.1;
+      }
+      p,
+      small {
+        color: #bed2e0;
+      }
+      strong {
+        color: #91e9c9;
+      }
+      blockquote,
+      article {
+        margin: 14px 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #11283b;
+        padding: 19px;
+        border-radius: 14px;
+      }
+      blockquote {
+        border-left: 4px solid #ffbe77;
+      }
+      article {
+        background: #0f2030;
+      }
+      input,
+      textarea,
+      button {
+        font: inherit;
+        color: inherit;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #375265;
+        background: #07121f;
+        width: 100%;
+        margin: 8px 0;
+      }
+      button {
+        background: #91e9c9;
+        color: #061626;
+        font-weight: 750;
+        cursor: pointer;
+        width: auto;
+        padding-inline: 22px;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      #err {
+        color: #ffad93;
+      }
+    </style>
+  </head>
+  <body>
+    <header><span>✦</span> Claw World　 /　 Team review</header>
+    <main>
+      <form id="join">
+        <strong>PRIVATE INVITATION</strong>
+        <h1>Review a shared passage</h1>
+        <p>
+          The owner chose one passage. You can discuss it here. You cannot open their chats or send prompts to
+          their OpenClaw.
+        </p>
+        <label
+          >Invitation code<input
+            id="code"
+            type="password"
+            autocomplete="off"
+            required
+            maxlength="50" /></label
+        ><button>Join review</button>
+      </form>
+      <div id="room" hidden>
+        <strong id="who"></strong>
+        <h1>Shared passage</h1>
+        <blockquote id="quote"></blockquote>
+        <h2>Discussion</h2>
+        <div id="notes"></div>
+        <form id="comment">
+          <label>Your comment<textarea id="message" maxlength="600" required rows="3"></textarea></label
+          ><small>Everyone in this review can read it. The owner can copy it into a prompt.</small
+          ><br /><button>Leave comment</button>
+        </form>
+      </div>
+      <p id="err" role="status"></p>
+    </main>
+    <script>
+      const $ = (k) => document.getElementById(k)
+      let key,
+        name,
+        timer,
+        busy = false,
+        pending
+      async function send(action, fields) {
+        if (busy) {
+          if (busy === 'view' && action === 'comment' && !pending) pending = fields
+          return
+        }
+        busy = action
+        clearTimeout(timer)
+        if (action !== 'view') document.querySelectorAll('button').forEach((b) => (b.disabled = true))
+        try {
+          const r = await fetch('/review', {
+            method: 'POST',
+            redirect: 'error',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Claw-Request': '1',
+              'X-Claw-Session': key || '',
+            },
+            body: JSON.stringify({ action, ...fields }),
+          })
+          const d = await r.json()
+          if (!r.ok) {
+            $('err').textContent = d.error
+            return
+          }
+          if (action === 'join') {
+            key = d.token
+            name = d.name
+            $('code').value = ''
+            $('join').hidden = true
+            $('room').hidden = false
+          }
+          if (action === 'comment') $('message').value = ''
+          $('err').textContent = ''
+          $('who').textContent =
+            name + ' · ' + d.guests + ' joined · Ends ' + new Date(d.until).toLocaleTimeString()
+          $('quote').textContent = d.text
+          $('notes').replaceChildren(
+            ...d.notes.map((n) => {
+              const el = document.createElement('article'),
+                b = document.createElement('strong')
+              b.textContent = n.by
+              el.append(b, '\n', n.text)
+              return el
+            }),
+          )
+        } catch {
+          key = null
+          $('room').hidden = true
+          $('quote').textContent = ''
+          $('notes').replaceChildren()
+          $('err').textContent = 'Review closed or disconnected. No automatic resend.'
+        } finally {
+          document.querySelectorAll('button').forEach((b) => (b.disabled = false))
+          busy = false
+          if (key && pending) {
+            const next = pending
+            pending = null
+            void send('comment', next)
+          } else if (key) timer = setTimeout(() => send('view'), 3000)
+        }
+      }
+      $('join').onsubmit = (e) => {
+        e.preventDefault()
+        send('join', { code: $('code').value.trim() })
+      }
+      $('comment').onsubmit = (e) => {
+        e.preventDefault()
+        send('comment', { text: $('message').value })
+      }
+    </script>
+  </body>
+</html>

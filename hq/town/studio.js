@@ -21,6 +21,7 @@ import { clear, building, roomView, earth, neighbourhoodView } from './scenes.js
 import { security, shield, proof } from './security.js'
 import { shared, save, restore, exchangeButtons, invite, redeem, accept, copyCode } from './exchange.js'
 import { residents } from './residents.mjs'
+import { createThreads } from './threads.js'
 import { privateFeed } from './feed.mjs'
 import { privateView } from './activity.mjs'
 const run = performance.timeOrigin
@@ -44,6 +45,7 @@ window.addEventListener('popstate', (e) => {
     s.area = 0
   }
   pop.close()
+  if (threads.opened()) threads.dismiss()
   show()
 })
 const s = {
@@ -67,7 +69,12 @@ const s = {
 restore(s)
 s.live = TOWN_PRIVATE
 s.view = s.live ? privateView(null) : null
-const focusRoom = () => (s.live ? s.view.focus : 'engineering')
+const threads = createThreads(s, (id) => {
+  if (s.threadRoom === id) return
+  s.threadRoom = id
+  if (s.where === 'hq') show()
+})
+const focusRoom = () => s.threadRoom || (s.live ? s.view.focus : 'engineering')
 const issue = () => (s.live ? s.view.alert : s.fixed ? null : { id: 'mailroom', label: 'Missed delivery' })
 const person = (i) => (i === -1 ? s.me : folk[i])
 const place = () => towns[s.city]
@@ -150,6 +157,9 @@ function header() {
       'sample',
       'About Claw World',
     ) +
+    (isHome()
+      ? btn('threads', ic('threads') + '<span>Threads</span>', 'sq social open-threads', 'Threads')
+      : '') +
     btn('people', ic('people') + '<span>Friends</span>', 'sq social', 'Friends') +
     btn(
       'inbox',
@@ -186,7 +196,7 @@ function dockHQ() {
         ' · ' +
         rooms[focusRoom()][0] +
         '</b><small><i></i>' +
-        (s.live ? s.view.summary : 'Working with 2 helpers') +
+        (s.threadRoom ? 'Active conversation' : s.live ? s.view.summary : 'Working with 2 helpers') +
         '</small></span>' +
         ic('next'),
       'antStatus',
@@ -352,6 +362,12 @@ function room() {
     r.when +
     '</small><div class="actions">' +
     action +
+    btn('roomThreads', ic('threads') + 'Room threads', 'secondary') +
+    btn(
+      'askRoom',
+      ic('plus') + (issue()?.id === s.room ? 'Ask about this issue' : 'Ask about ' + r.title),
+      'secondary',
+    ) +
     '</div></aside></div>'
   dock.innerHTML =
     btn('floor:' + i, ic('building') + levels[i][1], 'plain') +
@@ -874,6 +890,18 @@ function redesign() {
   pop.scrollTop = y
 }
 function act(value) {
+  if (value === 'threads') return threads.open()
+  if (value === 'roomThreads') return threads.open({ id: s.room })
+  if (value === 'askRoom') {
+    const r = getRoom(s.room)
+    return threads.open({
+      id: s.room,
+      prompt:
+        issue()?.id === s.room
+          ? `In ${r.title}, Claw World reports “${r.task}”. ${r.note} Please investigate and explain the likely cause. Suggest a fix and wait for my approval before changing or retrying anything.`
+          : `In ${r.title}, Claw World shows “${r.task}”. What is happening here and what should I check next?`,
+    })
+  }
   const [a, n, v] = value.split(':'),
     i = +n
   switch (a) {
@@ -937,6 +965,7 @@ function act(value) {
       return modal(
         'A home for your OpenClaw',
         '<p>Click a window to see what is happening in that room. A red light means something needs attention.</p>' +
+          '<p>Open Threads to follow work, revisit a finished chat or start a conversation. In a room, choose Room threads to see its recent chats.</p>' +
           '<p>Visit your street, open Poppy’s gift in the Postbox or check the recorded OpenShell test in Security.</p>' +
           (s.live
             ? '<p>This private building reads your local OpenClaw. The city is fictional. Your street also shows designs you import. You choose who gets a code. Personalisation and cards stay in this browser.</p>' +
@@ -1066,7 +1095,7 @@ document.addEventListener('click', (e) => {
   }
 })
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !pop.open) {
+  if (e.key === 'Escape' && !pop.open && !threads.opened()) {
     const key = {
       security: 'hq',
       room: 'hq',

@@ -12,6 +12,7 @@
   },
   "scripts": {
     "town": "node scripts/town.mjs",
+    "threads": "node scripts/threads.mjs",
     "postbox": "node postbox/run.mjs",
     "living": "node scripts/snow-launch.mjs --living",
     "setup": "node scripts/setup.mjs",

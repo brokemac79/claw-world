@@ -192,6 +192,7 @@ Object.assign(files,routes)
 const week = personal ? await import('../scripts/weekly.mjs').then(m=>m.privateWeek()).catch(()=>null) : null
 if(week)files['/week']='text/html; charset=utf-8'
 const town=personal ? await import('./town/build.mjs').then(m=>m.townPage({live:true,profile:target.key})).catch(()=>null) : null
+const desk=town ? await import('./town/threads.mjs').then(m=>m.createDesk({target})) : null
 if(town)files['/town']='text/html; charset=utf-8'
 for(const kind of ['history','usage','quota'])files['/ledger/'+kind]='application/json'
 files['/loft/shift.css']='text/css'
@@ -207,9 +208,11 @@ function asset(p){
  return (p.startsWith('/three.')?'./node_modules/three/build':'.')+p
 }
 function listen(host){
+const threads=desk?.route('http://'+host+':'+port)
 createServer(async(req,res)=>{
 const p=req.url
 if(req.headers.host!==host+':'+port)return res.writeHead(403).end()
+ if(p==='/threads'&&threads)return threads(req,res)
  if(p==='/discover'||p==='/design'){
   if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||req.headers['x-hq-consent']!=='once'||(req.headers['sec-fetch-site']||'same-origin')!=='same-origin')return res.writeHead(403).end()
   if(designing)return res.writeHead(429).end()
@@ -231,6 +234,7 @@ if(req.headers.host!==host+':'+port)return res.writeHead(403).end()
 if(p==='/town'){
  res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
  'Cross-Origin-Opener-Policy':'same-origin','Content-Type':files[p],'Cache-Control':'no-store',
+ 'x-town-pair':desk.boot,'x-town-profile':target.key||'default',
  'Content-Security-Policy':"frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"})
  return res.end(town)
 }
