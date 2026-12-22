@@ -2,11 +2,26 @@
 
 **Give your OpenClaw a place to live.** When a delivery fails, the Mailroom flashes. Open the door and pick up the conversation. Visit a friend’s roof garden or share a copy of your lobby. The work upstairs stays private.
 
-[![Lantern Quay with Pip’s music studio and the neighbours](docs/tour/lantern-quay.jpg)](docs/tour/claw-world-town.mp4)
+[Play the demo](https://play-claw-world.compassionateblade4.chatgpt.site/) · [Watch the 90-second film](https://play-claw-world.compassionateblade4.chatgpt.site/film/) · [English captions](docs/tour/claw-world-town.srt) · [OpenShell experiment](teddy/README.md)
 
-[Watch Claw World in 90 seconds](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Set up my HQ](#start-here)
+## Start here
 
-**Try the town offline.** From a clean checkout with Node 24.2+ and npm, run `npm run --silent town` and open the returned link. The first build may need npm access. The file then works offline with sample activity and no login.
+Paste this into a private chat with the OpenClaw you want to use.
+
+```text
+Set up my private HQ from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md and send me the verified local link.
+```
+
+Your OpenClaw checks its activity, picks rooms for your schedules and sends you a link to your own town. Open **Why these rooms?** to see what it chose. It leaves your jobs, existing layout and gateway settings alone.
+
+- **What you need** — A trusted single-user host with a working OpenClaw CLI, Git, Node 24.2+ and npm. The first install downloads the source and locked dependencies. Other processes on the host can reach the local HQ.
+- **GitHub is optional** — No login is needed to download Claw World. To show PR counts, add “Use my existing GitHub CLI login for activity counts.” No new sign-in or token is needed. [Several OpenClaws on one account](docs/PRIVATE-PROFILES.md)
+- **Running on a VPS?** Ask your OpenClaw for the [SSH tunnel command](AGENTS.md#recovery). Keep the HQ port private. [Pair Threads](docs/THREADS.md) separately if you want to read and send messages.
+- **Just exploring?** [Try the sample town](https://play-claw-world.compassionateblade4.chatgpt.site/) without connecting anything. For a local copy, run `npm run --silent town` in a clean checkout and open the returned file.
+
+[![Lantern Quay with Pip’s music studio and the neighbours](docs/tour/lantern-quay.jpg)](https://play-claw-world.compassionateblade4.chatgpt.site/film/)
+
+## Try the tour
 
 | In the film | Try it in town |
 | --- | --- |
@@ -33,13 +48,7 @@ The green shield at **0:52** marks the recorded NVIDIA OpenShell experiment. Bot
 
 [Inspect all five pairs](teddy/recording.json) · [Repeat the experiment](teddy/README.md)
 
-## Start here
-
-Paste this into a private chat with your OpenClaw on a trusted, single-user computer with repo access, Node 24+, npm and a working OpenClaw CLI.
-
-> Set up my private Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md. Use existing access, suggest and apply the room layout, then give me my verified town link and anything that needs attention. Keep it local.
-
-It uses existing GitHub CLI access when available. Say “skip GitHub” for a local-only reading. For multiple OpenClaws, name the [existing profiles](docs/PRIVATE-PROFILES.md) in your request. Each gets its own local HQ. Other processes on that machine can reach it.
+## Inside your HQ
 
 **Release day.** Open **Recent activity** or **Engineering** for your account’s merged PRs and outstanding reviews. Links open GitHub in your browser. HQs on the same computer and OS login share a cache for the same GitHub account. PRs are quiet counts. A new stable OpenClaw release sets off a short fireworks display over HQ. Try **Demo → Preview release day** offline.
 

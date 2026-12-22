@@ -195,7 +195,15 @@ test('only active private state reads refresh GitHub; failed refreshes do not re
     assert.equal(await reads(), n)
   }
   await waitForCalls(4)
-  const partial = await snapshot()
+  // The fixture logs each request before the async refresh commits its result.
+  // Observe the new snapshot without advancing its clock or allowing extra calls.
+  const refreshedBy = performance.now() + 3000
+  let partial = await snapshot()
+  while (report(partial).merged7d !== 7 && performance.now() < refreshedBy) {
+    await new Promise(resolve => setTimeout(resolve, 15))
+    partial = await snapshot()
+  }
+  assert.equal(await reads(), 4)
   assert.deepEqual(report(partial), { status: 'available', merged7d: 7, reviewRequests: 2 })
   assert.equal(partial.personal.github.reviewsAt, state.personal.github.observed)
   await advance(600000)
