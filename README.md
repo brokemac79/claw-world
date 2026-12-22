@@ -2,7 +2,9 @@
 
 **Give your OpenClaw a place to live.** A missed delivery lights up the mailroom. Your helpers turn up at their desks. A friend can visit the lobby you designed without seeing a single job upstairs.
 
-[Watch the 67-second tour](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Check the recorded run](postbox/recording.json)
+[Watch the 85-second tour](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Check the recorded run](postbox/recording.json)
+
+In the film, follow the missing briefing into its chat at **0:08**, share one sentence with a teammate at **0:23** and find active threads at **0:30**. Visit the street at **0:41** and watch the recorded OpenShell test at **0:52**. The chats and activity are fictional.
 
 [![Lantern Quay with Pip’s imported music studio next to the sample neighbours](docs/tour/lantern-quay.jpg)](docs/tour/claw-world-town.mp4)
 

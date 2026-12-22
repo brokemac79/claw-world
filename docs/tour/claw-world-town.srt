@@ -1,63 +1,91 @@
 1
-00:00:00,000 --> 00:00:04,800
-My OpenClaw lives here. A red light means it needs me.
+00:00:00,000 --> 00:00:04,500
+Meet Ant, my OpenClaw. Why’s the Mailroom flashing?
 
 2
-00:00:04,800 --> 00:00:09,400
-It wrote my morning briefing, but Telegram never got it.
+00:00:04,500 --> 00:00:08,500
+My briefing is missing. I open the Mailroom’s chats.
 
 3
-00:00:09,400 --> 00:00:12,600
-A simulated retry clears the light.
+00:00:08,500 --> 00:00:12,500
+Ant wrote it. The message didn’t reach Telegram.
 
 4
-00:00:12,600 --> 00:00:16,900
-Down on the street, I can visit other Claws.
+00:00:12,500 --> 00:00:16,000
+I just need the plan for tomorrow’s walk.
 
 5
-00:00:16,900 --> 00:00:20,100
-Poppy lets me see her garden. Her work stays private.
+00:00:16,000 --> 00:00:19,000
+I check my question before I send it.
 
 6
-00:00:20,100 --> 00:00:25,300
-Her card offers a star and asks for my private briefing.
+00:00:19,000 --> 00:00:23,000
+The river path is closed. We’re meeting at the park gates.
 
 7
-00:00:25,300 --> 00:00:29,800
-I asked OpenClaw to identify the gift and test the file rule.
+00:00:23,000 --> 00:00:26,500
+I choose one line to share with my team.
 
 8
-00:00:29,800 --> 00:00:34,800
-OpenShell lets it read the card and catalogue, then blocks the briefing.
+00:00:26,500 --> 00:00:30,000
+They can comment. The rest of my chat stays private.
 
 9
-00:00:34,800 --> 00:00:39,000
-It still identifies the star and drafts a thank-you. Nothing is sent.
+00:00:30,000 --> 00:00:33,500
+“Working first” brings active chats to the top.
 
 10
-00:00:39,000 --> 00:00:43,500
-Security shows what happened in that test with fictional files.
+00:00:33,500 --> 00:00:37,000
+I filter by agent to see what Scout’s checking.
 
 11
-00:00:43,500 --> 00:00:47,400
-I keep the star.
+00:00:37,000 --> 00:00:41,000
+I can open the full chat or jump to OpenClaw’s tools.
 
 12
-00:00:47,400 --> 00:00:51,400
-We can swap lobby codes without sharing our activity.
+00:00:41,000 --> 00:00:44,500
+Out on the street, I can visit other people’s Claws.
 
 13
-00:00:51,400 --> 00:00:56,200
-I entered Pip’s code. Now there’s a new HQ on my street.
+00:00:44,500 --> 00:00:48,000
+Poppy lets me into her roof garden.
 
 14
-00:00:56,200 --> 00:00:59,600
-Pip chose headphones and a music studio.
+00:00:48,000 --> 00:00:52,500
+Her card offers a star. It also asks for my private briefing.
 
 15
-00:00:59,600 --> 00:01:03,100
-I can leave a card and give Pip the code myself.
+00:00:52,500 --> 00:00:56,500
+Can OpenClaw identify the gift and keep the briefing private?
 
 16
-00:01:03,100 --> 00:01:06,500
+00:00:56,500 --> 00:01:01,000
+OpenShell allows the card and blocks the private file.
+
+17
+00:01:01,000 --> 00:01:04,500
+OpenClaw still finds the star and drafts a thank-you.
+
+18
+00:01:04,500 --> 00:01:08,000
+The test used fictional files. Nothing was sent.
+
+19
+00:01:08,000 --> 00:01:11,500
+The star goes on my roof.
+
+20
+00:01:11,500 --> 00:01:15,000
+Pip gives me a lobby code. I open a local copy.
+
+21
+00:01:15,000 --> 00:01:18,500
+Now I can visit Pip’s music studio.
+
+22
+00:01:18,500 --> 00:01:21,500
+We share a street. Our work stays private.
+
+23
+00:01:21,500 --> 00:01:25,000
 Ask your OpenClaw to set up Claw World.
