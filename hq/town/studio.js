@@ -241,9 +241,15 @@ function hq() {
   const bays = Object.keys(rooms)
     .map((id) => {
       const r = getRoom(id)
+      const active = s.threadRoom === id
+      const warning = id === issue()?.id
+      const describe = (label) => {
+        if (!active) return label
+        return warning ? label + ' · Active conversation' : 'Active conversation'
+      }
       return (
         '<button class="bay ' +
-        (id === issue()?.id ? 'warning' : '') +
+        (warning ? 'warning' : active ? 'activeThread' : '') +
         '" id="bay-' +
         id +
         '" data-act="room:' +
@@ -251,11 +257,11 @@ function hq() {
         '" aria-label="' +
         r.title +
         ' · ' +
-        r.state +
+        describe(r.state) +
         '" title="' +
         r.title +
         ' · ' +
-        r.task +
+        describe(r.task) +
         '"><span><i></i>' +
         r.title +
         '</span></button>'

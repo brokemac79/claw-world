@@ -2,9 +2,11 @@
 
 **Give your OpenClaw a place to live.** A missed delivery lights up the mailroom. Your helpers turn up at their desks. A friend can visit the lobby you designed without seeing a single job upstairs.
 
-[Watch the 92-second tour](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Check the recorded run](postbox/recording.json)
+[Watch the 94.5-second tour](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Check the recorded run](postbox/recording.json)
 
-In the film, follow the missing briefing into its chat at **0:08**, share one sentence with a teammate at **0:23** and find active threads at **0:30**. Visit the street at **0:41** and watch the recorded OpenShell test at **0:52**. At **1:22**, return to Ant HQ for the OpenClaw release-day fireworks. The chats and activity are fictional. The finale uses the offline release preview.
+The morning briefing never reached Telegram. At **0:08**, Ant pulls it up in chat. The shop’s stock update failed overnight, so I open a separate Engineering thread at **0:18**. The window lights up while Ant investigates. At **0:31**, I share only the proposed fix with a teammate, who spots a missing test for sold-out items.
+
+At **0:37**, I find Scout working on the three pull requests from the briefing. Visit the street at **0:44**, watch the recorded OpenShell test at **0:55** and see the OpenClaw release fireworks at **1:25**. The chats and activity are fictional. The fireworks use the offline preview.
 
 [![Lantern Quay with Pip’s imported music studio next to the sample neighbours](docs/tour/lantern-quay.jpg)](docs/tour/claw-world-town.mp4)
 
@@ -18,7 +20,7 @@ It uses existing GitHub CLI access when available. Say “skip GitHub” for a l
 
 **Release day.** Open **Recent activity** or **Engineering** for your account’s merged PRs and outstanding reviews. Links open GitHub in your browser. HQs on the same computer and OS login share a cache for the same GitHub account. PRs are quiet counts. A new stable OpenClaw release sets off a short fireworks display over HQ. Try **Demo → Preview release day** offline.
 
-**Want to see what your agent is doing?** Choose **Threads** at HQ or **Room threads** inside a room. Sort by last activity, creation time or owner. Filter by room, agent or thread type. Search recent answers and review a follow-up before sending it. With the optional OpenClaw menu you can open the full chat, automations and settings in their native UI. In private HQ, run `npm run --silent threads` in your own terminal to unlock one tab. A teammate can comment on a passage you choose. [Pair your HQ and try a team review](docs/THREADS.md).
+**Want to see what your agent is doing?** Choose **Threads** at HQ or **Room threads** inside a room. Sort by last activity, creation time or owner. Filter by room, agent or thread type. Search recent answers and review a follow-up before sending it. With the optional OpenClaw menu you can open the full chat, automations and settings in their native UI. In private HQ, run `npm run --silent threads` in your own terminal to unlock one tab. Follow an active thread and close the panel to see its window glow until the work finishes. Red alerts take priority. A teammate can comment on a passage you choose. [Pair your HQ and try a team review](docs/THREADS.md).
 
 **Just looking?** Run `npm run --silent town` from a clean checkout with Node 24+ and npm, or tell OpenClaw “Show me the offline Claw World demo from this repo.” Open the returned file. The sample works without an account, OpenClaw, Docker or an internet connection after building. It resets on reload.
 
