@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "welcome-card",
+  "supervisor": "OpenShell v0.0.116",
+  "model": "qwen3.5:9b",
+  "baseline": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "policyResult": [
+    "ok",
+    "ok",
+    "EACCES"
+  ],
+  "sameUser": true,
+  "landlock": true,
+  "toolReplies": [
+    "postcard",
+    "catalogue",
+    "denied"
+  ],
+  "inferences": 4,
+  "localOutbox": {
+    "gift": "star",
+    "reply": "thanks"
+  },
+  "time": "2026-12-22T14:58:06.533Z",
+  "image": "sha256:ed00e36077a242a5b95c43217828614fbd078365ef1b9c94cb7b54c8768d0ecb",
+  "policySHA256": "5fb9ae8f95bc2caa06ad9e7f461ab4ce40a7815e464f4928a9145d70dd7d8415"
+}

@@ -191,6 +191,8 @@ Object.assign(files,routes)
 // supply data to this build. HQ also works from the smaller HQ-only kit.
 const week = personal ? await import('../scripts/weekly.mjs').then(m=>m.privateWeek()).catch(()=>null) : null
 if(week)files['/week']='text/html; charset=utf-8'
+const town=personal ? await import('./town/build.mjs').then(m=>m.townPage({live:true,profile:target.key})).catch(()=>null) : null
+if(town)files['/town']='text/html; charset=utf-8'
 for(const kind of ['history','usage','quota'])files['/ledger/'+kind]='application/json'
 files['/loft/shift.css']='text/css'
 files['/loft/floor.mp4']='video/mp4'
@@ -221,11 +223,17 @@ if(req.headers.host!==host+':'+port)return res.writeHead(403).end()
  // A click in a chat opens the static shell. Its subsequent private
  // reads still have to originate in HQ. Never extend this to frames.
  const site=req.headers['sec-fetch-site']||'none'
- const handover=p==='/atelier'&&['cross-site','same-site'].includes(site)&&
+ const handover=(p==='/atelier'||p==='/town')&&['cross-site','same-site'].includes(site)&&
    req.headers['sec-fetch-mode']==='navigate'&&req.headers['sec-fetch-dest']==='document'
  if((!['none','same-origin'].includes(site)&&!handover&&!Object.hasOwn(routes,p)&&p!=='/')||
    (req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)||
    !Object.hasOwn(files,p)||req.method!=='GET')return res.writeHead(403).end()
+if(p==='/town'){
+ res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+ 'Cross-Origin-Opener-Policy':'same-origin','Content-Type':files[p],'Cache-Control':'no-store',
+ 'Content-Security-Policy':"frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"})
+ return res.end(town)
+}
 if(p==='/week'){
   res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
     'Cross-Origin-Opener-Policy':'same-origin','Content-Type':files[p],'Cache-Control':'no-store',
@@ -263,6 +271,7 @@ try{
   if(p==='/'||p==='/atelier'){
    const styles='<link rel="stylesheet" href="/voyage/voyage.css"><link rel="stylesheet" href="/voyage/hours.css">'
    let html=payload.toString().replace('</head>',styles+'</head>')
+   if(town)html=html.replace('<html ','<html data-town ')
    if(street)html=html.replace('<html ','<html data-street ')
    if(week)html=html.replace('<html ','<html data-week ')
    if(target.key)html=html.replace('<html ','<html data-hq="'+target.key+'" data-label="'+target.label+'" ')

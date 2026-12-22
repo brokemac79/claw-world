@@ -66,6 +66,11 @@ export async function check({ demo, origin, rescue, personal, startupMs = 0 }, w
       ...summary,
     }
   }
+  const town = tailored && html.includes(' data-town ')
+  if(town){
+    const response=await read('/town')
+    if(!(await response.text()).includes('<html lang="en" data-private>'))throw Error('Unexpected town page')
+  }
   const end = Date.now() + wait
   let triedActivity = false
   for (;;) {
@@ -93,6 +98,7 @@ export async function check({ demo, origin, rescue, personal, startupMs = 0 }, w
       return {
         mode: demo ? 'simulated' : 'private',
         ...(!demo && instance().label ? { instance: instance().label } : {}),
+        ...(town?{town:origin+'/town'}:{}),
         building: url + '#shift',
         world: url + '#world',
         ...(demo ? { simulatedAt: new Date(showroomAt).toISOString(), rescue: url + '#rescue' } : {}),

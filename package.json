@@ -11,6 +11,8 @@
     "wrangler": "^4.175.0"
   },
   "scripts": {
+    "town": "node scripts/town.mjs",
+    "postbox": "node postbox/run.mjs",
     "living": "node scripts/snow-launch.mjs --living",
     "setup": "node scripts/setup.mjs",
     "move-in": "node scripts/move-in.mjs",

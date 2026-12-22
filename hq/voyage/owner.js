@@ -14,7 +14,13 @@ if (document.documentElement.hasAttribute('data-street')) {
   street.className = 'living-link'
   street.href = '/atelier/living.html'
   street.textContent = 'Living street'
-  document.getElementById('address').after(street)
+  if (document.documentElement.hasAttribute('data-town')) {
+    const home = street.cloneNode(true)
+    home.href = '/town'
+    home.textContent = 'My town'
+    document.getElementById('address').after(home)
+    document.getElementById('away').before(home.cloneNode(true))
+  } else document.getElementById('address').after(street)
   document.getElementById('away').before(street.cloneNode(true))
 }
 let clock, loading = false

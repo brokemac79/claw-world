@@ -109,6 +109,8 @@ test('profile brief keeps working links on exit 2 and rejects stop or repeated b
   const brief = await call(list, ['--no-github', '--brief'], 2)
   assert.equal(brief.trim(), profileBrief(raw))
   assert.match(brief, /Slot 1 · Profile unavailable\.\n\nSlot 2 · /)
+  assert.equal(raw.hqs[1].town, raw.hqs[1].building.replace('/atelier#shift', '/town'))
+  assert.ok(brief.includes(raw.hqs[1].town))
   assert.ok(brief.includes(raw.hqs[1].building))
   assert.ok(brief.includes(raw.hqs[1].review))
   assert.doesNotMatch(brief, /rounds|GitHub|#recent/)

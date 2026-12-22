@@ -3,8 +3,7 @@
 // can request inference from the parent via a private stdio pipe.
 import { execFileSync, spawn } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, chownSync, chmodSync, copyFileSync, existsSync } from 'node:fs'
-import { createServer } from 'node:http'
-import { createInterface } from 'node:readline'
+import { modelRelay } from './guest-model.mjs'
 import assert from 'node:assert/strict'
 const kit='/kit/'
 const [role,mode]=process.argv.slice(2)
@@ -40,30 +39,7 @@ for(const dir of changed) {
 }
 // Announce the baseline only. No policy has been applied at this point.
 if((house.files===true||comparing)&&Object.keys(control.checks).length===9)console.log('{"baseline":true}')
-const lines=createInterface({input:process.stdin})
-const listeners=new Map()
-let id=0
-lines.on('line',line=>{
-  const response=JSON.parse(line)
-  const res=listeners.get(response.id)
-  listeners.delete(response.id)
-  res.writeHead(response.status,{'content-type':response.type})
-  res.end(Buffer.from(response.body,'base64'))
-})
-const server=createServer(async(req,res)=>{
-  try{
-    const chunks=[]
-    let length=0
-    for await(const chunk of req){
-      length+=chunk.length
-      assert.ok(length<2e6)
-      chunks.push(chunk)
-    }
-    assert.ok(++id<=32)
-    listeners.set(id,res)
-    console.log(JSON.stringify({id,method:req.method,path:req.url,body:Buffer.concat(chunks).toString('base64')}))
-  }catch{res.writeHead(400);res.end()}
-})
+const {lines,server}=modelRelay()
 if(!role.startsWith('publish-') && (mode==='investigate'||comparing)){
   await new Promise(resolve=>server.listen(11434,'127.0.0.1',resolve))
 }

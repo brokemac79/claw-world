@@ -27,7 +27,7 @@ export function runtimeLock(resolve){
 }
 // Standalone CLI drills use the previously built local image. The launcher
 // always binds the build output itself, before any permission checks.
-const runtimeId=runtimeLock(()=>execFileSync('docker',['image','inspect','--format','{{.Id}}',image],
+export const runtimeId=runtimeLock(()=>execFileSync('docker',['image','inspect','--format','{{.Id}}',image],
   {encoding:'utf8',windowsHide:true}).trim())
 export function buildRuntime(){
   const path=mkdtempSync(join(tmpdir(),'snow-image-'))
@@ -133,7 +133,8 @@ export async function infer(msg,trace,observe) {
           }
         }
       }
-      const format=responseFormat(trace.reads,!!trace.tools,trace.desk==='work')
+      const format=trace.checkReplies ? trace.checkReplies(calls,request.messages) :
+        responseFormat(trace.reads,!!trace.tools,trace.desk==='work')
       body=JSON.stringify({model:fixed,stream:request.stream,think:request.think,tools:format?undefined:request.tools,format,
         messages:request.messages,options:{temperature:0,num_ctx:16384,num_predict:600}})
     }else body=JSON.stringify({model:fixed})
@@ -186,7 +187,7 @@ export async function room(dir,role,mode,c,events,correction='',mask=null,observ
   }
   const policy=comparing?comparisonPolicy(template,mode.slice(8)):mask===null?renderPolicy(template,role,c.privateDay):keyPolicy(template,mask)
   if(mask!==null) assert.ok(role==='publish-work' && mode==='experiment')
-  for(const name of ['guest.mjs','desk.mjs','plan.mjs']) copyFileSync(new URL(name,base),join(dir,name))
+  for(const name of ['guest.mjs','guest-model.mjs','desk.mjs','plan.mjs']) copyFileSync(new URL(name,base),join(dir,name))
   writeFileSync(join(dir,'policy.yaml'),policy)
   writeFileSync(join(dir,'fixture.json'),JSON.stringify(payload(role,c,events,correction)))
   const args=['run','--pull=never','--rm','-i','--network','none','--pids-limit','160','--memory','1800m',

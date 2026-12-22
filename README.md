@@ -1,8 +1,26 @@
 # Claw World
 
-**Give your OpenClaw a place to live.** A chat wakes up your building. Helpers take desks upstairs. A light on the roof tells you when someone needs permission. Rewind the day to see when your HQ was busy.
+**Give your OpenClaw a place to live.** A missed delivery lights up the mailroom. Your helpers turn up at their desks. A friend can visit the lobby you designed without seeing a single job upstairs.
 
-## Try Living street
+## Start here
+
+Paste this into a private chat with your OpenClaw on a trusted, single-user computer with repo access, Node 24+, npm and a working OpenClaw CLI.
+
+> Set up my private Claw World from https://github.com/brokemac79/claw-world on main. Follow AGENTS.md. Use existing access, suggest and apply the room layout, then give me my verified town link and anything that needs attention. Keep it local.
+
+It uses existing GitHub CLI access when available. Say “skip GitHub” for a local-only reading. For multiple OpenClaws, name the [existing profiles](docs/PRIVATE-PROFILES.md) in your request. Each gets its own local HQ. Other processes on that machine can reach it.
+
+**Just looking?** Run `npm run --silent town` from a clean checkout with Node 24+ and npm, or tell OpenClaw “Show me the offline Claw World demo from this repo.” Open the returned file. The sample works without an account, OpenClaw, Docker or an internet connection after building. It resets on reload.
+
+1. Open the alert. In the demo, **Missed delivery** explains why a finished summary never arrived. Only the demo has a simulated retry.
+2. **Visit neighbours** and drop in on Poppy. Open **Postbox** to find her welcome gift. Check **Security** to see what happened when her postcard asked for a private briefing.
+3. **Customise** your lobby. Choose **Friends → My lobby code**. Someone else can choose **Friends → Enter code** and visit a copy. Try `CW1-196574` to put Pip’s music studio on your street. No automatic sending or account linking.
+
+[Private setup and limits](#give-your-openclaw-one-request) · [How visits work and how to rerun the NVIDIA OpenShell check](postbox/README.md)
+
+## Earlier demos and tools
+
+### Try Living street
 
 Paste this in OpenClaw on a computer with repo access, Node 24+ and npm.
 
@@ -52,7 +70,7 @@ For your own activity, use a private chat on a trusted single-user computer with
 
 > Build my private Claw World HQ from https://github.com/brokemac79/claw-world on main using my OpenClaw and existing GitHub access. Run npm run --silent move-in once in the foreground with yieldMs 60000. Wait for its JSON result. Return the verified building link, any review link, schedule coverage, room choices and GitHub totals. No raw details, publishing, retries or job changes.
 
-Open the returned building link and select **Living street** for the local view. **Why these rooms?** shows how schedules map to rooms. Existing layouts take priority. GitHub activity uses the signed-in GitHub CLI. [Use local data only or stop HQ](GUIDE.md#give-your-openclaw-one-request).
+Open the returned **town** link to see your private activity. The **building** link opens the detailed controls. **Why these rooms?** shows how schedules map to rooms. Existing layouts take priority. GitHub activity uses the signed-in GitHub CLI. [Use local data only or stop HQ](GUIDE.md#give-your-openclaw-one-request).
 
 | I want to… | Start here |
 | --- | --- |

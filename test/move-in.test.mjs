@@ -48,6 +48,15 @@ test('one command returns the verified profile, leaves HQ available, and only st
   assert.equal(report.fresh, true)
   assert.equal(report.building, 'http://127.0.0.1:' + PORT + '/atelier#shift')
   assert.ok(report.review)
+  assert.equal(report.town, 'http://127.0.0.1:' + PORT + '/town')
+  const home = await fetch(report.town)
+  assert.equal(home.status, 200)
+  assert.equal(home.headers.get('cache-control'), 'no-store')
+  assert.match(home.headers.get('content-security-policy'), /frame-ancestors 'none'/)
+  assert.match(await home.text(), /<html lang="en" data-private>/)
+  for (const headers of [{ Origin: 'https://example.invalid' }, { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Dest': 'iframe' }]) {
+    assert.ok((await fetch(report.town, { headers })).status >= 400)
+  }
   assert.equal(report.personal.mappedSchedules, 4)
   assert.equal(report.personal.github.merged7d, 4)
   assert.equal((await fetch(report.building)).status, 200)
