@@ -47,7 +47,7 @@ export function fireworks(c,w,h,t,alpha=1,anchors=null){
   const anchor=anchors?.[i%anchors.length]
   const x=anchor?anchor.x:w*(.11+.78*((i*.618+loop*.17)%1))
   const y=anchor?anchor.y:h*(.19+.26*((i*.39+.2*loop)%1))
-  const col=colors[(i+loop)%6],d=anchor?dim*.104:dim*(.17+.065*(i%3)/2)
+  const col=colors[(i+loop)%6],d=anchor?dim*(anchor.radius??.104):dim*(.17+.065*(i%3)/2)
   if(u<.23){
    const k=u/.23,base=anchor?y+d:h*.78
    const yy=mix(base,y,1-(1-k)**2),xx=x+d*(1-k)*.34

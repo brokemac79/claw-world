@@ -141,7 +141,7 @@ export async function handle(req,env,ctx,request=fetch,now=Date.now()){
     AND signalConsent>0 AND signalConsent<=? AND lastBeat<=? AND lastBeat>?
     AND lastBeat+schedule*3600000+900000>?
     AND EXISTS (SELECT 1 FROM json_each(highlights) h JOIN json_each(sharing) s ON s.value=h.key
-     WHERE h.key IN ('completed','merges','ocMerges') AND h.type='integer' AND h.value BETWEEN 1 AND 1000000)
+     WHERE h.key='completed' AND h.type='integer' AND h.value BETWEEN 1 AND 1000000)
    GROUP BY city HAVING count(DISTINCT coalesce(account,owner))>=3
   )
   SELECT plot,alias,city,style,tint,greeting,slot,opened,accepts,paused,signalConsent,lastBeat,

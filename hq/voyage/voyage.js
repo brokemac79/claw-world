@@ -61,7 +61,7 @@ const frame = `
       <div class="cw-tools" aria-label="Explore the street">
         <button data-feature="van">Delivery van</button>
         <button data-feature="crane">Crane</button>
-        <button data-feature="fireworks">Fireworks</button>
+        <button data-feature="fireworks">Release fireworks</button>
       </div>
       <div class="vw-door"></div>
       <div class="vw-who"></div>
@@ -242,6 +242,9 @@ export function createVoyage(trigger, receiptPanel = null) {
     const count = people.options.length
     people.selectedIndex = (slot + count) % count
     neighbour = scene.tiles.find(t => t.resident?.slot === people.selectedIndex).resident
+    for (const { resident } of scene.tiles) {
+      if (resident?.life) resident.life.fireworks = feature === 'fireworks' && resident === neighbour
+    }
     const door = lobby(neighbour)
     find('.vw-door').replaceChildren(door)
     find('.cw-sign').textContent = streetNote(neighbour)
@@ -259,7 +262,7 @@ export function createVoyage(trigger, receiptPanel = null) {
       btn.setAttribute('aria-pressed',String(btn.dataset.feature===feature))
     find('.vw-caption').textContent = feature === 'van' ? 'Successful runs bring a parcel van' :
       feature === 'crane' ? 'New HQs have a crane for their first day' :
-      feature === 'fireworks' ? 'A merged pull request lights up the roof' :
+      feature === 'fireworks' ? 'Sample OpenClaw release · Fireworks light up the roof' :
       'Select a building or drag to explore'
     if (feature === 'fireworks' || feature === 'van') streetStart = performance.now()
     find('.vw-who').textContent = neighbour.alias
@@ -275,7 +278,7 @@ export function createVoyage(trigger, receiptPanel = null) {
     show('street')
     people.replaceChildren(...residents.map(r => new Option(r.alias, r.slot)))
     find('.vw-street h2').textContent = target.name
-    find('.cw-flag').textContent = streetLife.houses+' HQs · '+streetLife.completed+' successful runs · '+streetLife.merges+' merged PRs'
+    find('.cw-flag').textContent = streetLife.houses+' HQs · '+streetLife.completed+' successful runs'
     visit(target.key % residents.length)
     find('.vw-up').focus({ preventScroll: true })
   }

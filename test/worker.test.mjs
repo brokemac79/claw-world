@@ -85,7 +85,7 @@ test('public feed refresh is leased; a failed fetch leaves the prior edition int
  const {db,api,tick}=setup();await api('me')
  let calls=0
  const provider=async url=>{
-  if(url.endsWith('/latest')){calls++;return Response.json({tag_name:'v1',published_at:new Date().toISOString(),body:'- News'})}
+  if(url.endsWith('/latest')){calls++;return Response.json({tag_name:'v1',draft:false,prerelease:false,published_at:new Date().toISOString(),body:'- News'})}
   return Response.json([])
  }
  const now=tick(0)

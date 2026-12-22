@@ -79,10 +79,13 @@ export function streetScene(canvas,visit,enter,party,venue){
   show(town,rows,expanded,all=rows){
    if(full!==expanded){full=expanded;centre();started=null}
    festival=district(all).festival
-   const milestones=JSON.stringify([town.key,rows.map(r=>[r.plot,signals(r).merged])])
-   if(previousMilestones!==milestones){previousMilestones=milestones;started=null}
+   const milestones=JSON.stringify([town.key,rows.map(r=>[r.plot,signals(r).delivered])])
+   if(previousMilestones!==milestones){previousMilestones=milestones;started=null;centre()}
    const mark=JSON.stringify([town.key,rows])
-   if(stamp!==mark){stamp=mark;current=neighbourhood(town,rows.map(r=>({...r,life:signals(r)})));centre()}
+   if(stamp!==mark){
+    stamp=mark
+    current=neighbourhood(town,rows.map(r=>({...r,life:signals(r)})))
+   }
    size()
   },
   zoom(n){zoom=clamp(zoom*n,.6,2.4);frame=0},centre

@@ -25,6 +25,8 @@ import { hasControl, controlMenu, roomLink } from './control.js'
 import { createThreads } from './threads.js'
 import { privateFeed } from './feed.mjs'
 import { privateView } from './activity.mjs'
+import { githubPanel, githubView } from './github.mjs'
+import { showRelease, endRelease } from './celebration.js'
 const run = performance.timeOrigin
 function route() {
   const { where, city, area, room, floor, who } = s
@@ -369,7 +371,8 @@ function room() {
     r.note +
     '</p><small>' +
     r.when +
-    '</small><div class="actions">' +
+    '</small>' +
+    '<div class="actions">' +
     action +
     roomLink(s.room) +
     btn('roomThreads', ic('threads') + 'Room threads', 'secondary') +
@@ -378,7 +381,9 @@ function room() {
       ic('plus') + (issue()?.id === s.room ? 'Ask about this issue' : 'Ask about ' + r.title),
       'secondary',
     ) +
-    '</div></aside></div>'
+    '</div>' +
+    (s.room === 'engineering' ? githubPanel(s.view?.github) : '') +
+    '</aside></div>'
   dock.innerHTML =
     btn('floor:' + i, ic('building') + levels[i][1], 'plain') +
     '<div class="dockEnd">' +
@@ -534,6 +539,7 @@ function lobby() {
     '</div>'
 }
 function show() {
+  endRelease()
   feed?.(visible())
   dismissToast()
   clear()
@@ -564,6 +570,8 @@ function show() {
             ? place()[0]
             : district())
   scene.focus({ preventScroll: true })
+  if (s.where === 'hq' && visible() && !pop.open && !threads.opened())
+    showRelease(scene, s.view?.github?.release, s.paused)
 }
 function navigate(key) {
   const [k, n] = key.split(':'),
@@ -761,6 +769,7 @@ function recap() {
             : summary) +
         '</p>' +
         (alert ? line('room:' + alert.id, ic('bell'), alert.label, rooms[alert.id][0], 'special') : '') +
+        githubPanel(s.view.github) +
         '<div class="log">' +
         recent
           .map((r) => line('room:' + r.id, ic('clock'), r.task, rooms[r.id][0] + ' · ' + r.when))
@@ -972,6 +981,13 @@ function act(value) {
     case 'attention':
       if (s.live) location.assign('/atelier#attention')
       return
+    case 'replayRelease':
+    case 'previewRelease': {
+      const release = a === 'replayRelease' ? s.view?.github?.release : null
+      if (a === 'replayRelease' && !release) return
+      navigate('hq')
+      return showRelease(scene, release, s.paused, true)
+    }
     case 'help':
       return modal(
         'A home for your OpenClaw',
@@ -982,12 +998,14 @@ function act(value) {
             ? '<p>This private building reads your local OpenClaw. The city is fictional. Your street also shows designs you import. You choose who gets a code. Personalisation and cards stay in this browser.</p>' +
               btn('details', 'Open full HQ', 'secondary full')
             : '<p>This offline edition uses fictional activity and neighbours. Choose Friends to try a real lobby code. Reload to reset.</p>') +
+          btn('previewRelease', 'Preview release day', 'secondary full') +
           btn('close', 'Got it', 'mint full'),
         'Claw World · ' + (s.live ? 'Private HQ' : 'Offline demo'),
       )
     case 'issue':
       return issue() ? navigate('room:' + issue().id) : recap()
     case 'pause':
+      endRelease()
       s.paused = !s.paused
       document.body.classList.toggle('still', s.paused)
       document.querySelectorAll('[data-act=pause]').forEach((b) => (b.outerHTML = rest()))
@@ -1126,6 +1144,7 @@ function receive(data, reset = false, readingTime) {
   let current
   try {
     current = privateView(data, readingTime)
+    current.github = githubView(data?.personal, readingTime)
   } catch {
     data = null
     current = privateView(null)

@@ -1,4 +1,6 @@
 // The real public feed is separate from atlas populations and story actors.
+import {releaseNotice} from './release.js'
+const isNewRelease=releaseNotice()
 const $=id=>document.getElementById(id)
 const repo='https://github.com/openclaw/openclaw'
 const date=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
@@ -208,10 +210,8 @@ export function connectWire({release,stopAt,watch,festival}){
    const next=await response.json()
    if(!next?.release?.tag||next.at<currentEdition.at)return
    update(next)
-   const age=Date.now()-next.release.at
-   if(festival&&age>=0&&age<3600000&&Date.now()-next.at<1200000&&read('celebrated','')!==next.release.tag){
-    save('celebrated',next.release.tag);festival()
-   }
+   const now=Date.now()
+   if(festival&&!document.hidden&&now>=next.at&&now-next.at<1200000&&isNewRelease(next.release,now))festival(next.release.tag)
   }catch{/* Keep the dated, bundled edition. */}
  }
  refresh()

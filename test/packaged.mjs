@@ -16,7 +16,7 @@ async function upstream(req){
  const u=new URL(req.url)
  if(req.method==='GET'&&u.origin==='https://api.github.com'&&u.pathname.startsWith('/repos/openclaw/openclaw')){
   if(!feedOnline)return new Response(null,{status:503})
-  if(u.pathname.endsWith('/latest'))return Response.json({tag_name:'vTest',published_at:'2026-01-01T00:00:00Z'})
+  if(u.pathname.endsWith('/latest'))return Response.json({tag_name:'vTest',draft:false,prerelease:false,published_at:'2026-01-01T00:00:00Z'})
   return Response.json([])
  }
  if(req.url==='https://github.com/login/oauth/access_token'&&req.method==='POST')
@@ -47,6 +47,7 @@ async function preview(mf,url,db){
   const res=await fetch(url+path)
   assert.equal(res.status,200,path)
   if(path==='/api/wire')assert.deepEqual(await res.json(),{cached:false})
+  else if(path==='/beacon.mjs')assert.doesNotMatch(await res.text(),/from ['"]\.\.?\//)
   else await res.arrayBuffer()
  }
  for(const path of ['/state','/inventory','/hq/server.mjs','/atelier','/feeds.json','/pair.json','/world.sqlite','/dist/server/index.js','/drizzle/0000_one_world.sql'])

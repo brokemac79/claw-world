@@ -150,7 +150,7 @@ with sync_playwright() as pw:
         expect(find('#timing')).to_contain_text('72h 15m')
         find('#active').click()
         expect(find('#town')).to_have_text('Manchester')
-        expect(find('#effects')).to_have_text('Delivery van + Rooftop fireworks')
+        expect(find('#effects')).to_have_text('Delivery van')
         expect(find('#totals b')).to_have_text(['3', '19'])
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         find('#world').screenshot(path=out / f'visitor-{w}.png')

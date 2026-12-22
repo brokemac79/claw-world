@@ -119,7 +119,7 @@ function residents(){
  $('streetTitle').textContent=view.name
  const event=district(entries())
  $('streetHint').textContent=(here[0].example?'Fictional street. ':'')+(event.festival?
-   'Festival · '+event.houses+' HQs · '+event.completed+' successful runs · '+event.merges+' merged PRs':
+   'Festival · '+event.houses+' HQs · '+event.completed+' successful runs':
    'Choose a building to visit its public lobby.')
  $('block').textContent='Block '+(block+1)
  $('prev').disabled=pages.indexOf(block)===0
@@ -285,7 +285,7 @@ function privacy(){
  p('One sign-in can manage multiple independent buildings. Their account link is private. Festivals require three different contributing accounts. Only one building per account may share GitHub totals.')
  p('Optional check-ins show device connectivity. Choose 1–72 hours. The last signal time and interval are private. Visitors see a status and any selected activity totals. Counts disappear after 24 hours or a missed check-in, whichever comes first. People can record or infer activity from updates.')
  p('Plots return to the city after 30 days without a signal (or a listing save for unpaired plots). Your design stays private. Hiding rotates your link and revokes the connection. My HQ lets you export or delete your account and change permissions.')
- p('A new listing shows a crane for the first day. Successful runs bring a van and merged PRs trigger rooftop fireworks. Only shared counts drive these scenes.')
+ p('A new listing shows a crane for the first day. Successful runs bring a van. A new stable OpenClaw release lights up the skyline.')
  p('Postcards are off by default. A listed visitor can leave a printed design with their public building name and virtual city. Only the recipient sees their tray. Records last up to seven days. Closing reception erases incoming cards. Hiding an HQ removes its sent and received cards.')
  p('The Wire refreshes from public sources. Watchlists and tour preferences stay in this browser. This is an independent project, not an official OpenClaw service.')
  if(!trial)p('We use necessary account data to provide the service and consent for optional publication. We retain saved settings until account deletion. Moderators review listing reports for up to 30 days. The network and host process connection information. Contact the operator for access, corrections or concerns. You may complain to your data protection authority.')
@@ -357,7 +357,7 @@ function settings(){
  const hours=input(content,'Hours between check-ins (1–72)',me.hours)
  hours.type='number';hours.min=1;hours.max=72;hours.required=true
  p('Visitors see your status. Pick any extra totals to display for the 24 hours before each check-in. Leave all unticked for presence only.')
- p('Successful runs bring a delivery van. Merged PRs trigger fireworks. '+festivalRule)
+ p('Successful runs bring a delivery van. Fireworks welcome a new stable OpenClaw release. '+festivalRule)
  const boxes=[]
  for(const github of [false,true]){
   msg(content,'strong',github?'GitHub account · one HQ only':'This OpenClaw · automation')
@@ -665,7 +665,7 @@ $('guide').onclick=showGuide
 function release(auto=false){
  if(auto&&reduced.matches)return
  if(!auto&&walking)walk(false)
- partyUntil=Date.now()+90000
+ partyUntil=Date.now()+(auto?8500:90000)
  $('celebrate').textContent='End fireworks ×'
  $('celebrate').setAttribute('aria-pressed','true')
 }
@@ -714,12 +714,12 @@ function venues(){
  msg(content,'h3',event.festival?'Neighbourhood festival':'Around the neighbourhood')
  p((all[0]?.example?'Fictional examples. ':'')+event.houses+' contributing HQs · '+event.completed+' successful runs · '+event.merges+' merged PRs.')
  p(festivalRule)
- p('Cranes mark new HQs. Vans illustrate successful runs. Merged PRs light up the roofs. A listing marked “Postcards open” welcomes visits.')
+ p('Cranes mark new HQs. Vans illustrate successful runs. Fireworks mark a new OpenClaw release. A listing marked “Postcards open” welcomes visits.')
  for(const s of stops)btn(content,s.name+' →',()=>venue(s.id),'venue')
  btn(content,'✦ Light up the world',()=>{dlg.close();release()},'primary')
 }
 $('venues').onclick=venues
-const wire=connectWire({release:()=>release(),stopAt:i=>location.assign(tour('venue-'+i)),watch:i=>location.assign(tour('story-'+i)),festival:()=>release(true)})
+const wire=connectWire({release:()=>release(),stopAt:i=>location.assign(tour('venue-'+i)),watch:i=>location.assign(tour('story-'+i)),festival:tag=>{toast('New OpenClaw release · '+tag);release(true)}})
 await refresh()
 function route(){
  const fragment=location.hash.slice(1)

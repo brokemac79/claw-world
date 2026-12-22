@@ -169,6 +169,13 @@ test('festival uses distinct buildings, disjoint totals and only visible snapsho
   const few=rows.slice(0,3).map((r,i)=>({...r,activity:{completed:1,merges:i}}))
   assert.equal(district(few).festival,false)
   few[0].activity.merges=2
+  assert.equal(district(few).festival,false)
+  assert.equal(signals(few[0]).fireworks,false)
+  few[0].activity={merges:300}
+  few[1].activity.completed=30
+  assert.equal(district(few).houses,2)
+  assert.equal(district(few).festival,false)
+  few[0].activity.completed=1
   assert.equal(district(few).festival,true)
   few[0].state='dormant'
   assert.equal(district(few).festival,false)

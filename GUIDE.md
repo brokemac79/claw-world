@@ -197,7 +197,11 @@ npm run --silent brief
 
 Personal setup reads the normal local health, schedules, recent runs, active session metadata and host readings. It checks configured channels in health, reads agent and eligible skill lists once and uses any configured local feeds. A build can light Engineering. Inbox jobs share the Post Office by stable ID. Ambiguous names go to Automation. At most 100 schedules are linked. A skill alone can suggest an **unlinked** room. It never grants account access. Missing or incomplete schedule inventory won't seed a layout.
 
-**GitHub is optional.** With existing GitHub CLI access, personal setup checks your merged PRs over seven days and open review requests. The two read-only searches send no schedule or repository names. If at least one succeeds, using HQ can refresh them at most once every five minutes. Each count expires independently after ten minutes. Missing counts remain unknown. Use `npm run setup -- --personal --no-github` to skip both searches. Plain `npm run setup` keeps the manual setup without inventory, automatic layout or GitHub reads. All modes install only missing locked HQ dependencies.
+**GitHub is optional.** With existing GitHub CLI access, personal setup checks your merged PRs over seven days and open review requests. The two read-only searches send no schedule or repository names. HQs using the same OS login, cache directory and GitHub account share a five-minute cache. Both searches run in sequence and pause when the search budget runs low. Each count expires independently after ten minutes. Missing counts remain unknown. Use `npm run setup -- --personal --no-github` to skip both the counts and release checks. Plain `npm run setup` keeps the manual setup without inventory, automatic layout or GitHub reads. All modes install only missing locked HQ dependencies.
+
+Open **Recent activity** or **Engineering** to see the account totals. The links open PRs, requested reviews, assigned issues and release notes directly on GitHub. Your browser can be signed in to a different account from the CLI. Room status and thread history use local OpenClaw data.
+
+With GitHub enabled and available, HQ checks for the latest stable OpenClaw release on demand at most once an hour per local cache. During its first 24 hours, a release can light up the skyline once per browser origin. Paused or reduced motion gives a static notice. Use **Replay fireworks** to see it again, or **Demo → Preview release day** in the offline town. Merging a PR changes only a number.
 
 **Reruns keep your edits.** Rooms and source IDs stay in this browser on this port. The brief describes a fresh build. Open [Why these rooms?](docs/PERSONAL-ROOMS.md) to find a schedule by name, move just its link to another room or undo a move. Use Edit HQ for later changes. Stop the foreground process with Ctrl+C. Setup leaves no service behind.
 
@@ -225,7 +229,7 @@ Independent project. [MIT](LICENSE) · [Credits](NOTICE.md) · [Contributing](CO
 
 ## Visit the neighbourhood festival
 
-Open [the festival in the showroom](http://127.0.0.1:18818/#neighbours) or choose **Visit the festival & leave a postcard** on the offline start page. **Delivery van**, **Crane** and **Fireworks** centre the relevant building. Pick an open lobby, select **Leave a postcard**, then choose a design. Practice visits stay on this page. **Save picture** saves an illustration, separate from the room designs you can import.
+Open [the festival in the showroom](http://127.0.0.1:18818/#neighbours) or choose **Visit the festival & leave a postcard** on the offline start page. **Delivery van**, **Crane** and **Release fireworks** centre the relevant building. Pick an open lobby, select **Leave a postcard**, then choose a design. Practice visits stay on this page. **Save picture** saves an illustration, separate from the room designs you can import.
 
 Community streets illustrate the latest shared snapshots. A new delivery animation does not imply a new run has just finished.
 
@@ -233,8 +237,8 @@ Community streets illustrate the latest shared snapshots. A new delivery animati
 | --- | --- |
 | Parcel van | A successful automation finish in the latest shared 24-hour window |
 | Construction crane | First day after listing a new HQ |
-| Rooftop fireworks | At least one shared merged PR. The OpenClaw subset counts only once. |
-| Neighbourhood festival | At least three contributing HQs in the city with 25 successful runs or five merged PRs between them |
+| Fireworks | A new stable OpenClaw release. The showroom button previews this effect with a sample. |
+| Neighbourhood festival | At least three different accounts in the city contributing a combined 25 successful automation runs |
 | Visiting Claw | A listed neighbour visits an open reception. Only the send button leaves a card. |
 
 ## Explore the community World

@@ -48,7 +48,13 @@ export async function townPage({ live = false, profile = '', recording } = {}) {
   images.plate = url('hq/atelier/winter.webp', 'image/webp')
   images.sheet = url('hq/atelier/windows.webp', 'image/webp')
   images.mark = url('hq/loft/mark.svg', 'image/svg+xml')
-  const css = (txt(path.join(here, 'design.css')) + '\n' + txt(path.join(here, 'threads.css')))
+  const css = (
+    txt(path.join(here, 'design.css')) +
+    '\n' +
+    txt(path.join(here, 'threads.css')) +
+    '\n' +
+    txt(path.join(here, 'github.css'))
+  )
     .replace('DM_FILE', url('world/client/dm.woff2', 'font/woff2'))
     .replace('SPACE_FILE', url('world/client/space.woff2', 'font/woff2'))
   const bundle = await build({

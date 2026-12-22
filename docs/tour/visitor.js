@@ -1,7 +1,7 @@
 // Offline example. One fictional check-in, no owner settings or account.
 import { metrics, sample } from '../../world/client/highlights.js'
 import { signals } from '../../world/client/street-life.js'
-import { tile, claw, delivery, milestone } from '../../world/client/city.js'
+import { tile, claw, delivery } from '../../world/client/city.js'
 import { places, seed } from '../../world/client/atlas.js'
 
 const get = id => document.getElementById(id)
@@ -42,10 +42,9 @@ function draw(state, effects) {
     ctx.translate(132, 223)
     ctx.drawImage(art, -95, -200, 190, 254)
     if (state === 'online') claw(ctx, -27, 32, still ? 0 : elapsed, 1.42, '#ff6948', 0)
-    if (effects.fireworks) milestone(ctx, house.levels * 17, elapsed + .95, still)
     if (effects.van) delivery(ctx, house, elapsed + 1, still, 0, {side: 1, stop: 48})
     ctx.restore()
-    if (!still && (effects.fireworks || effects.van)) frame = requestAnimationFrame(paint)
+    if (!still && effects.van) frame = requestAnimationFrame(paint)
   }
   paint(start)
 }
@@ -81,7 +80,7 @@ function preview() {
     row.append(name, num)
     totals.append(row)
   }
-  get('effects').textContent = [effects.van && 'Delivery van', effects.fireworks && 'Rooftop fireworks'].filter(Boolean).join(' + ')
+  get('effects').textContent = effects.van ? 'Delivery van' : ''
   get('next').textContent = !valid ? 'Choose a whole number of hours from 1 to 72.'
     : t >= due ? 'Your HQ missed its check-in. Visitors can still see its city.'
     : t >= 24 ? 'Your HQ is still on time. Its activity totals expired after 24 hours.'

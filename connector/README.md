@@ -33,7 +33,7 @@ Presence alone is the default. Each total also needs explicit permission on this
 
 These are self-reported snapshots. Other people may close or merge the account’s work. A user and their agent may share an account. GitHub receives the public search query, including the login. The World service receives only selected integers in a separate authenticated request. Missing or incomplete results are omitted. GitHub indexing delays and local history retention can affect totals. A new check-in replaces the snapshot. Counts expire after 24 hours or when overdue, even on a 72-hour interval.
 
-To see street activity, choose **Successful automation runs** and **GitHub · PRs merged**, then run `node connector/beacon.mjs counts completed,merges GITHUB_LOGIN` with your own public account name. The van and fireworks illustrate these snapshots. Postcards never need a device connection.
+To see street activity, choose **Successful automation runs** and **GitHub · PRs merged**, then run `node connector/beacon.mjs counts completed,merges GITHUB_LOGIN` with your own public account name. A van illustrates successful automations. Merged PRs appear as a number and have no effect on festivals. Only new stable OpenClaw releases trigger automatic fireworks. The connector pauses further GitHub searches when the budget is low while continuing to send eligible heartbeats. Postcards never need a device connection.
 
 To withdraw, choose **Presence only → Save sharing** for immediate removal and run `node connector/beacon.mjs counts off` to clear local permissions. Stopping the connector alone leaves the last snapshot visible until it expires.
 

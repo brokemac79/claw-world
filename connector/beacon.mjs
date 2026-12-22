@@ -69,6 +69,16 @@ async function automations(read,at){
  }
 }
 // No user data goes to World except locally authorised totals. Missing means unknown.
+// This connector is distributed and installed as one file. Keep deferrals local
+// to the public search client. The heartbeat itself must still go through.
+const retrySearch=new WeakMap()
+function deferSearch(res,search,at){
+ const header=k=>res.headers?.get?.(k), left=header('x-ratelimit-remaining')
+ const retry=header('retry-after'), reset=Number(header('x-ratelimit-reset'))*1000
+ if(res.status!==403&&res.status!==429&&!retry&&(left==null||Number(left)>2))return
+ const until=/^\d+$/.test(retry)?at+Number(retry)*1000:Date.parse(retry)
+ retrySearch.set(search,Math.max(at+60000,Number.isSafeInteger(reset)?reset+1000:0,Number.isSafeInteger(until)?until:0))
+}
 export async function collect(pair,selected,{read=history,search=fetch,at=Date.now()}={}){
  const keys=(pair.allow||[]).filter(k=>selected.includes(k)),counts={}
  if(keys.some(k=>['jobs','runs','completed'].includes(k))){
@@ -78,12 +88,14 @@ export async function collect(pair,selected,{read=history,search=fetch,at=Date.n
   }catch{}
  }
  if(validAccount(pair.account))for(const k of keys){
+  if((retrySearch.get(search)||0)>at)break
   if(!Object.hasOwn(queries,k))continue
   const span=new Date(at-interval+1000).toISOString().slice(0,19)+'Z..'+new Date(at).toISOString().slice(0,19)+'Z'
   const q='is:public author:'+pair.account+' '+queries[k]+span
   try{
    const res=await search('https://api.github.com/search/issues?'+new URLSearchParams({q,per_page:'1'}),
     {redirect:'error',signal:AbortSignal.timeout(8000),headers:{'User-Agent':'Claw-World-counts','Accept':'application/vnd.github+json'}})
+   deferSearch(res,search,at)
    if(!res.ok)break
    const data=await res.json(),n=data.total_count
    if(data.incomplete_results===false&&Number.isSafeInteger(n)&&n>=0&&n<=1000000)counts[k]=n

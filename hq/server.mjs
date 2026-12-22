@@ -1,8 +1,11 @@
 import {discover,feeds} from './designer.mjs'
 import {assets} from './atelier/assets.mjs'
-import {channelCount, githubReader, inventory, personalMode} from './inventory.mjs'
+import {sharedGithub, githubReader} from './github-cache.mjs'
+import {channelCount, inventory, personalMode} from './inventory.mjs'
 import {githubFeeds} from './personal.js'
 const personal=personalMode()
+const githubSource=personal==='github'?sharedGithub():null
+const readRelease=githubSource?githubReader(null,githubSource.release,3600000):null
 let discovered, readGithub, channels=null
 let designing=false
 import {reader,archive} from './ledger.mjs'
@@ -158,7 +161,7 @@ if(personal){
 async function sources(){
  const local=await feeds(process.env.HQ_FEEDS)
  if(!discovered)return local
- const info={...discovered,channels,github:readGithub?.()??null}
+ const info={...discovered,channels,github:readGithub?.()??null,...(readRelease?{release:readRelease()}:{})}
  const github=githubFeeds(info.github)
  if(github.length){
   const list=local.feeds||[]
@@ -292,9 +295,9 @@ res.writeHead(200,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-refe
 res.end(payload)
 }).listen(port,host,()=>{
  console.log('Local HQ: http://127.0.0.1:'+port+'/atelier · Ctrl+C to stop')
- if(personal)void inventory(cli,personal).then(info=>{
+ if(personal)void inventory(cli,personal,githubSource).then(info=>{
   discovered=info
-  if(personal==='github'&&info.github)readGithub=githubReader(info.github)
+  if(githubSource)readGithub=githubReader(info.github,githubSource.counts,300000,info.github?.observed??Date.now())
  })
  void sample()
 })

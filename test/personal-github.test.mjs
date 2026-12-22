@@ -1,13 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { setImmediate as tick } from 'node:timers/promises'
-import { githubActivity, githubReader } from '../hq/inventory.mjs'
+import { githubActivity, githubReader, mergeCounts } from '../hq/github-cache.mjs'
 import { githubFeeds, personalPlan } from '../hq/personal.js'
 import { collect, view } from '../hq/atelier/events.js'
 
 const start = Date.UTC(2026, 11, 18, 10)
 const minute = 60000
 const first = { observed: start, merged7d: 4, reviewRequests: 2 }
+function listener(initial, run) {
+  const limit = { until: 0 }
+  let current = initial
+  return githubReader(initial, async now => {
+    const next = await githubActivity(run, now, limit)
+    if (next) current = mergeCounts(current, next, now)
+    return current
+  }, 5 * minute)
+}
 const isReview = args => args[5].includes('review-requested')
 const total = n => ({ stdout: JSON.stringify([n, false]) })
 const mergedKey = 'feed:claw-world-github', reviewsKey = 'feed:claw-world-reviews'
@@ -22,7 +31,7 @@ function inspect(github, now, mode = 'github') {
   return { ledger, summary: personalPlan(state, ledger).summary.github }
 }
 
-test('both bounded GETs start together and a timed-out merge query cannot hide zero review requests', async () => {
+test('bounded GETs check the budget in sequence and a timed-out merge query cannot hide zero review requests', async () => {
   const pending = Promise.withResolvers()
   const calls = []
   const reading = githubActivity(async (file, args, opts) => {
@@ -34,7 +43,8 @@ test('both bounded GETs start together and a timed-out merge query cannot hide z
   const concurrent = calls.length
   pending.reject(Error('timeout'))
   const result = await reading
-  assert.equal(concurrent, 2)
+  assert.equal(concurrent, 1)
+  assert.equal(calls.length, 2)
   for (const { file, args, opts } of calls) {
     assert.equal(file, 'gh')
     assert.equal(opts.timeout, 10000)
@@ -70,7 +80,7 @@ test('only verified personal totals get ten minutes, without changing alerts or 
 test('one nonblocking cache per listener: no duplicate in flight, retries spaced even after timeout', async () => {
   const hold = Promise.withResolvers()
   let calls = 0
-  const read = githubReader(first, async (_, args) => {
+  const read = listener(first, async (_, args) => {
     calls++
     if (calls <= 2) return hold.promise
     if (calls <= 4) throw Error('timeout')
@@ -80,9 +90,9 @@ test('one nonblocking cache per listener: no duplicate in flight, retries spaced
   assert.equal(at(5 * minute - 1), first)
   assert.equal(calls, 0)
   for (let i = 0; i < 40; i++) assert.equal(at(5 * minute), first)
-  assert.equal(calls, 2)
+  assert.equal(calls, 1)
   assert.equal(at(10 * minute), first)
-  assert.equal(calls, 2)
+  assert.equal(calls, 1)
   hold.reject(Error('slow'))
   await tick()
   assert.equal(at(10 * minute), first)
@@ -99,7 +109,7 @@ test('one nonblocking cache per listener: no duplicate in flight, retries spaced
 
 test('successful reviews cannot re-date old merges, and a lost login stops further requests', async () => {
   let calls = 0
-  const read = githubReader(first, async (_, args) => {
+  const read = listener(first, async (_, args) => {
     calls++
     if (calls > 4) throw Object.assign(Error('lost login'), { code: 4 })
     if (isReview(args)) return total(0)
@@ -118,5 +128,5 @@ test('successful reviews cannot re-date old merges, and a lost login stops furth
   read(now + 5 * minute)
   await tick()
   read(now + 60 * minute)
-  assert.equal(calls, 6)
+  assert.equal(calls, 5)
 })

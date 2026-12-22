@@ -20,6 +20,12 @@ stub[promisify.custom] = async (file, args, options) => {
     if (args[1] !== '--profile' || args[2] !== profile) throw Error('Wrong installation')
     args = [args[0], ...args.slice(3)]
   }
+  if (gh && args.join(' ') === 'config get user --host github.com') {
+    if (mode === 'missing') throw Error(marker)
+    return { stdout: 'sample-operator' }
+  }
+  if (gh && args.join(' ') === 'api --hostname github.com --method GET repos/openclaw/openclaw/releases/latest --jq [.tag_name,.published_at,.draft,.prerelease] --include')
+    return { stdout: JSON.stringify(['v2026.1.1', '2026-01-01T01:00:00Z', false, false]) }
   const cmd = gh ? 'gh' : args.slice(1, 3).join(' ')
   // The parent advances the fake clock when it sees this call. Capture the
   // request time before publishing it, never during a clock-file rewrite.

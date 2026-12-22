@@ -16,6 +16,8 @@ Paste this into a private chat with your OpenClaw on a trusted, single-user comp
 
 It uses existing GitHub CLI access when available. Say “skip GitHub” for a local-only reading. For multiple OpenClaws, name the [existing profiles](docs/PRIVATE-PROFILES.md) in your request. Each gets its own local HQ. Other processes on that machine can reach it.
 
+**Release day.** Open **Recent activity** or **Engineering** for your account’s merged PRs and outstanding reviews. Links open GitHub in your browser. HQs on the same computer and OS login share a cache for the same GitHub account. PRs are quiet counts. A new stable OpenClaw release sets off a short fireworks display over HQ. Try **Demo → Preview release day** offline.
+
 **Want to see what your agent is doing?** Choose **Threads** at HQ or **Room threads** inside a room. Sort by last activity, creation time or owner. Filter by room, agent or thread type. Search recent answers and review a follow-up before sending it. With the optional OpenClaw menu you can open the full chat, automations and settings in their native UI. In private HQ, run `npm run --silent threads` in your own terminal to unlock one tab. A teammate can comment on a passage you choose. [Pair your HQ and try a team review](docs/THREADS.md).
 
 **Just looking?** Run `npm run --silent town` from a clean checkout with Node 24+ and npm, or tell OpenClaw “Show me the offline Claw World demo from this repo.” Open the returned file. The sample works without an account, OpenClaw, Docker or an internet connection after building. It resets on reload.
