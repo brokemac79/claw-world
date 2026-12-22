@@ -6,6 +6,18 @@ import { T } from 'cw/hq/loft/kit.js'
 import { ground, evidence } from 'cw/hq/loft/rooms.js'
 import { annex } from 'cw/hq/loft/wings.js'
 import { buildRoom } from 'cw/hq/loft/room.js'
+import { toyShop } from './toyshop.js'
+export function shopView(s, step) {
+  const canvas = $('shopArt').querySelector('canvas')
+  const dispose = toyShop(
+    canvas,
+    (draw) => loop(s, draw),
+    step,
+    () => s.paused,
+  )
+  if (dispose) cleanup = dispose
+  else canvas.parentElement.classList.add('flatShop')
+}
 const preload = (k) => {
   const im = new Image()
   im.src = img[k]

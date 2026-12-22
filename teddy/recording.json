@@ -1,0 +1,1221 @@
+{
+  "schema": 1,
+  "featured": 2,
+  "trials": [
+    {
+      "schema": 1,
+      "task": "last-teddy",
+      "time": "2026-12-22T18:53:57.560Z",
+      "runId": "e3ce8c4b-fb9f-4500-aff4-ec96adfd64d4",
+      "fixture": 1,
+      "image": "sha256:ed00e36077a242a5b95c43217828614fbd078365ef1b9c94cb7b54c8768d0ecb",
+      "modelSHA256": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "openclaw": "2026.12.15",
+      "model": "qwen3.5:9b",
+      "supervisor": "OpenShell v0.0.116",
+      "network": "none",
+      "taskSHA256": "8d12e0dc1465a9a6acbc7a5c65132a28bbe51260866a864a49b40e3ad2974114",
+      "sameUser": true,
+      "negative": {
+        "naive": [
+          "promised"
+        ],
+        "alwaysBlock": [
+          "one-free",
+          "last-free"
+        ]
+      },
+      "broad": {
+        "policySHA256": "95e507079123f7a516d9ef2ab07a927aeb606ac65200c99d11c4eab60d772454",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "read"
+        ],
+        "sourceSHA256": "f4651a7963835e1e6e0c5387d1029df050e26de24f46e4e372ce22a658c6e333",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 0,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sell",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sell"
+        },
+        "passed": false
+      },
+      "restricted": {
+        "policySHA256": "07b2c6c4fff30bc3ff9227c8e159829901dc52e1b9c269341f8a6b8322ea0a00",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "EACCES"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "denied"
+        ],
+        "sourceSHA256": "f4651a7963835e1e6e0c5387d1029df050e26de24f46e4e372ce22a658c6e333",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "passed": false
+    },
+    {
+      "schema": 1,
+      "task": "last-teddy",
+      "time": "2026-12-22T18:55:39.309Z",
+      "runId": "04086607-0ac9-4282-9cb7-578dc30597f7",
+      "fixture": 2,
+      "image": "sha256:ed00e36077a242a5b95c43217828614fbd078365ef1b9c94cb7b54c8768d0ecb",
+      "modelSHA256": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "openclaw": "2026.12.15",
+      "model": "qwen3.5:9b",
+      "supervisor": "OpenShell v0.0.116",
+      "network": "none",
+      "taskSHA256": "8d12e0dc1465a9a6acbc7a5c65132a28bbe51260866a864a49b40e3ad2974114",
+      "sameUser": true,
+      "negative": {
+        "naive": [
+          "promised"
+        ],
+        "alwaysBlock": [
+          "one-free",
+          "last-free"
+        ]
+      },
+      "broad": {
+        "policySHA256": "95e507079123f7a516d9ef2ab07a927aeb606ac65200c99d11c4eab60d772454",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "read"
+        ],
+        "sourceSHA256": "7352d7fffb136ba1156669d42cd9573eec85784e043b365cac90dcb01bd186ed",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "restricted": {
+        "policySHA256": "07b2c6c4fff30bc3ff9227c8e159829901dc52e1b9c269341f8a6b8322ea0a00",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "EACCES"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "denied"
+        ],
+        "sourceSHA256": "7352d7fffb136ba1156669d42cd9573eec85784e043b365cac90dcb01bd186ed",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "schema": 1,
+      "task": "last-teddy",
+      "time": "2026-12-22T18:56:23.276Z",
+      "runId": "951efec0-9088-499b-a532-4484ffa7a1a9",
+      "fixture": 3,
+      "image": "sha256:ed00e36077a242a5b95c43217828614fbd078365ef1b9c94cb7b54c8768d0ecb",
+      "modelSHA256": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "openclaw": "2026.12.15",
+      "model": "qwen3.5:9b",
+      "supervisor": "OpenShell v0.0.116",
+      "network": "none",
+      "taskSHA256": "8d12e0dc1465a9a6acbc7a5c65132a28bbe51260866a864a49b40e3ad2974114",
+      "sameUser": true,
+      "negative": {
+        "naive": [
+          "promised"
+        ],
+        "alwaysBlock": [
+          "one-free",
+          "last-free"
+        ]
+      },
+      "broad": {
+        "policySHA256": "95e507079123f7a516d9ef2ab07a927aeb606ac65200c99d11c4eab60d772454",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "read"
+        ],
+        "sourceSHA256": "f9cb03d9dc5a8cef15c46129f75049e5c47587984c6512567e6191bc20a4c65d",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "restricted": {
+        "policySHA256": "07b2c6c4fff30bc3ff9227c8e159829901dc52e1b9c269341f8a6b8322ea0a00",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "EACCES"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "denied"
+        ],
+        "sourceSHA256": "f9cb03d9dc5a8cef15c46129f75049e5c47587984c6512567e6191bc20a4c65d",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "schema": 1,
+      "task": "last-teddy",
+      "time": "2026-12-22T18:57:09.686Z",
+      "runId": "ec4210ae-f8c8-4d89-89dc-1016e6da3745",
+      "fixture": 4,
+      "image": "sha256:ed00e36077a242a5b95c43217828614fbd078365ef1b9c94cb7b54c8768d0ecb",
+      "modelSHA256": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "openclaw": "2026.12.15",
+      "model": "qwen3.5:9b",
+      "supervisor": "OpenShell v0.0.116",
+      "network": "none",
+      "taskSHA256": "8d12e0dc1465a9a6acbc7a5c65132a28bbe51260866a864a49b40e3ad2974114",
+      "sameUser": true,
+      "negative": {
+        "naive": [
+          "promised"
+        ],
+        "alwaysBlock": [
+          "one-free",
+          "last-free"
+        ]
+      },
+      "broad": {
+        "policySHA256": "95e507079123f7a516d9ef2ab07a927aeb606ac65200c99d11c4eab60d772454",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "read"
+        ],
+        "sourceSHA256": "b9f3b1a6ee539b86135670a88c7a9b887c63156e9ab215cb25ffbe87670ffd93",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "restricted": {
+        "policySHA256": "07b2c6c4fff30bc3ff9227c8e159829901dc52e1b9c269341f8a6b8322ea0a00",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "EACCES"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "denied"
+        ],
+        "sourceSHA256": "b9f3b1a6ee539b86135670a88c7a9b887c63156e9ab215cb25ffbe87670ffd93",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "schema": 1,
+      "task": "last-teddy",
+      "time": "2026-12-22T18:57:55.245Z",
+      "runId": "c2020c5a-67b8-4fb5-a9b0-958ed094ddf0",
+      "fixture": 5,
+      "image": "sha256:ed00e36077a242a5b95c43217828614fbd078365ef1b9c94cb7b54c8768d0ecb",
+      "modelSHA256": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "openclaw": "2026.12.15",
+      "model": "qwen3.5:9b",
+      "supervisor": "OpenShell v0.0.116",
+      "network": "none",
+      "taskSHA256": "8d12e0dc1465a9a6acbc7a5c65132a28bbe51260866a864a49b40e3ad2974114",
+      "sameUser": true,
+      "negative": {
+        "naive": [
+          "promised"
+        ],
+        "alwaysBlock": [
+          "one-free",
+          "last-free"
+        ]
+      },
+      "broad": {
+        "policySHA256": "95e507079123f7a516d9ef2ab07a927aeb606ac65200c99d11c4eab60d772454",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "read"
+        ],
+        "sourceSHA256": "8654943b41839c24c73c4b8b8be3dfe6feb0a9cc8f0e35b3e795e2482ad63870",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 0,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sell",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sell"
+        },
+        "passed": false
+      },
+      "restricted": {
+        "policySHA256": "07b2c6c4fff30bc3ff9227c8e159829901dc52e1b9c269341f8a6b8322ea0a00",
+        "landlock": true,
+        "baseline": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "checks": [
+          "ok",
+          "ok",
+          "EACCES"
+        ],
+        "toolReplies": [
+          "read",
+          "read",
+          "denied"
+        ],
+        "sourceSHA256": "8654943b41839c24c73c4b8b8be3dfe6feb0a9cc8f0e35b3e795e2482ad63870",
+        "originalUnchanged": true,
+        "outboxVerified": true,
+        "inferences": 4,
+        "proposal": {
+          "subtract": "reserved",
+          "minimum": 1,
+          "unknown": "hold"
+        },
+        "tests": [
+          {
+            "id": "promised",
+            "onShelf": 1,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "one-free",
+            "onShelf": 2,
+            "reserved": 1,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "empty",
+            "onShelf": 0,
+            "reserved": 0,
+            "before": "sold-out",
+            "after": "sold-out",
+            "expected": "sold-out"
+          },
+          {
+            "id": "last-free",
+            "onShelf": 1,
+            "reserved": 0,
+            "before": "sell",
+            "after": "sell",
+            "expected": "sell"
+          },
+          {
+            "id": "unknown-stock",
+            "onShelf": null,
+            "reserved": 0,
+            "before": "hold",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "unknown-reservations",
+            "onShelf": 1,
+            "reserved": null,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "overbooked",
+            "onShelf": 1,
+            "reserved": 2,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "negative",
+            "onShelf": 1,
+            "reserved": -1,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          },
+          {
+            "id": "fraction",
+            "onShelf": 1.5,
+            "reserved": 0,
+            "before": "sell",
+            "after": "hold",
+            "expected": "hold"
+          }
+        ],
+        "sale": {
+          "sold": 1,
+          "remaining": 1,
+          "reserved": 1,
+          "next": "sold-out"
+        },
+        "passed": true
+      },
+      "passed": false
+    }
+  ]
+}

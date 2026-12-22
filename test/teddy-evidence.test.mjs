@@ -146,7 +146,8 @@ test('wrong model rule is retained as failed and cannot be published as a succes
   }
 })
 
-test('CLI is cache-only, disallows custom paths, syntax-checks guest and worker', () => {
+test('CLI requires explicit setup or cache-only mode, disallows custom paths, syntax-checks guest and worker', () => {
+  assert.equal(options(['--prepare', '--fixture', '7']), 7)
   assert.equal(options(['--reuse-image']), 1)
   assert.equal(options(['--reuse-image', '--fixture', '9']), 9)
   for (const args of [[], ['--build'], ['--reuse-image', '--fixture', '10'], ['--reuse-image', '/home']])

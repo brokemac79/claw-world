@@ -1,4 +1,4 @@
-// No build, download, remote Docker daemon, installed OpenClaw or personal data.
+// Explicit setup or cache-only replay. No owner mounts, remote daemon or personal data.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
@@ -10,21 +10,28 @@ import { model } from './task.mjs'
 import { observe, pair, render, verifyReceipt } from './evidence.mjs'
 
 export function options(args) {
-  if (args[0] !== '--reuse-image' ||
+  if (!['--reuse-image', '--prepare'].includes(args[0]) ||
       !(args.length === 1 || (args.length === 3 && args[1] === '--fixture' && /^[1-9]$/.test(args[2]))))
-    throw Error('Usage: node teddy/run.mjs --reuse-image [--fixture 1..9]')
+    throw Error('Usage: node teddy/run.mjs (--reuse-image | --prepare) [--fixture 1..9]')
   return Number(args[2] ?? 1)
 }
 
-function preflight() {
-  assert.ok(process.env.SAFE_DELIVERY_CACHE)
-  for (const file of ['rules.rego', 'standalone.tgz'])
-    assert.ok(lstatSync(join(process.env.SAFE_DELIVERY_CACHE, file)).isFile())
+function preflight(prepare) {
+  if (!prepare || process.env.SAFE_DELIVERY_CACHE) {
+    assert.ok(process.env.SAFE_DELIVERY_CACHE)
+    for (const file of ['rules.rego', 'standalone.tgz'])
+      assert.ok(lstatSync(join(process.env.SAFE_DELIVERY_CACHE, file)).isFile())
+  }
   const endpoint = !process.env.DOCKER_CONTEXT && process.env.DOCKER_HOST ||
     execFileSync('docker', ['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'],
       { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
   assert.match(endpoint, /^(?:unix:\/\/\/|npipe:\/\/\/\/\.\/pipe\/)/i)
-  return runtimeId()
+  if (!prepare) return runtimeId()
+  assert.ok(!process.env.BUILDKIT_HOST && !process.env.BUILDX_BUILDER)
+  // The build context contains only the pinned runtime. Leave any existing tag untouched.
+  const id = execFileSync('docker', ['build','--quiet','--platform','linux/amd64','snow-day/runtime'],
+    { windowsHide:true, encoding:'utf8', stdio:['ignore','pipe','inherit'] }).trim()
+  return runtimeId(id)
 }
 
 async function localModel() {
@@ -106,7 +113,8 @@ async function main(args) {
   try {
     const fixture = options(args)
     stage = 'local Docker image and SAFE_DELIVERY_CACHE'
-    const image = preflight()
+    if (args[0] === '--prepare') stage = 'local Docker build and pinned runtime'
+    const image = preflight(args[0] === '--prepare')
     stage = 'local Ollama qwen3.5:9b'
     const modelSHA256 = await localModel()
     const meta = { fixture, image, modelSHA256, time: new Date().toISOString(), runId: randomUUID() }

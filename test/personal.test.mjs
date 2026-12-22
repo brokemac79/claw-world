@@ -188,7 +188,10 @@ test('only active private state reads refresh GitHub; failed refreshes do not re
   assert.equal(await reads(), 2)
   await Promise.all(Array.from({ length: 12 }, snapshot))
   const waitForCalls = async n => {
-    for (let i = 0; i < 50 && await reads() < n; i++) await new Promise(resolve => setImmediate(resolve))
+    // The child does filesystem work between requests. A busy host can run many
+    // parent-side polls before that work finishes. Keep the exact count check.
+    const until = performance.now() + 3000
+    while (await reads() < n && performance.now() < until) await new Promise(resolve => setTimeout(resolve, 15))
     assert.equal(await reads(), n)
   }
   await waitForCalls(4)

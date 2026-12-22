@@ -27,6 +27,8 @@ import { privateFeed } from './feed.mjs'
 import { privateView } from './activity.mjs'
 import { githubPanel, githubView } from './github.mjs'
 import { showRelease, endRelease } from './celebration.js'
+import { highlights } from './thread-demo.js'
+import { mission, shopAction } from './mission.js'
 const run = performance.timeOrigin
 function route() {
   const { where, city, area, room, floor, who } = s
@@ -56,7 +58,7 @@ const s = {
   area: 0,
   city: 0,
   floor: 2,
-  where: 'hq',
+  where: TOWN_LAUNCH ? 'teddy' : 'hq',
   who: 0,
   room: 'engineering',
   faves: [0],
@@ -134,7 +136,10 @@ function trail() {
   if (s.where === 'room') a.push(['room:' + s.room, getRoom(s.room).title])
   if (s.where === 'floor') a.push(['floor:' + s.floor, levels[s.floor][1]])
   if (s.where === 'lobby') a[3] = ['visit:' + s.who, person(s.who).name + '’s lobby']
-  const max = { world: 1, city: 2, street: 3, hq: 4, lobby: 4, security: 5, floor: 5, room: 5 }[s.where]
+  if (s.where === 'teddy') a[3] = ['teddy', 'Poppy’s toy shop']
+  const max = { teddy: 4, world: 1, city: 2, street: 3, hq: 4, lobby: 4, security: 5, floor: 5, room: 5 }[
+    s.where
+  ]
   return a
     .slice(0, max)
     .map(([key, name], i) => (i === max - 1 ? '<b>' + name + '</b>' : btn(key, name, 'crumb') + ic('next')))
@@ -293,6 +298,8 @@ function hq() {
     zoom() +
     '<div class="corner">' +
     btn('world', ic('world') + 'Explore world', 'ghost') +
+    btn('teddy', ic('star') + 'The Last Teddy', 'ghost toyEntry') +
+    (s.teddyStar ? btn('shop:proof', ic('lock') + 'See the evidence', 'ghost toyProof') : '') +
     '</div><div class="otherCorner">' +
     btn('preview', ic('eye') + 'Visitor view', 'ghost') +
     btn('security', shield + 'Security', 'ghost guardLink') +
@@ -554,6 +561,7 @@ function show() {
   header()
   scene.className = 'view ' + (s.where === 'world' ? 'planet' : s.where)
   ;({
+    teddy: () => mission(s, scene, dock, rest),
     security: () => security(s, scene, dock),
     hq,
     floor,
@@ -566,15 +574,17 @@ function show() {
   scene.scrollTop = 0
   document.title =
     'Claw World · ' +
-    (isHome()
-      ? s.me.name + ' HQ'
-      : s.where === 'world'
-        ? 'World'
-        : s.where === 'lobby'
-          ? person(s.who).name + ' HQ'
-          : s.where === 'city'
-            ? place()[0]
-            : district())
+    (s.where === 'teddy'
+      ? 'The Last Teddy'
+      : isHome()
+        ? s.me.name + ' HQ'
+        : s.where === 'world'
+          ? 'World'
+          : s.where === 'lobby'
+            ? person(s.who).name + ' HQ'
+            : s.where === 'city'
+              ? place()[0]
+              : district())
   scene.focus({ preventScroll: true })
   if (s.where === 'hq' && visible() && !pop.open && !threads.opened())
     showRelease(scene, s.view?.github?.release, s.paused)
@@ -587,6 +597,11 @@ function navigate(key) {
     s.area = 0
   }
   if (k === 'hq' || k === 'world' || k === 'security') s.where = k
+  if (k === 'teddy') {
+    s.where = k
+    s.city = 0
+    s.area = 0
+  }
   if (k === 'city') {
     s.city = v
     s.where = 'city'
@@ -724,6 +739,7 @@ function inbox() {
       'special',
     ) +
       btn('security', shield + 'How was the gift checked?', 'plain full') +
+      btn('teddy', ic('star') + 'Help Poppy · The Last Teddy', 'secondary full') +
       (folk.some(shared)
         ? '<h3>Imported designs</h3>' +
           folk
@@ -931,6 +947,10 @@ function act(value) {
   const [a, n, v] = value.split(':'),
     i = +n
   switch (a) {
+    case 'teddy':
+      return navigate('teddy')
+    case 'shop':
+      return shopAction(s, n, modal, navigate, toast)
     case 'close':
       return pop.close()
     case 'security':
@@ -1098,8 +1118,10 @@ function act(value) {
     case 'briefing':
       return modal(
         'Your morning briefing',
-        '<p>The overnight backup finished at 02:10. Your heating came on at 06:30 and three new articles are waiting in the Library.</p><p>Your next scheduled round-up is at 18:00.</p>' +
-          btn('room:library', 'Go to the Library', 'mint full'),
+        '<p>' +
+          highlights +
+          '</p><p>Your next scheduled round-up is at 18:00.</p>' +
+          btn('room:engineering', 'Go to Engineering', 'mint full'),
         'Sample · 07:30',
       )
     case 'retry':
@@ -1132,6 +1154,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !pop.open && !threads.opened()) {
     const key = {
+      teddy: 'hq',
       security: 'hq',
       room: 'hq',
       floor: 'hq',
@@ -1144,7 +1167,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 const visible = () => !document.hidden && isHome() && s.where !== 'security'
-const feed = s.live ? privateFeed({ profile: TOWN_PROFILE, receive }) : null
+const feed = TOWN_PRIVATE ? privateFeed({ profile: TOWN_PROFILE, receive }) : null
 let previous = ''
 function receive(data, reset = false, readingTime) {
   let current

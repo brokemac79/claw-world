@@ -1,4 +1,5 @@
 // Both the portable sample and the private /town use this same source.
+import { shopEvidence } from './shop-evidence.mjs'
 import fs from 'node:fs'
 import { controlOrigin } from './thread-card.mjs'
 import path from 'node:path'
@@ -7,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const here = fileURLToPath(new URL('.', import.meta.url))
-export async function townPage({ live = false, profile = '', recording } = {}) {
+export async function townPage({ live = false, profile = '', recording, mission = false, trials } = {}) {
   if (!/^(?:[0-9a-f]{24})?$/.test(profile)) throw Error('Invalid HQ key')
   const receipt = recording ?? JSON.parse(fs.readFileSync(path.join(root, 'postbox/recording.json'), 'utf8'))
   const { checkReceipt } = await import('../../postbox/receipt.mjs')
@@ -45,6 +46,7 @@ export async function townPage({ live = false, profile = '', recording } = {}) {
   const images = Object.fromEntries(
     files.map((id) => [id, url('hq/atelier/thumbs/' + id + '.webp', 'image/webp')]),
   )
+  images.shop = Array.from({ length: 5 }, (_, i) => url('hq/town/teddy-' + i + '.webp', 'image/webp'))
   images.plate = url('hq/atelier/winter.webp', 'image/webp')
   images.sheet = url('hq/atelier/windows.webp', 'image/webp')
   images.mark = url('hq/loft/mark.svg', 'image/svg+xml')
@@ -53,7 +55,9 @@ export async function townPage({ live = false, profile = '', recording } = {}) {
     '\n' +
     txt(path.join(here, 'threads.css')) +
     '\n' +
-    txt(path.join(here, 'github.css'))
+    txt(path.join(here, 'github.css')) +
+    '\n' +
+    txt(path.join(here, 'mission.css'))
   )
     .replace('DM_FILE', url('world/client/dm.woff2', 'font/woff2'))
     .replace('SPACE_FILE', url('world/client/space.woff2', 'font/woff2'))
@@ -62,6 +66,8 @@ export async function townPage({ live = false, profile = '', recording } = {}) {
     absWorkingDir: here,
     define: {
       TOWN_PRIVATE: JSON.stringify(live),
+      TOWN_LAUNCH: JSON.stringify(mission && !live),
+      TOWN_TEDDY: JSON.stringify(shopEvidence(trials)),
       TOWN_RECEIPT: JSON.stringify(receipt),
       TOWN_PROFILE: JSON.stringify(profile),
       TOWN_CONTROL: JSON.stringify(live ? controlOrigin(process.env.HQ_CONTROL_UI_ORIGIN) : ''),
@@ -116,9 +122,9 @@ export async function townPage({ live = false, profile = '', recording } = {}) {
     ' -->'
   return html
 }
-export async function saveTown(recording) {
-  const html = await townPage({ recording })
-  const out = path.join(root, 'screens', 'Claw-World.html')
+export async function saveTown(recording, mission = false) {
+  const html = await townPage({ recording, mission })
+  const out = path.join(root, 'screens', mission ? 'The-Last-Teddy.html' : 'Claw-World.html')
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, html)
   return out

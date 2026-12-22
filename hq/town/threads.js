@@ -76,7 +76,7 @@ export function createThreads(s, activity) {
   }
   const notice = (str) => `<div class="td-empty">${str}</div>`
   async function request(action, fields = {}) {
-    if (!live) return structuredClone(demo(action, fields))
+    if (!TOWN_PRIVATE) return structuredClone(demo(action, fields))
     const generation = epoch
     const res = await fetch('/threads', {
       method: 'POST',

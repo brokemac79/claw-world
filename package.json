@@ -12,6 +12,8 @@
   },
   "scripts": {
     "town": "node scripts/town.mjs",
+    "workshop": "node scripts/teddy.mjs",
+    "mission": "node scripts/town.mjs --mission",
     "threads": "node scripts/threads.mjs",
     "postbox": "node postbox/run.mjs",
     "living": "node scripts/snow-launch.mjs --living",

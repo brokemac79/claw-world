@@ -2,6 +2,24 @@
 
 **Give your OpenClaw a place to live.** A missed delivery lights up the mailroom. Your helpers turn up at their desks. A friend can visit the lobby you designed without seeing a single job upstairs.
 
+## The Last Teddy
+
+Poppy promised her last teddy to someone. The window still says **Buy now**. Send your OpenClaw next door to help without giving it a key to her office.
+
+[![Poppy’s last bear sits between a Buy Now sign and a Reserved tag](docs/tour/the-last-teddy.jpg)](docs/tour/the-last-teddy.mp4)
+
+[Watch the 62.5-second film](docs/tour/the-last-teddy.mp4) · [Captions](docs/tour/the-last-teddy.srt) · [All five pairs](teddy/recording.json) · [Repeat the experiment](teddy/README.md)
+
+**Play** with Node 24.2+ and npm in a clean checkout. Run `npm run --silent mission` and open the returned link. The first build may need npm access. The single file then works offline without an account, server or model.
+
+1. Choose **Help Poppy**, then **Try the last teddy**. Restock once and buy the spare. Bring Poppy’s star back to HQ.
+2. Pick **Try your own numbers**. With one bear, change reservations from one to zero. Then try two. You should see **Sold out**, **Sell one**, then **Check stock**.
+3. Open the office lock or **See the evidence**. Inspect the permissions, check the hidden cases or copy the proposal for review in a thread you choose.
+
+The game replays a recorded OpenClaw proposal against simulated orders. NVIDIA OpenShell blocked the planned read of a fictional office file in all five restricted runs. All five restricted rules passed the stock tests, as did three broad rules. We kept both failures.
+
+## Explore the rest of the town
+
 [Watch the 94.5-second tour](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Check the recorded run](postbox/recording.json)
 
 The morning briefing never reached Telegram. At **0:08**, Ant pulls it up in chat. The shop’s stock update failed overnight, so I open a separate Engineering thread at **0:18**. The window lights up while Ant investigates. At **0:31**, I share only the proposed fix with a teammate, who spots a missing test for sold-out items.

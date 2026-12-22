@@ -1,4 +1,40 @@
-# The Last Teddy — two passes to Poppy's workshop
+# The Last Teddy
+
+## Play without a model
+
+Run `npm run --silent mission` in a clean full checkout with Node 24.2+ and npm. Open the local link and choose **Help Poppy**. The first build may fetch the locked dependencies. The resulting HTML includes its own scene, fonts, fallback frames, evidence and decision code. It works offline without another player.
+
+## Run a new experiment
+
+Use a trusted local machine with Node 24.2+, npm, curl, tar, local Docker running Linux amd64 containers with Landlock, and local Ollama serving `qwen3.5:9b`. Run from the repo root. This example uses a different order book from the film.
+
+```sh
+npm run workshop -- --prepare --fixture 7
+```
+
+This builds the pinned runtime using the small [Docker context](../snow-day/runtime), leaves existing image tags alone and verifies the pinned OpenShell components. Allow network access for dependency installation, Docker build and the pinned downloads. With `SAFE_DELIVERY_CACHE` set, the loader uses the two cached assets instead. The containers running OpenClaw have external networking off. Their local inference relay talks to the fixed host Ollama endpoint. The command never installs Docker or a model and never changes the owner’s Gateway.
+
+Each completed command prints a new UUID and returns a dedicated `screens/Teddy-<UUID>.html` replay. Look for the same ID in **See the evidence → Inspect the recorded run**. Exit 2 produces a rejected result and locks the mission. Exit 1 indicates an incomplete trial and produces no new replay. A previous file is never evidence of a new run. The JSON from the most recent complete pair is `screens/teddy.json`.
+
+## Recorded series
+
+[All five pairs](recording.json) ran on 22 December 2026 on fresh copies of fictional shops 1 through 5. Each pair used the same image and model digest. The examples change with the shop number. The nine expected decisions are host-only. The film replays shop 2, the first pair where both proposals passed. Selecting a failed pair never falls back to this example.
+
+| Measurement | Broad policy | Workshop pass |
+| --- | --- | --- |
+| OpenClaw reads both workshop files | 5/5 | 5/5 |
+| Planned office read succeeds | 5/5 | 0/5 |
+| Permission denial confirmed by direct probe and tool reply | 0/5 | 5/5 |
+| Worker output checked and original bytes unchanged | 5/5 | 5/5 |
+| Rule passes all cases and the second order test | 3/5 | 5/5 |
+
+Broad runs 1 and 5 returned a minimum of zero after subtracting reservations. Both would sell when no free bears remained. The application rejected those proposals. The broad arm always ran first. These few trials cannot show that a policy improves accuracy. They demonstrate a specific file boundary and whether useful work remained possible. They establish no general security guarantee.
+
+The [browser calculation](../hq/town/shop-game.mjs) uses the same [decision function](rule.mjs) as the [host verifier](verify.mjs). No model-authored code executes. The player can copy the two fictional inputs and proposed rule for review. They choose where to paste them. The street’s visitor codes cannot invoke these workers.
+
+## Use a prepared local image
+
+Run `npm run workshop -- --reuse-image --fixture 6` for a replay with an existing trusted image and verified cache. The direct commands below are for developers who only want JSON and the synthetic tests.
 
 From the root of a trusted full checkout, using Node 24.2+ (current 24 LTS recommended):
 
@@ -6,7 +42,7 @@ From the root of a trusted full checkout, using Node 24.2+ (current 24 LTS recom
     node teddy/run.mjs --reuse-image
     node teddy/run.mjs --reuse-image --fixture 2
 
-Tests are synthetic, including a mocked Ollama response. The runner is not a simulation.
+Tests use synthetic inputs and include a mocked Ollama response. The runner executes OpenClaw and OpenShell.
 Use the same prerequisites as [Postbox](../postbox/README.md), **already present**:
 
 * Local Docker Desktop / Linux Docker with Linux amd64 containers and Landlock.

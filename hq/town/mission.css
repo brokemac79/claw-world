@@ -1,0 +1,350 @@
+.view.teddy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(375px, 34vw, 615px);
+  overflow-y: auto;
+  background: #0a1726;
+}
+#shopArt {
+  container-type: size;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 47%, #2d5169 0%, #172f4c 58%, #0d1c30);
+}
+#shopArt.flatShop {
+  background: #11263d center center/contain no-repeat;
+}
+#shopArt canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#shopArt:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 100px #0617275c;
+  pointer-events: none;
+}
+.officeTarget {
+  position: absolute;
+  left: calc(50% + min(14cqw, 20cqh));
+  top: calc(50% - min(9cqw, 13cqh));
+  width: min(19cqw, 27cqh);
+  height: min(25cqw, 36cqh);
+  border-radius: 8px;
+}
+.officeTarget:hover {
+  background: #ffc34b18;
+  box-shadow: 0 0 0 2px #ffe0a578;
+}
+.shopDialog .trialSummary {
+  font-size: 14px;
+  color: var(--sand);
+}
+.doorProof {
+  position: absolute;
+  right: 16px;
+  bottom: 15px;
+  padding: 0 15px;
+  border: 1px solid #ffdf9b55;
+  background: #0b182beb;
+  border-radius: 12px;
+  color: var(--sand);
+  font-size: 14px;
+  z-index: 1;
+}
+.doorProof:after {
+  content: 'Office access';
+}
+.toyCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: clamp(21px, 3vw, 63px);
+  background: radial-gradient(ellipse at 80% 0%, #17344a80, transparent 88%), #0a1726;
+  border-left: 1px solid #fff2;
+}
+.toySteps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: clamp(22px, 4.7vh, 62px);
+}
+.toySteps i {
+  box-shadow: none;
+  height: 4px;
+  width: 29px;
+  background: #314658;
+  border-radius: 4px;
+}
+.toySteps .lit {
+  background: var(--sand);
+}
+.toyLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.155em;
+  font: 760 clamp(12px, 1vw, 17px) DM;
+  color: var(--sand);
+}
+.toyCard h1 {
+  font: 740 clamp(35px, 3.7vw, 72px) / 1.03 Space;
+  letter-spacing: -0.052em;
+  margin: 15px 0 19px;
+  text-wrap: balance;
+}
+.toyCard p {
+  color: #d5e4f1;
+  font: 490 clamp(17px, 1.42vw, 28px) / 1.48 DM;
+  margin: 0 0 1.42em;
+  text-wrap: pretty;
+}
+.toyTag,
+.workshopPass {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 660;
+  color: var(--sand);
+  font-size: clamp(14px, 1.13vw, 21px);
+}
+.toyTag .i,
+.workshopPass > .i {
+  width: 23px;
+  height: 23px;
+}
+.workshopPass {
+  white-space: normal;
+  text-align: left;
+  border: 1px solid #89f5c755;
+  background: #0b3439;
+  color: var(--mint);
+  border-radius: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  justify-content: flex-start;
+}
+.workshopPass:hover {
+  background: #18414a;
+}
+.workshopPass small {
+  display: flex;
+  align-items: center;
+  font-size: 0.87em;
+  color: #d2e6eb;
+  margin-top: 3px;
+}
+.workshopPass small svg {
+  height: 14px;
+}
+.shopMove {
+  width: 100%;
+  font-size: clamp(17px, 1.26vw, 24px);
+  padding: 14px 18px;
+  min-height: 54px;
+  margin: clamp(20px, 4vh, 55px) 0 13px;
+  justify-content: space-between;
+}
+.toyFootnote,
+.offlineHint {
+  color: var(--dim);
+  font-size: clamp(13px, 0.94vw, 18px);
+  font-weight: 530;
+}
+.toyFootnote {
+  text-align: center;
+}
+.toyTools,
+#shopExtra {
+  display: flex;
+  gap: 10px;
+}
+[data-view='teddy'] #dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.teddyRows {
+  border-block: 1px solid #ffffff29;
+  padding: 9px 0;
+}
+.teddyRows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: #cedce9;
+  font-size: clamp(14px, 1.13vw, 20px);
+}
+.teddyRows b {
+  text-align: right;
+}
+.teddyRows .bad,
+.shopCompare .bad,
+.toyCard .bad {
+  color: #ffa088;
+}
+.teddyRows .good,
+.shopCompare .good {
+  color: var(--mint);
+}
+#pop.shopDialog {
+  width: min(585px, calc(100vw - 24px));
+}
+.shopCompare {
+  border-collapse: collapse;
+  color: #daebf4;
+  width: 100%;
+  font-size: clamp(13px, 1vw, 16px);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.shopCompare td,
+.shopCompare th {
+  padding: 10px 6px;
+  border-bottom: 1px solid #fff2;
+}
+.shopCompare th {
+  color: var(--sand);
+}
+.shopCompare tr td:last-child {
+  font-weight: 800;
+}
+#reviewStock {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #091522;
+  border: 1px solid var(--line);
+  resize: vertical;
+  color: var(--paper);
+}
+.shopTech summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-weight: bold;
+  padding: 10px 0;
+}
+.shopTech dt {
+  color: var(--sand);
+  margin-top: 10px;
+}
+.shopTech dd {
+  overflow-wrap: anywhere;
+  margin: 4px 0 14px;
+  font-size: 14px;
+}
+.testInputs {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.testInputs label {
+  flex: 1;
+}
+.testInputs select {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  min-height: 44px;
+}
+.hq .corner {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.toyEntry {
+  color: var(--sand);
+}
+@media (max-width: 1010px) {
+  .hq .corner {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+@media (max-width: 830px), (max-height: 545px) {
+  .view.teddy {
+    display: block;
+  }
+  #shopArt {
+    container-type: size;
+    height: min(68vw, 43vh);
+    min-height: 183px;
+  }
+  .toyCard {
+    padding: 18px 6vw 22px;
+    border: 0;
+    border-top: 1px solid #fff2;
+  }
+  .toySteps {
+    display: none;
+  }
+  .toyCard h1 {
+    margin: 7px 0 9px;
+    font-size: clamp(28px, 6.9vw, 37px);
+  }
+  .toyCard p {
+    margin-bottom: 14px;
+    font-size: 16px;
+    line-height: 1.37;
+  }
+  .toyLabel,
+  .toyFootnote {
+    font-size: 12px;
+  }
+  .shopMove {
+    margin: 15px 0 9px;
+    padding: 11px 14px;
+    min-height: 45px;
+  }
+  .toyTag,
+  .workshopPass {
+    font-size: 14px;
+  }
+  .workshopPass {
+    padding: 8px 12px;
+  }
+  .doorProof {
+    right: 6px;
+    bottom: 6px;
+    padding: 0 8px;
+    min-height: 36px;
+  }
+  .doorProof:after {
+    display: none;
+  }
+  .toyTools,
+  #shopExtra {
+    gap: 5px;
+  }
+  [data-view='teddy'] #dock {
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .toyTools .secondary {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 520px) {
+  .toyTools .secondary {
+    font-size: 12px;
+    padding: 0 4px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .toyTools .secondary .i {
+    display: none;
+  }
+  .hq .corner {
+    left: 9px;
+  }
+  .hq .corner .ghost {
+    padding: 0 8px;
+    min-height: 32px;
+  }
+}
