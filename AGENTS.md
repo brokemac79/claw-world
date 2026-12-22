@@ -2,13 +2,13 @@
 
 ## Help Poppy in The Last Teddy
 
-For **play The Last Teddy** or **show me the competition entry**, use the full main checkout with Node 24.2+ and npm. Run `npm run --silent mission` once. Return the exact local JSON link privately. Choose **Help Poppy** and **Try the last teddy**. This is a fictional shop replay with recorded evidence. It needs no owner data, GitHub login, model or Docker daemon to play. Keep an existing private HQ running.
+For **play The Last Teddy**, use the full main checkout with Node 24.2+ and npm. Run `npm run --silent mission` once. Return the exact local JSON link privately. Choose **Help Poppy** and **Try the last teddy**. This is a fictional shop replay with recorded evidence. It needs no owner data, GitHub login, model or Docker daemon to play. Keep an existing private HQ running.
 
 Only for an explicit request to rerun the isolated stock experiment, follow [the workshop instructions](teddy/README.md). Use the fictional inputs. Confirm prerequisites first. Respect whether the owner asked for a prepared image or a fresh build. Return the new run ID, both outcomes and the link emitted by that command, including failed proposals. Never substitute the bundled recording for a failed attempt.
 
 ## Show me Claw World
 
-For **show me Claw World**, **try the demo** or **offline town**, use a clean main checkout, Node 24+ and npm. Run `npm run --silent town` once in the foreground, wait for JSON and return its exact `link` privately. Suggest **Missed delivery**, then **Visit neighbours** and **Postbox**. The self-contained sample includes a recorded OpenShell test. It reads no owner data. Opening the sample does not run a sandbox or notify anyone.
+For **show me Claw World**, **show me the competition entry**, **try the demo** or **offline town**, use a clean main checkout, Node 24+ and npm. Run `npm run --silent town` once in the foreground, wait for JSON and return its exact `link` privately. Suggest **Missed delivery**, then **Visit neighbours** and **The Last Teddy**. The [90-second film](docs/tour/claw-world-town.mp4) covers the whole town. Its NVIDIA OpenShell chapter starts at 0:52. The self-contained sample includes a recorded OpenShell test. It reads no owner data. Opening the sample does not run a sandbox or notify anyone.
 
 For **set up my private Claw World** or **my HQ**, follow [One-prompt private build](#one-prompt-private-build). The verified `town` URL is the front door. Return it first. Use `building` for the detailed layout and `review` for action items. Without a town link, give the verified fallback and say the town is unavailable. Check the full checkout and locked dependencies with `npm run --silent town` in a clean copy. The generated file is only an offline demo. A running HQ needs a controlled restart to load changes. Do not stop an existing HQ without a request. A code is a copy of a design. Never send, post or import a code on an owner’s behalf unless asked.
 

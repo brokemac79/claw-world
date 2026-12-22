@@ -1,32 +1,35 @@
 # Claw World
 
-**Give your OpenClaw a place to live.** A missed delivery lights up the mailroom. Your helpers turn up at their desks. A friend can visit the lobby you designed without seeing a single job upstairs.
+**Give your OpenClaw a place to live.** When a delivery fails, the Mailroom flashes. Open the door and pick up the conversation. Visit a friend’s roof garden or share a copy of your lobby. The work upstairs stays private.
+
+[![Lantern Quay with Pip’s music studio and the neighbours](docs/tour/lantern-quay.jpg)](docs/tour/claw-world-town.mp4)
+
+[Watch Claw World in 90 seconds](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Set up my HQ](#start-here)
+
+**Try the town offline.** From a clean checkout with Node 24.2+ and npm, run `npm run --silent town` and open the returned link. The first build may need npm access. The file then works offline with sample activity and no login.
+
+| In the film | Try it in town |
+| --- | --- |
+| **0:04** Ant’s Mailroom flashes. The briefing never made it to Telegram. | Open **Missed delivery**, then **Threads**. Ask for the important bits. |
+| **0:20** I start an Engineering thread. A teammate spots a missing test. | Choose **Review** on one message to see the passage a guest would get. |
+| **0:41** I visit Poppy’s roof garden. | Choose **Visit neighbours**. See what Poppy lets visitors see. |
+| **0:52** NVIDIA OpenShell blocks a planned office read. | Choose **The Last Teddy → Help Poppy**. Open the office lock to compare the two permission settings. |
+| **1:13** Poppy’s star lights up my roof. Pip shares a music studio. | Buy the spare bear and put the star on your roof. Try **Friends → Enter code** with `CW1-196574`. |
+| **1:21** Fireworks celebrate a new OpenClaw release. | Choose **Demo → Preview release day**. |
+
+The film uses fictional conversations in the private HQ interface. The offline file simulates replies and team review. Visitor codes open local copies of designs. The OpenShell results come from recorded runs with fictional files.
 
 ## The Last Teddy
 
-Poppy promised her last teddy to someone. The window still says **Buy now**. Send your OpenClaw next door to help without giving it a key to her office.
+Poppy promised her last bear to someone. The window still says **Buy now**. Can your Claw help her without a key to the office?
 
-[![Poppy’s last bear sits between a Buy Now sign and a Reserved tag](docs/tour/the-last-teddy.jpg)](docs/tour/the-last-teddy.mp4)
+1. Choose **The Last Teddy** or jump straight to the shop with `npm run --silent mission`. Choose **Help Poppy → Try the last teddy**. Restock once and buy the spare.
+2. Pick **Try your own numbers**. With one bear, change reservations from one to zero. Then try two. Look for **Sold out**, **Sell one**, then **Check stock**.
+3. Choose **See the evidence**. Compare what OpenClaw could read, inspect the hidden cases or copy the proposed rule for review in a thread you choose.
 
-[Watch the 62.5-second film](docs/tour/the-last-teddy.mp4) · [Captions](docs/tour/the-last-teddy.srt) · [All five pairs](teddy/recording.json) · [Repeat the experiment](teddy/README.md)
+The green shield at **0:52** marks the recorded NVIDIA OpenShell experiment. Both workers in the featured pair could read the stock and orders. Only the worker with the broader permissions could read the dummy office file. Both proposed rules passed all nine tests for this shop. Across five pairs, all five restricted rules passed and three broad rules passed.
 
-**Play** with Node 24.2+ and npm in a clean checkout. Run `npm run --silent mission` and open the returned link. The first build may need npm access. The single file then works offline without an account, server or model.
-
-1. Choose **Help Poppy**, then **Try the last teddy**. Restock once and buy the spare. Bring Poppy’s star back to HQ.
-2. Pick **Try your own numbers**. With one bear, change reservations from one to zero. Then try two. You should see **Sold out**, **Sell one**, then **Check stock**.
-3. Open the office lock or **See the evidence**. Inspect the permissions, check the hidden cases or copy the proposal for review in a thread you choose.
-
-The game replays a recorded OpenClaw proposal against simulated orders. NVIDIA OpenShell blocked the planned read of a fictional office file in all five restricted runs. All five restricted rules passed the stock tests, as did three broad rules. We kept both failures.
-
-## Explore the rest of the town
-
-[Watch the 94.5-second tour](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Check the recorded run](postbox/recording.json)
-
-The morning briefing never reached Telegram. At **0:08**, Ant pulls it up in chat. The shop’s stock update failed overnight, so I open a separate Engineering thread at **0:18**. The window lights up while Ant investigates. At **0:31**, I share only the proposed fix with a teammate, who spots a missing test for sold-out items.
-
-At **0:37**, I find Scout working on the three pull requests from the briefing. Visit the street at **0:44**, watch the recorded OpenShell test at **0:55** and see the OpenClaw release fireworks at **1:25**. The chats and activity are fictional. The fireworks use the offline preview.
-
-[![Lantern Quay with Pip’s imported music studio next to the sample neighbours](docs/tour/lantern-quay.jpg)](docs/tour/claw-world-town.mp4)
+[Inspect all five pairs](teddy/recording.json) · [Repeat the experiment](teddy/README.md)
 
 ## Start here
 
@@ -66,9 +69,7 @@ Use the paint roller to choose a sign, roof, colour, hat and street cat. **Swap 
 
 ## Other things to try
 
-[Watch Snow Day · 72 seconds](docs/tour/snow-day-demo.mp4) · [English captions](docs/tour/snow-day-demo.srt) · [Build my HQ](#give-your-openclaw-one-request) · [Full guide](GUIDE.md)
-
-[![Watch Home and Work handle an early school pickup in Claw World](docs/tour/winter.webp)](docs/tour/snow-day-demo.mp4)
+[Build my HQ](#give-your-openclaw-one-request) · [Full guide](GUIDE.md)
 
 ## Try Snow Day
 
