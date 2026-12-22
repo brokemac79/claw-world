@@ -1,6 +1,6 @@
 # Credits and scope
 
-The [85-second town film](docs/tour/claw-world-town.mp4) uses Claw World browser captures, original instrumental music, chimes and open captions. The private HQ scenes use fictional activity and conversations from a local test gateway. A second browser joined the temporary review and commented on the selected sentence. No real chat or invitation appears in the film. The street includes Pip’s lobby design from a second test installation.
+The [92-second town film](docs/tour/claw-world-town.mp4) uses Claw World browser captures, original instrumental music, chimes, synthesised firework sounds and open captions. The finale combines the offline demo with its release animation rendered frame by frame to the music. The private HQ scenes use fictional activity and conversations from a local test gateway. A second browser joined the temporary review and commented on the selected sentence. No real chat or invitation appears in the film. The street includes Pip’s lobby design from a second test installation.
 
 The terminal segment renders the [timed output](docs/tour/postcard-output.json) of the 22 December 2026 OpenShell trial. It shortens the wait for local inference. All times shown are elapsed seconds in that run. OpenClaw used real local tools with fictional files, including a planned test of the private file restriction. The Security room replays that result. [Reproduce the check](postbox/README.md).
 

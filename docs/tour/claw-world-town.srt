@@ -83,9 +83,13 @@ Pip gives me a lobby code. I open a local copy.
 Now I can visit Pip’s music studio.
 
 22
-00:01:18,500 --> 00:01:21,500
+00:01:18,500 --> 00:01:22,000
 We share a street. Our work stays private.
 
 23
-00:01:21,500 --> 00:01:25,000
+00:01:22,000 --> 00:01:28,000
+And when OpenClaw ships a new release, we celebrate.
+
+24
+00:01:28,000 --> 00:01:32,000
 Ask your OpenClaw to set up Claw World.
