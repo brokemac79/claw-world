@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto'
+import { cardDetails, controlOrigin } from './thread-card.mjs'
 import { threadRows, transcript } from './thread-data.mjs'
 import { matches } from '../atelier/connect.js'
 import { consume } from './thread-ticket.mjs'
@@ -99,6 +100,8 @@ export function createDesk({ target, gateway = profileGateway(), verify = consum
       'Could not refresh this profile.',
       502,
     )
+    const details = cardDetails(reply)
+    const native = !!controlOrigin(process.env.HQ_CONTROL_UI_ORIGIN)
     const next = new Map(),
       list = []
     for (const row of threadRows(reply)) {
@@ -131,7 +134,10 @@ export function createDesk({ target, gateway = profileGateway(), verify = consum
             old?.title ||
             (tagged ? room[0].toUpperCase() + room.slice(1) + ' chat' : 'Chat · ' + row.agent)
           : row.title
+      const { control, ...extra } = details(row, raw)
       const card = {
+        ...extra,
+        ...(native && control ? { control } : {}),
         id,
         title,
         room,
@@ -155,6 +161,9 @@ export function createDesk({ target, gateway = profileGateway(), verify = consum
           room: p.room,
           agent: p.agent,
           updatedAt: p.at,
+          activityAt: p.at,
+          createdAt: p.at,
+          kind: 'chat',
           status: 'waiting',
           reply: false,
           starting: true,

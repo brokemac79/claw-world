@@ -21,6 +21,7 @@ import { clear, building, roomView, earth, neighbourhoodView } from './scenes.js
 import { security, shield, proof } from './security.js'
 import { shared, save, restore, exchangeButtons, invite, redeem, accept, copyCode } from './exchange.js'
 import { residents } from './residents.mjs'
+import { hasControl, controlMenu, roomLink } from './control.js'
 import { createThreads } from './threads.js'
 import { privateFeed } from './feed.mjs'
 import { privateView } from './activity.mjs'
@@ -157,6 +158,14 @@ function header() {
       'sample',
       'About Claw World',
     ) +
+    (isHome() && hasControl
+      ? btn(
+          'controlUI',
+          ic('external') + '<span>OpenClaw</span>' + ic('down'),
+          'sq social open-control',
+          'OpenClaw tools',
+        )
+      : '') +
     (isHome()
       ? btn('threads', ic('threads') + '<span>Threads</span>', 'sq social open-threads', 'Threads')
       : '') +
@@ -362,6 +371,7 @@ function room() {
     r.when +
     '</small><div class="actions">' +
     action +
+    roomLink(s.room) +
     btn('roomThreads', ic('threads') + 'Room threads', 'secondary') +
     btn(
       'askRoom',
@@ -890,6 +900,7 @@ function redesign() {
   pop.scrollTop = y
 }
 function act(value) {
+  if (value === 'controlUI') return controlMenu(modal)
   if (value === 'threads') return threads.open()
   if (value === 'roomThreads') return threads.open({ id: s.room })
   if (value === 'askRoom') {

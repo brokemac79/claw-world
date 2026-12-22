@@ -1,5 +1,6 @@
 // Both the portable sample and the private /town use this same source.
 import fs from 'node:fs'
+import { controlOrigin } from './thread-card.mjs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
@@ -57,6 +58,7 @@ export async function townPage({ live = false, profile = '', recording } = {}) {
       TOWN_PRIVATE: JSON.stringify(live),
       TOWN_RECEIPT: JSON.stringify(receipt),
       TOWN_PROFILE: JSON.stringify(profile),
+      TOWN_CONTROL: JSON.stringify(live ? controlOrigin(process.env.HQ_CONTROL_UI_ORIGIN) : ''),
     },
     bundle: true,
     platform: 'browser',

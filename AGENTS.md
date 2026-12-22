@@ -16,7 +16,7 @@ The command installs missing locked dependencies with lifecycle scripts off, ver
 
 ## Threads and team review
 
-Include the checkout folder with the private town link so the owner can find it. If asked to connect Threads, point them to **Threads** at that URL and give the command `npm run --silent threads` for their own interactive terminal in that folder. For a named profile append `-- --profile NAME`, using the same profile as the town. Leave pairing to the owner. Never put the one-use code into a message, tool output or log. Setup alone does not authorise reading conversations, sending prompts or inviting reviewers. The owner reviews each message and controls each temporary invitation. See [Threads](docs/THREADS.md).
+Include the checkout folder with the private town link so the owner can find it. If asked to connect Threads, point them to **Threads** at that URL and give the command `npm run --silent threads` for their own interactive terminal in that folder. For a named profile append `-- --profile NAME`, using the same profile as the town. Leave pairing to the owner. Never put the one-use code into a message, tool output or log. Setup alone does not authorise reading conversations, sending prompts or inviting reviewers. The owner reviews each message and controls each temporary invitation. For private HQ shortcuts, use `HQ_CONTROL_UI_ORIGIN` only when you know the trusted root URL of this profile’s Control UI. Never copy a login link with a token. Leave it unset if the address is uncertain. See [Threads](docs/THREADS.md).
 
 ## Yesterday in chat
 

@@ -12,6 +12,11 @@ export function sampleThreads(name) {
       title,
       status,
       updatedAt: now - offset * 60000,
+      createdAt: now - (offset + (room === 'engineering' ? 180 : 14)) * 60000,
+      owner: room === 'agents' ? 'Helper' : 'You',
+      kind: room === 'agents' ? 'helper' : room === 'mailroom' ? 'automation' : 'chat',
+      pinned: room === 'library',
+      unread: room === 'mailroom',
       reply: status === 'finished',
     })
     history.set(
@@ -52,7 +57,15 @@ export function sampleThreads(name) {
       const p = o.ticket
       let row = rows.find((x) => x.id === p.id)
       if (!row) {
-        row = { id: 'demo' + rows.length, room: p.room, agent: name, title: p.text.slice(0, 56) }
+        row = {
+          id: 'demo' + rows.length,
+          room: p.room,
+          agent: name,
+          title: p.text.slice(0, 56),
+          kind: 'chat',
+          createdAt: Date.now(),
+          owner: 'You',
+        }
         rows.unshift(row)
         history.set(row.id, [])
       }
@@ -62,13 +75,11 @@ export function sampleThreads(name) {
         row.status = 'finished'
         row.reply = true
         row.updatedAt = Date.now()
-        history
-          .get(row.id)
-          .push({
-            role: 'assistant',
-            text: 'Demo only · This is where your OpenClaw’s answer will appear in private HQ. Nothing was sent.',
-            at: Date.now(),
-          })
+        history.get(row.id).push({
+          role: 'assistant',
+          text: 'Demo only · This is where your OpenClaw’s answer will appear in private HQ. Nothing was sent.',
+          at: Date.now(),
+        })
       }, 3200)
       return { id: row.id }
     }

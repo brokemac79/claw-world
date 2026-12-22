@@ -630,3 +630,216 @@
     display: none;
   }
 }
+.td-sorting {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 16px 8px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.td-sorting label {
+  white-space: nowrap;
+}
+#threadDesk .td-sorting label {
+  display: block;
+  min-width: 0;
+  flex: none;
+  font-size: 12px;
+}
+#threadDesk .td-sorting select,
+#threadDesk #td-options select {
+  font: 680 13px DM;
+  background: #132b42;
+  color: var(--paper);
+  padding: 8px 6px;
+}
+#threadDesk .td-sorting select {
+  flex: 1;
+}
+#threadDesk .td-sorting button,
+#threadDesk #td-options button {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 0 9px;
+}
+#td-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding: 4px 16px 12px;
+  overflow: auto;
+  max-height: 36dvh;
+  flex-shrink: 0;
+}
+#threadDesk #td-filters button {
+  gap: 4px;
+}
+#threadDesk #td-filters small {
+  color: inherit;
+  opacity: 0.8;
+  font-size: 11px;
+}
+.td-unread {
+  font-size: 11px;
+  color: var(--mint);
+  margin-right: 6px;
+}
+.td-pin {
+  color: var(--sand);
+  margin-right: 5px;
+}
+#threadDesk .td-card strong {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+.td-card > div > small {
+  display: block;
+}
+.cw-native {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #143335;
+  border: 1px solid #447069;
+}
+a.cw-native:hover {
+  background: #1f4544;
+  color: #c4ffeb;
+}
+.cw-native svg.i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.td-foot .cw-sessions {
+  margin-left: auto;
+  white-space: nowrap;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  gap: 4px;
+}
+.cw-thread {
+  margin-left: auto;
+  flex: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.td-title > div {
+  flex: 1;
+}
+.cw-room {
+  flex: 1 0 auto;
+}
+#pop.cw-controls {
+  width: min(92vw, 570px);
+}
+.cw-controls h3 {
+  font-size: 13px;
+  color: #a5bed3;
+  margin: 16px 0 7px;
+}
+.cw-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.cw-links .cw-native {
+  justify-content: space-between;
+  background: #193047;
+  border: 1px solid #395270;
+  color: var(--paper);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.cw-links svg.i {
+  color: var(--mint);
+}
+.tools .open-control svg.i:last-child {
+  width: 14px;
+}
+@media (min-width: 931px) {
+  #threadDesk .td-body {
+    grid-template-columns: min(352px, 36%) minmax(0, 1fr);
+  }
+}
+@media (max-width: 1390px) {
+  .tools:has(.open-control) .social:not(.open-threads):not(.open-control) span {
+    display: none;
+  }
+  .tools:has(.open-control) .social:not(.open-threads):not(.open-control) {
+    width: 40px;
+    padding: 0;
+  }
+}
+@media (max-width: 1239px) {
+  .tools .open-control svg.i:last-child {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  .td-sorting {
+    padding-inline: 10px;
+  }
+  #threadDesk #td-filters button {
+    font-size: 11px;
+    gap: 2px;
+  }
+  #threadDesk .td-sorting label {
+    display: none;
+  }
+}
+@media (max-width: 590px) {
+  .cw-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cw-links .cw-native {
+    padding: 10px 8px;
+  }
+  .cw-thread {
+    font-size: 11px;
+    max-width: 102px;
+    white-space: normal;
+    line-height: 1.2;
+    padding: 7px;
+    gap: 4px;
+  }
+  #head:has(.open-control) .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  #head:has(.open-control) .tools {
+    gap: 5px;
+  }
+}
+@media (max-width: 400px) {
+  #head:has(.open-control) .tools .sq,
+  #head:has(.open-control) .tools .mint {
+    width: 32px;
+    padding: 0;
+  }
+  #head:has(.open-control) .tools .sample {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 365px) {
+  #head:has(.open-control) .sample span {
+    display: none;
+  }
+  #head:has(.open-control) .tools {
+    gap: 3px;
+  }
+}

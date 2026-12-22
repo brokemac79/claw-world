@@ -2,6 +2,7 @@ import img from 'art'
 export { img }
 export const $ = (id) => document.getElementById(id)
 export const icons = {
+  external:'M14 4h6v6M20 4 10 14M10 5H4v15h15v-6',
   threads: 'M3 4h18v13H10l-6 4v-4H3zM7 9h10M7 13h6',
   world: 'M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0m0 0h20M12 2q-9 10 0 20 9-10 0-20',
   left: 'M20 12H4m6-6-6 6 6 6',

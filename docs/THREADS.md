@@ -2,6 +2,22 @@
 
 Click **Threads** at HQ. Try **Active** to watch work or **Finished** to revisit an answer. Open a room and choose **Room threads** to narrow the list. **Ask about this issue** starts an editable question when the room has an alert. Nothing is sent until you review and confirm.
 
+## Find a conversation
+
+**Sort by** starts with **Last activity**. It uses the latest activity or interaction time reported by OpenClaw, falling back to the update time and then the creation time. A star marks a pinned thread without moving it out of order. A dot shows an unread flag from the gateway. **Last updated** uses the session update time, which can change when metadata changes. The two creation orders show creation times, with missing dates last.
+
+Choose **Working first** to bring active and waiting runs to the top, or sort by title, owner label, agent or room. Your browser remembers the sort choice for this profile. Changing the order or narrowing the list leaves the open thread and unsent draft in place. Filters, message drafts and the pairing code are never saved as preferences.
+
+To focus on your conversations, choose **Filters → Thread type → Chats**. Combine that with an agent, a room or **Can reply**. The counts above the list follow your filters. **Clear filters** restores the list. The list covers up to 100 recent sessions. It can only show metadata the gateway supplies.
+
+## Open the full OpenClaw UI
+
+When enabled, **OpenClaw** in the HQ toolbar opens a menu of tools. Choose **Automations**, **Approvals**, **Logs** or another destination to open it in a new tab. Rooms also have shortcuts. In a thread, **Open in OpenClaw** goes to the matching conversation when the gateway supplies an unambiguous route. **Find in Sessions** opens the native list when there is no safe direct link, including channel addresses. **All sessions** is always available below the list when these shortcuts are enabled.
+
+OpenClaw uses its own sign-in, access controls and permissions. Claw World never forwards a pairing code or a gateway credential. Actions you take in the native UI follow its own confirmation rules.
+
+For setup, set `HQ_CONTROL_UI_ORIGIN` on the private HQ process to the trusted Control UI origin for that same profile, for example `https://control.example.org`. Use a root URL with no path, credentials, query or fragment. Local testing can also use HTTP on loopback. Restart the HQ process to apply the setting. Leave this unset if the matching origin is unknown or the UI uses a path prefix. It is off by default and the portable demo never includes the address. The links follow the OpenClaw 2026.12.15 routes. Keep the Control UI's framing protections enabled.
+
 ## Try it offline
 
 Open the demo, select **Threads → Finished → Weekend reading list** and type a follow-up. Select **Review → Simulate send**. The sample response is fixed. Choose **Review** next to a message to try discussing a passage. The portable demo cannot connect to OpenClaw or issue invitations.

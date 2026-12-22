@@ -1,4 +1,6 @@
 import { img, ic, rooms, mascot } from './data.js'
+import { threadLink, sessionsLink } from './control.js'
+import { orders, kinds, flags, sortMode, orderedRows, filteredRows, rowTime } from './thread-sort.mjs'
 import { sampleThreads } from './thread-demo.js'
 const live = TOWN_PRIVATE
 const esc = (v) =>
@@ -59,6 +61,12 @@ export function createThreads(s, activity) {
     focus = '',
     start = null,
     more = false
+  const pref = 'cw-thread-order-' + (live ? 'owner-' + TOWN_PROFILE : 'demo')
+  let choices = { byAgent: '', byRoom: '', kind: '', flag: '' }
+  let order = 'activity'
+  try {
+    order = sortMode(localStorage.getItem(pref))
+  } catch {}
   const drafts = new Map()
   const row = () => rows.find((x) => x.id === selected)
   const allowed = () => !live || !!token
@@ -98,7 +106,7 @@ export function createThreads(s, activity) {
     start = review = pending = null
     mode = 'list'
     room = 'agents'
-    filter = 'all'
+    resetFilters()
     activity(null)
     dialog.replaceChildren()
     if (dialog.open) pairScreen()
@@ -126,8 +134,10 @@ export function createThreads(s, activity) {
   ${live ? button('lock', ic('lock') + '<span>Lock</span>', 'td-tool', 'Lock threads') : ''}${close()}</div>
   <div id="td-err" role="status"></div><div class="td-body"><div class="td-list">
   <div class="td-search"><input id="td-search" type="search" placeholder="Find a chat or room" aria-label="Find a chat or room">${button('new', ic('plus'), 'td-primary', 'New thread')}</div>
+  <div class="td-sorting"><label for="td-order">Sort by</label><select id="td-order" aria-label="Sort by">${orders.map(([id, name]) => option(id, name, id === order)).join('')}</select>${button('more-filters', 'Filters', 'td-outline')}</div>
+  <div id="td-options" hidden><select id="td-byAgent" aria-label="Filter by agent"></select><select id="td-byRoom" aria-label="Filter by room"></select><select id="td-kind" aria-label="Thread type"></select><select id="td-flag" aria-label="Show threads"></select>${button('clear-filters', 'Clear filters', 'td-link')}${button('more-done', 'Done', 'td-primary')}</div>
   <div id="td-filters"></div><div id="td-cards"></div>
-  <div class="td-foot"><span id="td-count"></span>${button('reload', ic('reset'), 'td-small', 'Refresh threads')}</div></div>
+  <div class="td-foot"><span id="td-count"></span>${sessionsLink()}${button('reload', ic('reset'), 'td-small', 'Refresh threads')}</div></div>
   <div id="td-panel"></div></div>`
     $('panel').innerHTML = notice(live ? 'Connecting to OpenClaw…' : 'Opening sample chats…')
     scope()
@@ -139,49 +149,103 @@ export function createThreads(s, activity) {
     $('total').hidden = !review
     $('total').textContent = review?.notes.length || '•'
   }
-  function list() {
+  function chosenRows() {
+    return filteredRows(rows, { filter, query: $('search')?.value || '', ...choices }, roomName)
+  }
+  function filters() {
+    const select = (id, items) => {
+      const el = $(id)
+      const body = items.map(([k, v]) => option(k, v, choices[id] === k)).join('')
+      if (el.dataset.loaded !== body) {
+        el.innerHTML = body
+        el.dataset.loaded = body
+      }
+    }
+    select('byAgent', [['', 'All agents'], ...agents.map((a) => [a, a])])
+    select('byRoom', [
+      ['', 'All rooms'],
+      ...Object.keys(rooms)
+        .map((id) => [id, roomName(id)])
+        .sort((a, b) => a[1].localeCompare(b[1])),
+    ])
+    select('kind', kinds)
+    select('flag', flags)
+    const active = Object.values(choices).filter(Boolean).length
+    const toggle = dialog.querySelector('[data-t="more-filters"]')
+    toggle.textContent = 'Filters' + (active ? ' · ' + active : '')
+    toggle.setAttribute('aria-expanded', String(!$('options').hidden))
+    toggle.classList.toggle('td-on', !!active || !$('options').hidden)
+  }
+  function list(reset = false) {
     if (!$('cards')) return
-    const q = $('search').value.toLowerCase()
-    const items = rows.filter(
-      (r) =>
-        (filter === 'all' ||
-          (filter === 'active'
-            ? running(r)
-            : filter === 'finished'
-              ? r.status === 'finished'
-              : r.status === 'failed')) &&
-        [r.title, r.agent, roomName(r.room)].some((v) => v.toLowerCase().includes(q)),
-    )
+    filters()
+    const items = chosenRows()
+    const matching =
+      filter === 'all' ? items : filteredRows(rows, { query: $('search').value, ...choices }, roomName)
+    const countBy = (k) =>
+      k === 'all'
+        ? matching.length
+        : matching.filter((r) => (k === 'active' ? running(r) : r.status === k)).length
     $('filters').innerHTML = [
       ['all', 'All'],
       ['active', 'Active'],
       ['finished', 'Finished'],
       ['failed', 'Stopped'],
     ]
-      .map(([k, v]) => button('filter-' + k, v, filter === k ? 'td-picked' : ''))
+      .map(([k, v]) =>
+        button('filter-' + k, v + ' <small>' + countBy(k) + '</small>', filter === k ? 'td-picked' : '', v),
+      )
       .join('')
-    const old = $('cards').scrollTop
+    const old = reset ? 0 : $('cards').scrollTop
+    const inList = items.some((r) => r.id === selected)
     $('cards').innerHTML =
       items
-        .map((r) =>
-          button(
+        .map((r) => {
+          const stamp = rowTime(r, order)
+          const date = stamp ? new Date(stamp).toLocaleString() : 'Time unavailable'
+          const type = kinds.find(([k]) => k === r.kind)?.[1]
+          const text =
+            order === 'owner'
+              ? (r.owner || 'Owner unavailable') + ' · ' + r.agent
+              : roomName(r.room) + ' · ' + r.agent
+          const icon =
+            (r.unread ? '<span class="td-unread" aria-label="Unread">●</span>' : '') +
+            (r.pinned ? '<span class="td-pin" aria-label="Pinned">★</span>' : '')
+          return button(
             'row-' + r.id,
-            `${art(r.room)}<div><strong>${esc(r.title)}</strong><small>${esc(roomName(r.room))} · ${esc(r.agent)}</small><div>${badge(r)}<small>${when(r.updatedAt)}</small></div></div>`,
+            `${art(r.room)}<div><strong title="${esc(r.title)}">${icon}${esc(r.title)}</strong><small title="${esc(type)}">${esc(text)}</small><div>${badge(r)}<small title="${esc(date)}">${when(stamp) || '—'}</small></div></div>`,
             'td-card' + (r.id === selected ? ' td-selected' : ''),
-          ),
-        )
-        .join('') || notice(rows.length ? 'No matching threads.' : 'No recent threads. Start one with +.')
+          )
+        })
+        .join('') ||
+      notice(
+        rows.length
+          ? 'No matching threads.<br>' + button('clear-filters', 'Clear filters', 'td-link')
+          : 'No recent threads. Start one with +.',
+      )
     $('cards').scrollTop = old
-    $('count').textContent = items.length + ' of ' + rows.length + (more ? ' recent' : '') + ' threads'
+    $('count').textContent =
+      items.length +
+      ' of ' +
+      rows.length +
+      (more ? ' recent' : '') +
+      ' threads' +
+      (selected && !inList ? ' · Chat filtered out' : '')
     scope()
   }
+  function resetFilters() {
+    choices = { byAgent: '', byRoom: '', kind: '', flag: '' }
+    filter = 'all'
+    if ($('search')) $('search').value = ''
+  }
+
   function tab(view) {
     mode = view
     dialog.classList.toggle('td-detail', view !== 'list')
   }
   const back = () => button('back', ic('left'), 'td-small td-mobile', 'All threads')
   const title = (text, side = '') =>
-    `<div class="td-title">${back()}<div><strong>${esc(text)}</strong>${side}</div></div>`
+    `<div class="td-title">${back()}<div><strong title="${esc(text)}">${esc(text)}</strong>${side}</div>${side ? threadLink(row()) : ''}</div>`
   function compose(r) {
     if (r && !r.reply) {
       const msg = running(r)
@@ -261,7 +325,7 @@ export function createThreads(s, activity) {
   function updateThread(old) {
     if (mode !== 'chat' || !row() || !$('log')) return
     const r = row()
-    if (old !== JSON.stringify([r.status, r.reply, r.title])) {
+    if (old !== JSON.stringify([r.status, r.reply, r.title, r.control])) {
       dialog.querySelector('.td-title').outerHTML = title(
         r.title,
         `<div>${badge(r)} <small>${esc(r.agent)} · ${roomName(r.room)}</small></div>`,
@@ -341,7 +405,7 @@ export function createThreads(s, activity) {
         .join('') || notice('No comments yet.')
   }
   async function refresh(initial = false) {
-    const before = JSON.stringify([row()?.status, row()?.reply, row()?.title])
+    const before = JSON.stringify([row()?.status, row()?.reply, row()?.title, row()?.control])
     const snapshot = await request('list')
     if (!initial && busy && polling) return
     if (focus) {
@@ -352,11 +416,15 @@ export function createThreads(s, activity) {
     if (!dialog.open || !$('cards')) return
     if ($('err')?.textContent.startsWith('Update paused')) warn('')
     profile = snapshot.profile
+    const optionsChanged =
+      JSON.stringify(agents) !== JSON.stringify(snapshot.agents) || more !== snapshot.more
     agents = snapshot.agents
+    if (!agents.includes(choices.byAgent)) choices.byAgent = ''
     more = snapshot.more
-    const changed = JSON.stringify(snapshot.rows) !== JSON.stringify(rows)
-    rows = snapshot.rows
-    if (changed || initial) list()
+    const sorted = orderedRows(snapshot.rows, order, roomName)
+    const changed = JSON.stringify(sorted) !== JSON.stringify(rows)
+    rows = sorted
+    if (changed || initial || optionsChanged) list()
     if (review && live) {
       const state = await request('reviewState')
       if (busy && polling && !initial) return
@@ -373,9 +441,10 @@ export function createThreads(s, activity) {
       const { id, prompt } = start
       start = null
       if (prompt) return newChat(id, prompt)
-      $('search').value = roomName(id)
-      filter = 'all'
-      list()
+      resetFilters()
+      choices.byRoom = id
+      $('options').hidden = false
+      list(true)
       const found = rows.find((x) => x.room === id)
       if (!found) {
         newChat(id)
@@ -397,7 +466,12 @@ export function createThreads(s, activity) {
         tab('list')
         return
       }
-      return read(rows[0].id)
+      const first = chosenRows()[0]
+      if (!first) {
+        $('panel').innerHTML = notice('Choose a thread or clear your filters.')
+        return
+      }
+      return read(first.id)
     }
     if (mode !== 'chat') return
     if (!row()) {
@@ -459,6 +533,15 @@ export function createThreads(s, activity) {
       layout()
       return refresh(true)
     }
+    if (a === 'clear-filters') {
+      resetFilters()
+      return list(true)
+    }
+    if (a === 'more-filters' || a === 'more-done') {
+      $('options').hidden = a === 'more-done' || !$('options').hidden
+      filters()
+      return
+    }
     if (a === 'reload') return refresh(true)
     if (a === 'back') {
       selected = ''
@@ -468,7 +551,7 @@ export function createThreads(s, activity) {
     if (a === 'new') return newChat(room)
     if (a.startsWith('filter-')) {
       filter = a.slice(7)
-      list()
+      list(true)
       return
     }
     if (a.startsWith('row-')) return read(a.slice(4))
@@ -516,8 +599,8 @@ export function createThreads(s, activity) {
         throw e
       }
       drafts.delete(draftKey())
-      filter = 'all'
-      if ($('search')) $('search').value = ''
+      resetFilters()
+      if ($('options')) $('options').hidden = true
       selected = focus = result.id
       await refresh(true)
       if (!row() && dialog.open) warn('Message accepted. Refresh to look for the new thread.')
@@ -595,7 +678,7 @@ export function createThreads(s, activity) {
     }
   }
   dialog.addEventListener('input', (e) => {
-    if (e.target === $('search')) list()
+    if (e.target === $('search')) list(true)
     if (e.target === $('draft')) drafts.set(draftKey(), e.target.value)
     if (e.target === $('find')) {
       hit = 0
@@ -604,6 +687,19 @@ export function createThreads(s, activity) {
   })
   dialog.addEventListener('change', (e) => {
     const el = e.target
+    if (el === $('order')) {
+      order = sortMode(el.value)
+      try {
+        localStorage.setItem(pref, order)
+      } catch {}
+      rows = orderedRows(rows, order, roomName)
+      return list(true)
+    }
+    for (const id of Object.keys(choices))
+      if (el === $(id)) {
+        choices[id] = el.value
+        return list(true)
+      }
     if (el === $('jump') && el.value !== '')
       dialog.querySelector('[data-msg="' + el.value + '"]')?.scrollIntoView({ block: 'start' })
     if (!busy && (el === $('room') || el === $('agent'))) {
@@ -635,7 +731,7 @@ export function createThreads(s, activity) {
     messages = []
     mode = 'list'
     start = null
-    filter = 'all'
+    resetFilters()
     schedule()
   })
   return {
