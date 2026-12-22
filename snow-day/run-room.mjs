@@ -11,7 +11,9 @@ import { calendarFor,scenario,comparisonCase,comparisonMarker } from './cases.mj
 
 const base=new URL('./',import.meta.url)
 const hash=v=>createHash('sha256').update(v).digest('hex')
-export const image='claw-world-snow:oc-2026.12.15'
+// Older images include a package manager and its bundled dependencies.
+// Never pick one up implicitly when someone requests a cached run.
+export const image='claw-world-snow:oc-2026.12.15-r2'
 export const tag='v0.0.116'
 // A tag can be reassigned between preflight and approval. Keep the exact
 // build ID in this process and use it for every role, retry and experiment.

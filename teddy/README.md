@@ -46,9 +46,12 @@ Tests use synthetic inputs and include a mocked Ollama response. The runner exec
 Use the same prerequisites as [Postbox](../postbox/README.md), **already present**:
 
 * Local Docker Desktop / Linux Docker with Linux amd64 containers and Landlock.
-  Trusted local image claw-world-snow:oc-2026.12.15 from snow-day/runtime, OpenClaw
-  2026.12.15. It contains dependencies, not Postbox logic. The runner resolves the
-  image once and uses the same ID for both containers. No build, pull or npm install.
+  Build the local image for reuse once with
+  `docker build --platform linux/amd64 -t claw-world-snow:oc-2026.12.15-r2 snow-day/runtime`.
+  The runner resolves that tag once and uses the same image ID for both containers.
+  The r2 build retains OpenClaw 2026.12.15 and removes the package manager from
+  the guest. Rebuild from source if you only have the previous tag. The five
+  recorded pairs above retain their original image IDs.
 * SAFE_DELIVERY_CACHE pointing at the trusted folder holding standalone.tgz and
   rules.rego for OpenShell v0.0.116. The shared kit loader checks pinned hashes.
   On PowerShell, set this for the current terminal if necessary:

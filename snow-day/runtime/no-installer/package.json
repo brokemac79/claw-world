@@ -1,0 +1,7 @@
+{
+  "name": "@claw-world/no-installer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Package installation is disabled inside the offline agent runtime.",
+  "exports": {}
+}

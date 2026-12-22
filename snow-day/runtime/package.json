@@ -1,5 +1,14 @@
 {
   "name": "snow-day-local",
   "private": true,
-  "dependencies": { "openclaw": "2026.12.15" }
+  "dependencies": {
+    "openclaw": "2026.12.15",
+    "npm": "file:no-installer"
+  },
+  "overrides": {
+    "npm": "$npm",
+    "minimatch": "11.0.22",
+    "parse5": "8.1.1",
+    "htmlparser2": "12.0.0"
+  }
 }

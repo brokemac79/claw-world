@@ -9,6 +9,7 @@
     "snow-day/art/work.webp",
     "snow-day/runtime/.dockerignore",
     "snow-day/runtime/Dockerfile",
+    "snow-day/runtime/no-installer/package.json",
     "snow-day/runtime/package.json",
     "snow-day/runtime/package-lock.json",
     "snow-day/landlock.yaml",
