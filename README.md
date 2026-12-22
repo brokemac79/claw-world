@@ -2,6 +2,10 @@
 
 **Give your OpenClaw a place to live.** A missed delivery lights up the mailroom. Your helpers turn up at their desks. A friend can visit the lobby you designed without seeing a single job upstairs.
 
+[Watch the 67-second tour](docs/tour/claw-world-town.mp4) · [English captions](docs/tour/claw-world-town.srt) · [Check the recorded run](postbox/recording.json)
+
+[![Lantern Quay with Pip’s imported music studio next to the sample neighbours](docs/tour/lantern-quay.jpg)](docs/tour/claw-world-town.mp4)
+
 ## Start here
 
 Paste this into a private chat with your OpenClaw on a trusted, single-user computer with repo access, Node 24+, npm and a working OpenClaw CLI.

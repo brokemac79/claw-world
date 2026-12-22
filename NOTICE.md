@@ -1,5 +1,7 @@
 # Credits and scope
 
+The [town film](docs/tour/claw-world-town.mp4) uses Claw World browser captures, original UI chimes and open captions. The terminal segment renders the [timed stdout](docs/tour/postcard-output.json) from the 22 December 2026 isolated postcard run. The wait for local inference is shortened. All times shown are elapsed seconds in that run. The buildings and missed delivery use sample data. Pip is a code imported from a separate test HQ. The OpenShell exercise used fictional files, a planned denial check and real local OpenClaw tool calls. [Reproduce the check](postbox/README.md).
+
 The [MIT licence](LICENSE) covers original Claw World software, including the procedural room code. This independent project is not an official OpenClaw release. No licence to third-party names, trademarks, public project content or other people's media is implied.
 
 * Three.js: MIT. DM Sans and Space Grotesk: SIL OFL 1.1. Natural Earth coastlines: public domain via world-atlas. [Full bundled notices](world/client/credits.txt). The local HQ installs dependencies under their own terms via npm.
