@@ -74,6 +74,7 @@ export function atlas(c, community=false){
  const proj=geoOrthographic().precision(.5),path=geoPath(proj,c)
  const rand=seed(1283),stars=Array.from({length:840},()=>[rand(),rand(),rand()])
  const landDots=[]
+ const vectors=[[],[]]
  // Sample Natural Earth on a regular equal-distance lattice for the night lights.
  const mask=buffer(1440,720)
  for(const land of world.features)for(const poly of land.geometry.type==='MultiPolygon'?land.geometry.coordinates:[land.geometry.coordinates]){
@@ -83,7 +84,13 @@ export function atlas(c, community=false){
  }
  const pixels=mask.getImageData(0,0,1440,720).data
  for(let y=-80;y<84;y+=.84)for(let x=-179.8;x<180;x+=.84/Math.cos(y*rad)){
-  if(pixels[(Math.floor((90-y)*4)*1440+Math.floor((180+x)*4))*4+3]>128)landDots.push([[x,y],rand()])
+  if(pixels[(Math.floor((90-y)*4)*1440+Math.floor((180+x)*4))*4+3]>128){
+   const s=rand()
+   if(community){
+    const k=Math.cos(y*rad)
+    vectors[Number(s>.87)].push(k*Math.cos(x*rad),k*Math.sin(x*rad),Math.sin(y*rad))
+   }else landDots.push([[x,y],s])
+  }
  }
  const wash=(obj,col,stroke,n=.7)=>{
   c.beginPath();path(obj)
@@ -95,18 +102,23 @@ export function atlas(c, community=false){
  function draw(w,h,t,lon,lat,focus,amount,hover,small,cinema=false,sky=null,fx=null){
   const zoom=amount>.002,[tx,ty,extent]=projections[focus]
   const W=small||cinema?w:w-Math.min(w*.25,350)
-  const cx=cinema?w/2:w-W*.5-(small?0:16),cy=h*(small&&!cinema?.555:.50)
-  const R=Math.min(W*.415,h*(small?.334:.429))
+  // During a city flight the projection moves from its map pane to the full screen.
+  const frame=sky?.frame
+  const cx=frame?.x??(cinema?w/2:w-W*.5-(small?0:16)),cy=frame?.y??h*(small&&!cinema?.555:.50)
+  const R=frame?.radius??Math.min(W*.415,h*(small?.334:.429))
   const scale=R*(116/extent)**amount
   const centre=[lon,lat]
-  proj.translate([cx,cy]).scale(scale).rotate([-lon,-lat]).clipExtent([[0,0],[w,h]])
+  proj.translate([cx,cy]).scale(scale).rotate([-lon,-lat])
+  if(community)proj.precision(0)
+  else proj.clipExtent([[0,0],[w,h]])
   const visible=(loc,threshold=Math.PI*.5)=>geoDistance(centre,loc)<threshold
-  const key=[w,h,lon,lat,scale,focus,c.canvas.width].join(',')
+  const key=[w,h,lon,lat,cx,cy,scale,focus,c.canvas.width].join(',')
   if(last!==key){
    c.fillStyle='#040910';c.fillRect(0,0,w,h)
    halo(c,cx,cy,R*1.92,'#184b76',.57)
    halo(c,cx-R*.83,cy-R*.66,R*1.13,'#09668a',.23)
-   for(const [x,y,v] of stars)c.fillStyle='rgba(207,234,255,'+(.09+v*.58)+')',c.fillRect(x*w,y*h,.45+v, .45+v)
+   const sw=frame?.width??w,sh=frame?.height??h
+   for(const [x,y,v] of stars)c.fillStyle='rgba(207,234,255,'+(.09+v*.58)+')',c.fillRect((x-.5)*sw+(frame?.x??w/2),(y-.5)*sh+(frame?.y??h/2),.45+v, .45+v)
    if(scale<Math.max(w,h)*1.45){
     for(const k of [1.09,1.18])circle(c,cx,cy,scale*k,'#73cdea25',.7)
     for(let j=0;j<180;j++){
@@ -128,7 +140,20 @@ export function atlas(c, community=false){
    if(amount<.69){
     const radius=Math.min(3.5,scale*.0037)
     c.globalAlpha=1-clamp((amount-.45)/.24)
-    for(const [loc,s] of landDots){
+    // The town camera moves every frame. Project the precomputed unit vectors
+    // as two batches rather than invoking the geographic path API per point.
+    if(community){
+     const X=Math.cos(lon*rad),Y=Math.sin(lon*rad),U=Math.cos(lat*rad),V=Math.sin(lat*rad)
+     for(const [i,v] of vectors.entries()){
+      c.fillStyle=i?'#71ddda9c':'#3da9b19a'
+      for(let j=0;j<v.length;j+=3){
+       const A=v[j]*X+v[j+1]*Y,B=v[j+2]
+       if(A*U+B*V<=0)continue
+       const x=cx+scale*(v[j+1]*X-v[j]*Y),y=cy+scale*(A*V-B*U)
+       if(x>=0&&x<=w&&y>=0&&y<=h)c.fillRect(x,y,radius,radius)
+      }
+     }
+    }else for(const [loc,s] of landDots){
      if(!visible(loc))continue
      const [x,y]=proj(loc)
      if(x<0||x>w||y<0||y>h)continue
@@ -176,19 +201,47 @@ export function atlas(c, community=false){
    // Project a twilight band onto the visible hemisphere. No browser geolocation.
    const [sx,sy]=sky.sun,a=(sx-lon)*rad,b=sy*rad,d=lat*rad
    const X=Math.sin(a)*Math.cos(b),Y=Math.cos(a)*Math.cos(b)*Math.sin(d)-Math.sin(b)*Math.cos(d),Z=Math.cos(geoDistance(centre,sky.sun))
-   const size=144
-   if(!lightMap)lightMap=buffer(size,size)
+   const size=sky.nightLights?192:144
+   if(!lightMap||lightMap.canvas.width!==size)lightMap=buffer(size,size)
    const pixels=lightMap.createImageData(size,size)
    for(let i=0;i<size*size;i++){
     const x=(i%size+.5)*2/size-1,y=(Math.floor(i/size)+.5)*2/size-1,z=1-x*x-y*y
     if(z<0)continue
     const cos=x*X+y*Y+Math.sqrt(z)*Z
-    pixels.data.set(cos<0?[2,5,24,120*clamp(-cos*4)]:[255,189,98,50*clamp(cos*3)+46*Math.exp(-Math.abs(cos)*15)],i*4)
+    if(sky.nightLights){
+     // Blend smoothly through dusk, including when the globe fills the viewport.
+     const day=clamp((cos+.12)/.24),warm=1-clamp(Math.abs(cos)/.24)
+     const j=i*4
+     pixels.data[j]=3+day*159+warm*66
+     pixels.data[j+1]=7+day*213+warm*22
+     pixels.data[j+2]=29+day*200-warm*14
+     pixels.data[j+3]=108-day*66-warm*34
+    }else pixels.data.set(cos<0?[2,5,24,120*clamp(-cos*4)]:[255,189,98,50*clamp(cos*3)+46*Math.exp(-Math.abs(cos)*15)],i*4)
    }
    lightMap.putImageData(pixels,0,0)
    c.save();c.globalAlpha=1-clamp((amount-.25)/.30);c.drawImage(lightMap.canvas,cx-scale,cy-scale,scale*2,scale*2)
    if(Z>-.06){halo(c,cx+X*scale,cy+Y*scale,39,'#ffe293',.8);circle(c,cx+X*scale,cy+Y*scale,5,'#fff2c4')}
-   for(const p of places){
+   if(sky.nightLights){
+    const strength=c.globalAlpha
+    c.save();c.beginPath();c.arc(cx,cy,scale,0,tau);c.clip()
+    for(const p of places)for(const town of p.towns){
+     if(!visible(town.loc))continue
+     const night=clamp((geoDistance(town.loc,sky.sun)-Math.PI/2)*5)
+     if(!night)continue
+     const [x,y]=proj(town.loc)
+     if(x<-25||x>w+25||y<-25||y>h+25)continue
+     c.globalAlpha=strength*night
+     const r=seed(933+town.key),spread=scale*.038
+     halo(c,x,y,spread*1.65,'#ff9326',.43)
+     c.fillStyle='#ffdd96'
+     for(let j=0;j<25;j++){
+      const a=r()*tau,d=r()**1.4*spread
+      c.fillRect(x+Math.sin(a)*d,y+Math.cos(a)*d*.68,1.35,1.35)
+     }
+    }
+    c.restore()
+   }
+   if(sky.data)for(const p of places){
     if(!visible(p.loc))continue
     const [x,y]=proj(p.loc),item=sky.data[p.key],dia=4+Math.sqrt(item.count)*.76
     halo(c,x,y,dia*1.7,sky.tint,.78);circle(c,x,y,dia,sky.tint+'9d',1.1)

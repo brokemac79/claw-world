@@ -19,6 +19,8 @@
 
 The film uses fictional conversations in the private HQ interface. The offline file simulates replies and team review. Visitor codes open local copies of designs. The OpenShell results come from recorded runs with fictional files.
 
+**Explore world.** Drag the globe to rotate it. Sunlight follows the clock, with local times beside each city. Choose a city on the globe or in the list to fly to its neighbourhoods. **World** returns to the same angle. Pause motion at HQ for instant travel.
+
 ## The Last Teddy
 
 Poppy promised her last bear to someone. The window still says **Buy now**. Can your Claw help her without a key to the office?

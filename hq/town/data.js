@@ -29,6 +29,7 @@ export const icons = {
   people: 'M6 8a3 3 0 1 1 6 0 3 3 0 1 1-6 0M2 20a7 6 0 0 1 14 0m0-15q6 3 0 6m2 4q4 1 4 5',
   door: 'M4 21V4h13v17M2 21h19M13 13h.1',
   map: 'M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
   moon: 'M21 14A9.5 9.5 0 1 1 10 2a9.5 9.5 0 0 0 11 12',
   reset: 'M3 10a9 9 0 1 1 2 8m-2-14v6h6',
   info: 'M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0m10 4v-5m0-4v.1',
@@ -54,10 +55,10 @@ export const decor = ['Winter lights', 'Sea glass', 'Sunset']
 export const themes = ['garden', 'home', 'recording', 'library', 'kitchen']
 export const themesLabel = ['Roof garden', 'Fireside', 'Music studio', 'Reading nook', 'Bakehouse']
 export const towns = [
-  ['London', [-0.13, 51.5], 'Lantern Quay', 'Garden Square', 'Clocktower Hill', 'GB'],
-  ['New York', [-74, 40.7], 'Ember Heights', 'West Pier', 'Ivy Row', 'US'],
-  ['Cape Town', [18.4, -33.9], 'Coral Point', 'East Harbour', 'Lighthouse Walk', 'ZA'],
-  ['Lisbon', [-9.14, 38.7], 'Sunset Wharf', 'Lemon Steps', 'Blue Tile Lane', 'PT'],
+  ['London', [-0.13, 51.5], 'Lantern Quay', 'Garden Square', 'Clocktower Hill', 'GB', 'Europe/London'],
+  ['New York', [-74, 40.7], 'Ember Heights', 'West Pier', 'Ivy Row', 'US', 'America/New_York'],
+  ['Cape Town', [18.4, -33.9], 'Coral Point', 'East Harbour', 'Lighthouse Walk', 'ZA', 'Africa/Johannesburg'],
+  ['Lisbon', [-9.14, 38.7], 'Sunset Wharf', 'Lemon Steps', 'Blue Tile Lane', 'PT', 'Europe/Lisbon'],
 ]
 const names =
   'Poppy Moss Orbit Bowie Nico Peaches Fig Olive Dash Kiki Milo Bean Maple Basil Finch Wren Sprout Roo Pepper Teddy Rumi Dot Nova Miso Basilisk Fox Clover Buzz Lux Pluto Juno Max Luna Suki Oscar Remy Ruby Indigo Percy Astrid Goose Kit Jazz Echo Coco Lola Joy Kip'.split(

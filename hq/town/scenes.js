@@ -1,5 +1,6 @@
 import { img, $, ic, btn, ib, mascot, colors, towns, rooms, levels, floors, faces, folk } from './data.js'
-import { atlas, clamp, seed, halo, circle } from 'cw/world/client/atlas.js'
+import { atlas, clamp, seed, halo, circle, sun } from 'cw/world/client/atlas.js'
+import { approach, cityLight } from './globe.mjs'
 import { neighbourhood, claw, tree, line } from 'cw/world/client/city.js'
 import { printedStreet } from 'cw/hq/atelier/winter-print.js'
 import { T } from 'cw/hq/loft/kit.js'
@@ -328,53 +329,171 @@ export function roomView(s, which) {
     }
   })
 }
-export function earth(s) {
+
+// The resting orientation belongs to this tab. Travelling never overwrites a drag.
+let orientation = [-25, 24]
+const globeRenderers = new WeakMap()
+let travelling = false, arrival = 1
+export function earth(s, visit) {
   const el = $('map'),
     paint = surface(el),
     world = atlas(el.getContext('2d'), true)
-  let lon = -25,
-    lat = 24,
-    last = ''
-  const dots = towns.map((a, i) => $('pin' + i))
-  drag(el, (dx, dy) => {
-    lon -= dx * 0.28
-    lat = clamp(lat + dy * 0.22, -65, 75)
-  })
-  loop(
-    s,
-    (t) =>
-      paint((c, w, h) => {
-        let key = [w, h, lon, lat].join()
-        if (last === key) return
-        last = key
-        world.draw(w, h, t, lon, lat, 0, 0, null, false, true)
-        world.overlay(({ proj, visible }) => {
-          const used = []
-          for (const [i, a] of towns.entries()) {
-            const [x, y] = proj(a[1]),
-              v = visible(a[1], 1.5)
-            const pin = dots[i]
-            pin.hidden = !v
-            if (!v) continue
-            const dx = i === 1 || i === 3 ? -1 : 1
+  const pane = el.parentElement
+  const dots = towns.map((_, i) => $('pin' + i))
+  const clocks = [...$('scene').querySelectorAll('.localTime')]
+  let last = '',
+    minute,
+    hits = []
+  drag(
+    el,
+    (dx, dy) => {
+      orientation = [orientation[0] - dx * 0.28, clamp(orientation[1] + dy * 0.22, -65, 75)]
+    },
+    (x, y) => {
+      const hit = hits.find((p) => Math.hypot(p.x - x, p.y - y) <= 15)
+      if (hit) visit('city:' + hit.i)
+    },
+  )
+  const drawGlobe = (t, target, camera) =>
+    paint((c, w, h, d) => {
+      const now = Date.now()
+      const tick = Math.floor(now / 60000)
+      const { lon, lat, zoom, labels } = camera ?? { lon: orientation[0], lat: orientation[1], zoom: 0, labels: 1 }
+      const frame = camera?.frame
+      const key = [w, h, d, lon, lat, tick, zoom, labels, target, frame?.x, frame?.y].join()
+      if (last === key) return
+      last = key
+      if (tick !== minute) {
+        minute = tick
+        towns.forEach(([name, loc, , , , , zone], i) => {
+          const { day, clock } = cityLight(loc, zone, now)
+          const tag = clocks[i]
+          tag.classList.toggle('sunlit', day)
+          tag.title = name + ' · ' + (day ? 'Daylight' : 'Night') + ' · ' + clock + ' local time'
+          tag.setAttribute('aria-label', tag.title)
+          tag.innerHTML = ic(day ? 'sun' : 'moon') + clock
+        })
+      }
+      // Stay below the atlas's country-detail threshold. The destination is the city itself.
+      world.draw(w, h, t, lon, lat, 0, 0.45 * zoom, null, false, true, {
+        sun: sun(now), hideLabels: true, nightLights: true, frame,
+      })
+      world.overlay(({ proj, visible }) => {
+        const used = []
+        hits = []
+        for (const [i, a] of towns.entries()) {
+          const [x, y] = proj(a[1])
+          const pin = dots[i]
+          pin.hidden = !visible(a[1], 1.55) || (labels === 0 && i !== target)
+          if (pin.hidden) continue
+          hits.push({ i, x, y })
+          const col = s.me.city === i ? '#ffbe63' : '#82f5d6'
+          if (labels > 0) {
             const pw = pin.offsetWidth
-            let left = clamp(x + (dx < 0 ? -pw - 14 : 14), 7, w - pw - 7),
-              top = clamp(y - 18, 9, h - 49)
+            const ox = frame?.left ?? 0, oy = frame?.top ?? 0
+            const left = clamp(x - ox + (i === 1 || i === 3 ? -pw - 14 : 14), 7, pane.clientWidth - pw - 7)
+            let top = clamp(y - oy - 18, 9, pane.clientHeight - 49)
             if (used.some((b) => Math.abs(top - b.top) < 40 && Math.abs(left - b.left) < pw + 8))
-              top = clamp(top + 44, 0, h - 39)
+              top = clamp(top + 44, 0, pane.clientHeight - 39)
             used.push({ left, top })
             pin.style.left = left + 'px'
             pin.style.top = top + 'px'
-            const col = s.me.city === i ? '#ffbe63' : '#82f5d6'
-            line(c, col, 1, x, y, left + pw / 2, top + 18)
-            halo(c, x, y, 30, col, 0.7)
-            circle(c, x, y, 5, col)
-            circle(c, x, y, 9, col, 1)
+            c.globalAlpha = labels
+            line(c, col, 1, x, y, ox + left + pw / 2, oy + top + 18)
           }
-        })
-      }),
-    25,
-  )
+          c.globalAlpha = i === target ? 1 : labels
+          halo(c, x, y, 30, col, 0.7)
+          circle(c, x, y, 5, col)
+          circle(c, x, y, 9, col, 1)
+          c.globalAlpha = 1
+        }
+      })
+    })
+  globeRenderers.set(pane, drawGlobe)
+  drawGlobe(0)
+  loop(s, (t) => {
+    if (!travelling) drawGlobe(t)
+  }, 30)
+}
+
+// Retain the outgoing scene only for the flight. Routing and history change immediately,
+// so Back, Escape and a second navigation can interrupt it without a delayed redirect.
+export function depart(scene, s) {
+  const entering = scene.classList.contains('planet') && s.where === 'city'
+  const leaving = scene.classList.contains('city') && s.where === 'world'
+  if ((!entering && !leaving) || s.paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const target = entering ? s.city : Number(scene.dataset.city)
+  const scroll = scene.querySelector('.world')?.scrollTop
+  const old = document.createElement('div')
+  old.className = scene.className + ' departing'
+  old.inert = true
+  old.append(...scene.childNodes)
+  old.querySelector('#map').removeAttribute('id')
+  return () => {
+    scene.append(old)
+    const globe = scene.querySelector('.globe')
+    const draw = globeRenderers.get(globe)
+    const world = globe.parentElement
+    if (scroll) world.scrollTop = scroll
+    const city = entering ? scene : old
+    const width = scene.clientWidth,
+      height = scene.clientHeight
+    const box = globe.getBoundingClientRect(),
+      bounds = scene.getBoundingClientRect()
+    if (!box.width || !box.height) return old.remove()
+    const left = box.left - bounds.left, top = box.top - bounds.top
+    const dx = (width - box.width) / 2 - left, dy = (height - box.height) / 2 - top
+    const radius = Math.min(box.width * 0.415, box.height * 0.429)
+    const canvas = globe.querySelector('canvas')
+    // Enlarge the drawing surface once. The projected sphere itself moves and
+    // grows on each frame, so no edge of the small map pane becomes visible.
+    Object.assign(canvas.style, {
+      left: -left + 'px', top: -top + 'px', width: width + 'px', height: height + 'px',
+    })
+    const duration = entering ? 1450 : 1080
+    const start = performance.now()
+    let frame
+    travelling = true
+    scene.classList.add('travelling')
+    world.classList.add('flying')
+    const finish = () => {
+      cancelAnimationFrame(frame)
+      travelling = false
+      arrival = 1
+      old.remove()
+      scene.classList.remove('travelling')
+      world.classList.remove('flying')
+      world.style.removeProperty('opacity')
+      world.style.removeProperty('--labels')
+      canvas.removeAttribute('style')
+      city.style.removeProperty('--controls')
+      if (!entering) draw(0)
+      cleanup = () => {}
+    }
+    cleanup = finish
+    const fly = (ms) => {
+      const u = clamp((ms - start) / duration)
+      if (u === 1 || s.paused || scene.clientWidth !== width || scene.clientHeight !== height) {
+        finish()
+        return
+      }
+      const progress = entering ? u : 1 - u
+      const camera = approach(orientation, towns[target][1], progress)
+      const { centre, zoom, labels, blend } = camera
+      arrival = camera.arrival
+      world.style.opacity = 1 - blend
+      world.style.setProperty('--labels', labels)
+      city.style.setProperty('--controls', arrival)
+      camera.frame = {
+        left, top, width: box.width, height: box.height,
+        x: width / 2 - dx * (1 - centre), y: height / 2 - dy * (1 - centre),
+        radius: radius * (1 + 1.22 * zoom),
+      }
+      if (blend < 1) draw(0, target, camera)
+      frame = requestAnimationFrame(fly)
+    }
+    fly(start)
+  }
 }
 import { residents as streetResidents } from './residents.mjs'
 export function neighbourhoodView(s, overview, visit) {
@@ -476,10 +595,12 @@ export function neighbourhoodView(s, overview, visit) {
     s,
     (t) =>
       paint((c, w, h, d) => {
+        if (travelling && arrival === 0) return
         const narrow = w < 700
         const unit = overview ? Math.min(w / 1230, h / 684) : Math.min(w / 944, h / 390)
         scale =
           z *
+          (0.58 + 0.42 * arrival) *
           clamp(
             unit,
             overview ? (narrow ? 0.79 : 0.68) : narrow ? Math.min(1.55, h / 324) : 0.99,
@@ -490,7 +611,6 @@ export function neighbourhoodView(s, overview, visit) {
         hits = art.draw(c, w, h, t, camera, null, null, true, {
           quiet: true,
           clean: true,
-          time: Date.UTC(2026, 11, 23, 1),
         })
         const X = w * 0.5 - x * scale,
           Y = h * 0.51 - cy * scale

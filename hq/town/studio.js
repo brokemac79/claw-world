@@ -17,7 +17,7 @@ import {
   levels,
   floors,
 } from './data.js'
-import { clear, building, roomView, earth, neighbourhoodView } from './scenes.js'
+import { clear, building, roomView, earth, depart, neighbourhoodView } from './scenes.js'
 import { security, shield, proof } from './security.js'
 import { shared, save, restore, exchangeButtons, invite, redeem, accept, copyCode } from './exchange.js'
 import { residents } from './residents.mjs'
@@ -411,7 +411,7 @@ function world() {
     towns
       .map(
         (a, i) =>
-          '<button id="pin' +
+          '<button hidden id="pin' +
           i +
           '" class="pin ' +
           (s.me.city === i ? 'mine' : '') +
@@ -423,7 +423,7 @@ function world() {
           '</button>',
       )
       .join('') +
-    '<span class="hint">Drag the globe to explore</span></div><aside>' +
+    '<span class="hint">Drag to rotate · Daylight follows the current time</span></div><aside>' +
     hd('world', 'Community') +
     '<h1>Claw World</h1><p>Choose a virtual city to visit its Claws. You can see their lobbies. Their work stays private.</p><div class="list">' +
     towns
@@ -439,7 +439,7 @@ function world() {
             '</b><small>' +
             (i === s.me.city ? 'Your city · ' : '') +
             (12 + Number(s.me.city === i)) +
-            ' HQs</small></span>' +
+            ' HQs</small></span><span class="localTime"></span>' +
             ic('next'),
           'line',
         ),
@@ -451,7 +451,7 @@ function world() {
     '<span class="footHint">4 virtual cities · 49 sample HQs</span><div class="dockEnd">' +
     btn('people', ic('people') + 'Friends', 'gold') +
     '</div>'
-  earth(s)
+  earth(s, act)
 }
 function city(overview) {
   const labels = overview ? place()[0] : district()
@@ -485,6 +485,7 @@ function city(overview) {
     '</span><div class="dockEnd">' +
     btn('directory', ic('map') + (overview ? 'Neighbourhoods' : 'Street directory'), 'gold') +
     '</div>'
+  scene.dataset.city = s.city
   neighbourhoodView(s, overview, act)
 }
 function lobby() {
@@ -555,7 +556,9 @@ function show() {
   endRelease()
   feed?.(visible())
   dismissToast()
+  const interrupted = scene.classList.contains('travelling')
   clear()
+  const travel = interrupted ? undefined : depart(scene, s)
   document.body.dataset.view = s.where
   document.body.classList.toggle('still', s.paused)
   header()
@@ -571,6 +574,7 @@ function show() {
     street: () => city(false),
     lobby,
   })[s.where]()
+  travel?.()
   scene.scrollTop = 0
   document.title =
     'Claw World · ' +

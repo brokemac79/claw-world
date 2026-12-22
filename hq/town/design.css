@@ -368,6 +368,7 @@ i {
   }
 }
 #house,
+.departing canvas,
 #map,
 #under,
 #frame,
@@ -815,6 +816,68 @@ aside h2 {
 .globe {
   grid-column: 2;
   grid-row: 1;
+}
+.view.departing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.view.planet > .world,
+.view.travelling .world,
+.view.travelling .departing {
+  animation: none;
+}
+.view.travelling > :is(.world, .departing.planet) {
+  z-index: 9;
+  position: absolute;
+  inset: 0;
+}
+.view.travelling > .departing.planet {
+  background: transparent;
+}
+.view.travelling :is(.globe, .world, .departing.planet) {
+  pointer-events: none;
+}
+.view.travelling .globe {
+  overflow: visible;
+}
+.view.travelling .world {
+  overflow: hidden;
+}
+.flying aside {
+  position: relative;
+}
+.flying :is(.pin, .hint, aside) {
+  opacity: var(--labels);
+}
+.city > :is(#tags, .placeTitle, .plotArrows, .zoom) {
+  opacity: var(--controls, 1);
+}
+.view.travelling > :is(#map, #tags, .plotArrows, .zoom),
+.view.travelling .floatLabel {
+  pointer-events: none;
+}
+.localTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: #b7ceff;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.localTime.sunlit {
+  color: #ffda93;
+}
+.localTime .i {
+  width: 16px;
+  height: 16px;
+}
+.world .line > .i:last-child {
+  margin-left: 0;
+}
+.world .line {
+  gap: 10px;
 }
 .pin,
 .floatLabel {
