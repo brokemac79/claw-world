@@ -67,9 +67,9 @@ export async function check({ demo, origin, rescue, personal, startupMs = 0 }, w
     }
   }
   const town = tailored && html.includes(' data-town ')
-  if(town){
-    const response=await read('/town')
-    if(!(await response.text()).includes('<html lang="en" data-private>'))throw Error('Unexpected town page')
+  if (town) {
+    const response = await read('/town')
+    if (!(await response.text()).includes('<html lang="en" data-private>')) throw Error('Unexpected town page')
   }
   const end = Date.now() + wait
   let triedActivity = false
@@ -98,7 +98,9 @@ export async function check({ demo, origin, rescue, personal, startupMs = 0 }, w
       return {
         mode: demo ? 'simulated' : 'private',
         ...(!demo && instance().label ? { instance: instance().label } : {}),
-        ...(town?{town:origin+'/town'}:{}),
+        ...(town ? { town: origin + '/town' } : tailored ? {
+          townUnavailable: 'Use the building link. Check the full main checkout and locked dependencies with npm run --silent town. A running HQ needs a controlled restart to load a new town.',
+        } : {}),
         building: url + '#shift',
         world: url + '#world',
         ...(demo ? { simulatedAt: new Date(showroomAt).toISOString(), rescue: url + '#rescue' } : {}),

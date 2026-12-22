@@ -98,7 +98,7 @@ export async function start() {
       const { prepareWeek } = await import('./weekly.mjs')
       prepareWeek()
     } catch {
-      console.warn('Optional weekly planner unavailable. Run npm run --silent week in a clean copy. HQ setup will continue.')
+      console.warn('Could not prepare the town and weekly planner dependencies. Check npm access and run npm run --silent town in a clean copy. HQ setup will continue.')
     }
   }
   process.env.PORT = String(config.port)

@@ -22,6 +22,8 @@ It uses existing GitHub CLI access when available. Say “skip GitHub” for a l
 
 [Private setup and limits](#give-your-openclaw-one-request) · [How visits work and how to rerun the NVIDIA OpenShell check](postbox/README.md)
 
+**Only got a building link?** It still opens the detailed HQ. Ask the agent to check the full checkout and npm access with `npm run --silent town` in a clean copy. That command builds the sample. A running private HQ needs a restart to pick up a new town.
+
 ## Earlier demos and tools
 
 ### Try Living street

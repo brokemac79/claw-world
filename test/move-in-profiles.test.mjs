@@ -87,6 +87,10 @@ test('profile chat names only verified building and review links and reports the
   const report = profileBrief({ hqs:[hq, { error:'profile-unavailable' }, {
     ...hq, priority:null, partial:true, schedules:null, building:building.replace('18810','18811')
   }], github })
+  const fallback = profileBrief({ hqs: [{ ...hq, townUnavailable: true, town: 'https://example.invalid/town' }], github })
+  assert.match(fallback, /Town unavailable.*npm run --silent town/)
+  assert.ok(fallback.includes(building))
+  assert.doesNotMatch(fallback, /example\.invalid/)
   assert.match(report, /Slot 1 · 4 of 5 schedules mapped, 2 in a default room, 1 unassigned/)
   assert.ok(report.includes('Building ' + building + '\nReview failed run ' + review))
   assert.match(report, /Slot 2 · Profile unavailable\.\n\nSlot 3 · Schedule coverage unknown · Partial reading/)

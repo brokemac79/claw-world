@@ -118,7 +118,9 @@ async function member(target, options, { marker, current, launch }) {
     schedules, failedLastRuns24h, waitingSessions, personal } = result
   const { layout, mappedSchedules, specificSchedules, fallbackSchedules, ambiguousSchedules,
     unassignedSchedules, github } = personal
-  return { mode, fresh, started, building, ...(result.town && result.town === building?.replace('/atelier#shift', '/town') ? { town: result.town } : {}), review, rounds, recent, gateway, priority, partial,
+  const town = result.town && result.town === building?.replace('/atelier#shift', '/town')
+    ? { town: result.town } : { townUnavailable: true }
+  return { mode, fresh, started, building, ...town, review, rounds, recent, gateway, priority, partial,
     schedules, failedLastRuns24h, waitingSessions, personal: { layout, mappedSchedules,
       specificSchedules, fallbackSchedules, ambiguousSchedules, unassignedSchedules }, github }
 }
@@ -149,6 +151,8 @@ function slotLines(hq, index) {
   const lines = [slot + coverage + (hq.partial ? ' · Partial reading' : ''), 'Building ' + hq.building]
   if (hq.town && hq.town === hq.building.replace('/atelier#shift', '/town'))
     lines.splice(1, 0, 'Claw World ' + hq.town)
+  else if (hq.townUnavailable === true)
+    lines.push('Town unavailable. Use the building link. Check the full checkout with npm run --silent town.')
   if (['failed run', 'decision', 'gateway'].includes(hq.priority) &&
       hq.review === hq.building.replace('#shift', '#attention'))
     lines.push('Review ' + hq.priority + ' ' + hq.review)
