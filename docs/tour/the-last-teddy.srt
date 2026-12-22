@@ -20,7 +20,7 @@ The pass blocked the office read. Both shop files opened.
 
 6
 00:00:20,100 --> 00:00:23,500
-Across five pairs, the rules passed 5/5 restricted and 3/5 broad.
+Rules passed in all five restricted runs and three broad runs.
 
 7
 00:00:23,500 --> 00:00:27,000
