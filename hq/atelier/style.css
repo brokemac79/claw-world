@@ -2699,6 +2699,8 @@ body:has(#folio[open]) { overflow:hidden }
 #panorama.on-rounds :is(.rail, .lift-keys, .film-key, #address, #source),
 #panorama.on-rounds .arrival > :not(.brand) { display: none }
 #panorama.on-rounds .arrival { display: flex }
+html[data-town] #panorama.on-rounds .arrival > a[href="/town"] { display: inline-flex }
+html[data-town] #panorama.on-rounds .arrival:has(> a[href="/town"]) > .brand { display: none }
 #panorama.on-rounds .arrival::after {
   content: '☀　Morning rounds';
   margin-left: auto;

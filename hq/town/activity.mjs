@@ -135,6 +135,9 @@ export function privateView(snapshot) {
     const running = ledger.events.filter(e => e.state === 'running' && e.keys.includes('planner'))
     const faults = ledger.events.filter(e => e.keys.includes('faults'))
     const limited = ledger.uncertain || !history || history.partial
+    // A full page can omit older finishes. Keep explicit, undisputed observations
+    // while preserving the partial flag. Never infer quiet or fill in gaps.
+    const fullPage = runs?.length === 100 && !ledger.uncertain && history?.rows.length === 100
     const totals = (ledger.jobsPartial ? 'At least ' : '') + count(jobs.length, 'schedule')
     if (!activity) summary = 'Chat activity unknown'
     if (activity && !activity.staff.length && !activity.queued && running.length) summary = running.length + ' running'
@@ -162,13 +165,14 @@ export function privateView(snapshot) {
           ago(failure.at, now), active)
       } else if (active) {
         rooms[id] = room('running', 'Working', count(active, 'schedule') + ' running', 'Grouped by schedule type.', 'Now', active)
-      } else if (!limited && linked.has(id)) {
+      } else if ((!limited || fullPage) && linked.has(id)) {
         const group = rows.filter(r => byJob.get(r.job) === id)
         const last = group[0]
         if (last?.result === 'ok' && group.every(r => r.end !== last.end || r.delivery === last.delivery)) {
           rooms[id] = room(deliveryMode(last.delivery), 'Completed', 'Scheduled run completed',
-            receipt(last.delivery) + '. Grouped by schedule type.', ago(last.end, now))
-        } else {
+            receipt(last.delivery) + (fullPage ? '. Latest visible run. History is limited to 100 runs.' :
+              '. Grouped by schedule type.'), ago(last.end, now))
+        } else if (!limited) {
           rooms[id] = room('idle', 'Idle', 'No schedule running', 'The listed schedules in this group are quiet.')
         }
       } else if (!ledger.jobsPartial && !linked.has(id)) {
@@ -182,12 +186,17 @@ export function privateView(snapshot) {
     }
     const sent = rows.filter(r => r.delivery === 'delivered').length
     if (sent || !limited)
-      rooms.comms = room(sent ? 'delivered' : 'idle', sent + ' reported', 'Delivery reports',
+      rooms.comms = room(sent ? 'delivered' : 'idle', (limited ? 'At least ' : '') + sent + ' reported', 'Delivery reports',
         'These are recorded deliveries in the last day, not read receipts.', 'Last 24h')
     const last = rows[0]
-    if (!limited && last && rows.every(r => r.end !== last.end || r.delivery === last.delivery)) {
-      rooms.mailroom = room(deliveryMode(last.delivery), receipt(last.delivery), 'Latest delivery status',
-        'Delivery is separate from the run result and does not confirm reading.', ago(last.end, now))
+    if ((!limited || fullPage) && last && rows.every(r => r.end !== last.end || r.delivery === last.delivery)) {
+      const missed = last.delivery === 'not-delivered'
+      rooms.mailroom = room(deliveryMode(last.delivery), receipt(last.delivery),
+        fullPage ? 'Latest visible delivery' : 'Latest delivery status',
+        (fullPage ? 'Only the latest 100 runs are available. ' : '') +
+          (missed ? 'OpenClaw reported a missed delivery. Check the destination in Recent runs.' :
+            'Delivery is separate from the run result and does not confirm reading.'), ago(last.end, now))
+      if (missed && !alert) alert = { id: 'mailroom', label: 'Missed delivery' }
     } else if (!limited && !last) {
       rooms.mailroom = room('idle', 'Quiet', 'No recent receipt', 'No finishes were recorded in the last day.')
     }

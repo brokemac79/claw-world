@@ -21,6 +21,7 @@ import { clear, building, roomView, earth, neighbourhoodView } from './scenes.js
 import { security, shield, proof } from './security.js'
 import { shared, save, restore, exchangeButtons, invite, redeem, accept, copyCode } from './exchange.js'
 import { residents } from './residents.mjs'
+import { privateFeed } from './feed.mjs'
 import { privateView } from './activity.mjs'
 const run = performance.timeOrigin
 function route() {
@@ -74,7 +75,7 @@ const district = () => place()[s.area + 2]
 const hd = (key, value) => '<span class="caption">' + ic(key) + value + '</span>'
 const status = (name) =>
   '<span class="tiny ' +
-  (name === 'Needs you' ? 'danger' : name === 'Working' ? 'green' : '') +
+  (['Needs you', 'Not delivered', 'Check'].includes(name) ? 'danger' : name === 'Working' ? 'green' : '') +
   '"><i></i>' +
   name +
   '</span>'
@@ -307,7 +308,10 @@ function room() {
     m = s.room === 'mailroom',
     i = floors.findIndex((list) => list.includes(s.room))
   const action = s.live
-    ? btn('recap', 'Recent activity', 'mint') + btn('details', ic('building') + 'Full HQ', 'secondary')
+    ? btn('recap', 'Recent activity', 'mint') +
+      (m
+        ? btn('recentRuns', 'Recent runs', 'secondary')
+        : btn('details', ic('building') + 'Full HQ', 'secondary'))
     : m
       ? btn('briefing', 'Read briefing' + ic('right'), 'mint') +
         (s.fixed ? '' : btn('retry', 'Retry delivery', 'secondary'))
@@ -504,6 +508,7 @@ function lobby() {
     '</div>'
 }
 function show() {
+  feed?.(visible())
   dismissToast()
   clear()
   document.body.dataset.view = s.where
@@ -575,6 +580,7 @@ const close = () => ib('close', 'close', 'Close', 'shut')
 function modal(title, body, eyebrow = 'Claw World', type = '') {
   dismissToast()
   pop.className = type
+  pop.dataset.recap = String(s.live && title === 'Recent activity')
   pop.innerHTML =
     close() + '<div class="kicker">' + eyebrow + '</div><h2 id="modalTitle">' + title + '</h2>' + body
   if (!pop.open) pop.showModal()
@@ -736,7 +742,9 @@ function recap() {
         '</div>' +
         (!recent.length && fresh ? '<p>No recent runs in the current reading.</p>' : '') +
         (alert
-          ? btn('attention', 'Review in full HQ', 'mint full')
+          ? alert.id === 'mailroom'
+            ? btn('recentRuns', 'Recent runs', 'mint full')
+            : btn('attention', 'Review in full HQ', 'mint full')
           : btn('details', 'Open full HQ', 'secondary full')),
       'Private · Local OpenClaw',
     )
@@ -919,6 +927,9 @@ function act(value) {
     case 'details':
       if (s.live) location.assign('/atelier#shift')
       return
+    case 'recentRuns':
+      if (s.live) location.assign('/atelier#recent')
+      return
     case 'attention':
       if (s.live) location.assign('/atelier#attention')
       return
@@ -1068,59 +1079,59 @@ document.addEventListener('keydown', (e) => {
     if (key[s.where]) navigate(key[s.where])
   }
 })
+const visible = () => !document.hidden && isHome() && s.where !== 'security'
+const feed = s.live ? privateFeed({ profile: TOWN_PROFILE, receive }) : null
+let previous = ''
+function receive(data, reset = false) {
+  let current
+  try {
+    current = privateView(data)
+  } catch {
+    data = null
+    current = privateView(null)
+  }
+  const signature = JSON.stringify(current)
+  if (reset || previous !== signature) {
+    const focus = document.activeElement?.dataset.act
+    s.view = current
+    s.modelState =
+      data && current.fresh
+        ? {
+            ok: data.ok,
+            jobs: data.jobs,
+            runs: data.runs,
+            activity: data.activity,
+            host: data.host,
+            signals: data.signals,
+          }
+        : null
+    previous = signature
+    if (!reset) {
+      const scroll = scene.scrollTop
+      show()
+      scene.scrollTop = scroll
+    }
+    if (pop.open && pop.dataset.recap === 'true') {
+      const scroll = pop.scrollTop
+      recap()
+      pop.scrollTop = scroll
+    }
+    if (!reset && focus)
+      [...(pop.open ? pop : document).querySelectorAll('[data-act]')]
+        .find((b) => b.dataset.act === focus)
+        ?.focus({ preventScroll: true })
+  }
+  return current.fresh
+}
+if (feed) {
+  document.addEventListener('visibilitychange', () => {
+    if (!visible()) feed(false)
+    else show()
+  })
+  window.addEventListener('pagehide', () => feed(false))
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) show()
+  })
+}
 remember(true)
 show()
-if (s.live) connect()
-async function connect() {
-  let previous = ''
-  async function read() {
-    if (!document.hidden && isHome() && !pop.open) {
-      let data = null
-      try {
-        const response = await fetch('/state', {
-          cache: 'no-store',
-          mode: 'same-origin',
-          redirect: 'error',
-          signal: AbortSignal.timeout(8000),
-        })
-        if (response.ok) {
-          const snapshot = await response.json()
-          if ((snapshot.instanceKey || '') === TOWN_PROFILE) data = snapshot
-        }
-      } catch {}
-      let current
-      try {
-        current = privateView(data)
-      } catch {
-        data = null
-        current = privateView(null)
-      }
-      const signature = JSON.stringify(current)
-      if (!pop.open && isHome() && previous !== signature) {
-        const focus = document.activeElement?.dataset.act
-        s.view = current
-        s.modelState =
-          data && current.fresh
-            ? {
-                ok: data.ok,
-                jobs: data.jobs,
-                runs: data.runs,
-                activity: data.activity,
-                host: data.host,
-                signals: data.signals,
-              }
-            : null
-        previous = signature
-        if (s.where !== 'security') {
-          show()
-          if (focus)
-            [...document.querySelectorAll('[data-act]')]
-              .find((b) => b.dataset.act === focus)
-              ?.focus({ preventScroll: true })
-        }
-      }
-    }
-    setTimeout(read, previous && s.view.fresh ? 10000 : 2400)
-  }
-  await read()
-}
