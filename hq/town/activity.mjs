@@ -71,9 +71,8 @@ function instruments(rooms, s, now) {
     rooms.power = room('idle', h.watts + ' W', 'Power sensor', 'This is a single power reading.')
 }
 
-export function privateView(snapshot) {
+export function privateView(snapshot, now = Date.now()) {
   const s = snapshot ?? {}
-  const now = Date.now()
   const rooms = Object.fromEntries(ids.map(id => [id, missing('Waiting for data')]))
   const validResponse = !flagged(s.stale) && (s.serverTime === undefined || current(s.serverTime, now, 75000))
   const online = validResponse && !flagged(s.offline) && current(s.time, now, 75000)

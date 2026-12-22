@@ -82,3 +82,44 @@ test('99 and 100 recent runs keep the latest missed delivery visible without cer
   assert.equal(view([{ ...entries[1], delivery: 'delivered', end: entries[0].end }, ...entries]).alert, null)
   assert.equal(view([{ ...entries[0], result: 'error' }]).alert.label, 'Review failure')
 })
+
+test('private poll tracks the HQ clock across devices but keeps stale observations stale', async () => {
+  for (const skew of [-79000, 90000]) {
+    for (const scenario of ['fresh', 'old sample', 'old response', 'no echo', 'other profile']) {
+      const serverTime = Date.now() + skew
+      const { promise, resolve } = Promise.withResolvers()
+      const toggle = privateFeed({
+        profile: 'work',
+        request: async (url, options) => {
+          const poll = options.headers['x-town-reading']
+          assert.match(poll, /^[0-9a-f-]{36}$/)
+          const echo = scenario === 'old response' ? 'wrong' : scenario === 'no echo' ? null : poll
+          return {
+            ok: true,
+            headers: { get: () => echo },
+            json: async () => ({
+              instanceKey: scenario === 'other profile' ? 'elsewhere' : 'work',
+              serverTime,
+              time: serverTime - (scenario === 'old sample' ? 80000 : 3000),
+              ok: true,
+              jobs: [],
+              runs: [],
+              activity: { time: serverTime - 1000, staff: [], sessions: 0, helpers: 0, queued: 0 },
+            }),
+          }
+        },
+        receive: (data, reset, readingTime) => {
+          if (!reset) resolve(privateView(data, readingTime))
+        },
+      })
+      try {
+        toggle(true)
+        const view = await promise
+        assert.equal(view.fresh, scenario === 'fresh', scenario + ' at ' + skew)
+        if (scenario === 'fresh') assert.equal(view.rooms.gateway.state, 'Online')
+      } finally {
+        toggle(false)
+      }
+    }
+  }
+})

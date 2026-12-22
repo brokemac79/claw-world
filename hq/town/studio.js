@@ -1111,10 +1111,10 @@ document.addEventListener('keydown', (e) => {
 const visible = () => !document.hidden && isHome() && s.where !== 'security'
 const feed = s.live ? privateFeed({ profile: TOWN_PROFILE, receive }) : null
 let previous = ''
-function receive(data, reset = false) {
+function receive(data, reset = false, readingTime) {
   let current
   try {
-    current = privateView(data)
+    current = privateView(data, readingTime)
   } catch {
     data = null
     current = privateView(null)

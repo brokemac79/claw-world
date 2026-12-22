@@ -173,7 +173,7 @@ export function createDesk({ target, gateway = profileGateway(), verify = consum
       session = secret()
       until = Date.now() + 3600000
       timer = setTimeout(close, 3600000).unref()
-      return { token: session, profile, until }
+      return { token: session, profile, until, serverTime: Date.now() }
     }
     auth(key)
     switch (o.action) {

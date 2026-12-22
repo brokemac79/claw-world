@@ -113,10 +113,10 @@ export function createThreads(s, activity) {
     dialog.className = 'td-locked'
     dialog.innerHTML = `<div class="td-gate">${close()}${mascot(s.me, 74)}<div class="td-cap">PRIVATE HQ · OWNER ONLY</div><h2>Open your threads</h2>
    <p>Read recent conversations, follow work and send a message to your OpenClaw. Each send needs your confirmation.</p>
-   <p>Run this in the Claw World folder in your own terminal.</p><code>npm run --silent threads${TOWN_PROFILE ? ' <span>-- --profile NAME</span>' : ''}</code>
+   <p>Run this in the Claw World folder on the machine hosting your HQ. For a remote HQ, use your SSH terminal there.</p><code>npm run --silent threads${TOWN_PROFILE ? ' <span>-- --profile NAME</span>' : ''}</code>
    ${TOWN_PROFILE ? '<small>Use your profile name. For a custom HQ with no named profile, omit the last two options and run in the original environment.</small>' : ''}
    <label>One-use code<input id="td-code" type="password" autocomplete="off" maxlength="16" placeholder="Code from your terminal"></label>
-   <div id="td-err" role="status"></div>${primary('pair', 'Unlock this tab')}<p class="td-sub">One hour on this computer. Never share this code in chat or with a guest.</p></div>`
+   <div id="td-err" role="status"></div>${primary('pair', 'Unlock this tab')}<p class="td-sub">One hour in this tab. Never share this code in chat or with a guest.</p></div>`
     $('code').focus()
   }
   function layout() {
@@ -454,7 +454,7 @@ export function createThreads(s, activity) {
       const data = await request('pair', { code: value })
       token = data.token
       profile = data.profile
-      expiry = setTimeout(lock, Math.max(1, data.until - Date.now()))
+      expiry = setTimeout(lock, Math.max(1, data.until - (data.serverTime ?? Date.now())))
       if (!dialog.open) return lock()
       layout()
       return refresh(true)

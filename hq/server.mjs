@@ -265,6 +265,8 @@ try{
   trimPulse(now)
   payload=JSON.stringify({now,samples:pulse})
  }else if(p==='/state'){
+  const poll=req.headers['x-town-reading']
+  if(typeof poll==='string'&&/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(poll))res.setHeader('x-town-reading',poll)
   // Sample only while HQ is in use; a slow activity lookup never blocks the feed.
   viewed=Date.now();void readActivity();if(!polling){polling=true;void sample()}
   const now=Date.now()
