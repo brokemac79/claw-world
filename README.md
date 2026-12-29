@@ -37,6 +37,8 @@ You’ll need a trusted, single-user computer with a working OpenClaw CLI, Git, 
 
 </details>
 
+On Linux, you can [keep a private HQ running with a user service](docs/PRIVATE-SERVICE.md) instead of starting it manually.
+
 ## The Last Teddy
 
 At [0:52 in the film](https://youtu.be/y2Pyx5sc4qs?t=52), OpenClaw tries to fix Poppy’s shop without a key to her office. We recorded two runs in each of five fictional shops. Both runs could read the stock and orders. We changed one permission and asked OpenClaw to read a dummy office file each time.

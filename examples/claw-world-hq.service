@@ -1,0 +1,20 @@
+[Unit]
+Description=Private Claw World HQ (loopback only)
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+Type=simple
+# Adjust checkout, Node and CLI paths for this user.
+WorkingDirectory=%h/projects/claw-world
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PORT=18774
+ExecStart=/usr/bin/node scripts/setup.mjs --personal --no-github
+Restart=on-failure
+RestartSec=12s
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
